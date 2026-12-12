@@ -11,3 +11,9 @@
 - **Why:** later steps delete feature code from small files instead of one 3,565-line page.
 - **Tests:** `tools/move-check.mjs` proves nothing changed but the place (script byte-identical, CSS identical and in order, markup identical but blank lines); baseline e2e in CI.
 - **Rollback:** revert the B1 commit.
+
+## 2026-12-12 · Agent setup (rules v1)
+- **What:** agents architect, builder, tester, content-checker, reviewer with models and write limits; commands /feature, /spec, /build, /test, /review, /check, /status, /handoff; guard hook (`.claude/hooks/`) with 5 tests; `tools/scope-check.mjs`; SPEC template; `docs/agents.md`; `docs/guide-windows.md`; `check:fast`; `.gitattributes`.
+- **Why:** Mahdi asked to put the environment and agentic engineering first. Feature moves pause after B1.
+- **Tests:** `npm run check:fast` (includes `guard:test`); scope check tried on a throwaway feature.
+- **Rollback:** revert the PR.

@@ -10,3 +10,5 @@
 | 2026-12-12 | Node 22 in CI | Matches the build workspace; Mahdi's PC can run Node 22 or newer |
 | 2026-12-12 | Agent team: architect (opus), builder (sonnet), tester (haiku), content checker (sonnet) | Rulebook; B0 itself was done by one Opus session |
 | 2026-12-12 | B1 keeps the old script as a classic script file in `public/legacy/`, loaded at its old place; styles split into two files (before and after the script) so their order and timing stay the same | Pure move with zero behaviour change; Vite leaves `public/` files untouched. TypeScript entry `src/main.ts` arrives with the first moved feature |
+| 2026-12-12 | Agent setup before more feature moves: 5 agents, 8 commands, a guard hook, a scope check, `.gitattributes` (LF everywhere so hash checks pass on Windows) | Mahdi's priority on 12 Dec: environment and agentic engineering first. Guards make the rulebook's "never" rules automatic instead of trusting each agent |
+| 2026-12-12 | Content checker runs on Haiku (rulebook), reviewer is a separate Opus agent file | Matches the rulebook's team table |

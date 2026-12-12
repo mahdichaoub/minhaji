@@ -1,4 +1,4 @@
-# منهاجي الإيماني (Manhaji) — rules for Claude Code · v2 (12 Dec 2026)
+# منهاجي الإيماني (Manhaji) — rules for Claude Code · rules v1 (12 Dec 2026)
 
 Arabic (RTL) daily Islamic companion: prayers, qada, adhkar, offline Quran, 40 Nawawi, tasbih, Iman score, guided mode, AI coach.
 Goal: turn the working web app (`legacy/`, live v23) into an Android app (Google Play), offline-first; accounts + cloud sync later.
@@ -18,7 +18,7 @@ the old code for it is deleted from those files, and the baseline tests in `test
 
 ## Rules
 1. One feature per conversation. One feature or fix per branch. No "while I'm here" refactors.
-2. Tests first. `npm run check` (typecheck + unit + data-lint + build + Playwright at 360x645 and 360x560) green before every commit. Never delete or weaken a test to make it pass.
+2. Tests first. `npm run check` (typecheck + unit + data-lint + guard tests + build + Playwright at 360x645 and 360x560; `check:fast` skips Playwright) green before every commit. Never delete or weaken a test to make it pass.
 3. **Never drop a feature listed in `docs/features-must-keep.md`.** Each item has a test in `tests/e2e/must-keep.spec.ts`.
 4. Stored data: never rename or reshape `manhaj.v1` (or `manhaj.tv`, `manhaj.oh`) without a migration + a test using a real old export; bump its version. Migrations never delete data and back up first.
 5. Content is data: adhkar/hadith/virtues in `src/data/*.json`, each with `source` and `grading`. Copy texts exactly from `legacy/`. Never invent or "improve" a hadith; unsure → `needs_review` and tell Mahdi.
@@ -32,6 +32,9 @@ the old code for it is deleted from those files, and the baseline tests in `test
 13. End of each feature: entry in `docs/factory-log.md` (what, why, tests, rollback), registry row in `docs/features.md`, tag `feature-Fxx`. End of a step: tag `step-B` etc.
 14. **Stop and ask Mahdi** if a task touches more than ~10 files, payments, sign-in, deleting user data, a must-keep feature's behaviour, a new library, the shape of stored data, or the spec is unclear.
 15. Main is protected: work on a branch, open a PR, merge only after review and Mahdi's OK.
+
+## The team and commands
+Agents in `.claude/agents/` (architect, builder, tester, content-checker, reviewer); commands `/status`, `/feature Fxx`, `/check`, `/handoff` (see `docs/agents.md`). A guard hook blocks edits to `legacy/`, secrets, rules and CI, pushes to main and new packages. `node tools/scope-check.mjs Fxx` keeps a branch inside its SPEC. Branches: `feature/Fxx-name`, `fix/…`, `agents/…`.
 
 ## Reply format to Mahdi
 English, short, a table, no code unless he asks.

@@ -12,7 +12,11 @@
     "e2e": "playwright test",
     "lint:data": "node tools/data-lint.mjs",
     "map": "node tools/legacy-map.mjs",
-    "check": "npm run typecheck && npm test && npm run lint:data && node tools/move-check.mjs && npm run build && npm run e2e"
+    "check": "npm run check:fast && npm run e2e",
+    "check:fast": "npm run typecheck && npm test && npm run lint:data && npm run guard:test && node tools/move-check.mjs && npm run build",
+    "guard:test": "node --test .claude/hooks/guard.test.mjs",
+    "scope": "node tools/scope-check.mjs",
+    "e2e:setup": "playwright install chromium"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
