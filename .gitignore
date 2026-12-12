@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+android/app/release/
+*.keystore
+*.jks
+playwright-report/
+test-results/
+coverage/
+.DS_Store
