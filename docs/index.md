@@ -1,11 +1,12 @@
 # Manhaji — one-page map
 
-**Current step: B (split into TypeScript modules).** Milestone B0 = repo, legacy reference, baseline tests. Next: B1 (move the main script out of `index.html`).
+**Current step: B (split into TypeScript modules).** B0 = repo, legacy reference, baseline tests. B1 = old script and styles moved out of `index.html` unchanged. Next: B2 (shared core).
 
 | Path | What |
 |---|---|
 | `CLAUDE.md` | Rules for every conversation |
-| `index.html` | The running app (copy of v23 that shrinks as features move to `src/`) |
+| `index.html` | The running app's markup (v23, unchanged) |
+| `public/legacy/` | The old script `app.js` and styles `early.css`, `late.css`, moved unchanged from v23; they shrink as features move to `src/`. Use the legacy map; `app.js` line = legacy line − 1195 |
 | `legacy/` | Frozen v23 reference: `index.html`, `quran.json`, `nawawi.json`. Read-only |
 | `public/` | Files the app fetches: `quran.json`, `nawawi.json` |
 | `src/core/` | Shared core (storage, clock, dates, UI helpers) — features use only this |
@@ -13,6 +14,7 @@
 | `tests/e2e/must-keep.spec.ts` | Baseline tests, one per must-keep item |
 | `tests/unit/` | Vitest unit tests |
 | `tools/legacy-map.mjs` | Builds `docs/legacy-map.md` |
+| `tools/move-check.mjs` | Proves B1 only moved code (drop in B2) |
 | `tools/data-lint.mjs` | Legacy untouched, map current, Quran/Nawawi whole |
 | `docs/features.md` | Feature registry and board |
 | `docs/features-must-keep.md` | What can never be dropped |

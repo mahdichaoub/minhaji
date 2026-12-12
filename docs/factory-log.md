@@ -5,3 +5,9 @@
 - **Why:** Step B must not change anything for the user, so the current behaviour is pinned by tests before any code moves.
 - **Tests:** `npm run check`. Playwright runs in CI (the build workspace has no browser).
 - **Rollback:** nothing to roll back; the live app is still the Claude artifact.
+
+## 2026-12-12 · B1 — old code out of the page file
+- **What:** the main v23 script (1,970 lines) moved to `public/legacy/app.js`; the 31 style blocks moved, in order, to `public/legacy/early.css` (21 blocks, before the script) and `late.css` (10 blocks, after). `index.html` is now 158 lines of markup.
+- **Why:** later steps delete feature code from small files instead of one 3,565-line page.
+- **Tests:** `tools/move-check.mjs` proves nothing changed but the place (script byte-identical, CSS identical and in order, markup identical but blank lines); baseline e2e in CI.
+- **Rollback:** revert the B1 commit.

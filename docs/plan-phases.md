@@ -14,7 +14,7 @@
 | # | Milestone | Done when |
 |---|---|---|
 | B0 | Repo, Vite + TS + Vitest + Playwright, v23 in `legacy/`, legacy map, CLAUDE.md, baseline must-keep tests, CI | CI green on the PR, Mahdi merges |
-| B1 | Main script moves from `index.html` to a file loaded by `src/main.ts`; styles move to `src/styles/` — same code, same behaviour | baseline green |
+| B1 | Main script moves from `index.html` to `public/legacy/app.js`; styles to `public/legacy/early.css` + `late.css` — same code, same order, same behaviour | move-check + baseline green |
 | B2 | Shared core: storage (`manhaj.v1` read/write with tests on real exports), clock/date/hijri helpers, `$`/`esc` UI helpers | unit + baseline green |
 | B3 | Pure rules first: F03 prayer times, fasting/Friday rules, alerts (F04 logic), Iman score (F10 logic) — easiest to unit-test | per feature |
 | B4 | Screens one by one: F12, F09, F08, F07, F05, F06, F04, F10, F11, F14 reader, F01 last | per feature |

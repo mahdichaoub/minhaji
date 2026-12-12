@@ -9,3 +9,4 @@
 | 2026-12-12 | Playwright tests run in GitHub Actions | The build workspace cannot download a browser. Tests use fixed clock, Africa/Casablanca time zone, ar-MA locale, phone sizes 360×645 and 360×560, fonts blocked (offline) |
 | 2026-12-12 | Node 22 in CI | Matches the build workspace; Mahdi's PC can run Node 22 or newer |
 | 2026-12-12 | Agent team: architect (opus), builder (sonnet), tester (haiku), content checker (sonnet) | Rulebook; B0 itself was done by one Opus session |
+| 2026-12-12 | B1 keeps the old script as a classic script file in `public/legacy/`, loaded at its old place; styles split into two files (before and after the script) so their order and timing stay the same | Pure move with zero behaviour change; Vite leaves `public/` files untouched. TypeScript entry `src/main.ts` arrives with the first moved feature |

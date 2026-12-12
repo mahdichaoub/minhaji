@@ -12,7 +12,7 @@
     "e2e": "playwright test",
     "lint:data": "node tools/data-lint.mjs",
     "map": "node tools/legacy-map.mjs",
-    "check": "npm run typecheck && npm run test && npm run lint:data && npm run build && npm run e2e"
+    "check": "npm run typecheck && npm test && npm run lint:data && node tools/move-check.mjs && npm run build && npm run e2e"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

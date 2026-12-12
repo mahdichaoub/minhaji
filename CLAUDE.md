@@ -8,13 +8,13 @@ Owner: Mahdi (non-technical, Marrakech). He tests on an Android phone (3-button 
 1. This file. 2. `docs/index.md` (one-page map, current step). 3. The current feature's `SPEC.md`. 4. Last entry of `docs/factory-log.md`.
 Then say the plan in 5 lines before touching code.
 
-## Never read `legacy/index.html` or `index.html` whole
+## Never read `legacy/index.html` or `public/legacy/app.js` whole
 About 470 KB. Use `docs/legacy-map.md` (line ranges of every block, section and name), then open only that range (`sed -n 'A,Bp'`).
 `legacy/` is the frozen v23 reference: never edit it (`npm run lint:data` fails if it changes). Quran/hadith JSON is read by scripts, never pasted into a conversation.
 
 ## How Step B works (strangler)
-`index.html` is the running app, a copy of legacy that shrinks. A feature moves into `src/features/<id>-<name>/` as TypeScript with tests,
-the old code for it is deleted from `index.html`, and the baseline tests in `tests/e2e/` stay green. Nothing changes for the user.
+The running app is `index.html` (markup) + `public/legacy/app.js` (the old script) + `public/legacy/early.css` and `late.css` (the old styles), all moved unchanged from v23 and shrinking over time. A feature moves into `src/features/<id>-<name>/` as TypeScript with tests,
+the old code for it is deleted from those files, and the baseline tests in `tests/e2e/` stay green. Nothing changes for the user.
 
 ## Rules
 1. One feature per conversation. One feature or fix per branch. No "while I'm here" refactors.
