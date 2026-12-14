@@ -52,7 +52,7 @@
 ## Step S06 notes
 | Id | Decision | Note |
 |---|---|---|
-| D-S06-1 | Two new saved records: `tasbih.<YYYY-MM-DD>` per worship day (`{ tsb, hz, hzs, off }`: count per phrase, hour dhikr total, hour dhikr per hour, where each set was reset) and `opt.tasbih` (`{ phrase, range, vibrate, goal }`), both schemaVersion 1. The day's marks (`day.<date>`) do not change. | New shape of stored data (stop rule 11): **waits for Mahdi's OK before merge.** |
+| D-S06-1 | Two new saved records: `tasbih.<YYYY-MM-DD>` per worship day (`{ tsb, hz, hzs, off }`: count per phrase, hour dhikr total, hour dhikr per hour, where each set was reset) and `opt.tasbih` (`{ phrase, range, vibrate, goal }`), both schemaVersion 1. The day's marks (`day.<date>`) do not change. | New shape of stored data (stop rule 11). Mahdi OK'd saving them (14 Dec 2026). |
 | D-S06-2 | The phrase is picked from a sheet «اختر الذكر» (hour dhikr first, then the 8 phrases), not a row of chips, so the page fits one screen at 360×560 (R12). Range and goal are text buttons that go round their values. | v23 had a chip row that scrolled sideways (R15). |
 | D-S06-3 | v23's seconds stopwatch on the counter is left out. | R18: no timer under one minute. |
 | D-S06-4 | The hour dhikr shows first in the «ورد اليوم» list (not in the cards view) and as its own row after the time now in «ما لم أنجزه اليوم», while that hour's count is under 100. It is not counted in the acts' «باقي» numbers. | Keeps the daily counts as S05; v23 showed it the same way in the list. |
