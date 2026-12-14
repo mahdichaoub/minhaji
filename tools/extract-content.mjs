@@ -1,6 +1,6 @@
 // Copies the worship content of v23 into data files, exactly as written (step S02).
 // It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
-// src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06). It never retypes or changes a text.
+// src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06) and quran-words.json (S07). It never retypes or changes a text.
 // Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
 // v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
 // Usage: node tools/extract-content.mjs            (writes the files)
@@ -18,6 +18,10 @@ const out = vm.runInContext(`${code}\n;({${names.join(',')}})`, ctx);
 const tsbAt = lines.findIndex((l) => l.startsWith('const TSB=['));
 if (tsbAt < 0) throw new Error('TSB line not found in v23');
 const TSB = vm.runInContext(`${lines[tsbAt]}\n;TSB`, vm.createContext({}));
+// The forms of «الله» (and «الرحمن») the Quran page colours red (S07): «const JLW=new Set([...])».
+const jlwAt = lines.findIndex((l) => l.startsWith('const JLW=new Set(['));
+if (jlwAt < 0) throw new Error('JLW line not found in v23');
+const JLW = vm.runInContext(`${lines[jlwAt]}\n;[...JLW]`, vm.createContext({}));
 
 const WHEN = { isFri: 'friday', isThu: 'thursday', isFast: 'fasting_day' };
 function clean(v) {
@@ -51,6 +55,10 @@ const files = {
     morning: clean(out.SABAH), evening: clean(out.MASA), sleep: clean(out.NAWM),
     after_prayer: clean(out.BAAD), hour_dhikr: clean(out.HZ), hour_dhikr_target: 100,
     tasbih_note: tsbNote, tasbih: [...TSB],
+  },
+  'src/content/quran-words.json': {
+    note: `Copied by tools/extract-content.mjs from reference/v23/index.html line ${jlwAt + 1} («const JLW»). Do not edit by hand.`,
+    allah_words: [...JLW],
   },
 };
 const check = process.argv.includes('--check');

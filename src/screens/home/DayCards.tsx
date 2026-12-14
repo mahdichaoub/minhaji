@@ -83,12 +83,28 @@ export function PrayersCard({
   );
 }
 
-export function QuranCard({ onOpen }: { onOpen: () => void }) {
+/** v23 `lrQ` (reference 2862): the last reading, the khatma percent and today's pages of the target (S07). */
+export function QuranCard({
+  last,
+  percent = 0,
+  today = 0,
+  target = 0,
+  onOpen,
+}: {
+  last?: { pg: number; s: number; a: number; n: string } | null;
+  percent?: number;
+  today?: number;
+  target?: number;
+  onOpen: () => void;
+}) {
   return (
     <section className="card day-card" data-testid="card-quran" aria-labelledby="q-h">
-      <p className="mute small">المصحف</p>
-      <h2 id="q-h" className="big-title">ابدأ ختمتك</h2>
-      <Button kind="primary" onClick={onOpen}>افتح المصحف ←</Button>
+      <p className="mute small">{last ? 'آخر قراءة' : 'المصحف'}</p>
+      <h2 id="q-h" className="big-title">{last ? (last.n ? `سورة ${last.n}` : `صفحة ${last.pg}`) : 'ابدأ ختمتك'}</h2>
+      <p className="note">
+        {last ? `${last.a > 1 ? `الآية ${last.a} · ` : ''}صفحة ${last.pg} · ` : ''}الختمة {percent}% · اليوم {today} من {target} صفحة
+      </p>
+      <Button kind="primary" onClick={onOpen}>{last ? 'أكمل القراءة ←' : 'افتح المصحف ←'}</Button>
     </section>
   );
 }

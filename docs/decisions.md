@@ -58,6 +58,18 @@
 | D-S06-4 | The hour dhikr shows first in the «ورد اليوم» list (not in the cards view) and as its own row after the time now in «ما لم أنجزه اليوم», while that hour's count is under 100. It is not counted in the acts' «باقي» numbers. | Keeps the daily counts as S05; v23 showed it the same way in the list. |
 | D-S06-5 | Hours run from Fajr to 22:30, one hour each, with no hour dhikr during a prayer (Fajr 40 min, Dhuhr 30 or 60 on Friday, Asr 20, Maghrib 25, Isha 30), as v23. The 10 hour adhkar are taken in turn. | Bedtime 22:30 stays fixed until settings (S14). |
 
+## Step S07 notes
+| Id | Decision | Note |
+|---|---|---|
+| D-S07-1 | Five new saved records, schemaVersion 1, in v23's shapes: `quran.mark` (`{ s, a, pg, t }`, the bookmark), `quran.last` (`{ pg, s, a, n, t }`, the last place read), `quran.khatma` (`{ b, n, st }`: 604 read marks, khatmas done, start day), `quran.day.<YYYY-MM-DD>` (`{ pg, pk }`: pages read that day, pages counted for the khatma) and `opt.quran` (`{ theme, red, size, days }`, default cream, red on, 26 px, 30 days). | Shape of stored data: needs Mahdi's OK (rule 11). The v23 import (S15) maps `qpos`, `qlast`/`qlt`/`qln`, `qk`, `qpg`/`qpk` one to one. |
+| D-S07-2 | Arabic-Indic digits only inside the mushaf page (ayah medallions, page number, juz in the page head), as in a printed mushaf; Latin digits everywhere else. | R21 exception, limited to the page itself. |
+| D-S07-3 | The page keeps its own look (cream or night) by setting the light or night palette on the reading area only; the rest of the app follows the app look. | |
+| D-S07-4 | A page counts as read after 25 seconds on it (v23), so this is the only timer on the page, and it runs only while an unread page is open and visible. | R18 note. |
+| D-S07-5 | An ayah is not a button: the 2-second hold sets the bookmark by touch, and the bookmark button in the bottom bar does the same for keyboards and screen readers. | MK9.1 kept. |
+| D-S07-6 | Quran links on a card open the surah and ayah they name (closes D-S05-5). Opening a surah from the index goes to its first ayah, even when the page starts with the surah before it. | |
+| D-S07-7 | The `JLW` list of the 14 word forms shown in red (v23 line 2537) is extracted by `tools/extract-content.mjs` into `src/content/quran-words.json`, not retyped. | |
+| D-S07-8 | v23's hadith and dua tabs inside the Quran page are left out here; the 40 Nawawi come in S08 and the duas in S10. | |
+
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
 |---|---|---|

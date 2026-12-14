@@ -6,6 +6,7 @@ import { duaOfDay, hadithOfDay } from '../../src/screens/home/DayCards';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend } from '../../src/storage/store';
 import { loadMarks } from '../../src/storage/day-marks';
+import { saveLast } from '../../src/storage/quran';
 import { prayerTimes } from '../../src/core/prayer-times';
 import { periods } from '../../src/content';
 
@@ -93,6 +94,17 @@ describe('Home (S04)', () => {
     fireEvent.click(within(bar).getByRole('button', { name: 'ورد اليوم' }));
     fireEvent.click(screen.getByRole('button', { name: 'المصحف' }));
     expect(go.mock.calls.map((c) => c[0])).toEqual(['today', 'quran']);
+  });
+
+  it('S07: the Quran card shows the last reading, the khatma and today’s pages, and opens the reader', () => {
+    const store = createStore(memoryBackend());
+    saveLast(store, { pg: 294, s: 18, a: 5, n: 'الكهف', t: 1 });
+    const { go } = show(NOON, store);
+    const card = screen.getByTestId('card-quran');
+    expect(card.textContent).toContain('سورة الكهف');
+    expect(card.textContent).toContain('الآية 5 · صفحة 294 · الختمة 0% · اليوم 0 من 21 صفحة');
+    fireEvent.click(within(card).getByRole('button', { name: /أكمل القراءة/, hidden: true }));
+    expect(go).toHaveBeenLastCalledWith('quran');
   });
 
   it('R21: every button has a name', () => {

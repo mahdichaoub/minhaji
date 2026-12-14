@@ -13,6 +13,7 @@ import {
 } from '../../core/today';
 import { adhkarLists, periods } from '../../content';
 import { addHour, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, type TasbihDay } from '../../core/tasbih';
+import { placeOfLink } from '../../core/quran';
 import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
@@ -398,7 +399,7 @@ export function Today({
             onReset={reset}
             onSkip={skip}
             onOpen={setSheet}
-            onQuran={() => onNavigate('quran')}
+            onQuran={(href) => { const p = placeOfLink(href); onNavigate(p ? `quran:${p.s}:${p.a}` : 'quran'); }}
           />
         )}
         {toast && <p className="today-toast" role="status">{toast}</p>}
