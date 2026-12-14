@@ -88,6 +88,10 @@
 | D-S10-4 | The calendar's notes point to «الصلاة والتنبيهات» again (v23's words) and the page head has a «الصلاة والتنبيهات» button. | Closes D-S09-4. |
 | D-S10-5 | «برنامجي» uses two tabs (v23 had a wider settings page); your own dhikr is added in two cards so each fits a 360×560 phone; each prayer time's acts are split over cards of five rows. | R10, R15. |
 | D-S10-6 | The ready dhikr texts and the «متى؟» words are pulled from v23 (`MYPRE`, `WHEN`) by the extractor into `src/content/programme.json`, not retyped. | Content from data only. |
+| D-S11-1 | «تقدّمي» saves nothing: it reads the saved days. The first day counted is the earliest saved day (v23's `S.start`), so a new user's score is not pulled down by days before they started. | No new saved record. |
+| D-S11-2 | Left for later: the alerts list (its texts quote hadith, so it comes with the alerts in S12) and the coach card (after the MVP). | Must-keep check: the score, the streak, the week and «أرقامي» are in. |
+| D-S11-3 | The score's level words and its note are pulled from v23 (`ILV`, `IMNOTE`) by the extractor into `src/content/progress.json`, not retyped. | Content from data only. |
+| D-S11-4 | The month's chart shows its first date and «اليوم» under the bars, not 30 day numbers, so no label is squeezed at 360 px. | R05, R10. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |

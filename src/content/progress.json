@@ -1,0 +1,10 @@
+{
+ "note": "Copied by tools/extract-content.mjs from reference/v23/index.html lines 1641 («const IMNOTE») and 1625 («const ILV»). Do not edit by hand.",
+ "score_note": "مقياس لأعمالك الظاهرة في آخر 7 أيام واليوم: الفرائض 35، الاستمرار 15، السنن والأذكار 20، الجماعة 10، القرآن 10، القضاء 10. أما الإيمان نفسه فعلمه عند الله، وهو يزيد بالطاعة وينقص بالمعصية.",
+ "levels": {
+  "from80": "ممتاز",
+  "from60": "جيد",
+  "from40": "في الطريق",
+  "below40": "يحتاج عناية"
+ }
+}

@@ -13,12 +13,12 @@ describe('App', () => {
     expect(screen.getByText('السلام عليكم ورحمة الله')).toBeTruthy();
   });
 
-  it('a page not built yet opens with the menu (MK1.2) and says so', () => {
+  it('opens «تقدّمي» from the menu (S11)', () => {
     render(<App backend={memoryBackend()} />);
     fireEvent.click(screen.getByRole('button', { name: 'تقدّمي' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('تقدّمي');
     expect(screen.getByRole('button', { name: 'القائمة' })).toBeTruthy();
-    expect(screen.getByText(/قيد الإنشاء/)).toBeTruthy();
+    expect(screen.getByTestId('progress')).toBeTruthy();
   });
 
   it('opens «المكتبة» and «برنامجي» from the menu (S10)', () => {

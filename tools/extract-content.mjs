@@ -2,7 +2,7 @@
 // It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
 // src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06), quran-words.json (S07) and
 // special-days.json (S09, the calendar's special-day lines) and programme.json (S10, the ready texts for your own
-// dhikr and the «متى؟» words). It never retypes or changes a text.
+// dhikr and the «متى؟» words) and progress.json (S11, the score note and level words). It never retypes or changes a text.
 // Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
 // v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
 // Usage: node tools/extract-content.mjs            (writes the files)
@@ -53,6 +53,14 @@ if (myAt < 0 || whenAt < 0) throw new Error('MYPRE or WHEN line not found in v23
 const MYPRE = vm.runInContext(`${lines[myAt]}\n;MYPRE`, vm.createContext({}));
 const MYWHEN = vm.runInContext(`${lines[whenAt]}\n;WHEN`, vm.createContext({}));
 
+// «تقدّمي» (S11): the note under the score's parts («const IMNOTE='...'») and the level words («const ILV=...»).
+const imAt = lines.findIndex((l) => l.startsWith("const IMNOTE='"));
+const ilvAt = lines.findIndex((l) => l.startsWith('const ILV='));
+if (imAt < 0 || ilvAt < 0) throw new Error('IMNOTE or ILV line not found in v23');
+const IMNOTE = vm.runInContext(`${lines[imAt]}\n;IMNOTE`, vm.createContext({}));
+const ILV = vm.runInContext(`${lines[ilvAt]}\n;ILV`, vm.createContext({}));
+const levels = [80, 60, 40, 0].map((s) => ILV(s)[0]);
+
 const WHEN = { isFri: 'friday', isThu: 'thursday', isFast: 'fasting_day' };
 function clean(v) {
   if (typeof v === 'function') {
@@ -98,6 +106,11 @@ const files = {
     note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${myAt + 1} («const MYPRE») and ${whenAt + 1} («const WHEN»). Do not edit by hand.`,
     presets: [...MYPRE],
     when: { ...MYWHEN },
+  },
+  'src/content/progress.json': {
+    note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${imAt + 1} («const IMNOTE») and ${ilvAt + 1} («const ILV»). Do not edit by hand.`,
+    score_note: IMNOTE,
+    levels: { from80: levels[0], from60: levels[1], from40: levels[2], below40: levels[3] },
   },
 };
 const check = process.argv.includes('--check');
