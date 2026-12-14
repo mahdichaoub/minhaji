@@ -1,0 +1,89 @@
+/* «الأربعون النووية» (S08). Colours only from the tokens (src/ui/tokens.ts). */
+.nw { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.nw-warn { color: var(--danger); font-size: 14px; margin: 4px var(--page-pad); }
+.nw-loading { margin: 24px var(--page-pad); color: var(--mute); font-size: 16px; }
+
+/* Index: one list that scrolls down (R15). */
+.nw-index { flex: 1; min-height: 0; overflow-y: auto; padding: 4px var(--page-pad) calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 12px; align-content: start; }
+.nw-progress { height: auto; overflow: visible; padding: 14px; display: grid; gap: 8px; }
+.nw-ph { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.nw-ph h2 { margin: 0; font-size: 18px; }
+.nw-ph .num { font-family: var(--font-number); font-size: 18px; color: var(--accent); }
+.nw-pbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.nw-pbar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width var(--turn) var(--ease); }
+.nw-progress p { margin: 0; font-size: 14px; color: var(--ink); line-height: 1.6; }
+
+.nw-today {
+  min-height: 92px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 12px 14px;
+  text-align: start;
+  cursor: pointer;
+}
+.nw-today small { font-size: 13px; color: var(--mute); }
+.nw-today b { font-family: var(--font-title); font-size: 20px; line-height: 1.4; font-weight: 400; }
+.nw-today .num { font-family: var(--font-number); font-size: 17px; }
+.nw-go { font-size: 14px; color: var(--accent); }
+
+.nw-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.nw-row {
+  width: 100%;
+  min-height: 58px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  text-align: start;
+  cursor: pointer;
+}
+.nw-n { width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--gold); display: grid; place-items: center; font-family: var(--font-number); font-size: 15px; color: var(--ink); }
+.nw-row.is-done .nw-n { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.nw-t { display: grid; min-width: 0; }
+.nw-t b { font-size: 17px; font-weight: 500; line-height: 1.5; }
+.nw-t small { font-size: 13px; color: var(--mute); }
+.nw-row.is-done .nw-t small { color: var(--accent); }
+
+/* A hadith: cards that move sideways; each card fits, so none scrolls. */
+.nw-read { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.nw-card { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; position: relative; }
+.nw-card.is-end { justify-content: center; }
+.nw-head { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.nw-title { margin: 0; font-family: var(--font-title); font-size: 22px; font-weight: 400; line-height: 1.5; color: var(--ink); }
+.nw-sub { font-size: 13px; color: var(--mute); }
+.nw-text { margin: 0; font-family: var(--font-text); font-size: 20px; line-height: 2; color: var(--ink); }
+.nw-end { display: grid; gap: 10px; margin-top: auto; padding-top: 6px; }
+.nw-done { width: 100%; }
+.nw-done.is-on { border-color: var(--accent); color: var(--accent); }
+.nw-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.nw-nav .btn { min-width: 0; padding-inline: 6px; }
+.nw-pg { align-self: center; font-family: var(--font-number); font-size: 13px; color: var(--mute); }
+.nw-probe { position: absolute; top: 0; inset-inline-start: 0; visibility: hidden; height: auto !important; overflow: visible !important; pointer-events: none; }
+
+.nw-toast {
+  position: fixed;
+  inset-inline: var(--page-pad);
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 35;
+  margin: 0 auto;
+  max-width: 480px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius-small);
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}

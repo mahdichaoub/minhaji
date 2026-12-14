@@ -12,7 +12,7 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S05 | Today's wird, task list, guided mode, auto-advance, card flip, «ما لم أنجزه اليوم» | 4. Daily worship | Try 1 (browser) | Merged |
 | S06 | Tasbih and hour dhikr | 5. Tasbih | | Merged |
 | S07 | Quran reader, bookmarks, khatma | 6. Quran and Nawawi | | PR open |
-| S08 | 40 Nawawi | 6 | | |
+| S08 | 40 Nawawi | 6 | | PR open |
 | S09 | Calendar and prayer times | 7. Other screens | | |
 | S10 | Library and My programme | 7 | | |
 | S11 | Progress | 7 | Try 2 (browser) | |

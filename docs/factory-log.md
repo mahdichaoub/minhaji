@@ -54,3 +54,11 @@
 - **Tests:** 22 unit tests for the pure parts, 15 reader screen tests (open where you left, hold, swipe, read and undo, 25 s dwell, bar, looks and size, khatma), 1 App, 1 Home and 1 «ورد اليوم» test; e2e `quran` at 3 phone sizes (index and pages in light and night, night page look, hold and reload, khatma count, Home card).
 - **Findings for Mahdi:** D-S07-1 (five new saved records, needs his OK), D-S07-2 (mushaf digits only on the page).
 - **Rollback:** close the PR; the Quran page goes back to «قيد الإنشاء».
+
+## S08 · «الأربعون النووية» (14 Dec 2026)
+- **What:** `src/screens/nawawi` (index with progress n / 42, today's hadith and the 42 rows; a hadith over cards that each fit, «قرأتُ هذا الحديث», previous / index / next), `src/core/nawawi.ts` (today's hadith, read marks, splitting words over cards), `src/storage/nawawi.ts` (3 records), route `nawawi:<n>`, Home's hadith card opens today's hadith and offers the last one opened.
+- **Why:** must-keep MK9.2; Home's «الأربعون» icon and hadith card now open the real page.
+- **Tests:** 13 unit tests, 9 screen tests, 1 App and 1 Home test; e2e `nawawi` at 3 phone sizes in light and night (index, the longest hadith over cards with every card whole, read kept after a reload and on Home).
+- **Built on:** the S07 branch (PR 11), so it shows S07's changes until PR 11 is merged.
+- **Findings for Mahdi:** D-S08-1 (three new saved records, needs his OK), D-S08-4 (the daily hadith task waits for S10).
+- **Rollback:** close the PR; the Forty go back to «قيد الإنشاء».

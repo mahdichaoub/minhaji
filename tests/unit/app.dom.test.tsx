@@ -36,4 +36,14 @@ describe('App', () => {
     expect(parsePage('quran:18:1')).toEqual({ id: 'quran', at: { s: 18, a: 1 } });
     expect(parsePage('quran:200:1')).toEqual({ id: 'quran' });
   });
+
+  it('opens «الأربعون النووية» from Home, and «nawawi:<n>» opens one hadith (S08)', async () => {
+    render(<App backend={memoryBackend()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'الأربعون' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('الأربعون النووية');
+    expect(await screen.findByTestId('nawawi-index')).toBeTruthy();
+    expect(parsePage('nawawi:7')).toEqual({ id: 'nawawi', hadith: 7 });
+    expect(parsePage('nawawi:43')).toEqual({ id: 'nawawi' });
+    expect(parsePage('nawawi')).toEqual({ id: 'nawawi' });
+  });
 });

@@ -8,6 +8,7 @@ import { dayKey } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
 import { FARD_IDS, MOSQUE_IDS, toCountItems, type DayMarks, type Unit } from '../../core/today';
 import { libraryCategories, loadNawawi, periods, type Hadith } from '../../content';
+import { hadithOfDay } from '../../core/nawawi';
 import { Button } from '../../ui';
 
 /** Whole days since 1970 for the worship day, as v23 counts them (`new Date(K+'T12:00:00')/864e5`). */
@@ -109,27 +110,44 @@ export function QuranCard({
   );
 }
 
-/** v23 `nwToday`: the first hadith not read yet; when all 42 are read, one by the date. */
-export function hadithOfDay(read: readonly number[], day: Date, count = 42): number {
-  for (let i = 1; i <= count; i++) if (!read.includes(i)) return i;
-  return (dayNumber(day) % count) + 1;
-}
+/** v23 `nwToday` (S08: kept in `src/core/nawawi.ts`). */
+export { hadithOfDay } from '../../core/nawawi';
 
-export function HadithCard({ day, read = [], onOpen }: { day: Date; read?: number[]; onOpen: () => void }) {
+/**
+ * v23 `lrN` (reference 2865): today's hadith from the Forty, «قرأت حديث اليوم ✓» once it is read today,
+ * and «تابع: الحديث n» when the last hadith opened is another one (S08).
+ */
+export function HadithCard({
+  day,
+  read = [],
+  readToday = null,
+  last = null,
+  onOpen,
+}: {
+  day: Date;
+  read?: number[];
+  readToday?: number | null;
+  last?: number | null;
+  onOpen: (n: number) => void;
+}) {
   const [list, setList] = useState<Hadith[] | null>(null);
   useEffect(() => {
     let live = true;
     loadNawawi().then((l) => live && setList(l)).catch(() => live && setList([]));
     return () => { live = false; };
   }, []);
-  const n = hadithOfDay(read, day, list?.length || 42);
+  const count = list?.length || 42;
+  const n = hadithOfDay(read, day, count, readToday);
   const h = list?.find((x) => x.n === n);
   return (
     <section className="card day-card" data-testid="card-hadith" aria-labelledby="h-h" aria-busy={list === null}>
-      <p className="mute small">حديث اليوم · الأربعون النووية</p>
+      <p className="mute small">{readToday ? 'قرأت حديث اليوم ✓' : 'حديث اليوم · الأربعون النووية'}</p>
       <h2 id="h-h" className="big-title">{h ? h.ti : '…'}</h2>
-      <p className="note num">الحديث {n} من {list?.length || 42}</p>
-      <Button kind="primary" onClick={onOpen}>اقرأ الحديث ←</Button>
+      <p className="note num">الحديث {n} من {count} · قرأت {read.length}</p>
+      <div className="day-btns">
+        <Button kind="primary" onClick={() => onOpen(n)}>اقرأ الحديث ←</Button>
+        {last && last !== n && <Button onClick={() => onOpen(last)}>تابع: الحديث {last}</Button>}
+      </div>
     </section>
   );
 }
