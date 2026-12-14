@@ -1,0 +1,65 @@
+/**
+ * «برنامجي» records (step S10), saved with a version number (R03). Named after v23's so the v23 import (S15)
+ * maps one to one:
+ * - `prog.v1` `{ hidden, n, added, my }`: acts switched off (v23 `S.hidden`), your counts (v23 `cfg.n`), library adhkar
+ *   added to a prayer time (v23 `S.custom`) and your own dhikr (v23 `cfg.my`);
+ * - `settings.v1` `{ city, hoff, off, look }`: the city, the hijri correction, the minutes added to each prayer
+ *   (v23 `cfg.city`, `cfg.hoff`, `cfg.off`) and the colours (v23 `cfg.look`).
+ * Missing or unreadable = v23's defaults. Each part is checked, so one bad entry never loses the rest.
+ */
+import { PERIODS, type PeriodId } from '../core/day';
+import { DEFAULT_HIJRI_OFFSET } from '../core/hijri';
+import { CITIES, type CityId, type PrayerKey, type PrayerOffsets } from '../core/prayer-times';
+import { EMPTY_PROGRAMME, LIBRARY, PRAYER_KEYS, type MyDhikr, type MyWhen, type Programme } from '../core/programme';
+import type { SaveResult, Store } from './store';
+
+export const PROGRAMME_KEY = 'prog.v1';
+export const SETTINGS_KEY = 'settings.v1';
+/** The colours: by the sun (v23 «تلقائي»), always light, always night. Same words as the ui's `LookSetting`. */
+export type LookSetting = 'auto' | 'light' | 'night';
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const WHENS: readonly MyWhen[] = ['after', 'time', 'morning', 'evening', 'sleep'];
+
+function cleanMy(x: unknown): MyDhikr | null {
+  if (!isObj(x) || typeof x.id !== 'string' || typeof x.t !== 'string' || !x.t.trim()) return null;
+  const w = WHENS.includes(x.w as MyWhen) ? (x.w as MyWhen) : 'after';
+  const p = Array.isArray(x.p) ? PRAYER_KEYS.filter((k) => (x.p as unknown[]).includes(k)) : [];
+  const n = typeof x.n === 'number' && Number.isFinite(x.n) ? Math.max(1, Math.min(1000, Math.round(x.n))) : 1;
+  return { id: x.id, t: x.t.slice(0, 300), n, w, p: w === 'after' && !p.length ? [...PRAYER_KEYS] : p,
+    at: typeof x.at === 'string' && /^\d\d:\d\d$/.test(x.at) ? x.at : '10:00', on: x.on !== false };
+}
+
+export function loadProgramme(store: Store): Programme {
+  const v = store.get<unknown>(PROGRAMME_KEY);
+  if (!isObj(v)) return { ...EMPTY_PROGRAMME };
+  const hidden = Array.isArray(v.hidden) ? v.hidden.filter((x): x is string => typeof x === 'string') : [];
+  const n: Record<string, number> = {};
+  if (isObj(v.n)) for (const [k, x] of Object.entries(v.n)) if (typeof x === 'number' && x >= 1 && x <= 1000) n[k] = Math.round(x);
+  const added = Array.isArray(v.added)
+    ? v.added.filter((a): a is Programme['added'][number] =>
+      isObj(a) && typeof a.lid === 'string' && !!LIBRARY[a.lid] && PERIODS.includes(a.pid as PeriodId) && a.id === `c_${a.lid}_${a.pid}`)
+    : [];
+  const my = Array.isArray(v.my) ? v.my.map(cleanMy).filter((m): m is MyDhikr => m !== null) : [];
+  return { hidden: [...new Set(hidden)], n, added, my };
+}
+export const saveProgramme = (store: Store, p: Programme): SaveResult => store.set(PROGRAMME_KEY, p);
+
+export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting }
+export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto' };
+const OFF_KEYS: readonly PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const LOOKS: readonly LookSetting[] = ['auto', 'light', 'night'];
+
+export function loadSettings(store: Store): Settings {
+  const v = store.get<unknown>(SETTINGS_KEY);
+  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {} };
+  const off: PrayerOffsets = {};
+  if (isObj(v.off)) for (const k of OFF_KEYS) { const x = v.off[k]; if (typeof x === 'number' && Number.isInteger(x) && x !== 0 && Math.abs(x) <= 60) off[k] = x; }
+  return {
+    city: typeof v.city === 'string' && v.city in CITIES ? (v.city as CityId) : DEFAULT_SETTINGS.city,
+    hoff: typeof v.hoff === 'number' && Number.isInteger(v.hoff) && Math.abs(v.hoff) <= 2 ? v.hoff : DEFAULT_SETTINGS.hoff,
+    off,
+    look: LOOKS.includes(v.look as LookSetting) ? (v.look as LookSetting) : DEFAULT_SETTINGS.look,
+  };
+}
+export const saveSettings = (store: Store, s: Settings): SaveResult => store.set(SETTINGS_KEY, s);

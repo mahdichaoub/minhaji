@@ -11,6 +11,7 @@ import library from './library.json';
 import adhkar from './adhkar.json';
 import quranWords from './quran-words.json';
 import specialDayLines from './special-days.json';
+import programmeLines from './programme.json';
 import type { PeriodId } from '../core/day';
 
 export type DayRule = 'friday' | 'thursday' | 'fasting_day';
@@ -102,3 +103,9 @@ export const loadNawawi = () => import('./nawawi.json').then((m) => m.default as
 export type SpecialKind = 'r' | 'e' | 'g' | 'f' | 'w';
 /** The calendar's special-day lines (S09), copied from v23 `special()` (lines 2572–2586), by rule name. */
 export const specialDays = (specialDayLines as unknown as { days: Record<string, { t: string; kind: SpecialKind }> }).days;
+
+/** «برنامجي» words (S10), copied from v23 `MYPRE` (line 2880, the ready dhikr texts) and `WHEN` (line 1464, «متى؟»). */
+export const programmeWords = programmeLines as unknown as {
+  presets: string[];
+  when: Record<'after' | 'time' | 'morning' | 'evening' | 'sleep', string>;
+};

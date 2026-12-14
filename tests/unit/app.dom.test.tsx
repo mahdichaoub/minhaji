@@ -15,11 +15,22 @@ describe('App', () => {
 
   it('a page not built yet opens with the menu (MK1.2) and says so', () => {
     render(<App backend={memoryBackend()} />);
-    fireEvent.click(screen.getByRole('button', { name: 'المكتبة' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('المكتبة');
+    fireEvent.click(screen.getByRole('button', { name: 'تقدّمي' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('تقدّمي');
     expect(screen.getByRole('button', { name: 'القائمة' })).toBeTruthy();
     expect(screen.getByText(/قيد الإنشاء/)).toBeTruthy();
   });
+
+  it('opens «المكتبة» and «برنامجي» from the menu (S10)', () => {
+    render(<App backend={memoryBackend()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'المكتبة' }));
+    expect(screen.getByTestId('library')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'برنامجي' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('برنامجي');
+    expect(screen.getByTestId('programme')).toBeTruthy();
+  });
+
 
   it('opens «التقويم وأوقات الصلاة» from the Home prayers card (S09)', () => {
     render(<App backend={memoryBackend()} />);

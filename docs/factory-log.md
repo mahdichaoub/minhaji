@@ -69,3 +69,11 @@
 - **Tests:** 14 unit tests (special days on real dates, strip, next prayer, row state), 7 screen tests, 1 App and 1 Home test; e2e `calendar` at 3 phone sizes in light and night (today's three cards, another day, rows open «ورد اليوم»).
 - **Findings for Mahdi:** none needing his OK (no new saved record, no new library).
 - **Rollback:** close the PR; the calendar goes back to «قيد الإنشاء».
+
+## S10 · «المكتبة» and «برنامجي» (14 Dec 2026)
+- **What:** `src/screens/library` (16 categories, a category's adhkar one per card, «أضف إلى برنامجي» to a prayer time, search), `src/screens/programme` (your own dhikr in two cards; each prayer time's acts with switches and counts; «الصلاة والتنبيهات»: city, hijri correction, minutes per prayer, colours), `src/core/programme.ts` (the personal programme), `src/storage/programme.ts` (2 records), `src/content/programme.json` (extracted).
+- **Why:** must-keep programme and library from v23; Home, «ورد اليوم», the calendar and the counter now follow the saved programme and settings.
+- **Tests:** 10 unit tests, 9 screen tests, 1 App test; e2e `library` and `programme` at 3 phone sizes in light and night.
+- **Built on:** the S09 branch (PR 13), so it shows S09's changes until PR 13 is merged.
+- **Findings for Mahdi:** D-S10-1 (two new saved records, needs his OK), D-S10-3 (what waits for later).
+- **Rollback:** close the PR; the library and programme go back to «قيد الإنشاء».

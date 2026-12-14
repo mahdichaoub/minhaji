@@ -6,12 +6,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dayAndPeriod, PERIODS, type PeriodId } from '../../core/day';
 import { countByPeriod } from '../../core/counts';
 import { DEFAULT_HIJRI_OFFSET } from '../../core/hijri';
-import type { CityId } from '../../core/prayer-times';
+import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import {
   addOne, clearUnit, markDone, minusOne, nextOpen, nextPeriodWithWork, toCountItems, unitDone, unitsIn, unitsOn,
   type DayMarks, type Unit,
 } from '../../core/today';
-import { adhkarLists, periods } from '../../content';
+import { adhkarLists, periods, type Period } from '../../content';
+
+const NO_OFFSETS: PrayerOffsets = {};
 import { addHour, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, type TasbihDay } from '../../core/tasbih';
 import { placeOfLink } from '../../core/quran';
 import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
@@ -74,6 +76,8 @@ export function Today({
   start,
   city = 'marrakech',
   hijriOffset = DEFAULT_HIJRI_OFFSET,
+  offsets = NO_OFFSETS,
+  schedule = periods,
   now: fixedNow,
 }: {
   store: Store;
@@ -83,14 +87,18 @@ export function Today({
   start?: TodayStart;
   city?: CityId;
   hijriOffset?: number;
+  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  offsets?: PrayerOffsets;
+  /** The day's schedule with «برنامجي» (S10). */
+  schedule?: readonly Period[];
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
   useBackLayer(true, onBack);
   const now = useMinute(fixedNow);
-  const { day, period: current, starts, times } = dayAndPeriod(now, city);
+  const { day, period: current, starts, times } = dayAndPeriod(now, city, offsets);
   const dayId = day.toDateString();
-  const units = useMemo(() => unitsOn(day, hijriOffset), [dayId, hijriOffset]);
+  const units = useMemo(() => unitsOn(day, hijriOffset, schedule), [dayId, hijriOffset, schedule]);
   const [marks, setMarks] = useState<DayMarks>(() => loadMarks(store, day));
   const marksRef = useRef(marks);
   marksRef.current = marks;
