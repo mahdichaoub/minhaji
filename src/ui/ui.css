@@ -1,0 +1,286 @@
+/* Nour shared parts. Colours, fonts and sizes come only from the CSS variables set by applyLook()
+   (src/ui/look.ts, from src/ui/tokens.ts). No raw colour may appear in this file (CLAUDE.md rule 8). */
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; }
+h1, h2, h3, p { margin: 0; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ---------- type ---------- */
+.big-title { font-family: var(--font-title); font-size: 24px; font-weight: 600; line-height: 1.35; }
+.title { font-family: var(--font-ui); font-size: 18px; font-weight: 700; line-height: 1.45; }
+.text { font-family: var(--font-text); font-size: 22px; line-height: 1.9; }
+.quran { font-family: var(--font-quran); font-size: 24px; line-height: 2.1; }
+.num { font-family: var(--font-number); font-weight: 500; }
+.mute { color: var(--mute); }
+.small { font-size: 14px; }
+.note { font-size: 14px; color: var(--mute); }
+
+/* ---------- page frames ---------- */
+.page {
+  height: 100dvh;
+  display: grid;
+  /* minmax(0, 1fr): a wide deck must never widen the page (R10); without it the grid column grows to the cards' total width */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-top: env(safe-area-inset-top);
+}
+.page-home { grid-template-rows: minmax(0, 1fr) auto; }
+.page-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--tap) + 12px);
+  padding: 6px var(--page-pad);
+}
+.page-title { flex: 1; min-width: 0; font-family: var(--font-title); font-size: 24px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.page-title.small { font-family: var(--font-ui); font-size: 18px; font-weight: 700; }
+.page-actions { display: flex; align-items: center; gap: 6px; }
+.page-body { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+
+.home-bar {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.home-bar button {
+  min-height: 60px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.home-bar button[aria-current='page'] { color: var(--accent); font-weight: 700; }
+
+.full-view {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--bg);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding-top: env(safe-area-inset-top);
+}
+
+/* ---------- buttons (R04: 48 × 48 at least) ---------- */
+.btn {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-gold { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.btn:disabled, .ibtn:disabled { opacity: 0.45; cursor: default; }
+.ibtn {
+  width: var(--tap);
+  height: var(--tap);
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* ---------- cards and decks ---------- */
+.card {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.deck { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.deck-track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.deck-track::-webkit-scrollbar { display: none; }
+.deck-card {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 100%;
+  padding: 4px var(--page-pad) 8px;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  transition: transform var(--turn) var(--ease), opacity var(--turn) var(--ease);
+}
+.deck-card.is-side { transform: scale(0.94); opacity: 0.55; }
+.deck-nav {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 4px var(--page-pad) calc(8px + env(safe-area-inset-bottom));
+}
+.deck-dots { display: flex; gap: 6px; align-items: center; }
+.deck-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width var(--turn) var(--ease); }
+.deck-dots i.on { width: 22px; background: var(--gold); }
+.deck-count { font-family: var(--font-number); font-size: 16px; color: var(--mute); min-width: 64px; text-align: center; }
+
+/* ---------- pull-out menu ---------- */
+.menu-layer { position: fixed; inset: 0; z-index: 40; }
+.scrim { position: absolute; inset: 0; background: var(--scrim); }
+.menu-panel {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: min(320px, 86vw);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  padding: calc(8px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+.menu-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 8px; }
+.menu-head h2 { font-family: var(--font-title); font-size: 24px; font-weight: 600; }
+.menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.menu-item {
+  width: 100%;
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--ink);
+  font-size: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+.menu-item[aria-current='page'] { background: var(--soft); color: var(--accent); font-weight: 700; }
+.edge-swipe { position: fixed; left: 0; top: 72px; bottom: 0; width: 12px; z-index: 20; touch-action: pan-y; }
+
+/* ---------- sheet ---------- */
+.sheet-layer { position: fixed; inset: 0; z-index: 50; }
+.sheet {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  max-width: 640px;
+  margin: 0 auto;
+  max-height: 86dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: var(--shadow);
+  padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
+}
+.sheet:focus { outline: none; }
+.sheet-head { display: flex; align-items: center; gap: 8px; min-height: calc(var(--tap) + 8px); }
+.sheet-head h2 { flex: 1; font-size: 18px; font-weight: 700; }
+.sheet-body { display: grid; gap: var(--gap); }
+
+/* ---------- counter ---------- */
+.counter { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.counter-orb {
+  --size: clamp(112px, 22dvh, 168px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 0;
+  padding: 10px;
+  background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--line) 0);
+  touch-action: manipulation;
+  cursor: pointer;
+  transition: transform 120ms var(--ease);
+}
+.counter-small .counter-orb { --size: 88px; padding: 7px; }
+.counter-orb:active { transform: scale(0.96); }
+.counter-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.counter-face b { font-family: var(--font-number); font-size: 40px; font-weight: 500; color: var(--ink); }
+.counter-small .counter-face b { font-size: 26px; }
+.counter-face small { font-size: 14px; color: var(--mute); }
+.counter-orb.is-done .counter-face b { color: var(--accent); }
+
+/* ---------- motion: page turns and card flips only (R17); nothing with reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  .deck-card.is-side { transform: none; }
+}
+[data-motion='reduce'] *, [data-motion='reduce'] *::before, [data-motion='reduce'] *::after {
+  transition: none !important;
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---------- small layouts used by the gallery and later screens ---------- */
+.row-wrap { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.swatches, .icon-grid, .plain-list { list-style: none; margin: 0; padding: 0; }
+.swatches { display: grid; gap: 8px; }
+.swatches li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.swatch { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line); }
+.icon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px 6px; }
+.icon-grid li { display: grid; justify-items: center; gap: 4px; color: var(--accent); }
+.icon-grid li span { color: var(--ink); text-align: center; line-height: 1.3; }
+.plain-list { display: grid; }
+.plain-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: var(--tap); border-bottom: 1px solid var(--line); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tiles > div { background: var(--soft); border-radius: var(--radius-small); padding: 8px; display: grid; justify-items: center; text-align: center; }
+.tiles small { font-size: 13px; color: var(--mute); line-height: 1.3; }
+.tile-num { font-size: 28px; line-height: 1.2; color: var(--ink); }
+.big-num { font-size: 32px; color: var(--accent); }
+.placeholder { padding: 24px var(--page-pad); display: grid; gap: 16px; align-content: start; }

@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** group 1 done (S00–S02), waiting for Mahdi's merge and his OK for group 2. **Next:** S03 design file and shared parts.
+**Current step:** group 2 done (S03), waiting for Mahdi's look at the screen pictures, his merge and his OK for group 3. **Next:** S04 Home.
 
 | Need | File |
 |---|---|
