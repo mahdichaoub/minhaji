@@ -99,6 +99,23 @@ function expectClean(r: Awaited<ReturnType<typeof audit>>, where: string) {
 
 const current = (page: Page) => page.locator('.deck-card.is-current article');
 
+/** The card the page calls current is the one in the middle of the screen, not a neighbour. */
+async function expectShown(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const track = document.querySelector('.deck-track');
+          const card = track?.querySelector('.deck-card.is-current');
+          if (!track || !card) return 9999;
+          const a = track.getBoundingClientRect(), b = card.getBoundingClientRect();
+          return Math.round(Math.abs(b.left + b.width / 2 - (a.left + a.width / 2)));
+        }),
+      { message: 'the current card is in the middle of the screen', timeout: 3000 },
+    )
+    .toBeLessThan(4);
+}
+
 for (const look of ['light', 'night'] as const) {
   test(`«ورد اليوم»: list, cards and «ما لم أنجزه» pass R04, R05, R06 and R10 (${look})`, async ({ page }, info) => {
     await open(page, look);
@@ -119,6 +136,7 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `today-${look}-cards-overview`, info.project.name);
     await page.getByRole('button', { name: 'ابدأ المهام' }).click();
     await expect(current(page)).not.toHaveAttribute('data-testid', 'card-overview');
+    await expectShown(page);
     expectClean(await audit(page), 'act card');
     await shot(page, `today-${look}-card-act`, info.project.name);
 
@@ -127,6 +145,7 @@ for (const look of ['light', 'night'] as const) {
     await page.locator('.tc-chip[data-to="tasb"]').click();
     await expect(current(page)).toHaveAttribute('data-unit', 'tasb');
     await expect(current(page).locator('.counter-orb')).toBeVisible();
+    await expectShown(page);
     expectClean(await audit(page), 'counter card');
     if (look === 'light') await shot(page, `today-${look}-card-counter`, info.project.name);
 
@@ -146,6 +165,7 @@ test('MK5.3: a done card turns away and the next turns in (motion on)', async ({
   await expect(page.locator('.tc-face.flip-out, .tc-face.flip-in').first()).toBeAttached({ timeout: 1500 });
   await expect(current(page)).not.toHaveAttribute('data-unit', first ?? '', { timeout: 3000 });
   await expect(page.locator('.flip-in, .flip-out')).toHaveCount(0, { timeout: 3000 });
+  await expectShown(page);
   expectClean(await audit(page), 'after flip');
   await shot(page, 'today-light-after-flip', info.project.name);
 });
@@ -154,6 +174,7 @@ test('MK5.1: «▶ ابدأ» guides step by step and ✕ ends it', async ({ pag
   await open(page);
   await page.getByRole('button', { name: 'ابدأ الإرشاد خطوة بخطوة' }).click();
   await expect(page.getByTestId('guide-bar')).toContainText('الظهر · 1 من');
+  await expectShown(page);
   expectClean(await audit(page), 'guided');
   await shot(page, 'today-light-guided', info.project.name);
   await current(page).getByRole('button', { name: 'تخطَّ' }).click();

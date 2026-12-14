@@ -50,7 +50,7 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
     // Only the track moves sideways: the page around the deck is never scrolled (Home's first view stays at the top, R12).
     const box = track.current;
     const el = box?.children[current] as HTMLElement | undefined;
-    if (box && el && typeof box.scrollBy === 'function') {
+    if (box && el && typeof box.scrollTo === 'function') {
       const still = instant || document.documentElement.dataset.motion === 'reduce' ||
         (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
@@ -59,7 +59,9 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
         moving.current = true;
         clearTimeout(movingTimer.current);
         movingTimer.current = setTimeout(() => { moving.current = false; }, still ? 150 : 700);
-        box.scrollBy({ left, behavior: still ? 'auto' : 'smooth' });
+        // An absolute target, not a relative step: with «scroll-snap-stop: always» a relative step
+        // stops at the next card, so a jump of several cards (a chip, a tab) would land on card 2.
+        box.scrollTo({ left: box.scrollLeft + left, behavior: still ? 'auto' : 'smooth' });
       }
     }
   }, [current]);
