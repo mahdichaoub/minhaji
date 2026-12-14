@@ -81,7 +81,8 @@ async function audit(page: Page) {
 }
 
 async function shot(page: Page, name: string, project: string) {
-  await page.screenshot({ path: `screens/${project}--${name}.png` });
+  // CSS-size JPEG keeps the set small enough to pass on to Mahdi as one PDF.
+  await page.screenshot({ path: `screens/${project}--${name}.jpg`, type: 'jpeg', quality: 80, scale: 'css' });
 }
 
 for (const look of ['light', 'night'] as const) {

@@ -35,3 +35,13 @@ jobs:
           path: screens/
           if-no-files-found: ignore
           retention-days: 30
+      # The same pictures as text in the log, because Claude's workspace cannot download artifacts
+      # (decoded with: base64 -d | tar -xz). Read-only, uploads nothing.
+      - if: always()
+        name: Screen pictures as text (for Claude's report)
+        run: |
+          if [ -d screens ]; then
+            echo "SCREENS-BEGIN"
+            tar -czf - screens | base64 -w 76
+            echo "SCREENS-END"
+          fi

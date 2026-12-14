@@ -30,7 +30,7 @@
 | Id | What | Choice |
 |---|---|---|
 | D-S03-1 | Fonts: Amiri, Amiri Quran, IBM Plex Sans Arabic, Reem Kufi, Oswald, downloaded once as woff2 from Google Fonts (Arabic and Latin parts only, 608 KB) with their OFL licence texts, kept in `src/ui/fonts/files`. Not an npm library, so nothing added to package.json. | Packed in the app (R01). Amiri Quran's Google file is small; checked again in S07 with the Quran text. |
-| D-S03-2 | GitHub check file (`.github/workflows/check.yml`) now always uploads the screen pictures (`screens/`) as "screen-pictures", kept 30 days. | Needs Mahdi's look in this pull request (protected file). |
+| D-S03-2 | GitHub check file (`.github/workflows/check.yml`) now always uploads the screen pictures (`screens/`) as "screen-pictures", kept 30 days, and prints the same pictures as text in the log (the step "Screen pictures as text"), because Claude's workspace cannot download artifacts. | Needs Mahdi's look in this pull request (protected file). |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
