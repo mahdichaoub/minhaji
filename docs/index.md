@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S01 rules of the day (group 1). **Next:** S02 content.
+**Current step:** group 1 done (S00–S02), waiting for Mahdi's merge and his OK for group 2. **Next:** S03 design file and shared parts.
 
 | Need | File |
 |---|---|

@@ -1,0 +1,85 @@
+/**
+ * Worship content as data (step S02). Texts are copied from v23 by tools/extract-content.mjs and
+ * never typed into screens. Field names are v23's:
+ * - `t` title or text, `txt` long text, `f` virtue (فضل), `s` short note, `c` / `n` how many times,
+ * - `nm` name, `link` [address, label], `when` the day rule ('friday' | 'thursday' | 'fasting_day'),
+ * - `source` where it is reported, `grade` its grading (null until a qualified person sets it),
+ * - `needs_review` true until source and grade are both checked.
+ */
+import schedule from './schedule.json';
+import library from './library.json';
+import adhkar from './adhkar.json';
+import type { PeriodId } from '../core/day';
+
+export type DayRule = 'friday' | 'thursday' | 'fasting_day';
+
+export interface Sourced {
+  source: string | null;
+  grade: string | null;
+  needs_review: boolean;
+}
+
+export interface ScheduleItem extends Partial<Sourced> {
+  id: string;
+  t: string;
+  s?: string;
+  f?: string;
+  txt?: string;
+  n?: number;
+  fard?: number;
+  link?: [string, string];
+  when?: DayRule;
+  list?: unknown[];
+}
+
+export interface Period {
+  id: PeriodId;
+  name: string;
+  tab: string;
+  hd?: string;
+  items: ScheduleItem[];
+}
+
+export interface Dhikr extends Partial<Sourced> {
+  nm?: string;
+  t?: string;
+  c?: number | string;
+  f?: string;
+  link?: [string, string];
+  ph?: [number, string][];
+}
+
+export interface LibraryCategory {
+  id: string;
+  nm: string;
+  goal?: string;
+  intro?: string;
+  items: (Dhikr & { id: string })[];
+}
+
+export const periods = (schedule as unknown as { periods: Period[] }).periods;
+export const libraryCategories = (library as unknown as { categories: LibraryCategory[] }).categories;
+export const adhkarLists = adhkar as unknown as {
+  morning: Dhikr[];
+  evening: Dhikr[];
+  sleep: Dhikr[];
+  after_prayer: Dhikr[];
+  hour_dhikr: Dhikr[];
+  hour_dhikr_target: number;
+};
+
+/** Whether an item shows on a given day. Items without a rule show every day. */
+export function showsOn(item: { when?: DayRule }, day: { friday: boolean; thursday: boolean; fastingDay: boolean }): boolean {
+  if (!item.when) return true;
+  return item.when === 'friday' ? day.friday : item.when === 'thursday' ? day.thursday : day.fastingDay;
+}
+
+export interface Hadith {
+  n: number;
+  ti: string;
+  t: string;
+}
+
+/** The Quran (Uthmani text, pages and juz) is large, so it loads only when the reader opens. */
+export const loadQuran = () => import('./quran.json').then((m) => m.default as unknown);
+export const loadNawawi = () => import('./nawawi.json').then((m) => m.default as unknown as Hadith[]);

@@ -12,3 +12,10 @@
 - **Tests:** 40 unit tests: same results as v23 for time, prayer times (11 cities, a year) and hijri/fasting (800 days); the ministry's timetable for Marrakech, Casablanca and Rabat on 14 Dec 2026 (R20); MK3.2–MK3.7; counts; time words; storage.
 - **Findings for Mahdi:** D-S01-1 (sunrise 3–5 min later than the ministry), D-S01-2 (hijri date one day ahead of the ministry without correction).
 - **Rollback:** close the PR; nothing uses these files yet.
+
+## S02 · Content as data files (14 Dec 2026)
+- **What:** `tools/extract-content.mjs` runs v23's own data lines (reference 1197–1449) and writes `src/content/schedule.json`, `library.json`, `adhkar.json`; Quran and Nawawi copied unchanged; loaders and types in `src/content/index.ts`; `tools/data-lint.mjs`; `npm run content:check` added to `check:fast`.
+- **Why:** content is data (rule 4); screens read it, never type it.
+- **Tests:** 8 content tests; exact-copy check; lint (ids, sources, day rules, Quran and Nawawi hashes).
+- **Findings for Mahdi:** D-S02-1 (no grades in v23; 263 entries marked needs_review).
+- **Rollback:** close the PR; nothing uses these files yet.
