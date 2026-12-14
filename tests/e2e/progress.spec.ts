@@ -26,8 +26,8 @@ async function open(page: Page, look: 'light' | 'night' = 'light', withDays = tr
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
-  await page.getByRole('button', { name: 'القائمة' }).click();
-  await page.getByRole('button', { name: 'تقدّمي' }).click();
+  // Home has the bar at the bottom, not the menu (MK1.1).
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'تقدّمي' }).click();
   await expect(page.getByTestId('progress')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
