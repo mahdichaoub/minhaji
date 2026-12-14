@@ -40,11 +40,15 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0 }: D
       fromScroll.current = false;
       return;
     }
-    const el = track.current?.children[current] as HTMLElement | undefined;
-    if (el && typeof el.scrollIntoView === 'function') {
+    // Only the track moves sideways: the page around the deck is never scrolled (Home's first view stays at the top, R12).
+    const box = track.current;
+    const el = box?.children[current] as HTMLElement | undefined;
+    if (box && el && typeof box.scrollBy === 'function') {
       const still = document.documentElement.dataset.motion === 'reduce' ||
         (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      el.scrollIntoView({ inline: 'center', block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+      const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+      const left = r.left + r.width / 2 - (b.left + b.width / 2);
+      if (Math.abs(left) > 1) box.scrollBy({ left, behavior: still ? 'auto' : 'smooth' });
     }
   }, [current]);
 

@@ -1,7 +1,10 @@
-// Until Home arrives (S04): a title page, and the design file «Nour» at #gallery.
-import { useEffect, useState } from 'react';
+// The app: Home (S04) opens first. Pages not built yet open a page frame with the menu (MK1.2) that says so.
+// The design file «Nour» stays at #gallery for screen pictures and checks.
+import { useEffect, useMemo, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
-import { applyLook, BackProvider, Button, lookFor, useSystemDark, type Look, type LookSetting } from './ui';
+import { Home } from './screens/home/Home';
+import { createStore, memoryBackend, type Backend } from './storage/store';
+import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 
 function useHash(): string {
@@ -14,26 +17,51 @@ function useHash(): string {
   return hash;
 }
 
-export function App() {
+/** The phone's own storage, or memory when the phone refuses it (private mode). */
+function phoneBackend(): Backend {
+  try {
+    const k = '__manhaji_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return localStorage;
+  } catch {
+    return memoryBackend();
+  }
+}
+
+function LaterPage({ page, onNavigate, onBack }: { page: string; onNavigate: (id: string) => void; onBack: () => void }) {
+  useBackLayer(true, onBack);
+  const title = APP_PAGES.find((p) => p.id === page)?.label ?? '';
+  return (
+    <PageShell title={title} page={page} onNavigate={onNavigate}>
+      <div className="placeholder">
+        <p>هذه الصفحة قيد الإنشاء، وتأتي في خطوة لاحقة.</p>
+      </div>
+    </PageShell>
+  );
+}
+
+export function App({ backend }: { backend?: Backend } = {}) {
   const systemDark = useSystemDark();
   const [setting, setSetting] = useState<LookSetting>('auto');
+  const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
   const now = new Date();
   const t = prayerTimes(now);
   const look: Look = lookFor({ setting, systemDark, now, sunrise: t.sunrise, maghrib: t.maghrib });
   useEffect(() => applyLook(look), [look]);
   const hash = useHash();
+  const [page, setPage] = useState('home');
+  const go = (id: string) => setPage(id);
 
   return (
     <BackProvider>
       <div className="app" data-testid="app" data-look={look}>
         {hash === '#gallery' ? (
           <Gallery look={look} onToggleLook={() => setSetting(look === 'night' ? 'light' : 'night')} />
+        ) : page === 'home' ? (
+          <Home store={store} onNavigate={go} />
         ) : (
-          <main className="placeholder">
-            <h1 className="big-title">منهاجي الإيماني</h1>
-            <p>نسخة البناء الجديدة، قيد الإنشاء.</p>
-            <Button kind="primary" onClick={() => { location.hash = '#gallery'; }}>ملف التصميم نور</Button>
-          </main>
+          <LaterPage key={page} page={page} onNavigate={go} onBack={() => setPage('home')} />
         )}
       </div>
     </BackProvider>

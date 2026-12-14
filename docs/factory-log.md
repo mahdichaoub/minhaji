@@ -27,3 +27,9 @@
 - **Mahdi's picks applied:** sunrise 5 minutes earlier (S01), hijri −1 kept (S01), hadith source only (S02).
 - **Rollback:** close the PR; the app shell still shows its placeholder.
 
+## S04 · Home (14 Dec 2026)
+- **What:** `src/core/today.ts` (today's acts from the schedule and day rules, units of a list, done marks, what to do now), `src/storage/day-marks.ts` (one saved record per day), `src/screens/home` (greeting with city and both dates, «الآن» card with ring and next prayer, 4 round icons, deck of 5 day cards, bottom bar). Pages not built yet open a frame with the menu that says so.
+- **Why:** the first screen; every later screen reuses the day's acts and marks.
+- **Tests:** 9 unit tests for today's acts and saving, 10 Home screen tests, 2 App tests; e2e `home` at 3 phone sizes in light and night (taps 48, text 13, contrast, nothing cut off, every day card), marks survive a reload, bar and menu rule, with screen pictures.
+- **Findings for Mahdi:** D-S04-1 (4 round icons as v23, spec v7 said 8).
+- **Rollback:** close the PR; main keeps the placeholder page.

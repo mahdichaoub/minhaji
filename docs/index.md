@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** group 2 done (S03), waiting for Mahdi's look at the screen pictures, his merge and his OK for group 3. **Next:** S04 Home.
+**Current step:** group 3 (S04 Home) built, PR open, waiting for Mahdi's look at the screen pictures and his merge. Groups 1 and 2 merged on 14 Dec. **Next:** S05 today's wird (group 4).
 
 | Need | File |
 |---|---|

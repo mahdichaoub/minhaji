@@ -1,11 +1,23 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App } from '../../src/App';
+import { memoryBackend } from '../../src/storage/store';
 
-describe('App shell (step 0)', () => {
-  it('renders the app title in Arabic', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('منهاجي الإيماني');
+afterEach(cleanup);
+
+describe('App', () => {
+  it('opens on Home (S04)', () => {
+    render(<App backend={memoryBackend()} />);
+    expect(screen.getByTestId('home')).toBeTruthy();
+    expect(screen.getByText('السلام عليكم ورحمة الله')).toBeTruthy();
+  });
+
+  it('a page not built yet opens with the menu (MK1.2) and says so', () => {
+    render(<App backend={memoryBackend()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'المكتبة' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('المكتبة');
+    expect(screen.getByRole('button', { name: 'القائمة' })).toBeTruthy();
+    expect(screen.getByText(/قيد الإنشاء/)).toBeTruthy();
   });
 });
