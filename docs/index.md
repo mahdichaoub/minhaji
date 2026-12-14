@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** group 4 (S05 «ورد اليوم») built on top of group 3, PR open; group 3 (S04 Home) PR also open. Both wait for Mahdi's look at the screen pictures and his merge (S04 first). Groups 1 and 2 merged on 14 Dec. **Next:** S06 the hour dhikr and tasbih (group 5) after his word.
+**Current step:** group 5 (S06 «عدّاد التسبيح» and the hour dhikr), PR open, waiting for Mahdi's look at the screen pictures, his OK on the new saved records (D-S06-1) and his merge. Groups 1 to 4 (S00–S05) merged on 14 Dec. **Next:** S07 Quran and Nawawi (group 6) after his word.
 
 | Need | File |
 |---|---|

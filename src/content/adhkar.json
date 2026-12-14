@@ -476,5 +476,16 @@
    "needs_review": true
   }
  ],
- "hour_dhikr_target": 100
+ "hour_dhikr_target": 100,
+ "tasbih_note": "The tasbih phrases come from line 2497 («const TSB»).",
+ "tasbih": [
+  "سبحان الله",
+  "الحمد لله",
+  "الله أكبر",
+  "لا إله إلا الله",
+  "أستغفر الله",
+  "اللهم صلِّ على محمد",
+  "لا حول ولا قوة إلا بالله",
+  "سبحان الله وبحمده"
+ ]
 }

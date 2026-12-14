@@ -8,9 +8,9 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S01 | Rules of the day: dates, hijri, prayer times, Friday and fasting, counts, time words | 1 | | Merged |
 | S02 | Content: Quran, Nawawi, adhkar and schedule as checked data files | 1 | | Merged |
 | S03 | Design file (Nour), icons, fonts, shared parts: deck, pull-out menu, sheets, counters | 2. Look and screen parts | | Merged |
-| S04 | Home | 3. Home | | PR open |
-| S05 | Today's wird, task list, guided mode, auto-advance, card flip, «ما لم أنجزه اليوم» | 4. Daily worship | Try 1 (browser) | PR open |
-| S06 | Tasbih and hour dhikr | 5. Tasbih | | |
+| S04 | Home | 3. Home | | Merged |
+| S05 | Today's wird, task list, guided mode, auto-advance, card flip, «ما لم أنجزه اليوم» | 4. Daily worship | Try 1 (browser) | Merged |
+| S06 | Tasbih and hour dhikr | 5. Tasbih | | PR open |
 | S07 | Quran reader, bookmarks, khatma | 6. Quran and Nawawi | | |
 | S08 | 40 Nawawi | 6 | | |
 | S09 | Calendar and prayer times | 7. Other screens | | |

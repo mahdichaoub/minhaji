@@ -66,6 +66,8 @@ export const adhkarLists = adhkar as unknown as {
   after_prayer: Dhikr[];
   hour_dhikr: Dhikr[];
   hour_dhikr_target: number;
+  /** The tasbih phrases (S06), copied from v23 line 2497. */
+  tasbih: string[];
 };
 
 /** Whether an item shows on a given day. Items without a rule show every day. */

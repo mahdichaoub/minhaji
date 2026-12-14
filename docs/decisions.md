@@ -45,9 +45,18 @@
 |---|---|---|
 | D-S05-1 | «ورد اليوم» keeps two views, the list (MK3.1) and one card per act; the choice is saved in `opt.today` (`{ autoAdvance, view }`, schemaVersion 1). Guided mode «▶ ابدأ» always uses the cards. | New small record; nothing else changes shape. Mahdi OK'd saving it (14 Dec 2026). |
 | D-S05-2 | Two v23 gaps closed: a «تخطَّ» button on each open card (moves on without marking), and a «الانتقال التلقائي» switch in the page's settings sheet (on by default). | |
-| D-S05-3 | The hour dhikr is not in «ما لم أنجزه اليوم» yet; it comes with the hour dhikr itself in S06. | v23 gap, kept on the list. |
+| D-S05-3 | The hour dhikr is not in «ما لم أنجزه اليوم» yet; it comes with the hour dhikr itself in S06. | Done in S06 (D-S06-4). |
 | D-S05-4 | The view switch buttons are named «عرض القائمة» and «عرض البطاقات» for screen readers, so they never share the name «القائمة» with the menu button. | |
 | D-S05-5 | Quran links on a card open the Quran page (still «قيد الإنشاء» until S07). | |
+
+## Step S06 notes
+| Id | Decision | Note |
+|---|---|---|
+| D-S06-1 | Two new saved records: `tasbih.<YYYY-MM-DD>` per worship day (`{ tsb, hz, hzs, off }`: count per phrase, hour dhikr total, hour dhikr per hour, where each set was reset) and `opt.tasbih` (`{ phrase, range, vibrate, goal }`), both schemaVersion 1. The day's marks (`day.<date>`) do not change. | New shape of stored data (stop rule 11). Mahdi OK'd saving them (14 Dec 2026). |
+| D-S06-2 | The phrase is picked from a sheet «اختر الذكر» (hour dhikr first, then the 8 phrases), not a row of chips, so the page fits one screen at 360×560 (R12). Range and goal are text buttons that go round their values. | v23 had a chip row that scrolled sideways (R15). |
+| D-S06-3 | v23's seconds stopwatch on the counter is left out. | R18: no timer under one minute. |
+| D-S06-4 | The hour dhikr shows first in the «ورد اليوم» list (not in the cards view) and as its own row after the time now in «ما لم أنجزه اليوم», while that hour's count is under 100. It is not counted in the acts' «باقي» numbers. | Keeps the daily counts as S05; v23 showed it the same way in the list. |
+| D-S06-5 | Hours run from Fajr to 22:30, one hour each, with no hour dhikr during a prayer (Fajr 40 min, Dhuhr 30 or 60 on Friday, Asr 20, Maghrib 25, Isha 30), as v23. The 10 hour adhkar are taken in turn. | Bedtime 22:30 stays fixed until settings (S14). |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |

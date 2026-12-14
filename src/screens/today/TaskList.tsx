@@ -1,6 +1,6 @@
 // The list view of one time (MK3.1, v23 `renderVList` 1737–1750, `actHTML` 2736–2790):
 // each act on its own line, a list of adhkar as one line that opens, the act now highlighted (MK5.2).
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { Icon } from '../../ui';
 
@@ -19,7 +19,7 @@ export function rowsOf(units: readonly Unit[]): Row[] {
 }
 
 export function TaskList({
-  units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen,
+  units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen, hour = null,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -32,6 +32,8 @@ export function TaskList({
   onTap: (u: Unit) => void;
   onTapGroup: (id: string) => void;
   onOpen: (u: Unit) => void;
+  /** «ذكر هذه الساعة» (S06), shown first while an hour is open */
+  hour?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -44,6 +46,7 @@ export function TaskList({
     <div className="tk-list" ref={box} data-testid="task-list">
       {missedPrayer && <p className="tk-missed" role="note">{`لم تسجّل صلاة ${missedPrayer} بعد. إن صلّيتها فاضغط عليها.`}</p>}
       {doneTitle && <p className="tk-done-all" role="status">{doneTitle}</p>}
+      {hour}
       <ol className="tk-rows">
         {rowsOf(units).map((r) => r.kind === 'one' ? (
           <li key={r.unit.id} data-row={r.unit.id} className={rowClass(unitDone(r.unit, marks), r.unit, focus === r.unit.id)}>

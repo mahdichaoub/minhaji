@@ -11,7 +11,9 @@ import {
   addOne, clearUnit, markDone, minusOne, nextOpen, nextPeriodWithWork, toCountItems, unitDone, unitsIn, unitsOn,
   type DayMarks, type Unit,
 } from '../../core/today';
-import { periods } from '../../content';
+import { adhkarLists, periods } from '../../content';
+import { addHour, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, type TasbihDay } from '../../core/tasbih';
+import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
 import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../storage/today-options';
@@ -19,6 +21,7 @@ import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLaye
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
 import { LeftTodayView } from './LeftToday';
+import { HourCard } from './HourCard';
 import './today.css';
 
 /** Where the page opens: a time and an act (from Home), the «ما لم أنجزه» list, or guided mode. */
@@ -84,7 +87,7 @@ export function Today({
 }) {
   useBackLayer(true, onBack);
   const now = useMinute(fixedNow);
-  const { day, period: current, starts } = dayAndPeriod(now, city);
+  const { day, period: current, starts, times } = dayAndPeriod(now, city);
   const dayId = day.toDateString();
   const units = useMemo(() => unitsOn(day, hijriOffset), [dayId, hijriOffset]);
   const [marks, setMarks] = useState<DayMarks>(() => loadMarks(store, day));
@@ -93,6 +96,14 @@ export function Today({
   useEffect(() => setMarks(loadMarks(store, day)), [dayId, store]);
   const [saveFailed, setSaveFailed] = useState(false);
   const [opts, setOpts] = useState<TodayOptions>(() => loadTodayOptions(store));
+  // The hour dhikr (S06): kept in the tasbih day record, so the counter page shows the same count.
+  const slot = hourSlot(now, times);
+  const hourDhikr = slot == null ? undefined : hourDhikrOf(slot, adhkarLists.hour_dhikr);
+  const [hz, setHz] = useState<TasbihDay>(() => loadTasbihDay(store, day));
+  const hzRef = useRef(hz);
+  hzRef.current = hz;
+  useEffect(() => { const d = loadTasbihDay(store, day); hzRef.current = d; setHz(d); }, [dayId, store]);
+  const hourN = hourCount(hz, slot);
 
   const startUnit = start?.unitId ? units.find((u) => u.id === start.unitId) : undefined;
   const [sel, setSel] = useState<PeriodId>(start?.period ?? startUnit?.period ?? current);
@@ -130,6 +141,14 @@ export function Today({
     marksRef.current = next;
     setMarks(next);
     setSaveFailed(!saveMarks(store, day, next).ok);
+  };
+  const tapHour = () => {
+    if (slot == null) return;
+    const r = addHour(hzRef.current, slot);
+    hzRef.current = r.day;
+    setHz(r.day);
+    setSaveFailed(!saveTasbihDay(store, day, r.day).ok);
+    if (r.reached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
   };
   const setOption = (o: Partial<TodayOptions>) => {
     const next = { ...opts, ...o };
@@ -360,6 +379,7 @@ export function Today({
             onTap={(u) => tap(u)}
             onTapGroup={tapGroup}
             onOpen={setSheet}
+            hour={hourDhikr ? <HourCard dhikr={hourDhikr} count={hourN} onTap={tapHour} onTasbih={() => onNavigate('tasbih:hour')} /> : null}
           />
         ) : (
           <TaskCards
@@ -416,6 +436,7 @@ export function Today({
         onNavigate={onNavigate}
         onOpenAct={openFromLeft}
         onGuide={startGuide}
+        hour={hourDhikr && hourN < HOUR_TARGET ? { count: hourN, onOpen: () => onNavigate('tasbih:hour') } : null}
       />
     </PageShell>
   );

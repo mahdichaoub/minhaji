@@ -40,3 +40,11 @@
 - **Tests:** 6 more unit tests for the pure parts, 18 screen tests (tabs, list, Friday acts, saving, lists of adhkar, sheet, view choice, flip with timing, reduced motion, skip, auto-advance off, guided mode across times, «ما لم أنجزه», links from Home, missing-prayer note, names, one timer); e2e `today` at 3 phone sizes in light and night with screen pictures.
 - **Built on:** the S04 branch (PR 8), so it shows S04's changes until PR 8 is merged.
 - **Rollback:** close the PR; «ورد اليوم» goes back to the «قيد الإنشاء» page.
+
+## S06 · «عدّاد التسبيح» and the hour dhikr (14 Dec 2026)
+- **What:** `src/screens/tasbih` (counter that fits one screen, sets of 33/100/1000, daily goal with ring, last 7 days and streak, phrase sheet, vibration switch, reset), `src/core/tasbih.ts` (hours from Fajr outside prayers, hour dhikr in turn, sets, week), `src/storage/tasbih.ts`; the hour card first in «ورد اليوم» and its row in «ما لم أنجزه اليوم»; the 8 phrases taken from v23 by `tools/extract-content.mjs` into `adhkar.json`.
+- **Why:** must-keep tasbih and hour dhikr; Home's tasbih icon and card now open a real page.
+- **Tests:** 16 unit tests (hours, counting, sets, week, saving), 11 counter screen tests, 3 more «ورد اليوم» tests, 1 App test; e2e `tasbih` at 3 phone sizes in light and night (fits one screen, taps 48, text 13, contrast, nothing cut), 50 fast taps and a reload, the hour dhikr across «ورد اليوم», «ما لم أنجزه» and the counter, with screen pictures.
+- **Findings for Mahdi:** D-S06-1 (two new saved records, needs his OK), D-S06-3 (no stopwatch).
+- **Rollback:** close the PR; the tasbih page goes back to «قيد الإنشاء».
+

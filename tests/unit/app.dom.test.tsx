@@ -20,4 +20,11 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'القائمة' })).toBeTruthy();
     expect(screen.getByText(/قيد الإنشاء/)).toBeTruthy();
   });
+
+  it('opens «عدّاد التسبيح» from Home (S06)', () => {
+    render(<App backend={memoryBackend()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'التسبيح' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('عدّاد التسبيح');
+    expect(screen.getByTestId('tasbih')).toBeTruthy();
+  });
 });

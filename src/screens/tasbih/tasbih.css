@@ -1,0 +1,155 @@
+/* «عدّاد التسبيح» (S06): one screen, sized by height (R12); nothing scrolls at 360×560. Colours only from the design file. */
+.tb {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 1.4dvh, 12px);
+  padding: 0 var(--page-pad) calc(8px + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+.tb > * { flex: none; }
+.tb-warn { color: var(--danger); font-size: 14px; margin: 0; }
+.tb-meta { margin: 0; display: flex; gap: 18px; font-size: 14px; color: var(--mute); }
+.tb-meta b { color: var(--ink); font-family: var(--font-number); font-weight: 500; }
+
+.tb-phrase {
+  min-height: var(--tap);
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 6px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+}
+.tb-phrase small { grid-column: 1 / -1; font-size: 13px; color: var(--accent); }
+.tb-phrase span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tb-phrase i { font-style: normal; color: var(--mute); font-size: 14px; }
+
+.tb-orb-box { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; width: 100%; }
+.tb-orb {
+  --size: clamp(120px, min(60vw, 30dvh), 260px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  border: 0;
+  padding: 12px;
+  background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--line) 0);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 90ms var(--ease);
+}
+.tb-orb:active { transform: scale(0.97); }
+.tb-face {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.tb-face b { font-family: var(--font-number); font-size: clamp(44px, 9dvh, 72px); font-weight: 500; color: var(--ink); }
+.tb-face small { font-size: 15px; color: var(--mute); }
+.tb-orb.is-full .tb-face b { color: var(--accent); }
+
+.tb-goal { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); }
+.tb-goal b { font-family: var(--font-number); font-weight: 500; }
+.tb-ring {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0);
+  display: grid;
+  place-items: center;
+}
+.tb-ring::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); }
+
+.tb-week { display: grid; justify-items: center; gap: 2px; }
+.tb-week ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+.tb-week li { display: grid; justify-items: center; gap: 1px; font-size: 13px; color: var(--mute); }
+.tb-week li i {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 14px;
+  color: var(--on-accent);
+}
+.tb-week li.is-met i { background: var(--accent); border-color: var(--accent); }
+.tb-week li.is-today span { color: var(--ink); font-weight: 700; }
+.tb-week p { margin: 0; font-size: 13px; color: var(--mute); }
+.tb-total { margin: 0; font-size: 13px; color: var(--mute); text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+
+.tb-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+.tb-opt { min-height: var(--tap); padding-inline: 12px; font-size: 14px; }
+.tb-switch {
+  min-height: var(--tap);
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+.tb-switch i { width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--line); position: relative; transition: background var(--turn) var(--ease); }
+.tb-switch i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: inset-inline-start var(--turn) var(--ease); }
+.tb-switch[aria-checked='true'] i { background: var(--accent); }
+.tb-switch[aria-checked='true'] i::after { inset-inline-start: 21px; }
+
+.tb-toast {
+  position: fixed;
+  inset-inline: var(--page-pad);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 35;
+  margin: 0 auto;
+  max-width: 480px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--radius-small);
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tb-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tb-pick button {
+  width: 100%;
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: var(--radius-small);
+  padding: 8px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  text-align: start;
+  cursor: pointer;
+}
+.tb-pick button small { font-size: 13px; color: var(--mute); font-family: var(--font-number); }
+.tb-pick button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tb-pick .tb-pick-hour { flex-direction: column; align-items: flex-start; }
+.tb-pick .tb-pick-hour small { color: var(--accent); font-family: inherit; }

@@ -231,6 +231,8 @@
 .left-state { font-size: 13px; font-weight: 600; color: var(--mute); }
 .left-sec.is-past .left-state, .left-sec.is-past .left-head b { color: var(--danger); }
 .left-sec.is-now .left-state { color: var(--accent); }
+.left-hour { display: grid; gap: 6px; }
+.left-hour .left-state { color: var(--accent); }
 .left-n { margin-inline-start: auto; font-size: 15px; color: var(--mute); }
 .left-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .left-row {
@@ -255,3 +257,39 @@
 .left-txt small { font-size: 13px; color: var(--mute); line-height: 1.45; }
 .left-bar { width: 44px; height: 5px; flex: none; border-radius: 3px; background: var(--line); overflow: hidden; }
 .left-bar > i { display: block; height: 100%; background: var(--gold); }
+
+/* «ذكر هذه الساعة» at the top of the list (S06) */
+.tk-hour { height: auto; overflow: visible; flex-direction: row; gap: 12px; align-items: center; padding: 12px; border-inline-start: 3px solid var(--gold); }
+.tk-hour-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tk-hour-tx > small { font-size: 13px; color: var(--accent); font-weight: 700; }
+.tk-hour-dk { margin: 0; font-family: var(--font-text); font-size: 19px; line-height: 1.7; color: var(--ink); }
+.tk-hour-f { margin: 0; font-size: 13px; line-height: 1.6; color: var(--mute); }
+.tk-hour-f small { font-size: 13px; }
+.tk-hour-act { flex: none; display: grid; justify-items: center; gap: 4px; }
+.tk-hour-bead {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 0;
+  padding: 5px;
+  background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--line) 0);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.tk-hour-bead > span { width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-content: center; text-align: center; line-height: 1.05; }
+.tk-hour-bead b { font-size: 18px; color: var(--ink); }
+.tk-hour-bead small { font-size: 13px; color: var(--mute); }
+.tk-hour-bead.is-full b { color: var(--accent); }
+.tk-hour-ts {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  border: 0;
+  background: none;
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent);
+  cursor: pointer;
+}
