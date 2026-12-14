@@ -32,6 +32,14 @@
 | D-S03-1 | Fonts: Amiri, Amiri Quran, IBM Plex Sans Arabic, Reem Kufi, Oswald, downloaded once as woff2 from Google Fonts (Arabic and Latin parts only, 608 KB) with their OFL licence texts, kept in `src/ui/fonts/files`. Not an npm library, so nothing added to package.json. | Packed in the app (R01). Amiri Quran's Google file is small; checked again in S07 with the Quran text. |
 | D-S03-2 | GitHub check file (`.github/workflows/check.yml`) now always uploads the screen pictures (`screens/`) as "screen-pictures", kept 30 days, and prints the same pictures as text in the log (the step "Screen pictures as text"), because Claude's workspace cannot download artifacts. | Needs Mahdi's look in this pull request (protected file). |
 
+## Step S04 notes
+| Id | Decision | Note |
+|---|---|---|
+| D-S04-1 | Home has 4 round icons (المصحف, الأربعون, التسبيح, التقويم) plus the 5-tab bottom bar, as in v23. Spec v7 (10 Dec) says 8 round icons; the 4 + 5 reach the same 8 pages. | Finding for Mahdi: say if you want 8 icons. |
+| D-S04-2 | The day's marks are saved as one record per day, `day.<YYYY-MM-DD>`, in v23's shape (`{ actId: true or count }`), schemaVersion 1. | The v23 import (S15) maps one to one. |
+| D-S04-3 | «المتبقي اليوم» on Home shows one line per prayer time (what is left there), not every act; the full list stays in «ما لم أنجزه اليوم» (S05). | Fixes the audit finding that Home listed about 100 acts. |
+| D-S04-4 | The bell and the alerts on Home wait for S12 (alerts), so Home shows no bell that does nothing. | |
+
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
 |---|---|---|

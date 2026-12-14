@@ -1,0 +1,114 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { Home, nextPrayer } from '../../src/screens/home/Home';
+import { duaOfDay, hadithOfDay } from '../../src/screens/home/DayCards';
+import { BackProvider } from '../../src/ui';
+import { createStore, memoryBackend } from '../../src/storage/store';
+import { loadMarks } from '../../src/storage/day-marks';
+import { prayerTimes } from '../../src/core/prayer-times';
+import { periods } from '../../src/content';
+
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+// Tuesday 15 Dec 2026, 13:30 in Marrakech: the Dhuhr period.
+const NOON = new Date(2026, 11, 15, 13, 30);
+
+function show(now: Date = NOON, store = createStore(memoryBackend())) {
+  const go = vi.fn();
+  render(<BackProvider browserHistory={false}><Home store={store} onNavigate={go} now={now} /></BackProvider>);
+  return { go, store };
+}
+
+describe('Home (S04)', () => {
+  it('greets with the city and both dates, in Latin digits (R21)', () => {
+    show();
+    expect(screen.getByText('السلام عليكم ورحمة الله')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('مراكش');
+    const date = document.querySelector('.home-date')!.textContent!;
+    expect(date).toMatch(/15/);
+    expect(date).not.toMatch(/[٠-٩]/);
+  });
+
+  it('R12: the «الآن» card opens on the period and its first act, the obligatory prayer first', () => {
+    show();
+    const card = screen.getByTestId('now-card');
+    const dhuhr = periods.find((p) => p.id === 'dhuhr')!;
+    expect(within(card).getByText(`الآن · وقت ${dhuhr.name}`)).toBeTruthy();
+    expect(within(card).getByRole('heading', { level: 2 }).textContent).toBe(dhuhr.items.find((i) => i.id === 'zf')!.t);
+    expect(card.textContent).toMatch(/باقي \d+ من \d+ في هذا الوقت/);
+  });
+
+  it('«تمّ» saves the act at once (R03) and shows the next one', () => {
+    const { store } = show();
+    const card = screen.getByTestId('now-card');
+    const before = within(card).getByRole('heading', { level: 2 }).textContent;
+    fireEvent.click(within(card).getByRole('button', { name: 'تمّ ✓' }));
+    expect(loadMarks(store, NOON)).toEqual({ zf: true });
+    expect(within(card).getByRole('heading', { level: 2 }).textContent).not.toBe(before);
+  });
+
+  it('R13: the next prayer in words, never «0 د»', () => {
+    show();
+    const t = prayerTimes(NOON, 'marrakech');
+    const words = screen.getByTestId('next-prayer').textContent!;
+    expect(words.startsWith('العصر')).toBe(true);
+    expect(words).not.toMatch(/\b0 د/);
+    show(new Date(t.asr.getTime() - 20000));
+    expect(screen.getAllByTestId('next-prayer')[1]!.textContent).toBe('حان وقت العصر');
+    expect(nextPrayer(new Date(2026, 11, 15, 23, 0), 'marrakech').prayer).toBe('fajr');
+  });
+
+  it('prayer circles toggle and save; the counts read «x/5» (the card is second in the deck, so read it hidden)', () => {
+    const { store } = show();
+    const fajr = screen.getByRole('button', { name: 'صلاة الفجر، اضغط إذا صلّيتها', hidden: true });
+    fireEvent.click(fajr);
+    expect(loadMarks(store, NOON)).toEqual({ ff: true });
+    expect(screen.getByRole('button', { name: 'صلاة الفجر، تمّت', hidden: true }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('card-prayers').textContent).toContain('1/5 · في المسجد 0/5');
+  });
+
+  it('R07: «المتبقي اليوم» and the «الآن» card agree after a mark', () => {
+    show();
+    const rem = () => Number(screen.getByTestId('card-remaining').querySelector('.day-num')!.textContent);
+    const left = rem();
+    fireEvent.click(within(screen.getByTestId('now-card')).getByRole('button', { name: 'تمّ ✓' }));
+    expect(rem()).toBe(left - 1);
+  });
+
+  it('the deck has the 5 day cards, and the dhikr and hadith come from the data files', async () => {
+    show();
+    for (const id of ['card-remaining', 'card-prayers', 'card-quran', 'card-hadith', 'card-dua']) expect(screen.getByTestId(id)).toBeTruthy();
+    expect(screen.getByTestId('card-dua').textContent).toContain(duaOfDay(NOON).t!);
+    await waitFor(() => expect(screen.getByTestId('card-hadith').getAttribute('aria-busy')).toBe('false'));
+    expect(screen.getByTestId('card-hadith').textContent).toContain('إنما الأعمال بالنيات');
+    expect(hadithOfDay([1, 2], NOON)).toBe(3);
+  });
+
+  it('MK1.1: Home has the bottom bar and no pull-out menu; the icons and bar open pages', () => {
+    const { go } = show();
+    const bar = screen.getByRole('navigation', { name: 'الأقسام' });
+    expect(within(bar).getAllByRole('button')).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
+    fireEvent.click(within(bar).getByRole('button', { name: 'ورد اليوم' }));
+    fireEvent.click(screen.getByRole('button', { name: 'المصحف' }));
+    expect(go.mock.calls.map((c) => c[0])).toEqual(['today', 'quran']);
+  });
+
+  it('R21: every button has a name', () => {
+    show();
+    for (const b of screen.getAllByRole('button')) expect((b.getAttribute('aria-label') ?? b.textContent ?? '').trim()).not.toBe('');
+  });
+
+  it('R18: one minute timer only, gone when Home closes', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOON);
+    const store = createStore(memoryBackend());
+    const { unmount } = render(<BackProvider browserHistory={false}><Home store={store} onNavigate={() => {}} /></BackProvider>);
+    expect(vi.getTimerCount()).toBe(1);
+    act(() => { vi.advanceTimersByTime(61000); });
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
