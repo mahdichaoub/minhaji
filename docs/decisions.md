@@ -35,7 +35,7 @@
 ## Step S04 notes
 | Id | Decision | Note |
 |---|---|---|
-| D-S04-1 | Home has 4 round icons (المصحف, الأربعون, التسبيح, التقويم) plus the 5-tab bottom bar, as in v23. Spec v7 (10 Dec) says 8 round icons; the 4 + 5 reach the same 8 pages. | Finding for Mahdi: say if you want 8 icons. |
+| D-S04-1 | Home has 4 round icons (المصحف, الأربعون, التسبيح, التقويم) plus the 5-tab bottom bar, as in v23. Spec v7 (10 Dec) says 8 round icons; the 4 + 5 reach the same 8 pages. | Mahdi chose 4 icons (14 Dec 2026). |
 | D-S04-2 | The day's marks are saved as one record per day, `day.<YYYY-MM-DD>`, in v23's shape (`{ actId: true or count }`), schemaVersion 1. | The v23 import (S15) maps one to one. |
 | D-S04-3 | «المتبقي اليوم» on Home shows one line per prayer time (what is left there), not every act; the full list stays in «ما لم أنجزه اليوم» (S05). | Fixes the audit finding that Home listed about 100 acts. |
 | D-S04-4 | The bell and the alerts on Home wait for S12 (alerts), so Home shows no bell that does nothing. | |
@@ -43,7 +43,7 @@
 ## Step S05 notes
 | Id | Decision | Note |
 |---|---|---|
-| D-S05-1 | «ورد اليوم» keeps two views, the list (MK3.1) and one card per act; the choice is saved in `opt.today` (`{ autoAdvance, view }`, schemaVersion 1). Guided mode «▶ ابدأ» always uses the cards. | New small record; nothing else changes shape. |
+| D-S05-1 | «ورد اليوم» keeps two views, the list (MK3.1) and one card per act; the choice is saved in `opt.today` (`{ autoAdvance, view }`, schemaVersion 1). Guided mode «▶ ابدأ» always uses the cards. | New small record; nothing else changes shape. Mahdi OK'd saving it (14 Dec 2026). |
 | D-S05-2 | Two v23 gaps closed: a «تخطَّ» button on each open card (moves on without marking), and a «الانتقال التلقائي» switch in the page's settings sheet (on by default). | |
 | D-S05-3 | The hour dhikr is not in «ما لم أنجزه اليوم» yet; it comes with the hour dhikr itself in S06. | v23 gap, kept on the list. |
 | D-S05-4 | The view switch buttons are named «عرض القائمة» and «عرض البطاقات» for screen readers, so they never share the name «القائمة» with the menu button. | |
