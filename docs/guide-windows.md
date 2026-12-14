@@ -11,7 +11,7 @@ You talk to Claude Code in plain English. It runs the team (architect, builder, 
 | 4 | Install the project tools: `npm ci` |
 | 5 | Install the test browser: `npm run e2e:setup` |
 | 6 | Check everything: `npm run check`. It should end with all tests passed. If not, start Claude Code and type `/check`. |
-| 7 | On GitHub, turn on the checks: minhaji → Settings → Actions → General → "Allow all actions and reusable workflows" → Save. |
+| 7 | On GitHub, turn on the checks: minhaji → Settings → Actions → General → "Allow all actions and reusable workflows" → Save. Checks that GitHub refused before this switch ("startup failure") are not tried again and often show no Re-run button; they run on the next push to that pull request. |
 | 8 | On GitHub, protect main: minhaji → Settings → Branches → Add rule → name `main` → tick "Require a pull request before merging" → Save. |
 
 ## 2. Every working session
