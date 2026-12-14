@@ -38,7 +38,7 @@ Those above. Defaults are v23's: Marrakech, the Morocco correction (D-S01-2), no
 - `src/App.tsx`
 - `src/screens/home/Home.tsx`, `src/screens/today/Today.tsx`, `src/screens/tasbih/Tasbih.tsx`, `src/screens/calendar/Calendar.tsx` (take the settings and the personal programme)
 - `tests/unit/programme*`, `tests/unit/library-page*`, `tests/unit/app.dom*`, `tests/unit/calendar-page*`
-- `tests/e2e/library*`, `tests/e2e/programme*`
+- `tests/e2e/library*`, `tests/e2e/programme*`, `tests/e2e/home*` (the bar's «المكتبة» now opens the real page)
 - `docs/steps/S10-library/**`, `docs/decisions.md`, `docs/index.md`, `docs/plan.md`, `docs/factory-log.md`
 
 ## 8. Out of scope
