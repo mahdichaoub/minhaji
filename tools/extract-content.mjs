@@ -1,0 +1,61 @@
+// Copies the worship content of v23 into data files, exactly as written (step S02).
+// It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
+// src/content/schedule.json, library.json, adhkar.json. It never retypes or changes a text.
+// Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
+// v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
+// Usage: node tools/extract-content.mjs            (writes the files)
+//        node tools/extract-content.mjs --check    (fails if the files differ from v23)
+import { readFileSync, writeFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const FIRST = 1197, LAST = 1449;
+const lines = readFileSync('reference/v23/index.html', 'utf8').split('\n');
+const code = lines.slice(FIRST - 1, LAST).join('\n');
+const names = ['P', 'L', 'SABAH', 'MASA', 'NAWM', 'BAAD', 'HZ', 'SALAT', 'ADHAN', 'SAYYID'];
+const ctx = vm.createContext({ S: { cfg: { hoff: 0 } }, D: new Date(2027, 0, 1), hj: () => null });
+const out = vm.runInContext(`${code}\n;({${names.join(',')}})`, ctx);
+
+const WHEN = { isFri: 'friday', isThu: 'thursday', isFast: 'fasting_day' };
+function clean(v) {
+  if (typeof v === 'function') {
+    if (!(v.name in WHEN)) throw new Error(`unknown day rule ${v.name}`);
+    return WHEN[v.name];
+  }
+  if (Array.isArray(v)) return v.map(clean);
+  if (v && typeof v === 'object') {
+    const o = {};
+    for (const [k, x] of Object.entries(v)) {
+      if (k === 'src') continue;
+      o[k] = clean(x);
+    }
+    if ('f' in v || 'src' in v) {
+      o.source = v.src ?? null;
+      o.grade = null;
+      o.needs_review = true;
+    }
+    return o;
+  }
+  return v;
+}
+const note = 'Copied by tools/extract-content.mjs from reference/v23/index.html lines 1197-1449. Do not edit the texts by hand.';
+const files = {
+  'src/content/schedule.json': { note, periods: clean(out.P) },
+  'src/content/library.json': { note, categories: clean(out.L) },
+  'src/content/adhkar.json': {
+    note,
+    morning: clean(out.SABAH), evening: clean(out.MASA), sleep: clean(out.NAWM),
+    after_prayer: clean(out.BAAD), hour_dhikr: clean(out.HZ), hour_dhikr_target: 100,
+  },
+};
+const check = process.argv.includes('--check');
+let bad = 0;
+for (const [path, data] of Object.entries(files)) {
+  const text = JSON.stringify(data, null, 1) + '\n';
+  if (check) {
+    let cur = '';
+    try { cur = readFileSync(path, 'utf8'); } catch {}
+    if (cur !== text) { console.error(`extract-content: ${path} differs from v23`); bad++; }
+  } else writeFileSync(path, text);
+}
+if (bad) process.exit(1);
+console.log(`extract-content: ${check ? 'checked' : 'wrote'} ${Object.keys(files).length} files`);
