@@ -1,0 +1,129 @@
+// The list view of one time (MK3.1, v23 `renderVList` 1737–1750, `actHTML` 2736–2790):
+// each act on its own line, a list of adhkar as one line that opens, the act now highlighted (MK5.2).
+import { useEffect, useRef } from 'react';
+import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
+import { Icon } from '../../ui';
+
+type Row = { kind: 'one'; unit: Unit } | { kind: 'group'; id: string; title: string; units: Unit[] };
+
+/** Units in order, the entries of one list kept together under their list. */
+export function rowsOf(units: readonly Unit[]): Row[] {
+  const rows: Row[] = [];
+  for (const u of units) {
+    if (!u.parentId) { rows.push({ kind: 'one', unit: u }); continue; }
+    const last = rows[rows.length - 1];
+    if (last?.kind === 'group' && last.id === u.parentId) last.units.push(u);
+    else rows.push({ kind: 'group', id: u.parentId, title: u.parentTitle ?? u.title, units: [u] });
+  }
+  return rows;
+}
+
+export function TaskList({
+  units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen,
+}: {
+  units: readonly Unit[];
+  marks: DayMarks;
+  quote?: string;
+  doneTitle: string | null;
+  missedPrayer: string | null;
+  focus: string | null;
+  openGroups: ReadonlySet<string>;
+  onToggleGroup: (id: string) => void;
+  onTap: (u: Unit) => void;
+  onTapGroup: (id: string) => void;
+  onOpen: (u: Unit) => void;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    const el = box.current?.querySelector<HTMLElement>(`[data-row="${focus}"]`);
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, [focus]);
+
+  return (
+    <div className="tk-list" ref={box} data-testid="task-list">
+      {missedPrayer && <p className="tk-missed" role="note">{`لم تسجّل صلاة ${missedPrayer} بعد. إن صلّيتها فاضغط عليها.`}</p>}
+      {doneTitle && <p className="tk-done-all" role="status">{doneTitle}</p>}
+      <ol className="tk-rows">
+        {rowsOf(units).map((r) => r.kind === 'one' ? (
+          <li key={r.unit.id} data-row={r.unit.id} className={rowClass(unitDone(r.unit, marks), r.unit, focus === r.unit.id)}>
+            <ActRow u={r.unit} marks={marks} onTap={onTap} onOpen={onOpen} />
+          </li>
+        ) : (
+          <GroupRow
+            key={r.id}
+            id={r.id}
+            title={r.title}
+            units={r.units}
+            marks={marks}
+            focus={focus === r.id}
+            open={openGroups.has(r.id)}
+            onToggle={() => onToggleGroup(r.id)}
+            onTap={onTap}
+            onTapGroup={() => onTapGroup(r.id)}
+            onOpen={onOpen}
+          />
+        ))}
+      </ol>
+      {quote && <p className="tk-quote text">{quote}</p>}
+    </div>
+  );
+}
+
+const rowClass = (done: boolean, u: Unit | null, focus: boolean) =>
+  `tk-row ${done ? 'is-done' : ''} ${u?.fard ? 'is-fard' : ''} ${focus ? 'is-focus' : ''}`.replace(/\s+/g, ' ').trim();
+
+function ActRow({ u, marks, onTap, onOpen }: { u: Unit; marks: DayMarks; onTap: (u: Unit) => void; onOpen: (u: Unit) => void }) {
+  const done = unitDone(u, marks);
+  const c = doneCount(u, marks);
+  return (
+    <>
+      {u.target > 1 ? (
+        <button type="button" className={`tk-count ${done ? 'is-done' : ''}`} onClick={() => onTap(u)} aria-label={`${u.title}: اضغط مع كل ذكر، ${c} من ${u.target}`}>
+          {done ? <Icon name="check" size={22} /> : <b className="num">{c}<small>/{u.target}</small></b>}
+        </button>
+      ) : (
+        <button type="button" className={`tk-check ${done ? 'is-done' : ''}`} role="checkbox" aria-checked={done} aria-label={u.title} onClick={() => onTap(u)}>
+          <Icon name="check" size={22} />
+        </button>
+      )}
+      <button type="button" className="tk-body" onClick={() => onOpen(u)} aria-label={`${u.title}: الذكر والفضل`}>
+        <b className="tk-title">{u.title}</b>
+        {u.sub && <span className="tk-sub">{u.sub}</span>}
+      </button>
+    </>
+  );
+}
+
+function GroupRow({
+  id, title, units, marks, focus, open, onToggle, onTap, onTapGroup, onOpen,
+}: {
+  id: string; title: string; units: Unit[]; marks: DayMarks; focus: boolean; open: boolean;
+  onToggle: () => void; onTap: (u: Unit) => void; onTapGroup: () => void; onOpen: (u: Unit) => void;
+}) {
+  const done = units.filter((u) => unitDone(u, marks)).length;
+  const all = done === units.length;
+  return (
+    <li data-row={id} className={`${rowClass(all, null, focus)} tk-group ${open ? 'is-open' : ''}`}>
+      <div className="tk-group-head">
+        <button type="button" className={`tk-check ${all ? 'is-done' : ''}`} role="checkbox" aria-checked={all ? true : done ? 'mixed' : false} aria-label={title} onClick={onTapGroup}>
+          <Icon name="check" size={22} />
+        </button>
+        <button type="button" className="tk-body" aria-expanded={open} onClick={onToggle}>
+          <b className="tk-title">{title}</b>
+          <span className="tk-sub">{`${done} من ${units.length}`}</span>
+        </button>
+        <span className="tk-chev" aria-hidden="true"><Icon name={open ? 'minus' : 'plus'} size={20} /></span>
+      </div>
+      {open && (
+        <ol className="tk-rows tk-sub-rows" aria-label={title}>
+          {units.map((u) => (
+            <li key={u.id} data-row={u.id} className={rowClass(unitDone(u, marks), u, false)}>
+              <ActRow u={u} marks={marks} onTap={onTap} onOpen={onOpen} />
+            </li>
+          ))}
+        </ol>
+      )}
+    </li>
+  );
+}

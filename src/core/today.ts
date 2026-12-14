@@ -7,8 +7,8 @@
  * marking the whole item done marks every entry.
  */
 import { periods, showsOn, type Period, type ScheduleItem } from '../content';
-import { countTasks, type CountItem, type Counts } from './counts';
-import { isFastingDay, isFriday, isThursday, type PeriodId } from './day';
+import { countByPeriod, countTasks, type CountItem, type Counts } from './counts';
+import { isFastingDay, isFriday, isThursday, PERIODS, type PeriodId } from './day';
 
 /** The day's marks, as in v23: `true` for done, a number for how many times so far. */
 export type DayMarks = Record<string, true | number>;
@@ -25,6 +25,18 @@ export interface Unit {
   target: number;
   /** An obligatory prayer. */
   fard: boolean;
+  /** Its line under the title (the item's `s`, or the entry's count in words). */
+  sub?: string;
+  /** The dhikr or act text, exactly as in the data. */
+  text?: string;
+  /** Its virtue and source, exactly as in the data. */
+  virtue?: string;
+  source?: string | null;
+  /** A link to a Quran page or surah (opens the Quran page). */
+  link?: [string, string];
+  /** For an entry of a list: its place, from 0, and how many entries the list has. */
+  index?: number;
+  of?: number;
 }
 
 /** The 5 obligatory prayers and the matching «in the mosque» acts, in prayer order. */
@@ -39,12 +51,21 @@ const shortTitle = (s: string): string => {
   return w.length > 5 ? w.slice(0, 5).join(' ') + '…' : s;
 };
 
+/** Drops the keys whose value is undefined (exactOptionalPropertyTypes-friendly objects). */
+function defined<T extends Record<string, unknown>>(o: T): Partial<T> {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '')) as Partial<T>;
+}
+
 /** The units of one schedule item. */
 export function unitsOf(item: ScheduleItem, period: PeriodId): Unit[] {
   if (!Array.isArray(item.list)) {
-    return [{ id: item.id, title: item.t, period, target: Math.max(1, item.n ?? 1), fard: !!item.fard }];
+    return [{
+      id: item.id, title: item.t, period, target: Math.max(1, item.n ?? 1), fard: !!item.fard,
+      ...defined({ sub: item.s, text: item.txt, virtue: item.f, source: item.source, link: item.link }),
+    }];
   }
-  return (item.list as { nm?: string; t?: string; c?: unknown }[]).map((x, i) => {
+  const list = item.list as { nm?: string; t?: string; c?: unknown; f?: string; source?: string | null; link?: [string, string] }[];
+  return list.map((x, i) => {
     const n = countOf(x.c);
     return {
       id: `${item.id}.${i}`,
@@ -54,6 +75,9 @@ export function unitsOf(item: ScheduleItem, period: PeriodId): Unit[] {
       period,
       target: n > 1 ? n : 1,
       fard: false,
+      index: i,
+      of: list.length,
+      ...defined({ sub: typeof x.c === 'string' ? x.c : undefined, text: x.t, virtue: x.f, source: x.source, link: x.link }),
     };
   });
 }
@@ -106,4 +130,118 @@ export function toggle(marks: DayMarks, id: string): DayMarks {
   if (next[id]) delete next[id];
   else next[id] = true;
   return next;
+}
+
+/** One more time counted (a counted act), never past its target. A simple act is set done. */
+export function addOne(marks: DayMarks, u: Unit): DayMarks {
+  if (u.target <= 1) return { ...marks, [u.id]: true };
+  return { ...marks, [u.id]: Math.min(u.target, doneCount(u, marks) + 1) };
+}
+
+/** One time less (a counted act). */
+export function minusOne(marks: DayMarks, u: Unit, all: readonly Unit[] = []): DayMarks {
+  const n = doneCount(u, marks) - 1;
+  const next = clearUnit(marks, u, all);
+  if (n > 0) next[u.id] = n;
+  return next;
+}
+
+/**
+ * Clears a unit (undo «تمّ», or count again). When its whole list was marked done (v23 `expandLegacy`),
+ * the list mark becomes one mark per entry, so the other entries stay done.
+ */
+export function clearUnit(marks: DayMarks, u: Unit, all: readonly Unit[] = []): DayMarks {
+  const next = { ...marks };
+  delete next[u.id];
+  if (u.parentId && next[u.parentId] === true) {
+    delete next[u.parentId];
+    for (const x of all) if (x.parentId === u.parentId && x.id !== u.id) next[x.id] = x.target > 1 ? x.target : true;
+  }
+  return next;
+}
+
+/** The units of one period, in schedule order. */
+export const unitsIn = (units: readonly Unit[], period: PeriodId): Unit[] => units.filter((u) => u.period === period);
+
+/**
+ * The next open act in `period` after `afterId` (v23 `nextUnit`): later acts first, then from the start again.
+ * With no `afterId`, the first open act. Null when every act of the period is done.
+ */
+export function nextOpen(units: readonly Unit[], period: PeriodId, marks: DayMarks, afterId?: string | null): Unit | null {
+  const here = unitsIn(units, period);
+  const i = afterId == null ? -1 : here.findIndex((u) => u.id === afterId || u.parentId === afterId);
+  let last = i;
+  if (i >= 0 && afterId != null) for (let j = i; j < here.length; j++) if (here[j]!.id === afterId || here[j]!.parentId === afterId) last = j;
+  const order = last < 0 ? here : here.slice(last + 1).concat(here.slice(0, last + 1));
+  return order.find((u) => !unitDone(u, marks)) ?? null;
+}
+
+/** The first time with open acts, starting at `from` and going round the day (v23 `gNext`). */
+export function nextPeriodWithWork(units: readonly Unit[], marks: DayMarks, from: PeriodId): PeriodId | null {
+  const start = Math.max(0, PERIODS.indexOf(from));
+  const order = PERIODS.slice(start).concat(PERIODS.slice(0, start));
+  return order.find((p) => unitsIn(units, p).some((u) => !unitDone(u, marks))) ?? null;
+}
+
+export interface LeftRow {
+  /** The schedule item (a list counts as one row). */
+  itemId: string;
+  title: string;
+  /** What is left of it, in words, e.g. «باقي 3 من 9» or «12 من 33». */
+  sub?: string;
+  /** Percent of it done, 0–100. */
+  percent: number;
+  fard: boolean;
+  /** The first open unit: a tap opens it. */
+  unitId: string;
+}
+
+export interface LeftSection {
+  period: PeriodId;
+  state: 'past' | 'now' | 'next';
+  counts: Counts;
+  rows: LeftRow[];
+}
+
+export interface LeftToday {
+  counts: Counts;
+  sections: LeftSection[];
+}
+
+/** «ما لم أنجزه اليوم» (v23 `mlHTML`): what is left, time by time, past times first, then now, then coming. */
+export function leftToday(units: readonly Unit[], marks: DayMarks, now: PeriodId): LeftToday {
+  const counts = countTasks(toCountItems(units, marks), now);
+  const per = countByPeriod(toCountItems(units, marks), now);
+  const ci = PERIODS.indexOf(now);
+  const sections: LeftSection[] = [];
+  for (const p of PERIODS) {
+    const here = unitsIn(units, p);
+    const rows: LeftRow[] = [];
+    const seen = new Set<string>();
+    for (const u of here) {
+      const key = u.parentId ?? u.id;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const group = u.parentId ? here.filter((x) => x.parentId === u.parentId) : [u];
+      const open = group.filter((x) => !unitDone(x, marks));
+      if (!open.length) continue;
+      let sub: string | undefined;
+      let percent = 0;
+      if (u.parentId) {
+        sub = `باقي ${open.length} من ${group.length}: ${open.slice(0, 2).map((x) => x.title).join('، ')}${open.length > 2 ? '…' : ''}`;
+        percent = Math.round(((group.length - open.length) / group.length) * 100);
+      } else if (u.target > 1) {
+        const c = doneCount(u, marks);
+        sub = `${c} من ${u.target}`;
+        percent = Math.round((c / u.target) * 100);
+      } else if (u.sub) sub = u.sub;
+      rows.push({ itemId: key, title: u.parentTitle ?? u.title, ...(sub ? { sub } : {}), percent, fard: u.fard, unitId: open[0]!.id });
+    }
+    if (!rows.length) continue;
+    const i = PERIODS.indexOf(p);
+    sections.push({ period: p, state: i < ci ? 'past' : i === ci ? 'now' : 'next', counts: per[p], rows });
+  }
+  const order = { past: 0, now: 1, next: 2 };
+  sections.sort((a, b) => order[a.state] - order[b.state] || PERIODS.indexOf(a.period) - PERIODS.indexOf(b.period));
+  return { counts, sections };
 }

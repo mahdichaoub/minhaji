@@ -1,8 +1,10 @@
-// The app: Home (S04) opens first. Pages not built yet open a page frame with the menu (MK1.2) that says so.
+// The app: Home (S04) opens first; «ورد اليوم» (S05) opens from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
 import { useEffect, useMemo, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
 import { Home } from './screens/home/Home';
+import { Today, type TodayStart } from './screens/today/Today';
+import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
@@ -29,6 +31,14 @@ function phoneBackend(): Backend {
   }
 }
 
+/** Pages can carry where to open: «today:left» (what is left today) or «today:<time>:<act>» (one act). */
+export function parsePage(page: string): { id: string; start?: TodayStart } {
+  const [id = 'home', a, b] = page.split(':');
+  if (id !== 'today' || !a) return { id };
+  if (a === 'left') return { id, start: { left: true } };
+  return { id, start: { period: a as PeriodId, ...(b ? { unitId: b } : {}) } };
+}
+
 function LaterPage({ page, onNavigate, onBack }: { page: string; onNavigate: (id: string) => void; onBack: () => void }) {
   useBackLayer(true, onBack);
   const title = APP_PAGES.find((p) => p.id === page)?.label ?? '';
@@ -52,16 +62,19 @@ export function App({ backend }: { backend?: Backend } = {}) {
   const hash = useHash();
   const [page, setPage] = useState('home');
   const go = (id: string) => setPage(id);
+  const { id: pageId, start } = parsePage(page);
 
   return (
     <BackProvider>
       <div className="app" data-testid="app" data-look={look}>
         {hash === '#gallery' ? (
           <Gallery look={look} onToggleLook={() => setSetting(look === 'night' ? 'light' : 'night')} />
-        ) : page === 'home' ? (
+        ) : pageId === 'home' ? (
           <Home store={store} onNavigate={go} />
+        ) : pageId === 'today' ? (
+          <Today key={page} store={store} start={start} onNavigate={go} onBack={() => setPage('home')} />
         ) : (
-          <LaterPage key={page} page={page} onNavigate={go} onBack={() => setPage('home')} />
+          <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}
       </div>
     </BackProvider>

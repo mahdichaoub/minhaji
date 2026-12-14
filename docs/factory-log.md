@@ -33,3 +33,10 @@
 - **Tests:** 9 unit tests for today's acts and saving, 10 Home screen tests, 2 App tests; e2e `home` at 3 phone sizes in light and night (taps 48, text 13, contrast, nothing cut off, every day card), marks survive a reload, bar and menu rule, with screen pictures.
 - **Findings for Mahdi:** D-S04-1 (4 round icons as v23, spec v7 said 8).
 - **Rollback:** close the PR; main keeps the placeholder page.
+
+## S05 · «ورد اليوم» (14 Dec 2026)
+- **What:** `src/screens/today` (6 time tabs, list view, cards view with overview chips, card flip, «تخطَّ», guided mode «▶ ابدأ», «ما لم أنجزه اليوم», settings sheet with the auto-advance switch, missing-prayer note), `src/core/today.ts` (next open act, next time with work, what is left today, count up and down), `src/storage/today-options.ts`. Home's «افتح العدّاد» opens the act's card and «ما لم أنجزه اليوم» opens the list.
+- **Why:** the daily worship flow that Mahdi uses most; must-keep MK3, MK5 and MK8.
+- **Tests:** 6 more unit tests for the pure parts, 18 screen tests (tabs, list, Friday acts, saving, lists of adhkar, sheet, view choice, flip with timing, reduced motion, skip, auto-advance off, guided mode across times, «ما لم أنجزه», links from Home, missing-prayer note, names, one timer); e2e `today` at 3 phone sizes in light and night with screen pictures.
+- **Built on:** the S04 branch (PR 8), so it shows S04's changes until PR 8 is merged.
+- **Rollback:** close the PR; «ورد اليوم» goes back to the «قيد الإنشاء» page.

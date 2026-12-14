@@ -88,7 +88,7 @@ export function Home({
   const mainButton = !n.first
     ? { label: 'عدّاد التسبيح', act: () => onNavigate('tasbih') }
     : n.first.target > 1
-      ? { label: 'افتح العدّاد', act: () => onNavigate('today') }
+      ? { label: 'افتح العدّاد', act: () => onNavigate(`today:${period}:${n.first!.id}`) }
       : { label: 'تمّ ✓', act: () => change(markDone(marks, n.first!)) };
 
   return (
@@ -140,7 +140,7 @@ export function Home({
           <Deck
             label="بطاقات اليوم"
             cards={[
-              <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today')} />,
+              <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
               <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} />,
               <QuranCard key="q" onOpen={() => onNavigate('quran')} />,
               <HadithCard key="h" day={day} onOpen={() => onNavigate('nawawi')} />,
