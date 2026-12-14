@@ -1,0 +1,29 @@
+# Decisions
+
+| Date | Decision | Who |
+|---|---|---|
+| 11 Dec 2026 | Design Nour; account optional (after the MVP); AI = free quota + credits (after the MVP) | Mahdi |
+| 12 Dec 2026 | Capacitor for Android; app id `com.mahdicorp.manhaji`; minSdk 26 | Mahdi |
+| 14 Dec 2026 | **Fresh build from the spec.** v23 is only a reference for behaviour, content and look (`reference/v23`). | Mahdi |
+| 14 Dec 2026 | Plan "Manhaji: fresh build plan to the first MVP" validated with all 8 picks (below). Coach reader after the MVP; phone-browser tries along the way, installed app at the end. | Mahdi |
+
+## The 8 picks (14 Dec 2026)
+| # | Decision | Chosen |
+|---|---|---|
+| 1 | Old PRs 1 to 3 | Closed without merging; branches kept. main starts fresh with the foundation PR (S00). |
+| 2 | Screen toolkit | React (with its test tools) |
+| 3 | Who puts changes on main | Mahdi, after looking at screen pictures. The team never merges. |
+| 4 | Approvals | Once per group, from its 5-line summary; screen pictures at the end of the group |
+| 5 | Where tests run and the APK is built | GitHub Actions |
+| 6 | Smallest tap size | 48 dp |
+| 7 | Title font | Reem Kufi for big titles only; IBM Plex Sans Arabic for small titles |
+| 8 | v23 data | Imported from a backup file saved in v23 (S15) |
+
+## Libraries (each needs a reason and Mahdi's OK)
+| Library | Why | Approved |
+|---|---|---|
+| react, react-dom | Screen toolkit (pick 2) | 14 Dec, with pick 2 |
+| @vitejs/plugin-react | Lets Vite build React | 14 Dec, with pick 2 |
+| @testing-library/react, jsdom | React's test tools: screen tests without a phone | 14 Dec, with pick 2 |
+| typescript, vite, vitest, @playwright/test | Language, build, unit tests, phone-size browser tests | 12 Dec (kept) |
+| @capacitor/* (core, cli, android, local-notifications) | Android app and phone reminders | Settled 12 Dec; packages shown to Mahdi before S13 |

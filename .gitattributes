@@ -1,0 +1,10 @@
+# Same bytes on Windows and Linux: the legacy hash checks and move-check compare exact bytes.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+legacy/** -text
+public/quran.json -text
+public/nawawi.json -text
+public/legacy/** -text
+*.png binary
+*.jpg binary
+*.webp binary
