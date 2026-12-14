@@ -85,7 +85,7 @@
 | D-S10-1 | Two new saved records, schemaVersion 1, in v23's shapes: `prog.v1` (`{ hidden, n, added, my }`: acts switched off, your counts, library adhkar added to a prayer time, your own dhikr) and `settings.v1` (`{ city, hoff, off, look }`). Each part is checked on reading, so one bad entry never loses the rest. | Shape of stored data: **needs Mahdi's OK** before merge. |
 | D-S10-2 | Every page reads one personal programme (`personalSchedule`) and the saved settings, passed down by the app; the app reads the programme again on each page change. | R07: Home, «ورد اليوم» and the calendar count the same acts. |
 | D-S10-3 | Left for later, as planned: «وقتي» (sleep and work plan), «المساعد» (AI, after the MVP), the qada card (qada acts are listed like the others for now), the daily Nawawi task (D-S08-4), the Quran bedtime page, alerts for a dhikr at an hour (S12), backup and the v23 import (S15). | Must-keep check: none is on the must-keep list for the first MVP. |
-| D-S10-4 | The calendar's notes point to «الصلاة والتنبيهات» again (v23's words) and its last card has a button there. | Closes D-S09-4. |
+| D-S10-4 | The calendar's notes point to «الصلاة والتنبيهات» again (v23's words) and the page head has a «الصلاة والتنبيهات» button. | Closes D-S09-4. |
 | D-S10-5 | «برنامجي» uses two tabs (v23 had a wider settings page); your own dhikr is added in two cards so each fits a 360×560 phone; each prayer time's acts are split over cards of five rows. | R10, R15. |
 | D-S10-6 | The ready dhikr texts and the «متى؟» words are pulled from v23 (`MYPRE`, `WHEN`) by the extractor into `src/content/programme.json`, not retyped. | Content from data only. |
 

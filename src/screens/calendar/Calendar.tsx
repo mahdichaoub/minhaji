@@ -151,25 +151,29 @@ export function Calendar({
     </section>
   );
   const firstHalf = rows.slice(0, 3), secondHalf = rows.slice(3);
-  const timesCard = (part: Row[], sub: string, id: string, settings = false) => (
+  const timesCard = (part: Row[], sub: string, id: string) => (
     <section className="card cal-card" data-testid={id} aria-labelledby={`${id}-h`}>
       <div className="cal-times-h">
         <h2 id={`${id}-h`} className="title">أوقات الصلاة</h2>
         <span className="mute small">{sub}</span>
       </div>
       <div className="cal-rows">{part.map(rowView)}</div>
-      {settings && <Button kind="quiet" icon="settings" onClick={() => onNavigate('programme:salat')}>الصلاة والتنبيهات</Button>}
     </section>
   );
   const cards = [
     first,
     timesCard(firstHalf, isToday ? 'اليوم' : dayLabel(sel), 'cal-times-1'),
-    timesCard(secondHalf, isToday ? 'اليوم' : dayLabel(sel), 'cal-times-2', true),
+    timesCard(secondHalf, isToday ? 'اليوم' : dayLabel(sel), 'cal-times-2'),
   ];
 
   const h = hijriDate(sel, hijriOffset);
   return (
-    <PageShell title="التقويم وأوقات الصلاة" page="calendar" onNavigate={onNavigate}>
+    <PageShell
+      title="التقويم وأوقات الصلاة"
+      page="calendar"
+      onNavigate={onNavigate}
+      actions={<IconButton icon="settings" label="الصلاة والتنبيهات" onClick={() => onNavigate('programme:salat')} />}
+    >
       <div className="cal" data-testid="calendar">
         <div className="cal-top">
           <div className="cal-head">

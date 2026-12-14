@@ -103,4 +103,10 @@ describe('«التقويم وأوقات الصلاة» (S09)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'العودة إلى اليوم' }));
     expect(set).not.toHaveBeenCalled();
   });
+
+  it('the head button opens «الصلاة والتنبيهات» (S10)', () => {
+    const { go } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'الصلاة والتنبيهات' }));
+    expect(go).toHaveBeenCalledWith('programme:salat');
+  });
 });

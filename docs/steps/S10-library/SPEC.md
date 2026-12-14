@@ -8,7 +8,7 @@ Let Mahdi shape his own day: browse the library of adhkar and add one to a praye
 ## 2. Rules and behaviours it carries
 - «مكتبة الأذكار» (v23 707–713, 2784–2800): 16 categories, four to a card, with their goal and «N أذكار وأعمال، n في برنامجك»; a category opens on its intro, then one dhikr per card (its text, how many times, its virtue with source); «أضف إلى برنامجي» asks «في أي وقت تريد هذا الذكر؟» and adds it to that prayer time once (times already chosen are greyed); «في X ✓» with a remove button; search by any word, without tashkeel or alif forms (v23 `norm`), «لا نتائج» when nothing matches.
 - «برنامجي» › «أذكاري وبرنامجي» (v23 1918–1975, 2205–2226, 2882–2903): your own dhikr in two cards (1. a ready text from v23's list or your own words; 2. how many times and when: after chosen prayers, at an hour, morning, evening or before sleep), with v23's checks («اختر ذكراً أو اكتبه أولاً.», «اختر صلاة واحدة على الأقل.», «اختر الساعة.»), edit, delete and an on/off switch. Then each prayer time's acts: a switch for each (never for an obligatory prayer: «فرض»), the count for counted acts (1–1000), the library adhkar you added with «إزالة», and «أضف ذكراً لهذا الوقت من المكتبة».
-- «برنامجي» › «الصلاة والتنبيهات» (v23 800–803): the city (v23's list), the hijri correction (−2 to +2 days), each prayer's minutes (−60 to +60, sunrise included) with the time it gives, and the colours (by the sun, always light, always night). The calendar's notes point here again, and its last card has a «الصلاة والتنبيهات» button (closes D-S09-4).
+- «برنامجي» › «الصلاة والتنبيهات» (v23 800–803): the city (v23's list), the hijri correction (−2 to +2 days), each prayer's minutes (−60 to +60, sunrise included) with the time it gives, and the colours (by the sun, always light, always night). The calendar's notes point here again, and its page head has a «الصلاة والتنبيهات» button (closes D-S09-4).
 - One personal programme for every page: Home, «ورد اليوم», the calendar and the counter read `personalSchedule` and the saved settings, so the counts agree (R07).
 - Nothing is lost when a part of a saved record is wrong: each part is checked and the rest kept (R03).
 - R04, R05, R06, R10 at the 3 sizes, light and night; R15 only the deck moves sideways; R21 Latin digits; MK1.2 the pull-out menu; back closes the open view first, then goes to Home.
@@ -37,7 +37,7 @@ Those above. Defaults are v23's: Marrakech, the Morocco correction (D-S01-2), no
 - `src/content/programme.json`, `src/content/index.ts`, `tools/extract-content.mjs`
 - `src/App.tsx`
 - `src/screens/home/Home.tsx`, `src/screens/today/Today.tsx`, `src/screens/tasbih/Tasbih.tsx`, `src/screens/calendar/Calendar.tsx` (take the settings and the personal programme)
-- `tests/unit/programme*`, `tests/unit/library-page*`, `tests/unit/app.dom*`
+- `tests/unit/programme*`, `tests/unit/library-page*`, `tests/unit/app.dom*`, `tests/unit/calendar-page*`
 - `tests/e2e/library*`, `tests/e2e/programme*`
 - `docs/steps/S10-library/**`, `docs/decisions.md`, `docs/index.md`, `docs/plan.md`, `docs/factory-log.md`
 
