@@ -62,3 +62,10 @@
 - **Built on:** the S07 branch (PR 11), so it shows S07's changes until PR 11 is merged.
 - **Findings for Mahdi:** D-S08-1 (three new saved records, needs his OK), D-S08-4 (the daily hadith task waits for S10).
 - **Rollback:** close the PR; the Forty go back to «قيد الإنشاء».
+
+## S09 · «التقويم وأوقات الصلاة» (14 Dec 2026)
+- **What:** `src/screens/calendar` (hijri and Gregorian dates, ‹ › weeks, the 7-day strip with dots on special days; today: the next prayer, time left and adhan, special days, each prayer's mark and tasks left, opening «ورد اليوم» at that prayer; another day: its special days, times with «الجمعة» on Fridays, «العودة إلى اليوم»), `src/core/calendar.ts` (special days, the strip, next prayer, row state), `src/content/special-days.json` (extracted), `useMinuteClock` moved to `src/ui/clock.ts`, route `calendar`, Home's prayers card has «التقويم ‹».
+- **Why:** must-keep calendar from v23; Home and the menu now open the real page.
+- **Tests:** 14 unit tests (special days on real dates, strip, next prayer, row state), 7 screen tests, 1 App and 1 Home test; e2e `calendar` at 3 phone sizes in light and night (today's three cards, another day, rows open «ورد اليوم»).
+- **Findings for Mahdi:** none needing his OK (no new saved record, no new library).
+- **Rollback:** close the PR; the calendar goes back to «قيد الإنشاء».

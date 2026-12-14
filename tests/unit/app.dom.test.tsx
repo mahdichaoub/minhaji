@@ -21,6 +21,13 @@ describe('App', () => {
     expect(screen.getByText(/قيد الإنشاء/)).toBeTruthy();
   });
 
+  it('opens «التقويم وأوقات الصلاة» from the Home prayers card (S09)', () => {
+    render(<App backend={memoryBackend()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'التقويم ‹', hidden: true }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('التقويم وأوقات الصلاة');
+    expect(screen.getByTestId('calendar')).toBeTruthy();
+  });
+
   it('opens «عدّاد التسبيح» from Home (S06)', () => {
     render(<App backend={memoryBackend()} />);
     fireEvent.click(screen.getByRole('button', { name: 'التسبيح' }));

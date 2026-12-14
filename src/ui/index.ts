@@ -14,3 +14,4 @@ export * from './Sheet';
 export * from './Counter';
 export * from './Shell';
 export * from './back';
+export * from './clock';

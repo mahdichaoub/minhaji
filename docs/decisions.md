@@ -78,6 +78,10 @@
 | D-S08-3 | The hadith read as today's stays today's hadith for the rest of the worship day, as v23 does when «حديث كل يوم» is on (its default). | |
 | D-S08-4 | v23's «حديث كل يوم» task in «ورد اليوم» (on by default, at Isha) and its on/off and time wait for «برنامجي» (S10), where v23 keeps them. | Must-keep check: not on the must-keep list. |
 | D-S08-5 | Hadith numbers use Latin digits (v23 used Arabic-Indic in the hadith head). | R21. |
+| D-S09-1 | No new saved record. The special-day lines (Ramadan, the feasts, Arafah, Ashura, the white days, Monday, Thursday, Friday…) are pulled from v23's `special()` by the extractor into `src/content/special-days.json`; the rules for which day gets which line are in `src/core/calendar.ts` and tested against v23's dates. | Content from data only. |
+| D-S09-2 | The dates and the 7-day strip sit above the cards, at full width, so each day button is at least 48 dp wide at 360 px (inside a card only 292 px is free). The day's details and the prayer times are three cards in the deck. | R04, R06. |
+| D-S09-3 | "Today" in the calendar is the worship day (it turns at the night period after Isha, like «ورد اليوم»), not the clock date as in v23. | R07: the rows and «ورد اليوم» count the same day. |
+| D-S09-4 | The calendar's settings button (city, minute offsets, hijri correction) waits for «الصلاة والتنبيهات» in S10; the notes no longer point to a button that is not there yet. | Must-keep check: v23 kept these in that page too. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |

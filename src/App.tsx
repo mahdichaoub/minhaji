@@ -1,4 +1,4 @@
-// The app: Home (S04) opens first; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) open from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
+// The app: Home (S04) opens first; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
 import { useEffect, useMemo, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
@@ -7,6 +7,7 @@ import { Today, type TodayStart } from './screens/today/Today';
 import { Tasbih } from './screens/tasbih/Tasbih';
 import { Quran } from './screens/quran/Quran';
 import { Nawawi } from './screens/nawawi/Nawawi';
+import { Calendar } from './screens/calendar/Calendar';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
@@ -93,6 +94,8 @@ export function App({ backend }: { backend?: Backend } = {}) {
           <Quran key={page} store={store} {...(at ? { start: at } : {})} onNavigate={go} onBack={() => setPage('home')} />
         ) : pageId === 'nawawi' ? (
           <Nawawi key={page} store={store} {...(hadith ? { start: hadith } : {})} onNavigate={go} onBack={() => setPage('home')} />
+        ) : pageId === 'calendar' ? (
+          <Calendar key={page} store={store} onNavigate={go} onBack={() => setPage('home')} />
         ) : (
           <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}
