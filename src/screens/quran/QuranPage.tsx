@@ -42,6 +42,10 @@ export function QuranPage({
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const lastPlace = useRef('');
+  // A scroll the page made itself (to bring an asked ayah into view) is not reading: the place stays that ayah
+  // until the reader's own finger, wheel or key moves the page.
+  const byHand = useRef(true);
+  const hand = () => { byHand.current = true; };
 
   // Fit the text to the page: the chosen size, down to 4 px smaller; past that the page scrolls (v23 `fitPg`).
   useLayoutEffect(() => {
@@ -59,9 +63,14 @@ export function QuranPage({
 
   // Bring the asked ayah into view.
   useLayoutEffect(() => {
+    byHand.current = true;
     if (!flash) return;
     const el = body.current?.querySelector(`[data-s="${flash.s}"][data-a="${flash.a}"]`) as HTMLElement | null;
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center' });
+    if (el && typeof el.scrollIntoView === 'function') {
+      byHand.current = false;
+      lastPlace.current = `${flash.s}:${flash.a}`;
+      el.scrollIntoView({ block: 'center' });
+    }
   }, [page, flash]);
 
   const stopHold = () => {
@@ -98,7 +107,7 @@ export function QuranPage({
   // The first ayah in view is the exact place to come back to (must-keep gap).
   const onScroll = () => {
     const el = body.current;
-    if (!el) return;
+    if (!el || !byHand.current) return;
     const top = el.getBoundingClientRect().top;
     for (const ay of el.querySelectorAll<HTMLElement>('[data-s]')) {
       if (ay.getBoundingClientRect().bottom > top + 4) {
@@ -126,7 +135,10 @@ export function QuranPage({
       <div
         ref={body}
         className="qp-body"
-        onPointerDown={onDown}
+        onPointerDown={(e) => { hand(); onDown(e); }}
+        onWheel={hand}
+        onTouchStart={hand}
+        onKeyDown={hand}
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={() => { stopHold(); swipe.current = null; }}
