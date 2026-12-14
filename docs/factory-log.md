@@ -5,3 +5,10 @@
 - **Why:** Mahdi chose a fresh build from the spec (14 Dec); old PRs 1–3 closed without merging (branches kept).
 - **Tests:** unit (app shell), guard (5), reference hash, build, Playwright smoke (RTL, no errors, no outside request) at 360×560, 360×690, 412×915.
 - **Rollback:** close the PR; main stays at its first commit.
+
+## S01 · Rules of the day (14 Dec 2026)
+- **What:** `src/core`: time helpers, hijri date with correction (Morocco starts at −1), prayer times (Moroccan method, user minutes per prayer), the worship day from Fajr to Fajr with its 6 periods, Friday, fasting, feast days and eves, the one counting function (R07), countdown words that never say 0 minutes (R13). `src/storage/store.ts`: small versioned records, failed save reported (R03).
+- **Why:** every screen depends on these rules; built and tested first, with no screen.
+- **Tests:** 40 unit tests: same results as v23 for time, prayer times (11 cities, a year) and hijri/fasting (800 days); the ministry's timetable for Marrakech, Casablanca and Rabat on 14 Dec 2026 (R20); MK3.2–MK3.7; counts; time words; storage.
+- **Findings for Mahdi:** D-S01-1 (sunrise 3–5 min later than the ministry), D-S01-2 (hijri date one day ahead of the ministry without correction).
+- **Rollback:** close the PR; nothing uses these files yet.
