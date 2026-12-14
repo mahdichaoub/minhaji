@@ -1,0 +1,26 @@
+# Build plan to the first MVP (validated 14 Dec 2026)
+
+Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17 steps in 9 groups. Each step = one PR. Mahdi OKs a group's 5-line summary before it starts, looks at screen pictures and merges at its end.
+
+| Step | What gets built | Group | Phone try | State |
+|---|---|---|---|---|
+| S00 | Foundation: clean main, rules v2, tests on GitHub, v23 as read-only reference | 1. Foundation and rules | | PR open |
+| S01 | Rules of the day: dates, hijri, prayer times, Friday and fasting, counts, time words | 1 | | |
+| S02 | Content: Quran, Nawawi, adhkar and schedule as checked data files | 1 | | |
+| S03 | Design file (Nour), icons, fonts, shared parts: deck, pull-out menu, sheets, counters | 2. Look and screen parts | | |
+| S04 | Home | 3. Home | | |
+| S05 | Today's wird, task list, guided mode, auto-advance, card flip, «ما لم أنجزه اليوم» | 4. Daily worship | Try 1 (browser) | |
+| S06 | Tasbih and hour dhikr | 5. Tasbih | | |
+| S07 | Quran reader, bookmarks, khatma | 6. Quran and Nawawi | | |
+| S08 | 40 Nawawi | 6 | | |
+| S09 | Calendar and prayer times | 7. Other screens | | |
+| S10 | Library and My programme | 7 | | |
+| S11 | Progress | 7 | Try 2 (browser) | |
+| S12 | Alerts inside the app, eve reminders | 8. Android and your data | | |
+| S13 | Android shell: offline fonts, back button | 8 | | |
+| S14 | Phone reminders with the app closed | 8 | | |
+| S15 | Backup file and import of v23 data | 8 | | |
+| S16 | Test APK built on GitHub; final check against R01–R21 | 9. Test app | Try 3 (installed) | |
+
+Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
+Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.
