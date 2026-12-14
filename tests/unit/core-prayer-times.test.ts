@@ -12,6 +12,8 @@ const v23PT = (city: CityId, off: PrayerOffsets): V23PT =>
 const KEYS: PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const weeks: Date[] = [];
 for (let i = 0; i < 400; i += 7) weeks.push(new Date(2026, 11, 1 + i, 12));
+// D-S01-1 (Mahdi, 14 Dec 2026): sunrise is 5 minutes earlier than v23; every other time is exactly v23.
+const SHIFT: Partial<Record<PrayerKey, number>> = { sunrise: -5 * 60000 };
 
 describe('prayer times give the same results as v23', () => {
   it('every city, every week for a year', () => {
@@ -19,7 +21,7 @@ describe('prayer times give the same results as v23', () => {
       const L = v23PT(city, {});
       for (const d of weeks) {
         const a = prayerTimes(d, city), b = L(d);
-        for (const k of KEYS) expect(a[k].getTime(), `${city} ${d.toDateString()} ${k}`).toBe(b[k]!.getTime());
+        for (const k of KEYS) expect(a[k].getTime(), `${city} ${d.toDateString()} ${k}`).toBe(b[k]!.getTime() + (SHIFT[k] ?? 0));
       }
     }
   });
@@ -28,7 +30,7 @@ describe('prayer times give the same results as v23', () => {
     const L = v23PT('marrakech', off);
     for (const d of weeks.slice(0, 10)) {
       const a = prayerTimes(d, 'marrakech', off), b = L(d);
-      for (const k of KEYS) expect(a[k].getTime()).toBe(b[k]!.getTime());
+      for (const k of KEYS) expect(a[k].getTime()).toBe(b[k]!.getTime() + (SHIFT[k] ?? 0));
     }
   });
   it('times are in order', () => {
@@ -50,11 +52,11 @@ describe('R20: checked against the Ministry of Habous timetable (14 Dec 2026)', 
         expect(diff, `${city} ${k}: app ${formatTime(t[k])}, ministry ${times[k]}`).toBeLessThanOrEqual(1);
       }
     });
-    it(`${city}: sunrise is within 6 minutes (known gap, see docs/decisions.md D-S01-1)`, () => {
+    it(`${city}: sunrise is never later than the ministry and at most 3 minutes earlier (D-S01-1: 5 min earlier)`, () => {
       const t = prayerTimes(day, city as CityId);
       const diff = toMinutes(t.sunrise) - hmToMinutes(times.sunrise);
-      expect(diff, `${city} sunrise: app ${formatTime(t.sunrise)}, ministry ${times.sunrise}`).toBeGreaterThanOrEqual(0);
-      expect(diff).toBeLessThanOrEqual(6);
+      expect(diff, `${city} sunrise: app ${formatTime(t.sunrise)}, ministry ${times.sunrise}`).toBeLessThanOrEqual(0.5);
+      expect(diff).toBeGreaterThanOrEqual(-3);
     });
   }
 });

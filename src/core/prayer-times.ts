@@ -44,7 +44,8 @@ function sun(jd: number): { decl: number; eqt: number } {
 }
 
 /** Moroccan adjustments added on top of the astronomical times (minutes). */
-const MOROCCO_OFFSETS: Record<PrayerKey, number> = { fajr: 0, sunrise: 0, dhuhr: 5, asr: 0, maghrib: 5, isha: 0 };
+// sunrise −5: Mahdi's choice D-S01-1 (the plain sun method gives sunrise 3–5 min later than the Ministry of Habous)
+const MOROCCO_OFFSETS: Record<PrayerKey, number> = { fajr: 0, sunrise: -5, dhuhr: 5, asr: 0, maghrib: 5, isha: 0 };
 
 /** Prayer times for the local calendar day of `date` in `city`. */
 export function prayerTimes(date: Date, city: CityId = 'marrakech', userOff: PrayerOffsets = {}): PrayerTimes {
