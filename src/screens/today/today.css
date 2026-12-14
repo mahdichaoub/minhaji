@@ -264,6 +264,7 @@
 .tk-hour-tx > small { font-size: 13px; color: var(--accent); font-weight: 700; }
 .tk-hour-dk { margin: 0; font-family: var(--font-text); font-size: 19px; line-height: 1.7; color: var(--ink); }
 .tk-hour-f { margin: 0; font-size: 13px; line-height: 1.6; color: var(--mute); }
+.tk-hour-f small { font-size: 13px; }
 .tk-hour-act { flex: none; display: grid; justify-items: center; gap: 4px; }
 .tk-hour-bead {
   width: 64px;
