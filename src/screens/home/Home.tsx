@@ -11,6 +11,7 @@ import { periods } from '../../content';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import { loadKhatma, loadLast, loadQuranDay, loadQuranOptions } from '../../storage/quran';
 import { khatmaPercent, khatmaTarget } from '../../core/quran';
+import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { addDays, dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
 import { Button, Deck, HomeShell, Icon, type IconName } from '../../ui';
@@ -77,6 +78,12 @@ export function Home({
     return { last: loadLast(store), percent: khatmaPercent(k), today: d.pg.length, target: khatmaTarget(k, d, key, loadQuranOptions(store).days) };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, dayId]);
+  // The hadith card (S08): hadiths read, the one read as today's, the last one opened.
+  const nawawi = useMemo(
+    () => ({ read: loadRead(store), readToday: loadNawawiDay(store, day), last: loadNawawiLast(store)?.n ?? null }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, dayId],
+  );
   const [marks, setMarks] = useState<DayMarks>(() => loadMarks(store, day));
   useEffect(() => setMarks(loadMarks(store, day)), [dayId, store]);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -151,7 +158,7 @@ export function Home({
               <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
               <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} />,
               <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
-              <HadithCard key="h" day={day} onOpen={() => onNavigate('nawawi')} />,
+              <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
               <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
             ]}
           />

@@ -70,6 +70,15 @@
 | D-S07-7 | The `JLW` list of the 14 word forms shown in red (v23 line 2537) is extracted by `tools/extract-content.mjs` into `src/content/quran-words.json`, not retyped. | |
 | D-S07-8 | v23's hadith and dua tabs inside the Quran page are left out here; the 40 Nawawi come in S08 and the duas in S10. | |
 
+## Step S08 notes
+| Id | Decision | Note |
+|---|---|---|
+| D-S08-1 | Three new saved records, schemaVersion 1, in v23's shapes: `nawawi.read` (`{ r }`, the hadiths read), `nawawi.last` (`{ n, t }`, the last hadith opened) and `nawawi.day.<YYYY-MM-DD>` (`{ n }`, the hadith read as today's). | Shape of stored data: needs Mahdi's OK (rule 11). The v23 import (S15) maps `nw.r`, `nwl` and `nw_day`/`nwn` one to one. |
+| D-S08-2 | A hadith is split over cards by measuring what fits each card on the phone (v23 `nwShow`), again when the screen size changes; no card scrolls. The ‹ › row of the deck is counted in. | R10, R15. |
+| D-S08-3 | The hadith read as today's stays today's hadith for the rest of the worship day, as v23 does when «حديث كل يوم» is on (its default). | |
+| D-S08-4 | v23's «حديث كل يوم» task in «ورد اليوم» (on by default, at Isha) and its on/off and time wait for «برنامجي» (S10), where v23 keeps them. | Must-keep check: not on the must-keep list. |
+| D-S08-5 | Hadith numbers use Latin digits (v23 used Arabic-Indic in the hadith head). | R21. |
+
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
 |---|---|---|

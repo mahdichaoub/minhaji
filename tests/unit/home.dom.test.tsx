@@ -7,6 +7,7 @@ import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend } from '../../src/storage/store';
 import { loadMarks } from '../../src/storage/day-marks';
 import { saveLast } from '../../src/storage/quran';
+import { saveNawawiDay, saveNawawiLast, saveRead } from '../../src/storage/nawawi';
 import { prayerTimes } from '../../src/core/prayer-times';
 import { periods } from '../../src/content';
 
@@ -105,6 +106,25 @@ describe('Home (S04)', () => {
     expect(card.textContent).toContain('الآية 5 · صفحة 294 · الختمة 0% · اليوم 0 من 21 صفحة');
     fireEvent.click(within(card).getByRole('button', { name: /أكمل القراءة/, hidden: true }));
     expect(go).toHaveBeenLastCalledWith('quran');
+  });
+
+  it('S08: the hadith card opens today’s hadith, offers the last one opened, and says when today’s is read', async () => {
+    const store = createStore(memoryBackend());
+    saveRead(store, [1, 2]);
+    saveNawawiLast(store, 9);
+    const { go } = show(NOON, store);
+    const card = screen.getByTestId('card-hadith');
+    await waitFor(() => expect(card.getAttribute('aria-busy')).toBe('false'));
+    expect(card.textContent).toContain('الحديث 3 من 42 · قرأت 2');
+    fireEvent.click(within(card).getByRole('button', { name: /اقرأ الحديث/, hidden: true }));
+    fireEvent.click(within(card).getByRole('button', { name: 'تابع: الحديث 9', hidden: true }));
+    expect(go.mock.calls.map((c) => c[0])).toEqual(['nawawi:3', 'nawawi:9']);
+    cleanup();
+    saveNawawiDay(store, NOON, 2);
+    show(NOON, store);
+    const again = screen.getByTestId('card-hadith');
+    expect(again.textContent).toContain('قرأت حديث اليوم ✓');
+    expect(again.textContent).toContain('الحديث 2 من 42');
   });
 
   it('R21: every button has a name', () => {

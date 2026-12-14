@@ -1,4 +1,4 @@
-// The app: Home (S04) opens first; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) open from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
+// The app: Home (S04) opens first; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) open from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
 import { useEffect, useMemo, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
@@ -6,6 +6,7 @@ import { Home } from './screens/home/Home';
 import { Today, type TodayStart } from './screens/today/Today';
 import { Tasbih } from './screens/tasbih/Tasbih';
 import { Quran } from './screens/quran/Quran';
+import { Nawawi } from './screens/nawawi/Nawawi';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
@@ -35,13 +36,17 @@ function phoneBackend(): Backend {
 
 /**
  * Pages can carry where to open: «today:left» (what is left today), «today:<time>:<act>» (one act),
- * or «quran:<surah>:<ayah>» (a Quran link on a card).
+ * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
-export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number } } {
+export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; hadith?: number } {
   const [id = 'home', a, b] = page.split(':');
   if (id === 'quran') {
     const s = Number(a), n = Number(b ?? 1);
     return Number.isInteger(s) && s >= 1 && s <= 114 && Number.isInteger(n) && n >= 1 ? { id, at: { s, a: n } } : { id };
+  }
+  if (id === 'nawawi') {
+    const n = Number(a);
+    return a && Number.isInteger(n) && n >= 1 && n <= 42 ? { id, hadith: n } : { id };
   }
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
@@ -71,7 +76,7 @@ export function App({ backend }: { backend?: Backend } = {}) {
   const hash = useHash();
   const [page, setPage] = useState('home');
   const go = (id: string) => setPage(id);
-  const { id: pageId, start, at } = parsePage(page);
+  const { id: pageId, start, at, hadith } = parsePage(page);
 
   return (
     <BackProvider>
@@ -86,6 +91,8 @@ export function App({ backend }: { backend?: Backend } = {}) {
           <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} onNavigate={go} onBack={() => setPage('home')} />
         ) : pageId === 'quran' ? (
           <Quran key={page} store={store} {...(at ? { start: at } : {})} onNavigate={go} onBack={() => setPage('home')} />
+        ) : pageId === 'nawawi' ? (
+          <Nawawi key={page} store={store} {...(hadith ? { start: hadith } : {})} onNavigate={go} onBack={() => setPage('home')} />
         ) : (
           <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}

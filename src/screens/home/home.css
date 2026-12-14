@@ -81,6 +81,8 @@
 .day-done { font-size: 16px; color: var(--accent); }
 .day-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .day-card > .btn { margin-top: auto; }
+.day-btns { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.day-btns > .btn { flex: 1 1 auto; }
 
 .rem-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .rem-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: var(--radius-small); font-size: 15px; }
