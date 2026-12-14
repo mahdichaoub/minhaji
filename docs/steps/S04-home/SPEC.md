@@ -54,6 +54,7 @@ None new. City (Marrakech by default) and hijri offset (−1) are read from thei
 - `tests/e2e/home*`
 - `docs/decisions.md`
 - `docs/index.md`
+- `.gitignore` (the screen-pictures folder is only the top `screens/`, so `src/screens/` is kept)
 
 ## 8. Out of scope
 Alerts and the bell (S12), the full «ما لم أنجزه اليوم» list, guided mode and auto-advance (S05), last Quran reading (S07), hadith reading marks (S08), settings, v23 data import (S15).
