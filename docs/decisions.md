@@ -7,6 +7,12 @@
 | 14 Dec 2026 | **Fresh build from the spec.** v23 is only a reference for behaviour, content and look (`reference/v23`). | Mahdi |
 | 14 Dec 2026 | Plan "Manhaji: fresh build plan to the first MVP" validated with all 8 picks (below). Coach reader after the MVP; phone-browser tries along the way, installed app at the end. | Mahdi |
 
+## Open findings for Mahdi (from step S01)
+| Id | Finding | What the app does now | Mahdi's choice |
+|---|---|---|---|
+| D-S01-1 | Sunrise (end of Fajr time) comes out 3–5 minutes **later** than the Ministry of Habous timetable (Marrakech 07:23 vs 07:18, Casablanca 07:27 vs 07:23, Rabat 07:25 vs 07:22 on 14 Dec 2026). The 5 prayers match within 1 minute. | Keeps the v23 method; a test holds the gap at 0–6 minutes. Matters for the "Fajr time ends soon" alert. | Pending (suggestion: start sunrise 5 minutes earlier, the safe side) |
+| D-S01-2 | Hijri date: the phone's calendar said 5 Rajab 1448 on 14 Dec 2026; the ministry said **4 Rajab**. v23 started with no correction, so its white days (13–15) could fall a day early. | New default correction −1 day for Morocco; still adjustable in settings. | Pending (suggestion: keep −1) |
+
 ## The 8 picks (14 Dec 2026)
 | # | Decision | Chosen |
 |---|---|---|

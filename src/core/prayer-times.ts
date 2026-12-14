@@ -1,0 +1,76 @@
+/**
+ * Prayer times, Moroccan method (android-build-setup spec): Fajr 19°, Isha 17°, Asr shafi'i,
+ * +5 min on Dhuhr and Maghrib, plus the user's own minutes per prayer.
+ * Same results as v23 `PT` (reference 1500–1516, cities 1455); checked against the
+ * Ministry of Habous timetable in tests/unit/core-prayer-times.test.ts (rule R20).
+ */
+
+export type PrayerKey = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+export type PrayerTimes = Record<PrayerKey, Date>;
+/** User's own minute corrections per prayer, −30…+30 (settings `cfg.off`). */
+export type PrayerOffsets = Partial<Record<PrayerKey, number>>;
+
+/** City id → [Arabic name, latitude, longitude]. Same list as v23 `CITIES`. */
+export const CITIES = {
+  marrakech: ['مراكش', 31.6295, -7.9811],
+  casablanca: ['الدار البيضاء', 33.5731, -7.5898],
+  rabat: ['الرباط', 34.0209, -6.8416],
+  fes: ['فاس', 34.0181, -5.0078],
+  meknes: ['مكناس', 33.8935, -5.5473],
+  tanger: ['طنجة', 35.7595, -5.834],
+  tetouan: ['تطوان', 35.5889, -5.3626],
+  agadir: ['أكادير', 30.4278, -9.5981],
+  oujda: ['وجدة', 34.6814, -1.9086],
+  laayoune: ['العيون', 27.1253, -13.1625],
+  dakhla: ['الداخلة', 23.6848, -15.958],
+} as const satisfies Record<string, readonly [string, number, number]>;
+export type CityId = keyof typeof CITIES;
+
+const rad = (d: number) => (d * Math.PI) / 180;
+const deg = (r: number) => (r * 180) / Math.PI;
+const fix = (a: number, b: number) => {
+  a -= b * Math.floor(a / b);
+  return a < 0 ? a + b : a;
+};
+
+function sun(jd: number): { decl: number; eqt: number } {
+  const D = jd - 2451545;
+  const g = fix(357.529 + 0.98560028 * D, 360);
+  const q = fix(280.459 + 0.98564736 * D, 360);
+  const L2 = fix(q + 1.915 * Math.sin(rad(g)) + 0.02 * Math.sin(rad(2 * g)), 360);
+  const e = 23.439 - 0.00000036 * D;
+  const RA = deg(Math.atan2(Math.cos(rad(e)) * Math.sin(rad(L2)), Math.cos(rad(L2)))) / 15;
+  return { decl: deg(Math.asin(Math.sin(rad(e)) * Math.sin(rad(L2)))), eqt: q / 15 - fix(RA, 24) };
+}
+
+/** Moroccan adjustments added on top of the astronomical times (minutes). */
+const MOROCCO_OFFSETS: Record<PrayerKey, number> = { fajr: 0, sunrise: 0, dhuhr: 5, asr: 0, maghrib: 5, isha: 0 };
+
+/** Prayer times for the local calendar day of `date` in `city`. */
+export function prayerTimes(date: Date, city: CityId = 'marrakech', userOff: PrayerOffsets = {}): PrayerTimes {
+  const [, LAT, LNG] = CITIES[city];
+  const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+  let Y = y, M = m;
+  if (M <= 2) { Y -= 1; M += 12; }
+  const A = Math.floor(Y / 100), B = 2 - A + Math.floor(A / 4);
+  const jd = Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (M + 1)) + d + B - 1524.5 - LNG / (15 * 24);
+  const mid = (t: number) => fix(12 - sun(jd + t / 24).eqt, 24);
+  const ang = (a: number, t: number, ccw: boolean) => {
+    const s = sun(jd + t / 24), n = mid(t);
+    const c = (-Math.sin(rad(a)) - Math.sin(rad(s.decl)) * Math.sin(rad(LAT))) / (Math.cos(rad(s.decl)) * Math.cos(rad(LAT)));
+    const T = deg(Math.acos(Math.max(-1, Math.min(1, c)))) / 15;
+    return n + (ccw ? -T : T);
+  };
+  const asr = (t: number) => {
+    const s = sun(jd + t / 24);
+    return ang(-deg(Math.atan(1 / (1 + Math.tan(rad(Math.abs(LAT - s.decl)))))), t, false);
+  };
+  let t: Record<PrayerKey, number> = { fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18 };
+  for (let i = 0; i < 2; i++)
+    t = { fajr: ang(19, t.fajr, true), sunrise: ang(0.833, t.sunrise, true), dhuhr: mid(t.dhuhr), asr: asr(t.asr), maghrib: ang(0.833, t.maghrib, false), isha: ang(17, t.isha, false) };
+  const base = Date.UTC(y, m - 1, d);
+  const o = {} as PrayerTimes;
+  for (const k of Object.keys(t) as PrayerKey[])
+    o[k] = new Date(base + Math.round((t[k] - LNG / 15) * 60 + MOROCCO_OFFSETS[k] + (userOff[k] || 0)) * 60000);
+  return o;
+}

@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S00 foundation (group 1). **Next:** S01 rules of the day, S02 content.
+**Current step:** S01 rules of the day (group 1). **Next:** S02 content.
 
 | Need | File |
 |---|---|

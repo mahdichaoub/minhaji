@@ -1,0 +1,10 @@
+{
+  "source": "Ministry of Habous and Islamic Affairs, www.habous.gov.ma, prayer times box, read 14 Dec 2026 (official time, GMT)",
+  "date": "2026-12-14",
+  "hijri": { "d": 4, "m": 7, "y": 1448 },
+  "cities": {
+    "marrakech": { "fajr": "05:51", "sunrise": "07:18", "dhuhr": "12:32", "asr": "15:12", "maghrib": "17:36", "isha": "18:52" },
+    "casablanca": { "fajr": "05:52", "sunrise": "07:23", "dhuhr": "12:30", "asr": "15:06", "maghrib": "17:28", "isha": "18:48" },
+    "rabat": { "fajr": "05:50", "sunrise": "07:22", "dhuhr": "12:27", "asr": "15:02", "maghrib": "17:23", "isha": "18:44" }
+  }
+}
