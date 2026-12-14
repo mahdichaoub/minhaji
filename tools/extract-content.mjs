@@ -1,6 +1,6 @@
 // Copies the worship content of v23 into data files, exactly as written (step S02).
 // It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
-// src/content/schedule.json, library.json, adhkar.json. It never retypes or changes a text.
+// src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06). It never retypes or changes a text.
 // Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
 // v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
 // Usage: node tools/extract-content.mjs            (writes the files)
@@ -14,6 +14,10 @@ const code = lines.slice(FIRST - 1, LAST).join('\n');
 const names = ['P', 'L', 'SABAH', 'MASA', 'NAWM', 'BAAD', 'HZ', 'SALAT', 'ADHAN', 'SAYYID'];
 const ctx = vm.createContext({ S: { cfg: { hoff: 0 } }, D: new Date(2027, 0, 1), hj: () => null });
 const out = vm.runInContext(`${code}\n;({${names.join(',')}})`, ctx);
+// The tasbih phrases (S06) sit on one line further down: «const TSB=[...]».
+const tsbAt = lines.findIndex((l) => l.startsWith('const TSB=['));
+if (tsbAt < 0) throw new Error('TSB line not found in v23');
+const TSB = vm.runInContext(`${lines[tsbAt]}\n;TSB`, vm.createContext({}));
 
 const WHEN = { isFri: 'friday', isThu: 'thursday', isFast: 'fasting_day' };
 function clean(v) {
@@ -38,6 +42,7 @@ function clean(v) {
   return v;
 }
 const note = 'Copied by tools/extract-content.mjs from reference/v23/index.html lines 1197-1449. Do not edit the texts by hand.';
+const tsbNote = `The tasbih phrases come from line ${tsbAt + 1} («const TSB»).`;
 const files = {
   'src/content/schedule.json': { note, periods: clean(out.P) },
   'src/content/library.json': { note, categories: clean(out.L) },
@@ -45,6 +50,7 @@ const files = {
     note,
     morning: clean(out.SABAH), evening: clean(out.MASA), sleep: clean(out.NAWM),
     after_prayer: clean(out.BAAD), hour_dhikr: clean(out.HZ), hour_dhikr_target: 100,
+    tasbih_note: tsbNote, tasbih: [...TSB],
   },
 };
 const check = process.argv.includes('--check');

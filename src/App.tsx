@@ -1,9 +1,10 @@
-// The app: Home (S04) opens first; «ورد اليوم» (S05) opens from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
+// The app: Home (S04) opens first; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) open from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
 import { useEffect, useMemo, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
 import { Home } from './screens/home/Home';
 import { Today, type TodayStart } from './screens/today/Today';
+import { Tasbih } from './screens/tasbih/Tasbih';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
@@ -73,6 +74,8 @@ export function App({ backend }: { backend?: Backend } = {}) {
           <Home store={store} onNavigate={go} />
         ) : pageId === 'today' ? (
           <Today key={page} store={store} start={start} onNavigate={go} onBack={() => setPage('home')} />
+        ) : pageId === 'tasbih' ? (
+          <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} onNavigate={go} onBack={() => setPage('home')} />
         ) : (
           <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}

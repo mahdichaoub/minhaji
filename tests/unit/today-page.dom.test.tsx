@@ -9,7 +9,9 @@ import { loadMarks, saveMarks } from '../../src/storage/day-marks';
 import { loadTodayOptions, saveTodayOptions } from '../../src/storage/today-options';
 import { dayAndPeriod } from '../../src/core/day';
 import { unitsIn, unitsOn, type DayMarks } from '../../src/core/today';
-import { periods } from '../../src/content';
+import { adhkarLists, periods } from '../../src/content';
+import { loadTasbihDay } from '../../src/storage/tasbih';
+import { hourDhikrOf } from '../../src/core/tasbih';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -249,6 +251,46 @@ describe('«ورد اليوم» (S05)', () => {
     expect(vi.getTimerCount()).toBe(1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('S06: «ذكر هذه الساعة» sits first in the list, counts to 100 into the tasbih record, and opens the counter', () => {
+    const { go, store } = show();
+    const card = screen.getByTestId('hour-card');
+    const z = hourDhikrOf(8, adhkarLists.hour_dhikr)!; // 14:30 is hour 8 after Fajr
+    expect(card.textContent).toContain('ذكر هذه الساعة');
+    expect(card.textContent).toContain(z.t!);
+    expect(card.textContent).toContain(z.source!);
+    expect(card.nextElementSibling!.className).toBe('tk-rows'); // above every act
+    const bead = screen.getByTestId('hour-bead');
+    for (let i = 0; i < 100; i++) fireEvent.click(bead);
+    expect(bead.getAttribute('aria-label')).toBe('ذكر هذه الساعة: اضغط مع كل ذكر، 100 من 100');
+    expect(loadTasbihDay(store, TUE).hzs).toEqual({ 8: 100 });
+    expect(screen.getByRole('status').textContent).toBe('أتممت 100 من ذكر هذه الساعة، تقبّل الله منك');
+    fireEvent.click(screen.getByRole('button', { name: 'عدّ ذكر الساعة في المسبحة' }));
+    expect(go).toHaveBeenCalledWith('tasbih:hour');
+  });
+
+  it('S06: no hour card during a prayer or before Fajr', () => {
+    show({ now: new Date(2026, 11, 15, 12, 40) });
+    expect(screen.queryByTestId('hour-card')).toBeNull();
+    cleanup();
+    show({ now: new Date(2026, 11, 15, 4, 0) });
+    expect(screen.queryByTestId('hour-card')).toBeNull();
+  });
+
+  it('S06: «ما لم أنجزه» has the hour dhikr as its own row after the time now, not counted in the acts', () => {
+    const { go } = show();
+    const btn = screen.getByRole('button', { name: /^ما لم أنجزه اليوم: \d+$/ });
+    const before = btn.getAttribute('aria-label');
+    fireEvent.click(btn);
+    const view = screen.getByTestId('left-today');
+    const row = within(view).getByTestId('left-hour');
+    expect(row.textContent).toContain('0 من 100');
+    const order = Array.from(view.querySelectorAll('.left-sec, .left-hour')).map((s) => s.className);
+    expect(order.indexOf('left-hour')).toBe(order.indexOf('left-sec is-now') + 1);
+    fireEvent.click(row);
+    expect(go).toHaveBeenCalledWith('tasbih:hour');
+    expect(before).toMatch(/: \d+$/);
   });
 
   it('the app opens «ورد اليوم» from Home and goes back', () => {
