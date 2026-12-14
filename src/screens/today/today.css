@@ -224,7 +224,7 @@
   background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--line) 0);
 }
 .left-ring span { width: 100%; height: 100%; border-radius: 50%; background: var(--surface); display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font-size: 18px; color: var(--ink); }
-.left-ring small { font-size: 12px; color: var(--mute); }
+.left-ring small { font-size: 13px; color: var(--mute); }
 .left-past { font-size: 14px; font-weight: 700; color: var(--danger); }
 .left-sec { display: grid; gap: 6px; }
 .left-head { display: flex; align-items: center; gap: 8px; font-size: 16px; line-height: 1.4; }
