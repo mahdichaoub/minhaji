@@ -26,6 +26,11 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
   const current = clamp(index ?? own, n);
   const track = useRef<HTMLDivElement>(null);
   const fromScroll = useRef(false);
+  // While the deck moves itself to a card, its own scroll events must not pick another card
+  // (a tab change, a chip or a flip would otherwise land one card off).
+  const moving = useRef(false);
+  const movingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(movingTimer.current), []);
 
   const go = useCallback(
     (i: number) => {
@@ -50,14 +55,19 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
         (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
       const left = r.left + r.width / 2 - (b.left + b.width / 2);
-      if (Math.abs(left) > 1) box.scrollBy({ left, behavior: still ? 'auto' : 'smooth' });
+      if (Math.abs(left) > 1) {
+        moving.current = true;
+        clearTimeout(movingTimer.current);
+        movingTimer.current = setTimeout(() => { moving.current = false; }, still ? 150 : 700);
+        box.scrollBy({ left, behavior: still ? 'auto' : 'smooth' });
+      }
     }
   }, [current]);
 
   // After a swipe settles, the card nearest the middle becomes the current one.
   const onScroll = () => {
     const box = track.current;
-    if (!box) return;
+    if (!box || moving.current) return;
     const mid = box.getBoundingClientRect().left + box.clientWidth / 2;
     let best = current, dist = Infinity;
     Array.from(box.children).forEach((c, i) => {

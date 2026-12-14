@@ -326,18 +326,22 @@ export function Today({
               ))}
             </nav>
             <div className="today-status">
-              <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.total} aria-valuenow={c.done} aria-label={`تقدّم مهام ${NAME[sel]}`}>
-                <i style={{ width: `${c.percent}%` }} />
+              <div className="today-prog">
+                <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.total} aria-valuenow={c.done} aria-label={`تقدّم مهام ${NAME[sel]}`}>
+                  <i style={{ width: `${c.percent}%` }} />
+                </div>
+                <span className="today-left">{c.left ? <>باقي <b>{c.left}</b> من {c.total}</> : <>تمّ <b>{c.total}</b> من {c.total}</>}</span>
               </div>
-              <span className="today-left">{c.left ? <>باقي <b>{c.left}</b> من {c.total}</> : <>تمّ <b>{c.total}</b> من {c.total}</>}</span>
-              {all > 0 && (
-                <button type="button" className="left-btn" onClick={() => setLeft(true)} aria-label={`ما لم أنجزه اليوم: ${all}`}>
-                  <span>ما لم أنجزه</span><b>{all}</b>
-                </button>
-              )}
-              <div className="view-switch" role="group" aria-label="طريقة العرض">
-                <button type="button" aria-label="عرض القائمة" aria-pressed={view === 'list'} onClick={() => setOption({ view: 'list' })}>القائمة</button>
-                <button type="button" aria-label="عرض البطاقات" aria-pressed={view === 'cards'} onClick={() => setOption({ view: 'cards' })}>البطاقات</button>
+              <div className="today-tools">
+                {all > 0 && (
+                  <button type="button" className="left-btn" onClick={() => setLeft(true)} aria-label={`ما لم أنجزه اليوم: ${all}`}>
+                    <span>ما لم أنجزه</span><b>{all}</b>
+                  </button>
+                )}
+                <div className="view-switch" role="group" aria-label="طريقة العرض">
+                  <button type="button" aria-label="عرض القائمة" aria-pressed={view === 'list'} onClick={() => setOption({ view: 'list' })}>القائمة</button>
+                  <button type="button" aria-label="عرض البطاقات" aria-pressed={view === 'cards'} onClick={() => setOption({ view: 'cards' })}>البطاقات</button>
+                </div>
               </div>
             </div>
           </>

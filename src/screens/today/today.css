@@ -30,11 +30,12 @@
 .now-dot { position: absolute; top: 5px; inset-inline-start: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
 
 /* status line: progress, what is left, list / cards */
-.today-status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 0 var(--page-pad); }
+.today-status { display: grid; gap: 6px; padding: 0 var(--page-pad); }
+.today-prog, .today-tools { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.today-prog > .bar { flex: 1; min-width: 0; }
 .today .bar, .guide-mid .bar { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .today .bar > i { display: block; height: 100%; background: var(--gold); border-radius: 3px; transition: width var(--turn) var(--ease); }
-.today-status > .bar { flex: 1 0 100%; }
-.today-left { font-size: 14px; color: var(--mute); }
+.today-left { flex: none; font-size: 14px; color: var(--mute); }
 .today-left b { font-family: var(--font-number); color: var(--ink); font-weight: 500; }
 .left-btn {
   min-height: var(--tap);
@@ -95,8 +96,8 @@
 .tk-check.is-done, .tk-count.is-done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .tk-check[aria-checked='mixed'] { border-color: var(--gold); }
 .tk-count { color: var(--ink); border-color: var(--gold); }
-.tk-count b { font-size: 15px; line-height: 1; }
-.tk-count small { font-size: 11px; color: var(--mute); }
+.tk-count b { display: grid; justify-items: center; font-size: 15px; line-height: 1.05; }
+.tk-count small { font-size: 13px; color: var(--mute); }
 .tk-body {
   flex: 1;
   min-width: 0;
