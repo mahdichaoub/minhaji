@@ -48,3 +48,9 @@
 - **Findings for Mahdi:** D-S06-1 (two new saved records, needs his OK), D-S06-3 (no stopwatch).
 - **Rollback:** close the PR; the tasbih page goes back to «قيد الإنشاء».
 
+## S07 · «المصحف»: reader, bookmark and khatma (14 Dec 2026)
+- **What:** `src/screens/quran` (index with khatma card, duration chips, new-khatma confirm, page look and red «الله», last reading and bookmark, surah and juz lists, search, go to page; the mushaf page that fits its text, swipes and the bottom bar with read and bookmark), `src/core/quran.ts` (pages, juz, page blocks, search, red words, links, khatma target), `src/storage/quran.ts` (5 records), the `JLW` word list extracted from v23, links from «ورد اليوم» and the Quran card on Home.
+- **Why:** must-keep MK9 (Quran with the 2-second hold, the exact last place, the khatma); Home's Quran icon and card now open the real reader.
+- **Tests:** 22 unit tests for the pure parts, 15 reader screen tests (open where you left, hold, swipe, read and undo, 25 s dwell, bar, looks and size, khatma), 1 App, 1 Home and 1 «ورد اليوم» test; e2e `quran` at 3 phone sizes (index and pages in light and night, night page look, hold and reload, khatma count, Home card).
+- **Findings for Mahdi:** D-S07-1 (five new saved records, needs his OK), D-S07-2 (mushaf digits only on the page).
+- **Rollback:** close the PR; the Quran page goes back to «قيد الإنشاء».

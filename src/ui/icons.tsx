@@ -98,6 +98,7 @@ const PATHS = {
     </>
   ),
   moon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" {...soft} />,
+  bookmark: <path d="M7 3.5h10v17l-5-4-5 4z" {...soft} />,
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

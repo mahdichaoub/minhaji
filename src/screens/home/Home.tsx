@@ -5,11 +5,13 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CITIES, prayerTimes, type CityId } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
-import { addDays } from '../../core/time';
 import { nextPrayerWords, type PrayerName } from '../../core/time-words';
 import { markDone, nowTask, toggle, unitsOn, type DayMarks } from '../../core/today';
 import { periods } from '../../content';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
+import { loadKhatma, loadLast, loadQuranDay, loadQuranOptions } from '../../storage/quran';
+import { khatmaPercent, khatmaTarget } from '../../core/quran';
+import { addDays, dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
 import { Button, Deck, HomeShell, Icon, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
@@ -69,6 +71,12 @@ export function Home({
   const { day, period, times } = dayAndPeriod(now, city);
   const dayId = day.toDateString();
   const units = useMemo(() => unitsOn(day, hijriOffset), [dayId, hijriOffset]);
+  // The Quran card (S07): last reading, khatma percent, today's pages of the target. Read when Home shows.
+  const quran = useMemo(() => {
+    const k = loadKhatma(store), d = loadQuranDay(store, day), key = dayKey(day);
+    return { last: loadLast(store), percent: khatmaPercent(k), today: d.pg.length, target: khatmaTarget(k, d, key, loadQuranOptions(store).days) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [store, dayId]);
   const [marks, setMarks] = useState<DayMarks>(() => loadMarks(store, day));
   useEffect(() => setMarks(loadMarks(store, day)), [dayId, store]);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -142,7 +150,7 @@ export function Home({
             cards={[
               <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
               <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} />,
-              <QuranCard key="q" onOpen={() => onNavigate('quran')} />,
+              <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
               <HadithCard key="h" day={day} onOpen={() => onNavigate('nawawi')} />,
               <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
             ]}

@@ -10,8 +10,8 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S03 | Design file (Nour), icons, fonts, shared parts: deck, pull-out menu, sheets, counters | 2. Look and screen parts | | Merged |
 | S04 | Home | 3. Home | | Merged |
 | S05 | Today's wird, task list, guided mode, auto-advance, card flip, «ما لم أنجزه اليوم» | 4. Daily worship | Try 1 (browser) | Merged |
-| S06 | Tasbih and hour dhikr | 5. Tasbih | | PR open |
-| S07 | Quran reader, bookmarks, khatma | 6. Quran and Nawawi | | |
+| S06 | Tasbih and hour dhikr | 5. Tasbih | | Merged |
+| S07 | Quran reader, bookmarks, khatma | 6. Quran and Nawawi | | PR open |
 | S08 | 40 Nawawi | 6 | | |
 | S09 | Calendar and prayer times | 7. Other screens | | |
 | S10 | Library and My programme | 7 | | |

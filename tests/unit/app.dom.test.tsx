@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { App } from '../../src/App';
+import { App, parsePage } from '../../src/App';
 import { memoryBackend } from '../../src/storage/store';
 
 afterEach(cleanup);
@@ -26,5 +26,14 @@ describe('App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'التسبيح' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('عدّاد التسبيح');
     expect(screen.getByTestId('tasbih')).toBeTruthy();
+  });
+
+  it('opens «المصحف» from Home, and a Quran link opens its surah (S07)', async () => {
+    render(<App backend={memoryBackend()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'المصحف' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('المصحف');
+    expect(await screen.findByTestId('quran-index')).toBeTruthy();
+    expect(parsePage('quran:18:1')).toEqual({ id: 'quran', at: { s: 18, a: 1 } });
+    expect(parsePage('quran:200:1')).toEqual({ id: 'quran' });
   });
 });

@@ -270,6 +270,15 @@ describe('«ورد اليوم» (S05)', () => {
     expect(go).toHaveBeenCalledWith('tasbih:hour');
   });
 
+  it('S07: «افتح في المصحف» on a card opens the Quran at that surah (closes D-S05-5)', () => {
+    const store = createStore(memoryBackend());
+    cardsView(store);
+    const { go } = show({ store, now: FRI, start: { period: 'fajr', unitId: 'kahf_d' } });
+    expect(currentCard().getAttribute('data-unit')).toBe('kahf_d');
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'افتح في المصحف' }));
+    expect(go).toHaveBeenCalledWith('quran:18:1');
+  });
+
   it('S06: no hour card during a prayer or before Fajr', () => {
     show({ now: new Date(2026, 11, 15, 12, 40) });
     expect(screen.queryByTestId('hour-card')).toBeNull();

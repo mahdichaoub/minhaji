@@ -35,7 +35,8 @@ export function TaskCards({
   onReset: (u: Unit) => void;
   onSkip: (u: Unit) => void;
   onOpen: (u: Unit) => void;
-  onQuran: () => void;
+  /** opens the Quran at the card's link (quran.com/<surah>[/<ayah>]) */
+  onQuran: (href: string) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const current = units[index - 1];
@@ -90,7 +91,7 @@ export function TaskCards({
         {u.text ? <p className="tc-text text">{u.text}</p> : <span className="tc-text tc-empty" />}
         <div className="tc-links">
           {(u.virtue || u.source) && <Button kind="quiet" onClick={() => onOpen(u)}>الفضل</Button>}
-          {u.link && <Button kind="quiet" icon="quran" onClick={onQuran}>افتح في المصحف</Button>}
+          {u.link && <Button kind="quiet" icon="quran" onClick={() => onQuran(u.link![0])}>افتح في المصحف</Button>}
         </div>
         <div className="tc-do">
           {u.target > 1 ? (

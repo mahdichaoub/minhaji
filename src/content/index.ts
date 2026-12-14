@@ -9,6 +9,7 @@
 import schedule from './schedule.json';
 import library from './library.json';
 import adhkar from './adhkar.json';
+import quranWords from './quran-words.json';
 import type { PeriodId } from '../core/day';
 
 export type DayRule = 'friday' | 'thursday' | 'fasting_day';
@@ -82,6 +83,16 @@ export interface Hadith {
   t: string;
 }
 
+/** One surah: name, «م» (Makki) or «د» (Madani), and its ayat. */
+export interface Surah { n: string; t: string; v: string[] }
+/**
+ * The Quran (S02): 114 surahs, and for each of the 604 Madani pages and 30 juz where it starts,
+ * as [surah, ayah] (1-based).
+ */
+export interface QuranData { s: Surah[]; p: [number, number][]; j: [number, number][] }
+
 /** The Quran (Uthmani text, pages and juz) is large, so it loads only when the reader opens. */
-export const loadQuran = () => import('./quran.json').then((m) => m.default as unknown);
+export const loadQuran = () => import('./quran.json').then((m) => m.default as unknown as QuranData);
+/** The forms of «الله» (and «الرحمن») the Quran page colours red (S07), copied from v23 line 2537. */
+export const allahWords: string[] = (quranWords as { allah_words: string[] }).allah_words;
 export const loadNawawi = () => import('./nawawi.json').then((m) => m.default as unknown as Hadith[]);
