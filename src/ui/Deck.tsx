@@ -16,9 +16,11 @@ export interface DeckProps {
   onIndexChange?: (i: number) => void;
   /** start on this card when not controlled */
   initialIndex?: number;
+  /** jump to a new card without sliding (the card flip turns the cards itself) */
+  instant?: boolean;
 }
 
-export function Deck({ label, cards, index, onIndexChange, initialIndex = 0 }: DeckProps) {
+export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, instant = false }: DeckProps) {
   const n = cards.length;
   const [own, setOwn] = useState(() => clamp(initialIndex, n));
   const current = clamp(index ?? own, n);
@@ -44,7 +46,7 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0 }: D
     const box = track.current;
     const el = box?.children[current] as HTMLElement | undefined;
     if (box && el && typeof box.scrollBy === 'function') {
-      const still = document.documentElement.dataset.motion === 'reduce' ||
+      const still = instant || document.documentElement.dataset.motion === 'reduce' ||
         (typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
       const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
       const left = r.left + r.width / 2 - (b.left + b.width / 2);

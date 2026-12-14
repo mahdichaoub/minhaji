@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { countTasks } from '../../src/core/counts';
 import {
-  doneCount, FARD_IDS, markDone, MOSQUE_IDS, nowTask, toCountItems, toggle, unitDone, unitsOf, unitsOn, type DayMarks,
+  addOne, clearUnit, doneCount, FARD_IDS, leftToday, markDone, minusOne, MOSQUE_IDS, nextOpen, nextPeriodWithWork, nowTask,
+  toCountItems, toggle, unitDone, unitsOf, unitsOn, type DayMarks,
 } from '../../src/core/today';
+import { loadTodayOptions, saveTodayOptions } from '../../src/storage/today-options';
 import { periods } from '../../src/content';
 import { createStore, memoryBackend, PREFIX } from '../../src/storage/store';
 import { dayMarksKey, loadMarks, saveMarks } from '../../src/storage/day-marks';
@@ -82,5 +84,80 @@ describe('R03: the day marks are saved at once with a version number', () => {
     expect(dayMarksKey(TUESDAY)).toBe('day.2026-12-15');
     expect(JSON.parse(b.getItem(PREFIX + 'day.2026-12-15')!).schemaVersion).toBe(1);
     expect(loadMarks(s, FRIDAY)).toEqual({});
+  });
+});
+
+describe("S05: today's wird, pure parts", () => {
+  const us = unitsOn(TUESDAY);
+  const dhuhr = us.filter((u) => u.period === 'dhuhr');
+
+  it('units carry their text, virtue and source exactly as in the data', () => {
+    const sujud = us.find((u) => u.id === 'sujud')!;
+    const item = periods.find((p) => p.id === 'dhuhr')!.items.find((i) => i.id === 'sujud')!;
+    expect(sujud.text).toBe(item.txt);
+    expect(sujud.virtue).toBe(item.f);
+    const entry = us.find((u) => u.id === 'ba_dhuhr.0')!;
+    const raw = (periods.find((p) => p.id === 'dhuhr')!.items.find((i) => i.id === 'ba_dhuhr')!.list as { t: string; f: string; source: string }[])[0]!;
+    expect(entry).toMatchObject({ text: raw.t, virtue: raw.f, source: raw.source, index: 0 });
+    expect(entry.of).toBeGreaterThan(1);
+  });
+
+  it('MK5.2: the next open act comes after the one just done, then from the start again', () => {
+    expect(nextOpen(us, 'dhuhr', {})!.id).toBe(dhuhr[0]!.id);
+    expect(nextOpen(us, 'dhuhr', {}, dhuhr[1]!.id)!.id).toBe(dhuhr[2]!.id);
+    const last = dhuhr[dhuhr.length - 1]!;
+    expect(nextOpen(us, 'dhuhr', {}, last.id)!.id).toBe(dhuhr[0]!.id);
+    const all = Object.fromEntries(dhuhr.map((u) => [u.id, u.target])) as DayMarks;
+    expect(nextOpen(us, 'dhuhr', all)).toBeNull();
+    // a whole list as the act just done: the next act is after its last entry
+    const after = nextOpen(us, 'dhuhr', {}, 'ba_dhuhr')!;
+    expect(after.parentId).not.toBe('ba_dhuhr');
+  });
+
+  it('the next time with open acts goes round the day', () => {
+    const done = (p: string) => Object.fromEntries(us.filter((u) => u.period === p).map((u) => [u.id, u.target]));
+    expect(nextPeriodWithWork(us, {}, 'asr')).toBe('asr');
+    expect(nextPeriodWithWork(us, done('asr') as DayMarks, 'asr')).toBe('maghrib');
+    const allDone = Object.fromEntries(us.map((u) => [u.id, u.target])) as DayMarks;
+    expect(nextPeriodWithWork(us, allDone, 'asr')).toBeNull();
+  });
+
+  it('a counter adds one per tap up to its target, takes one off, and clears; a list mark is kept for the other entries', () => {
+    const tasb = us.find((u) => u.id === 'tasb')!;
+    let m: DayMarks = {};
+    for (let i = 0; i < 40; i++) m = addOne(m, tasb);
+    expect(m.tasb).toBe(33);
+    m = minusOne(m, tasb, us);
+    expect(m.tasb).toBe(32);
+    expect(clearUnit(m, tasb, us)).toEqual({});
+    const e0 = us.find((u) => u.id === 'ba_dhuhr.0')!;
+    const cleared = clearUnit({ ba_dhuhr: true }, e0, us);
+    expect(cleared.ba_dhuhr).toBeUndefined();
+    expect(cleared['ba_dhuhr.0']).toBeUndefined();
+    expect(us.filter((u) => u.parentId === 'ba_dhuhr' && u.id !== e0.id).every((u) => unitDone(u, cleared))).toBe(true);
+  });
+
+  it('MK8: «ما لم أنجزه اليوم» lists past times first, then now, then coming; one row per act; numbers from core/counts', () => {
+    const marks: DayMarks = { ff: true, wudu: true };
+    const l = leftToday(us, marks, 'asr');
+    expect(l.sections.map((s) => s.state)).toEqual(['past', 'past', 'now', 'next', 'next', 'next']);
+    expect(l.sections[0]!.period).toBe('fajr');
+    expect(l.counts).toEqual(countTasks(toCountItems(us, marks), 'asr'));
+    const fajr = l.sections[0]!;
+    expect(fajr.rows.find((r) => r.itemId === 'ff')).toBeUndefined();
+    const ba = fajr.rows.find((r) => r.itemId === 'ba_fajr')!;
+    expect(ba.unitId).toBe('ba_fajr.0');
+    expect(ba.sub).toMatch(/^باقي \d+ من \d+: /);
+    expect(fajr.rows.filter((r) => r.itemId === 'ba_fajr')).toHaveLength(1);
+    expect(l.counts.pastTime).toBe(fajr.counts.left + l.sections[1]!.counts.left);
+  });
+
+  it('the options record has a version and falls back to auto-advance on, list view', () => {
+    const s = createStore(memoryBackend());
+    expect(loadTodayOptions(s)).toEqual({ autoAdvance: true, view: 'list' });
+    saveTodayOptions(s, { autoAdvance: false, view: 'cards' });
+    expect(loadTodayOptions(s)).toEqual({ autoAdvance: false, view: 'cards' });
+    s.set('opt.today', { view: 'odd' });
+    expect(loadTodayOptions(s)).toEqual({ autoAdvance: true, view: 'list' });
   });
 });
