@@ -110,11 +110,20 @@ for (const look of ['light', 'night'] as const) {
     await open(page, look);
     // R12: the first view shows the «الآن» card with a real act, not an empty space
     await expect(page.getByTestId('now-card').getByRole('heading', { level: 2 })).not.toHaveText('');
+    // and Home opens at its top: the greeting is in view, not scrolled away by the deck
+    expect(await page.getByTestId('home').evaluate((e) => e.scrollTop)).toBe(0);
+    await expect(page.getByText('السلام عليكم ورحمة الله')).toBeInViewport();
     expectClean(await audit(page), 'home top');
     await shot(page, `home-${look}-top`, info.project.name);
     for (const id of CARDS) {
       await toCard(page, id);
       expectClean(await audit(page), id);
+      // R10: each card's buttons show whole, without scrolling inside the card
+      const hiddenButtons = await page.locator(`.deck-card.is-current [data-testid="${id}"]`).evaluate((card) => {
+        const c = card.getBoundingClientRect();
+        return [...card.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.top < c.top - 1 || r.bottom > c.bottom + 1; }).map((b) => b.textContent);
+      });
+      expect(hiddenButtons, `${id}: buttons hidden inside the card`).toEqual([]);
       if (look === 'light' || ['card-remaining', 'card-dua'].includes(id)) await shot(page, `home-${look}-${id}`, info.project.name);
     }
   });

@@ -72,8 +72,8 @@
   color: var(--accent);
 }
 
-/* The deck of the day: at least 400 px tall (whole on a 360×560 phone once scrolled to), and it fills what is left on a tall phone. */
-.home-deck { flex: 1 0 400px; min-height: 400px; display: flex; flex-direction: column; min-width: 0; }
+/* The deck of the day: at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
+.home-deck { flex: 1 0 460px; min-height: 460px; display: flex; flex-direction: column; min-width: 0; }
 
 .day-card { gap: 10px; }
 .day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -83,7 +83,7 @@
 .day-card > .btn { margin-top: auto; }
 
 .rem-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.rem-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px; border-radius: var(--radius-small); font-size: 15px; }
+.rem-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: var(--radius-small); font-size: 15px; }
 .rem-list li.is-now { background: var(--soft); font-weight: 700; }
 .rem-list b { font-size: 18px; color: var(--accent); }
 
