@@ -19,3 +19,11 @@
 - **Tests:** 8 content tests; exact-copy check; lint (ids, sources, day rules, Quran and Nawawi hashes).
 - **Findings for Mahdi:** D-S02-1 (no grades in v23; 263 entries marked needs_review).
 - **Rollback:** close the PR; nothing uses these files yet.
+
+## S03 · Design file Nour and shared parts (14 Dec 2026)
+- **What:** `src/ui`: colours for day and night, sizes, 5 packed fonts (OFL), 20 icons, night look rule, card deck, left pull-out menu with edge swipe, sheet, full view, counter, count-up animation, back-button order; a design-file page at `#gallery`.
+- **Why:** every screen from S04 reuses these parts; the audit's look rules are checked once here.
+- **Tests:** 89 unit tests (contrast in both looks, sizes, fonts, no raw colours, Reem Kufi only for big titles, deck dots and counter, menu, back order, counter taps, count-up); e2e `ui-gallery` at 3 phone sizes in light and night (taps 48, text 13, contrast, nothing cut off, fonts local, menu stays open, back order, reduced motion) with screen pictures.
+- **Mahdi's picks applied:** sunrise 5 minutes earlier (S01), hijri −1 kept (S01), hadith source only (S02).
+- **Rollback:** close the PR; the app shell still shows its placeholder.
+

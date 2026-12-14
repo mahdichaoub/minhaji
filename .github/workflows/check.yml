@@ -28,3 +28,10 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-pictures
+          path: screens/
+          if-no-files-found: ignore
+          retention-days: 30

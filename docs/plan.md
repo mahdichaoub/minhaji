@@ -7,7 +7,7 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S00 | Foundation: clean main, rules v2, tests on GitHub, v23 as read-only reference | 1. Foundation and rules | | PR open |
 | S01 | Rules of the day: dates, hijri, prayer times, Friday and fasting, counts, time words | 1 | | PR open |
 | S02 | Content: Quran, Nawawi, adhkar and schedule as checked data files | 1 | | PR open |
-| S03 | Design file (Nour), icons, fonts, shared parts: deck, pull-out menu, sheets, counters | 2. Look and screen parts | | |
+| S03 | Design file (Nour), icons, fonts, shared parts: deck, pull-out menu, sheets, counters | 2. Look and screen parts | | PR open |
 | S04 | Home | 3. Home | | |
 | S05 | Today's wird, task list, guided mode, auto-advance, card flip, «ما لم أنجزه اليوم» | 4. Daily worship | Try 1 (browser) | |
 | S06 | Tasbih and hour dhikr | 5. Tasbih | | |
