@@ -144,7 +144,7 @@ test('v23 tasbih press button: the dark pill and the saffron orb that spills ove
       orbBg: os.backgroundImage, orbShadow: os.boxShadow, orbColor: os.color, orbFont: os.fontSize, orbWeight: os.fontWeight,
     };
   });
-  const want = Math.max(48, Math.min(120, 0.13 * m.h));
+  const want = Math.min(120, 0.13 * m.h);
   expect(m.orbW).toBeCloseTo(want, 0);
   expect(m.orbH).toBeCloseTo(want, 0);
   expect(m.trackH).toBeCloseTo(Math.min(88, 0.1 * m.h), 0);
