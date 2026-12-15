@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S12, alerts inside the app: the bell on Home, an alerts card, eve reminders and a pop-up at each adhan. Its PR is open. Groups 1 to 7 (S00–S11), S17 and S18 (the teal and amber look) are merged. **Next:** S13, the Android shell, after Mahdi's OK on its packages.
+**Current step:** S13, the Android shell: the app as an Android project, offline, with our own icon and the back button closing what is open first. Its PR is open. Groups 1 to 7 (S00–S11), S12 (alerts), S17 and S18 are merged. **Next:** S14, phone reminders with the app closed.
 
 | Need | File |
 |---|---|

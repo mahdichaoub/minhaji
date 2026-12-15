@@ -1,0 +1,74 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { PALETTES } from '../../src/ui/tokens';
+
+// S13: the Android shell. These read the Capacitor and Android files as text, so they run without the Android SDK.
+const read = (p: string) => readFileSync(p, 'utf8');
+const RES = 'android/app/src/main/res';
+
+describe('S13 Capacitor settings', () => {
+  const cfg = read('capacitor.config.ts');
+  it('has the app id, the Arabic name and the built web folder', () => {
+    expect(cfg).toMatch(/appId:\s*'com\.mahdicorp\.manhaji'/);
+    expect(cfg).toMatch(/appName:\s*'منهاجي'/);
+    expect(cfg).toMatch(/webDir:\s*'dist'/);
+  });
+  it('R01: loads the app from the phone, never from a server address', () => {
+    expect(cfg).not.toMatch(/\bserver\s*:/);
+    expect(cfg).not.toMatch(/https?:\/\//);
+    expect(cfg).toMatch(/allowMixedContent:\s*false/);
+    expect(cfg).toMatch(/webContentsDebuggingEnabled:\s*false/);
+  });
+  it('draws under the phone bars so the safe-area padding applies (edge to edge)', () => {
+    expect(cfg).toMatch(/insetsHandling:\s*'native'/);
+    expect(read('index.html')).toMatch(/viewport-fit=cover/);
+  });
+});
+
+describe('S13 Android project', () => {
+  it('runs on Android 8.0 and up (minSdk 26)', () => {
+    expect(read('android/variables.gradle')).toMatch(/minSdkVersion\s*=\s*26\b/);
+  });
+  it('uses the app id and the Arabic name, right to left', () => {
+    expect(read('android/app/build.gradle')).toMatch(/applicationId "com\.mahdicorp\.manhaji"/);
+    const strings = read(`${RES}/values/strings.xml`);
+    expect(strings).toMatch(/name="app_name">منهاجي</);
+    expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:supportsRtl="true"/);
+  });
+  it('asks for no permission beyond the internet one the app shell itself needs', () => {
+    const perms = [...read('android/app/src/main/AndroidManifest.xml').matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]);
+    expect(perms).toEqual(['android.permission.INTERNET']);
+  });
+  it('R14: the phone back button goes back in the app first and leaves only when nothing is open', () => {
+    const main = read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java');
+    expect(main).toMatch(/getOnBackPressedDispatcher\(\)\.addCallback/);
+    expect(main).toMatch(/canGoBack\(\)/);
+    expect(main).toMatch(/goBack\(\)/);
+  });
+});
+
+describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
+  const teal = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
+  it('the icon ground is the teal header colour from the design tokens', () => {
+    expect(read(`${RES}/values/ic_launcher_background.xml`).toUpperCase()).toContain(teal);
+  });
+  it('the icon is the amber star with a teal centre, drawn as a vector', () => {
+    const star = read(`${RES}/drawable/ic_launcher_foreground.xml`).toUpperCase();
+    expect(star).toContain(amber);
+    expect(star).toContain(teal);
+  });
+  it('the adaptive icons use that star, with a one-colour version for themed icons', () => {
+    for (const f of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+      const x = read(`${RES}/mipmap-anydpi-v26/${f}`);
+      expect(x).toMatch(/foreground android:drawable="@drawable\/ic_launcher_foreground"/);
+      expect(x).toMatch(/<monochrome /);
+    }
+  });
+  it('the opening screen is the teal ground with the star, and the old pictures are gone', () => {
+    expect(read(`${RES}/values/styles.xml`)).toMatch(/windowSplashScreenAnimatedIcon">@drawable\/ic_launcher_foreground/);
+    expect(read(`${RES}/drawable/splash.xml`)).toMatch(/@drawable\/ic_launcher_foreground/);
+    for (const old of ['drawable/splash.png', 'mipmap-hdpi/ic_launcher.png', 'drawable-port-hdpi/splash.png', 'drawable/ic_launcher_background.xml']) {
+      expect(existsSync(`${RES}/${old}`), old).toBe(false);
+    }
+  });
+});

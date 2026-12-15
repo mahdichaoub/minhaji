@@ -116,3 +116,13 @@
 - **Findings for Mahdi:** on/off switches need new saved fields (D-S12-3); held. No new library.
 - **Rollback:** close the PR; no alerts, nothing saved changes.
 
+
+## S12 merged (15 Dec 2026)
+- PR 18 merged on Mahdi's "Merge and add", green first.
+
+## S13 · Android shell (15 Dec 2026)
+- **What:** the 4 Capacitor packages (8.7.1 and 8.3.1), `capacitor.config.ts`, the Android project in `android/` (made by `cap add android`), minSdk 26, our own star icon and opening screen, the back button in `MainActivity.java`.
+- **Why:** plan row S13; Android notes; R01, R14.
+- **Tests:** new `android-shell` unit tests (11). The web app is unchanged, so the e2e tests are the same.
+- **Findings for Mahdi:** the APK itself can only be built on GitHub (no Android SDK here); adding that build to the checks changes `.github/`, so it waits for his OK (S16). Capacitor 9 needs Node 24, so 8.7 (D-S13-1).
+- **Rollback:** close the PR; the web app is untouched.
