@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S16 part 1, the test app (debug APK) built on every GitHub check; its PR is open. S13 (the Android shell) is merged with groups 1 to 7, S12, S17 and S18. **Next:** S14, phone reminders with the app closed.
+**Current step:** S14, phone reminders with the app closed: the adhans, the time-ends reminders, your own dhikr and the eve reminders, set 8 days ahead, with a card for exact minutes. Its PR is open. S13 (Android shell) and S16 part 1 (the test app built on every check) are merged. **Next:** S15, backup and the v23 import.
 
 | Need | File |
 |---|---|

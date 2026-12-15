@@ -22,6 +22,7 @@ import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 import { AlertToast } from './screens/alerts/AlertToast';
+import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
 
 function useHash(): string {
   const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''));
@@ -104,6 +105,7 @@ export function App({ backend }: { backend?: Backend } = {}) {
     return personalSchedule(loadProgramme(store), periodOfTime, programmeWords.when);
   }, [store, page, city, off]);
   const place = { city, hijriOffset: hoff, offsets: off };
+  usePhoneReminders(store, city, off, hoff, schedule, page);
   const go = (id: string) => setPage(id);
   const { id: pageId, start, at, hadith } = parsePage(page);
 
