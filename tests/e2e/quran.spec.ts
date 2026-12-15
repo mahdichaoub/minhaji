@@ -169,3 +169,21 @@ test('the Quran card on Home shows the last reading after a page is opened', asy
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('card-quran')).toContainText('سورة الكهف');
 });
+
+test('S25: the bookmark button hangs v23\'s saffron ribbon on the page', async ({ page }, info) => {
+  await open(page);
+  await surah(page, /البقرة/).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
+  await page.getByRole('button', { name: 'ضع علامة على هذه الصفحة' }).click();
+  await expect(page.getByTestId('quran-page')).toHaveClass(/is-mk/);
+  // the ribbon is drawn: a 22 × 46 px saffron band at the top middle of the page
+  const rib = await page.getByTestId('quran-page').evaluate((el) => {
+    const s = getComputedStyle(el, '::after');
+    return { w: s.width, h: s.height, bg: s.backgroundImage };
+  });
+  expect(rib).toMatchObject({ w: '22px', h: '46px' });
+  expect(rib.bg).toContain('gradient');
+  await expect(page.getByRole('button', { name: 'إزالة العلامة من هذه الصفحة' })).toHaveAttribute('aria-pressed', 'true');
+  expectClean(await audit(page), 'page with the ribbon');
+  await shot(page, 'quran-light-ribbon', info.project.name);
+});
