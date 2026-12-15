@@ -21,6 +21,7 @@ export function PageShell({
   onNavigate,
   actions,
   subtitle,
+  head,
   children,
 }: {
   title: string;
@@ -30,6 +31,8 @@ export function PageShell({
   actions?: ReactNode;
   /** v23's line under the title of a main page */
   subtitle?: string;
+  /** a page's own top in place of the green one (v23's tasks page has its light `.thd` top) */
+  head?: ReactNode;
   children: ReactNode;
 }) {
   const menu = usePullMenu();
@@ -41,7 +44,7 @@ export function PageShell({
   };
   return (
     <div className={`page${main ? '' : ' page-view'}`} data-page={page}>
-      {main ? (
+      {head ?? (main ? (
         <header className="page-head green-head mhero">
           <div className="mhero-in">
             <h1 className="page-title">{title}</h1>
@@ -55,7 +58,7 @@ export function PageShell({
           <h1 className="page-title">{title}</h1>
           <div className="page-actions">{actions ?? <span className="ovh-gap" aria-hidden="true" />}</div>
         </header>
-      )}
+      ))}
       <main className="page-body">{children}</main>
       <PullMenu menu={menu} current={page} onSelect={onNavigate} />
     </div>

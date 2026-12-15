@@ -4,6 +4,7 @@ import type { ReactNode, SVGProps } from 'react';
 
 const soft = { fill: 'currentColor', fillOpacity: 0.14 } as const;
 const dot = { fill: 'currentColor', stroke: 'none' } as const;
+const soft16 = { fill: 'currentColor', fillOpacity: 0.16 } as const;
 
 const PATHS = {
   home: (
@@ -142,6 +143,16 @@ const PATHS = {
   barLibrary: (<><rect x="5.2" y="5.2" width="13.6" height="13.6" rx=".8" {...soft} /><rect x="5.2" y="5.2" width="13.6" height="13.6" rx=".8" transform="rotate(45 12 12)" /></>),
   barProgress: (<><path d="M4 18a8 8 0 0 1 16 0z" {...soft} /><path d="M12 18l3.2-4.8" /><circle cx="12" cy="18" r="1.2" /></>),
   moon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" {...soft} />,
+  /* the six times of the day: v23's own drawings (PIC, reference line 1679) */
+  fajr: (<><path d="M3 18.5h18" /><path d="M6.8 18.5a5.2 5.2 0 0 1 10.4 0z" {...soft16} /><path d="M12 5.5v3M5.4 10l1.7 1.7M18.6 10l-1.7 1.7" /></>),
+  dhuhr: (<><circle cx="12" cy="12" r="4.2" {...soft16} /><path d="M12 2.8V5M12 19v2.2M2.8 12H5M19 12h2.2M5.5 5.5L7 7M17 17l1.5 1.5M5.5 18.5L7 17M17 7l1.5-1.5" /></>),
+  asr: (<><circle cx="12" cy="11.5" r="3.6" {...soft16} /><path d="M12 3.8v1.7M5.7 6.2l1.2 1.2M18.3 6.2l-1.2 1.2M4 19.5h16" /></>),
+  maghrib: (<><path d="M3 18.5h18" /><path d="M7 18.5a5 5 0 0 1 10 0z" {...soft16} /><path d="M12 4.5v5M9.8 7.3L12 9.5l2.2-2.2" /></>),
+  isha: (<><path d="M19 14.8A7.8 7.8 0 1 1 9.2 5a6.2 6.2 0 0 0 9.8 9.8z" {...soft16} /><path d="M17 3.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" /></>),
+  nawm: (<><path d="M15.5 15.5A6.2 6.2 0 1 1 9.5 6a5 5 0 0 0 6 9.5z" {...soft16} /><path d="M16.5 3.5H20l-3.5 4H20" /></>),
+  /* v23's list and cards switch (TV_ICON, reference line 1735) */
+  rows: (<><rect x="4" y="4.5" width="16" height="6" rx="2.3" {...soft} /><rect x="4" y="13.5" width="16" height="6" rx="2.3" /></>),
+  lines: <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />,
   bookmark: <path d="M7 3.5h10v17l-5-4-5 4z" {...soft} />,
 } satisfies Record<string, ReactNode>;
 

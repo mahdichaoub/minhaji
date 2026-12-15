@@ -20,7 +20,7 @@ import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
 import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../storage/today-options';
-import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer } from '../../ui';
+import { Icon, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer } from '../../ui';
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
 import { orderUnits, withOrder, type Order } from '../../core/order';
@@ -326,15 +326,45 @@ export function Today({
 
   return (
     <PageShell
-      title="ورد اليوم"
+      title={`مهام ${NAME[sel]}`}
       page="today"
       onNavigate={onNavigate}
-      actions={guided ? undefined : (
-        <>
-          <Button kind="gold" onClick={startGuide} aria-label="ابدأ الإرشاد خطوة بخطوة">▶ ابدأ</Button>
-          <IconButton icon="settings" label="إعدادات الورد" onClick={() => setSettings(true)} />
-        </>
-      )}
+      head={
+        // v23's light top of the tasks page (.thd, reference 562, 200-202, 619-620, 3389-3397)
+        <header className="page-head thd">
+          <div className="thr">
+            <h1 className="page-title ph">{`مهام ${NAME[sel]}`}</h1>
+            {!guided && (
+              <span className="thb">
+                <button type="button" className="edb gst" onClick={startGuide} aria-label="ابدأ الإرشاد خطوة بخطوة"><span>▶ ابدأ</span></button>
+                <button
+                  type="button"
+                  className="edb tvt"
+                  onClick={() => setOption({ view: view === 'list' ? 'cards' : 'list' })}
+                  aria-label={view === 'list' ? 'عرض البطاقات' : 'عرض القائمة'}
+                  title={view === 'list' ? 'عرض البطاقات' : 'عرض القائمة'}
+                >
+                  <span><Icon name={view === 'list' ? 'rows' : 'lines'} size={20} /></span>
+                </button>
+                <button type="button" className="edb" onClick={() => onNavigate('programme')}><span>تعديل البرنامج</span></button>
+              </span>
+            )}
+          </div>
+          {!guided && (
+            <div className="pstat">
+              <div className="pbar" role="progressbar" aria-valuemin={0} aria-valuemax={c.total} aria-valuenow={c.done} aria-label={`تقدّم مهام ${NAME[sel]}`}>
+                <i style={{ width: `${c.percent}%` }} />
+              </div>
+              <span className="today-left">{c.left ? <>باقي <b>{c.left}</b> من {c.total}</> : <>تمّ <b>{c.total}</b> من {c.total}</>}</span>
+              {all > 0 && (
+                <button type="button" className="mlq" onClick={() => setLeft(true)} aria-label={`ما لم أنجزه اليوم: ${all}`}>
+                  <span><Icon name="lines" size={15} /><b>{all}</b></span>
+                </button>
+              )}
+            </div>
+          )}
+        </header>
+      }
     >
       <div className={`today ${guided ? 'is-guided' : ''}`} data-testid="today" data-view={view}>
         {saveFailed && <p className="today-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
@@ -347,44 +377,25 @@ export function Today({
             </div>
           </div>
         ) : (
-          <>
-            <nav className="time-tabs" role="tablist" aria-label="أوقات اليوم">
-              {PERIODS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  role="tab"
-                  aria-selected={p === sel}
-                  aria-label={`${TAB[p]}، ${per[p].left ? 'باقي ' + per[p].left : 'تمّ'}${p === current ? '، الآن' : ''}`}
-                  className={per[p].left ? '' : 'is-done'}
-                  onClick={() => pickTime(p)}
-                >
-                  {p === current && <i className="now-dot" aria-hidden="true" />}
-                  <b>{TAB[p]}</b>
-                  <span>{per[p].left || '✓'}</span>
-                </button>
-              ))}
-            </nav>
-            <div className="today-status">
-              <div className="today-prog">
-                <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={c.total} aria-valuenow={c.done} aria-label={`تقدّم مهام ${NAME[sel]}`}>
-                  <i style={{ width: `${c.percent}%` }} />
-                </div>
-                <span className="today-left">{c.left ? <>باقي <b>{c.left}</b> من {c.total}</> : <>تمّ <b>{c.total}</b> من {c.total}</>}</span>
-              </div>
-              <div className="today-tools">
-                {all > 0 && (
-                  <button type="button" className="left-btn" onClick={() => setLeft(true)} aria-label={`ما لم أنجزه اليوم: ${all}`}>
-                    <span>ما لم أنجزه</span><b>{all}</b>
-                  </button>
-                )}
-                <div className="view-switch" role="group" aria-label="طريقة العرض">
-                  <button type="button" aria-label="عرض القائمة" aria-pressed={view === 'list'} onClick={() => setOption({ view: 'list' })}>القائمة</button>
-                  <button type="button" aria-label="عرض البطاقات" aria-pressed={view === 'cards'} onClick={() => setOption({ view: 'cards' })}>البطاقات</button>
-                </div>
-              </div>
-            </div>
-          </>
+          // v23's prayer chips (.chips2 #tabs2, reference 1681-1684, 3355-3370)
+          <nav className="time-tabs chips2" role="tablist" aria-label="أوقات اليوم">
+            {PERIODS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="tab"
+                aria-selected={p === sel}
+                aria-label={`${TAB[p]}، ${per[p].left ? 'باقي ' + per[p].left : 'تمّ'}${p === current ? '، الآن' : ''}`}
+                className={`tab${per[p].left ? '' : ' is-done'}`}
+                onClick={() => pickTime(p)}
+              >
+                {p === current && <><i className="now-dot" aria-hidden="true" /><em className="nowb" aria-hidden="true">الآن</em></>}
+                <Icon name={p} size={18} />
+                <b>{TAB[p]}</b>
+                <span className="lf">{per[p].left || '✓'}</span>
+              </button>
+            ))}
+          </nav>
         )}
 
         {view === 'list' ? (
