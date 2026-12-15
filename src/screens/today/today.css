@@ -309,3 +309,10 @@
 }
 body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 .tk-hint { font-size: 13px; color: var(--mute); text-align: center; margin: 6px 0 0; }
+
+/* v23 rowIn (lines 866–867): rows rise in one after another when a time opens. "backwards" so that, once risen,
+   a row's own moves (hold to reorder) are not held by the animation. */
+.tk-list > .tk-rows > li { animation: tk-row-in .55s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes tk-row-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tk-list > .tk-rows > li { animation: none; } }
+:root[data-motion='reduce'] .tk-list > .tk-rows > li { animation: none; }
