@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The opening screen (S13): the teal ground with the star in the middle. -->
+<!-- The opening screen before Android 12: the plain emerald ground; the app's opening animation follows (D-SPLASH-1). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/ic_launcher_background" />
-    <item android:drawable="@drawable/ic_launcher_foreground" android:gravity="center" android:width="160dp" android:height="160dp" />
+    <item android:drawable="@color/splash_background" />
 </layer-list>

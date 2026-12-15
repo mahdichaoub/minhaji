@@ -16,11 +16,12 @@
     </style>
 
 
-    <!-- The opening screen: teal with the star (Android 12 and later draw it from these two items). -->
+    <!-- The opening screen: the plain emerald ground (Android 12 and later draw it from these two items); the app's
+         opening animation starts on the same colour (D-SPLASH-1). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
         <item name="android:background">@drawable/splash</item>
-        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

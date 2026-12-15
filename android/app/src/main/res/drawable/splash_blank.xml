@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing drawn: the phone's opening screen is the plain emerald ground, and the app's opening animation brings
+     the light and the emblem out of it (D-SPLASH-1). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@android:color/transparent" />
+</shape>
