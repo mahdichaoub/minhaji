@@ -157,13 +157,29 @@
 .tc-do { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .tc-do > .btn-primary, .tc-do > .btn-gold { flex: 1 1 160px; }
 
-/* the flip: the done card turns away, the next turns in (about 760 ms in all, MK5.3) */
-.tc-face.flip-out > .card { animation: tc-out var(--flip) var(--ease) forwards; transform-origin: center; backface-visibility: hidden; }
-.tc-face.flip-in > .card { animation: tc-in var(--flip) var(--ease) both; transform-origin: center; backface-visibility: hidden; }
-@keyframes tc-out { from { transform: rotateY(0deg); } to { transform: rotateY(-90deg); } }
-@keyframes tc-in { from { transform: rotateY(90deg); } to { transform: rotateY(0deg); } }
-.tc-face.is-glow > .card { animation: tc-glow 520ms var(--ease); border-color: var(--gold); }
-@keyframes tc-glow { 0% { box-shadow: var(--shadow); } 45% { box-shadow: 0 0 0 4px var(--gold); } 100% { box-shadow: var(--shadow); } }
+/* the done turn, v23's deckFlip «turn» (reference 2690-2700): the done card brightens a moment and turns away
+   (0.38 s), the next one turns in from the side, swings a little past and settles (0.76 s) */
+.tc-face.flip-out > .card { animation: tc-out 380ms cubic-bezier(.5,0,.75,.3) forwards; transform-origin: center; backface-visibility: hidden; }
+.tc-face.flip-in > .card { animation: tc-in 760ms cubic-bezier(.2,.75,.25,1) both; transform-origin: center; backface-visibility: hidden; }
+@keyframes tc-out {
+  0% { transform: perspective(1200px) rotateY(0deg) scale(1); filter: brightness(1); }
+  18% { transform: perspective(1200px) rotateY(0deg) scale(1.03); filter: brightness(1.06); }
+  100% { transform: perspective(1200px) rotateY(-90deg) scale(.95); filter: brightness(.8); }
+}
+@keyframes tc-in {
+  0%, 50% { transform: perspective(1200px) rotateY(90deg) scale(.95); }
+  86% { transform: perspective(1200px) rotateY(-6deg) scale(1.01); }
+  100% { transform: perspective(1200px) rotateY(0deg) scale(1); }
+}
+/* v23 doneGlow: a gold ring and glow round the card (0.52 s) and the done button pops (0.42 s) */
+.tc-face.is-glow > .card { animation: tc-glow 520ms ease-out; border-color: var(--gold); }
+@keyframes tc-glow {
+  0% { box-shadow: 0 0 0 0 transparent; }
+  40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 38px 6px color-mix(in srgb, var(--gold) 45%, transparent); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.tc-face.is-glow .tc-do > .btn { animation: tc-pop 420ms cubic-bezier(.2,.8,.2,1); }
+@keyframes tc-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(.97); } 100% { transform: scale(1); } }
 
 /* guided mode */
 .guide-bar { display: flex; align-items: center; gap: 10px; padding: 0 var(--page-pad); }

@@ -36,8 +36,10 @@ export interface TodayStart {
   left?: boolean;
 }
 
-/** One flip of the card deck lasts 2 × this (turn away, turn in): about 760 ms (must-keep). */
+/** The done card turns away in this (v23 0.38 s). */
 export const FLIP_MS = 380;
+/** v23: the next card turns in over 0.76 s */
+export const FLIP_IN_MS = 760;
 /** The gold glow before a done card turns away (v23 430 ms). */
 export const GLOW_MS = 430;
 /** The wait before moving to the next time (v23 1100–1300 ms). */
@@ -184,7 +186,7 @@ export function Today({
       setInstant(true);
       setIndex(to);
       setFlip({ phase: 'in', idx: to });
-      later(FLIP_MS, () => setFlip(null));
+      later(FLIP_IN_MS, () => setFlip(null));
     });
   };
   const goCard = (to: number) => { setInstant(false); setIndex(to); };
