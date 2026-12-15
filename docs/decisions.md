@@ -123,6 +123,11 @@
 | D-S15-3 | A restore replaces everything, as v23 did, after the card shows the file's date and days. The data in place is kept first as one undo (`backup.undo`, never in a file); a full phone half way puts it back. | Mahdi's plan, 15 Dec: "with one undo". |
 | D-S15-4 | A v23 file is read into the new records (SPEC §2). v23's «داكن» colours are the night look; «Claude» colours become automatic. v23 parts with no screen yet are kept unchanged in `v23.rest`. | Pick 8; nothing of v23 is lost. |
 | D-S15-5 | The backup card is the last card of «الصلاة والتنبيهات», where v23 kept it; after a restore or an undo the app starts again on the new data. | Same place as v23. |
+| D-S19-1 | S17 and S18 are taken out (two revert commits squashed into S19): Mahdi chose v23's look back. D-S17-1, D-S17-2, D-S18-1 and D-S18-2 no longer hold. The back-button fix from S17 (one history sync per render) is kept. | Mahdi, 15 Dec 2026: "Bring back the v23 look too", then "Build it". |
+| D-S19-2 | v23 navigation: Home keeps the 5-tab bar (v23's floating pill, saffron current item); the other pages and full views keep the left pull-out menu, drawn as v23's side rail with all 9 pages (short words under 3 icons: النووية، التقويم، التسبيح). Its handle is v23's saffron round button in the header (R11), and an edge swipe also opens it. | Mahdi, 15 Dec: "the left menu ... with the drop down effect". |
+| D-S19-3 | R17 gets one line: the pull-out menu may slide in from the left (about 0.4 s). Reduced motion stops it. | Mahdi's OK with the plan, 15 Dec ("Build it"). |
+| D-S19-4 | The green header grey is #c4dbd5, not v23's #b9d2cc, to reach 4.5 : 1 on the header's light corner (R06). The rail's words are 13 px, not v23's 12 px (R05). | Audit rules hold in the v23 look. |
+| D-S19-5 | Finger swipe fix: a card keeps its own up-down scroll contained but lets a sideways swipe reach the deck (`overscroll-behavior-y` only). | Mahdi, 15 Dec: "the card don't switch or slide just by my fingers". |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |

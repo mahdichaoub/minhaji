@@ -20,7 +20,7 @@ From the v23 audit of 13 Dec 2026 (`manhaji-v23-audit.pdf`). Each rule has a tes
 | R14 | Back button | Android back closes the top view first and never quits by surprise. | S03, S13 | U3 |
 | R15 | Layout | Lists scroll down; only card decks move sideways. | each screen | U5, U6 |
 | R16 | Night look | One night look, the same for the phone's dark mode and after Maghrib. | S03 | U7 |
-| R17 | Motion | Page turns and card flips only; no tilt, no parallax. Reduced-motion setting stops all motion. | S03 | U10 |
+| R17 | Motion | Page turns and card flips only; no tilt, no parallax. The pull-out menu may also slide in from the left edge (about 0.4 s), as in v23 (Mahdi's OK, 15 Dec 2026). Reduced-motion setting stops all motion. | S03 | U10 |
 | R18 | Battery | No timer runs while nothing changes on screen. | S03 | A4 |
 | R19 | Content | Every hadith and dhikr has its own `source` and `grade` field. Nothing invented or reworded. | S02 data-lint | A10 |
 | R20 | Prayer times | Checked against the official Ministry of Habous timetable for Marrakech and 2 other cities. | S01 | A11 |

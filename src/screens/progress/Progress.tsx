@@ -114,7 +114,7 @@ export function Progress({
         })}
       </div>
     </section>,
-    <section key="range" className="card pr-card pr-range" data-testid="pr-range" aria-labelledby="pr-range-h">
+    <section key="range" className="card pr-card" data-testid="pr-range" aria-labelledby="pr-range-h">
       <div className="pr-head">
         <h2 id="pr-range-h" className="title">الإنجاز اليومي</h2>
         <div className="pr-chips" role="group" aria-label="المدة">

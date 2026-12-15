@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S16 part 2, the final check on the installed test app: Mahdi installs it and runs the 14 phone checks (R01–R21). Every other step, S00 to S18, is merged. **Next:** a small fix PR for anything that fails, then the MVP is done.
+**Current step:** S19, v23 look part 1 (Mahdi chose v23's look back and all 9 gaps, 15 Dec). S17 and S18 are taken out. **Next:** S20, S21, S22, then the new test app and the phone check (S16 part 2).
 
 | Need | File |
 |---|---|

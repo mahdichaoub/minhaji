@@ -57,7 +57,7 @@ describe('R21: every button has a name', () => {
     expect(screen.getByRole('button', { name: 'التنبيهات' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'ابدأ' })).toBeTruthy();
   });
-  it('every button in the page frame, tab bar, sheet and counter has a name', () => {
+  it('every button in the page frame, menu, sheet and counter has a name', () => {
     render(
       <BackProvider browserHistory={false}>
         <PageShell title="صفحة" page="today">
@@ -128,70 +128,70 @@ describe('R14: back closes the top view first and never quits by surprise', () =
     expect(s.handleBack()).toBe(false);
     expect(closed).toEqual(['sheet', 'menu']);
   });
-  it('in the app: back closes the «الأقسام» sheet, then the full view', () => {
+  it('in the app: back closes the sheet, then the menu', () => {
     let stack: BackStack | null = null;
     function Grab() { stack = useBackStack(); return null; }
     function Page() {
-      const [view, setView] = useState(true);
+      const [sheet, setSheet] = useState(true);
       return (
         <PageShell title="صفحة" page="today">
-          <FullView open={view} title="حديث" onClose={() => setView(false)}><p>نص</p></FullView>
+          <Sheet open={sheet} title="الفضل" onClose={() => setSheet(false)}><p>نص</p></Sheet>
         </PageShell>
       );
     }
     render(<BackProvider browserHistory={false}><Grab /><Page /></BackProvider>);
-    fireEvent.click(screen.getByRole('button', { name: 'الأقسام' }));
+    fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
+    // order of opening: sheet first (on mount), then the menu
+    expect(screen.getByTestId('pull-menu').hidden).toBe(false);
+    act(() => { stack!.handleBack(); });
+    expect(screen.getByTestId('pull-menu').hidden).toBe(true);
     expect(screen.queryByTestId('sheet')).not.toBeNull();
     act(() => { stack!.handleBack(); });
     expect(screen.queryByTestId('sheet')).toBeNull();
-    expect(screen.queryByTestId('full-view')).not.toBeNull();
-    act(() => { stack!.handleBack(); });
-    expect(screen.queryByTestId('full-view')).toBeNull();
     expect(stack!.handleBack()).toBe(false);
   });
 });
 
-describe('MK1 (D-S17-1): the bottom tab bar replaces the pull-out menu', () => {
-  const bar = () => screen.getByRole('navigation', { name: 'الأقسام' });
-  it('MK1.2: every page has the four tabs, right to left, and lights its own', () => {
-    render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today"><p>نص</p></PageShell></BackProvider>);
-    expect(within(bar()).getAllByRole('button').map((b) => b.textContent)).toEqual(['الرئيسية', 'الورد', 'المسبحة', 'المزيد']);
-    expect(within(bar()).getByRole('button', { name: 'الورد' }).getAttribute('aria-current')).toBe('page');
-    expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
+describe('R11 and MK1: the left pull-out menu', () => {
+  it('MK1.2: a page has the menu; it stays open until closed', () => {
+    vi.useFakeTimers();
+    try {
+      render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today"><p>نص</p></PageShell></BackProvider>);
+      fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
+      act(() => { vi.advanceTimersByTime(60_000); });
+      const menu = screen.getByTestId('pull-menu');
+      expect(menu.hidden).toBe(false);
+      expect(within(menu).getByRole('button', { name: 'ورد اليوم' }).getAttribute('aria-current')).toBe('page');
+      fireEvent.click(within(menu).getByRole('button', { name: 'إغلاق القائمة' }));
+      expect(menu.hidden).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
-  it('a page without a tab lights «المزيد»; a tab press goes to its page', () => {
+  it('choosing a page goes there and closes the menu', () => {
     const go = vi.fn();
-    render(<BackProvider browserHistory={false}><PageShell title="المصحف" page="quran" onNavigate={go}><p>نص</p></PageShell></BackProvider>);
-    expect(within(bar()).getByRole('button', { name: 'المزيد' }).getAttribute('aria-current')).toBe('page');
-    fireEvent.click(within(bar()).getByRole('button', { name: 'المسبحة' }));
-    expect(go).toHaveBeenCalledWith('tasbih');
+    render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today" onNavigate={go}><p>نص</p></PageShell></BackProvider>);
+    fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
+    fireEvent.click(within(screen.getByTestId('pull-menu')).getByRole('button', { name: 'المصحف' }));
+    expect(go).toHaveBeenCalledWith('quran');
+    expect(screen.getByTestId('pull-menu').hidden).toBe(true);
   });
-  it('the tab bar sits under the page, not over its text', () => {
+  it('the menu handle is in the page header, not over the page text', () => {
     render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today"><p>نص</p></PageShell></BackProvider>);
-    expect(bar().closest('main')).toBeNull();
-    expect(screen.getByText('نص').closest('main')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'القائمة' }).closest('header')).not.toBeNull();
   });
-  it('MK1.1: Home has the same bar, «الرئيسية» lit, and no pull-out menu', () => {
+  it('MK1.1: Home keeps its bottom bar and has no pull-out menu', () => {
     render(<BackProvider browserHistory={false}><HomeShell><p>الرئيسية</p></HomeShell></BackProvider>);
     expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
-    expect(within(bar()).getByRole('button', { name: 'الرئيسية' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('navigation', { name: 'الأقسام' })).toBeTruthy();
   });
-  it('MK1.3: a full-screen view opened from Home reaches every page through «الأقسام»', () => {
-    const go = vi.fn();
-    const close = vi.fn();
+  it('MK1.3: a full-screen view opened from Home has the pull-out menu', () => {
     render(
       <BackProvider browserHistory={false}>
-        <HomeShell><FullView open title="حديث" onClose={close} onNavigate={go}><p>نص</p></FullView></HomeShell>
+        <HomeShell><FullView open title="حديث" onClose={() => {}}><p>نص</p></FullView></HomeShell>
       </BackProvider>,
     );
     const view = screen.getByTestId('full-view');
-    fireEvent.click(within(view).getByRole('button', { name: 'الأقسام' }));
-    const sheet = screen.getByTestId('sheet');
-    expect(within(sheet).getAllByRole('button').map((b) => b.textContent).filter(Boolean)).toEqual([
-      'الرئيسية', 'الورد', 'المسبحة', 'المصحف', 'الأربعون النووية', 'المكتبة', 'التقويم وأوقات الصلاة', 'تقدّمي', 'برنامجي', 'الصلاة والتنبيهات',
-    ]);
-    fireEvent.click(within(sheet).getByRole('button', { name: 'التقويم وأوقات الصلاة' }));
-    expect(close).toHaveBeenCalled();
-    expect(go).toHaveBeenCalledWith('calendar');
+    expect(within(view).getByRole('button', { name: 'القائمة' })).toBeTruthy();
   });
 });

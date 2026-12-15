@@ -34,23 +34,15 @@
 .tb-phrase span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tb-phrase i { font-style: normal; color: var(--mute); font-size: 14px; }
 
-.tb-orb-box { flex: 1 1 auto; min-height: 0; display: grid; place-items: stretch center; width: 100%; }
-/* The counter panel (S18, handoff §5.3): dark teal, a big amber number, then the knob track. The whole panel is
-   the tap target, so counting stays "tap anywhere"; the knob only shows how far the set has come. */
+.tb-orb-box { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; width: 100%; }
 .tb-orb {
-  width: 100%;
-  max-width: 440px;
-  min-height: 0;
+  --size: clamp(120px, min(60vw, 30dvh), 260px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
   border: 0;
-  border-radius: 24px;
-  padding: clamp(10px, 2.4dvh, 22px) 18px;
-  background: var(--head);
-  color: var(--head-ink);
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: center;
-  gap: clamp(8px, 2dvh, 18px);
+  padding: 12px;
+  background: conic-gradient(var(--gold) calc(var(--p) * 1%), var(--line) 0);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -58,41 +50,20 @@
   box-shadow: var(--shadow);
   transition: transform 90ms var(--ease);
 }
-.tb-orb:active { transform: scale(0.985); }
-.tb-face { display: grid; place-content: center; text-align: center; line-height: 1.05; }
-.tb-face b { font-family: var(--font-number); font-size: clamp(52px, 11dvh, 80px); font-weight: 600; color: var(--head-gold); }
-.tb-face small { font-size: 15px; color: var(--head-mute); }
-.tb-track {
-  position: relative;
-  display: block;
-  height: clamp(40px, 7dvh, 54px);
-  border-radius: 999px;
-  background: var(--track);
-  box-shadow: inset 0 2px 6px var(--track);
-  overflow: hidden;
-  --k: clamp(30px, 5.4dvh, 42px);
-}
-/* Right to left: the fill and the knob start at the right (inline start) and move left one step per count. */
-.tb-fill {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: calc(var(--k) + (100% - var(--k)) * var(--p) / 100);
-  border-radius: 999px;
-  background: var(--track-fill);
-}
-.tb-knob {
-  position: absolute;
-  top: 50%;
-  inset-inline-start: calc((100% - var(--k) - 12px) * var(--p) / 100 + 6px);
-  width: var(--k);
-  height: var(--k);
-  margin-top: calc(var(--k) / -2);
+.tb-orb:active { transform: scale(0.97); }
+.tb-face {
+  width: 100%;
+  height: 100%;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold2), var(--gold));
-  box-shadow: var(--glow);
+  background: var(--surface);
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.1;
 }
-.tb-orb.is-full .tb-knob { box-shadow: var(--glow), 0 0 0 3px var(--gold2); }
+.tb-face b { font-family: var(--font-number); font-size: clamp(44px, 9dvh, 72px); font-weight: 500; color: var(--ink); }
+.tb-face small { font-size: 15px; color: var(--mute); }
+.tb-orb.is-full .tb-face b { color: var(--accent); }
 
 .tb-goal { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); }
 .tb-goal b { font-family: var(--font-number); font-weight: 500; }
@@ -125,12 +96,7 @@
 .tb-week p { margin: 0; font-size: 13px; color: var(--mute); }
 .tb-total { margin: 0; font-size: 13px; color: var(--mute); text-align: center; max-width: 100%; overflow-wrap: anywhere; }
 
-/* The dock (S18, handoff §5.3): one teal pill holding reset, range, goal and vibration, each 48 dp. */
-.tb-bar {
-  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px;
-  background: var(--head-card); border-radius: 28px; padding: 4px 6px; max-width: 100%;
-}
-.tb-bar .btn, .tb-bar .ibtn { background: transparent; border-color: var(--head-line); color: var(--head-ink); }
+.tb-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
 .tb-opt { min-height: var(--tap); padding-inline: 12px; font-size: 14px; }
 .tb-switch {
   min-height: var(--tap);
@@ -142,12 +108,12 @@
   padding: 0 6px;
   font: inherit;
   font-size: 14px;
-  color: var(--head-ink);
+  color: var(--ink);
   cursor: pointer;
 }
-.tb-switch i { width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--head-line); position: relative; transition: background var(--turn) var(--ease); }
+.tb-switch i { width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--line); position: relative; transition: background var(--turn) var(--ease); }
 .tb-switch i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: inset-inline-start var(--turn) var(--ease); }
-.tb-switch[aria-checked='true'] i { background: var(--gold); }
+.tb-switch[aria-checked='true'] i { background: var(--accent); }
 .tb-switch[aria-checked='true'] i::after { inset-inline-start: 21px; }
 
 .tb-toast {

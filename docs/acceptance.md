@@ -4,9 +4,9 @@ The 30 must-keep tests written for v23 (closed PR 1) clicked v23's own buttons, 
 
 | Id | Behaviour | Step |
 |---|---|---|
-| MK1.1 | Home has the bottom tab bar (الرئيسية lit), no pull-out menu (D-S17-1) | S03, S04, S17 |
-| MK1.2 | Every page has the same tab bar: الرئيسية، الورد، المسبحة، المزيد; «المزيد» lists the other pages (D-S17-1; was the left pull-out menu) | S03, S17 |
-| MK1.3 | Full-screen views reach every page through «الأقسام», even when opened from Home (D-S17-1) | S03, S17 |
+| MK1.1 | Home keeps its horizontal bar (v23's floating pill), no pull-out menu | S03, S04, S19 |
+| MK1.2 | Every page except Home uses the left pull-out menu (v23's side rail, all 9 pages, D-S19-2) | S03, S19 |
+| MK1.3 | Full-screen views get the pull-out menu, even when opened from Home | S03 |
 | MK2.1 | Missed prayers yesterday raise an alert on Home | S12 |
 | MK2.2 | Eve of Friday: reminder on Thursday | S12 |
 | MK2.3 | No Friday reminder on Tuesday | S12 |
@@ -29,7 +29,7 @@ The 30 must-keep tests written for v23 (closed PR 1) clicked v23's own buttons, 
 | MK8 | «ما لم أنجزه اليوم» lists open tasks; a tap opens the task | S05 |
 | MK9.1 | Quran opens offline; a hold saves the place | S07 |
 | MK9.2 | 40 Nawawi opens with the first hadith | S08 |
-| MK10 | Design tokens (Nour, then teal and amber in S17), right-to-left page | S00 (RTL), S03, S17 (tokens) |
+| MK10 | Nour design tokens (v23 look back in S19, D-S19-1), right-to-left page | S00 (RTL), S03 (tokens), S19 |
 | MK11 | App starts with no script errors, offline fonts | S00 (no errors, no outside request), S03 (fonts) |
 
 Also to add before their step (were not covered in v23): feast-day fasting exclusion (S01), Moroccan prayer-time offsets (S01), tasbih goal (S06), khatma target (S07), backup and import of `manhaj.v1` (S15).
