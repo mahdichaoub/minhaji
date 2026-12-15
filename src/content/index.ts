@@ -13,6 +13,7 @@ import quranWords from './quran-words.json';
 import specialDayLines from './special-days.json';
 import programmeLines from './programme.json';
 import progressLines from './progress.json';
+import alertLines from './alerts.json';
 import type { PeriodId } from '../core/day';
 
 export type DayRule = 'friday' | 'thursday' | 'fasting_day';
@@ -116,3 +117,7 @@ export const progressWords = progressLines as unknown as {
   score_note: string;
   levels: { from80: string; from60: string; from40: string; below40: string };
 };
+
+/** The alerts' words (S12), copied from v23 by the extractor. A {name} is filled in by `core/alerts`. */
+export type AlertWord = keyof typeof alertLines.words;
+export const alertWords: Record<AlertWord, string> = alertLines.words;

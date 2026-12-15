@@ -17,8 +17,8 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S10 | Library and My programme | 7 | | Merged |
 | S11 | Progress | 7 | Try 2 (browser) | Merged |
 | S17 | New look: teal and amber, bottom tab bar, «المزيد», Home (D-S17-1, D-S17-2) | 7b. New look | | Merged |
-| S18 | New look on the tasbih counter and progress; hero's second card; two-colour icons; motion (D-S17-3, D-S18-1) | 7b | | PR open |
-| S12 | Alerts inside the app, eve reminders | 8. Android and your data | | |
+| S18 | New look on the tasbih counter and progress; hero's second card; two-colour icons; motion (D-S17-3, D-S18-1) | 7b | | Merged |
+| S12 | Alerts inside the app, eve reminders | 8. Android and your data | | PR open |
 | S13 | Android shell: offline fonts, back button | 8 | | |
 | S14 | Phone reminders with the app closed | 8 | | |
 | S15 | Backup file and import of v23 data | 8 | | |

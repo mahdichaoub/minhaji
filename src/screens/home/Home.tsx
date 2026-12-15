@@ -1,5 +1,6 @@
-// Home (step S04, new look in S17): teal header with the greeting and the amber «الآن» card, a sheet with six section
-// tiles and the deck of the day, over the tab bar (D-S17-1).
+// Home (step S04, new look in S17, alerts in S12): teal header with the greeting and the amber «الآن» card, a sheet with six section
+// tiles and the deck of the day, over the tab bar (D-S17-1). The bell, and an alerts card second in the deck
+// when something needs you (S12, D-S12-2).
 // Layout and words kept from v23 (reference/v23/index.html 482–558, 2395–2412). Every number counts through
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -18,6 +19,10 @@ import { dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
 import { Button, Deck, HomeShell, TileIcon, useMinuteClock, type TileIconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
+import { needsYou } from '../../core/alerts';
+import { AlertBell, AlertCard } from '../alerts/Alerts';
+import { readAlerts } from '../alerts/read';
+import { useDeckIndexAround } from '../alerts/deck';
 import './home.css';
 
 /** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
@@ -82,6 +87,15 @@ export function Home({
     [store, dayId],
   );
 
+  // The alerts (S12): read again each minute and after each mark.
+  const alerts = useMemo(
+    () => readAlerts(store, now, city, offsets, hijriOffset, schedule),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, now.getTime(), marks, city, offsets, hijriOffset, schedule],
+  );
+  const urgent = needsYou(alerts);
+  const [shown, setShown] = useDeckIndexAround(urgent.length > 0, 1);
+
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
   const next = nextPrayer(now, city, offsets);
@@ -97,6 +111,7 @@ export function Home({
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
       <div className="home" data-testid="home">
         <div className="home-top">
+          <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
           <header className="home-greet">
             <p className="home-salam">السلام عليكم ورحمة الله</p>
             <h1 className="home-city">{CITIES[city][0]}</h1>
@@ -142,8 +157,11 @@ export function Home({
           <div className="home-deck">
             <Deck
               label="بطاقات اليوم"
+              index={shown}
+              onIndexChange={setShown}
               cards={[
                 <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
+                ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
                 <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
                 <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
                 <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,

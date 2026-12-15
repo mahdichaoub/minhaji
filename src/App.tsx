@@ -21,6 +21,7 @@ import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
+import { AlertToast } from './screens/alerts/AlertToast';
 
 function useHash(): string {
   const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''));
@@ -135,6 +136,7 @@ export function App({ backend }: { backend?: Backend } = {}) {
         ) : (
           <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}
+        {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} />}
       </div>
     </BackProvider>
   );

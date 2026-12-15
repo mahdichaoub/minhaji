@@ -22,7 +22,10 @@
   flex-direction: column;
   gap: 12px;
 }
-.home-greet { display: grid; gap: 0; }
+.home-top { position: relative; }
+/* ink, not the header's colour: the alerts sheet opens from here and inherits it (R06) */
+.home-bell { color: var(--ink); position: absolute; top: calc(12px + env(safe-area-inset-top)); inset-inline-end: var(--page-pad); }
+.home-greet { display: grid; gap: 0; padding-inline-end: 56px; }
 .home-salam { font-size: 14px; color: var(--head-mute); line-height: 1.4; }
 .home-city { font-family: var(--font-title); font-size: 24px; font-weight: 700; line-height: 1.3; color: var(--head-ink); }
 .home-date { font-size: 14px; color: var(--head-mute); line-height: 1.5; }

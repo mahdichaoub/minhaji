@@ -11,9 +11,13 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
-  // The prayers card is Home's second card; its «التقويم ‹» button opens the calendar.
-  await page.getByRole('button', { name: 'البطاقة التالية' }).click();
-  await page.getByRole('button', { name: 'التقويم ‹' }).click();
+  // The prayers card's «التقويم ‹» button opens the calendar. Turn the cards until it shows (an alerts card can come
+  // before it, S12).
+  for (let i = 0; i < 6; i++) {
+    if (await page.locator('.deck-card.is-current').getByRole('button', { name: 'التقويم ‹' }).count()) break;
+    await page.getByRole('button', { name: 'البطاقة التالية' }).click();
+  }
+  await page.locator('.deck-card.is-current').getByRole('button', { name: 'التقويم ‹' }).click();
   await expect(page.getByTestId('calendar')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }

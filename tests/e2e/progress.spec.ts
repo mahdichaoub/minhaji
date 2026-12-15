@@ -122,6 +122,13 @@ async function shownCardFits(page: Page) {
   });
 }
 const next = (page: Page) => page.getByRole('button', { name: 'البطاقة التالية' });
+/** Turn the cards until the one with this test id is on show (an alerts card can sit second, S12). */
+async function showCard(page: Page, id: string) {
+  for (let i = 0; i < 8; i++) {
+    if (await page.locator(`.deck-card.is-current [data-testid="${id}"]`).count()) return;
+    await next(page).click();
+  }
+}
 
 const CARDS = ['score', 'today', 'range', 'numbers', 'parts', 'tasbih'];
 
@@ -130,14 +137,17 @@ for (const look of ['light', 'night'] as const) {
     await open(page, look);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('تقدّمي');
     for (let i = 0; i < CARDS.length; i++) {
-      if (i > 0) await next(page).click();
-      await expect(page.getByTestId(`pr-${CARDS[i]}`)).toBeVisible();
+      await showCard(page, `pr-${CARDS[i]}`);
+      await expect(page.locator(`.deck-card.is-current [data-testid="pr-${CARDS[i]}"]`)).toBeVisible();
       expect(await shownCardFits(page), `card ${CARDS[i]} needs scrolling`).toBeLessThanOrEqual(1);
       expectClean(await audit(page), `card ${CARDS[i]}`);
       await shot(page, `progress-${look}-${i + 1}-${CARDS[i]}`, info.project.name);
     }
     // The month: thirty bars.
-    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'البطاقة السابقة' }).click();
+    for (let i = 0; i < 8; i++) {
+      if (await page.locator('.deck-card.is-current [data-testid="pr-range"]').count()) break;
+      await page.getByRole('button', { name: 'البطاقة السابقة' }).click();
+    }
     await page.getByRole('button', { name: 'شهر' }).click();
     await expect(page.locator('.deck-card:not([aria-hidden]) .pr-chart > div')).toHaveCount(30);
     expect(await shownCardFits(page), 'month card needs scrolling').toBeLessThanOrEqual(1);
@@ -149,7 +159,7 @@ for (const look of ['light', 'night'] as const) {
 test('a new user: the score is 0 and the tasbih card says it has not started', async ({ page }, info) => {
   await open(page, 'light', false);
   await expect(page.getByRole('img', { name: /مقياس الإيمان 0 من 100/ })).toBeVisible();
-  for (let i = 0; i < CARDS.length - 1; i++) await next(page).click();
+  await showCard(page, 'pr-tasbih');
   await expect(page.getByTestId('pr-tasbih')).toContainText('لم تبدأ التسبيح في هذه المدة بعد.');
   expectClean(await audit(page), 'new user tasbih');
   await shot(page, 'progress-light-new-user-tasbih', info.project.name);

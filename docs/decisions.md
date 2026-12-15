@@ -97,6 +97,11 @@
 | D-S17-3 | The step is split: S17 colours, tab bar, «المزيد», buttons and Home; S18 the tasbih counter's knob track and dock, the progress chips and arch bars, the hero's second card, two-colour section icons and the motion moments. | Keeps each PR small enough to check by screen pictures. |
 | D-S18-1 | S18 does the tasbih counter (knob track, dock), the progress week / month card (chips, arch bars, amber totals), two-colour section icons and a 280 ms page turn. Held: the handoff's other motion moments (count rise, bars growing, sliding pills, star draw, prayer glow), because R17 allows page turns and card flips only; the hero's second card (Home already has a deck, R15); «اليوم» and «السنة» chips (new data behaviour). | R17 and R15 are in `docs/audit-rules.md`; only Mahdi can change them. |
 | D-S18-2 | Three new colour values in `tokens.ts`: `track` (the counter's track), `trackFill` (the lit part, amber at 30 %) and `glow` (the knob's amber glow). | Rule 8: colours only in tokens. |
+| D-S12-1 | Every alert and pop-up text is copied from v23 by the extractor into `src/content/alerts.json`; the code fills in names, times and numbers only. | Never retype religious text (CLAUDE.md). |
+| D-S12-2 | Home and «تقدّمي» show one alerts card (the most urgent, with a button for the rest) second in the deck, after the page's own first card; the bell on Home shows the count and the full list. v23 listed 2 on Home and 4 on progress. | R10 at 360 × 560, and the page's own first card stays first. |
+| D-S12-3 | No on/off switches yet: every alert is on and the chime plays. v23's switches (adhan alerts, one per prayer, the sound) need new fields in `settings.v1`. | Rule 11: a change to the shape of saved data needs Mahdi's OK. |
+| D-S12-4 | The hour's dhikr pop-up is in S12 (from D-S10-3), with «ذكرت الله» counting it as the counter does. | Planned in D-S10-3. |
+| D-S12-5 | The pop-up appears and hides without sliding. | R17: page turns and card flips only. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |

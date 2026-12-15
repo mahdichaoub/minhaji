@@ -1,0 +1,138 @@
+// Alerts (step S12), kept from v23 (reference/v23/index.html 1595–1622 «function alerts», 2952–2960 «evToday»).
+// Pure rules: what the alerts list says now, and which messages come at a time of the day. The words come from
+// src/content/alerts.json (copied from v23 by the extractor); this file only fills in their {names}.
+import { alertWords as W } from '../content';
+import { isFastingDay } from './day';
+import { hijriDate } from './hijri';
+import type { PrayerTimes } from './prayer-times';
+import { addDays, formatTime } from './time';
+import { PRAYER_NAMES, type PrayerName } from './time-words';
+import { doneCount, type DayMarks, type Unit } from './today';
+
+/** d: danger, w: watch, ok: good news (v23's levels, in that order). */
+export type AlertLevel = 'd' | 'w' | 'ok';
+export interface Alert {
+  level: AlertLevel;
+  text: string;
+  /** A prayer not yet logged: the alert offers «سجّلها الآن», which opens that prayer time. */
+  go?: PrayerName;
+}
+
+const fill = (s: string, v: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k] ?? ''));
+const PRAYERS: readonly PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+const FARD_OF: Record<PrayerName, string> = { fajr: 'ff', dhuhr: 'zf', asr: 'af', maghrib: 'mf', isha: 'if' };
+const marked = (m: DayMarks, id: string) => Boolean(m[id]);
+
+export interface AlertInput {
+  /** The time now. */
+  now: Date;
+  /** The worship day (it turns after Isha's night period). */
+  day: Date;
+  /** The worship day's prayer times. */
+  times: PrayerTimes;
+  hijriOffset?: number;
+  /** Yesterday's marks, or null when yesterday is before your first day. */
+  yesterday: DayMarks | null;
+  /** Today's marks. */
+  today: DayMarks;
+  /** The faith score and how many past days it counts. */
+  score: { score: number; days: number };
+  /** Points up or down against the week before, or null when there are too few days. */
+  trend: number | null;
+}
+
+/** The alerts list, most urgent first (v23 `alerts()`). */
+export function alertsFor(a: AlertInput): Alert[] {
+  const out: Alert[] = [];
+  if (a.yesterday) {
+    const missed = PRAYERS.filter((p) => !marked(a.yesterday!, FARD_OF[p]));
+    if (missed.length) {
+      const prayers = missed.map((p) => fill(W.missed_item, { name: PRAYER_NAMES[p] })).join(W.list_join);
+      out.push({ level: 'd', text: fill(W.missed_yesterday, { prayers }) });
+    }
+  }
+  const scored = a.score.days >= 2;
+  if (scored && a.score.score < 40) out.push({ level: 'd', text: fill(W.score_danger, { score: a.score.score }) });
+  else if (scored && a.score.score < 60) out.push({ level: 'w', text: fill(W.score_low, { score: a.score.score }) });
+  if (a.trend != null && a.trend <= -15) out.push({ level: 'w', text: fill(W.trend_down, { points: -a.trend }) });
+  // A prayer whose adhan was more than an hour ago and is not logged: only the latest one.
+  if (a.now >= a.times.fajr) {
+    let live: Alert | null = null;
+    for (const p of PRAYERS) {
+      if (a.now.getTime() - a.times[p].getTime() > 60 * 60000 && !marked(a.today, FARD_OF[p])) {
+        live = { level: 'w', text: fill(W.not_logged, { name: PRAYER_NAMES[p], time: formatTime(a.times[p]) }), go: p };
+      }
+    }
+    if (live) out.push(live);
+  }
+  // Eve reminders go right after the danger alerts: tomorrow is Friday, or a fasting day (never in Ramadan or a feast).
+  const eve: Alert[] = [];
+  const tomorrow = addDays(a.day, 1), w = tomorrow.getDay();
+  if (w === 5) eve.push({ level: 'w', text: W.friday_eve });
+  if (isFastingDay(tomorrow, a.hijriOffset ?? 0)) {
+    const h = hijriDate(tomorrow, a.hijriOffset ?? 0);
+    const dayWord = w === 1 ? W.fasting_monday : w === 4 ? W.fasting_thursday : W.fasting_white + (h ? fill(W.fasting_white_day, { d: h.d }) : '');
+    eve.push({ level: 'w', text: fill(W.fasting_eve, { day: dayWord }) });
+  }
+  out.splice(out.filter((x) => x.level === 'd').length, 0, ...eve);
+  if (!out.length && scored && a.score.score >= 60) out.push({ level: 'ok', text: fill(W.good, { score: a.score.score }) });
+  const rank: Record<AlertLevel, number> = { d: 0, w: 1, ok: 2 };
+  return out.sort((x, y) => rank[x.level] - rank[y.level]);
+}
+
+/** The alerts that ask something of you (the bell's count and the cards leave out good news). */
+export const needsYou = (list: readonly Alert[]): Alert[] => list.filter((x) => x.level !== 'ok');
+
+/** A message shown at a time of the day, while the app is open (v23 `evToday`). */
+export interface TimedMessage {
+  at: number;
+  title: string;
+  body: string;
+}
+
+/** Your own dhikr set «في ساعة محددة»: its text, count and «HH:MM». */
+export interface TimedDhikr { t: string; n: number; at: string }
+
+const withCount = (t: string, n: number) => t + (n > 1 ? fill(W.count_mark, { n }) : '');
+
+/**
+ * Today's messages: at each adhan (with your own dhikr still left after that prayer), at each of your own dhikr's
+ * hour, and half an hour before Fajr, Dhuhr, Asr and Maghrib end when that prayer is not logged.
+ */
+export function messagesOn(day: Date, times: PrayerTimes, units: readonly Unit[], marks: DayMarks, own: readonly TimedDhikr[]): TimedMessage[] {
+  const out: TimedMessage[] = [];
+  for (const p of PRAYERS) {
+    const left = units
+      .filter((u) => u.period === p && u.id.startsWith('u_') && doneCount(u, marks) < u.target)
+      .map((u) => withCount(u.title, u.target));
+    out.push({
+      at: times[p].getTime(),
+      title: fill(W.adhan_title, { name: PRAYER_NAMES[p] }),
+      body: left.length ? fill(W.adhan_after, { list: left.join(W.list_join) }) : W.adhan_default,
+    });
+  }
+  for (const m of own) {
+    const [h, mi] = m.at.split(':').map(Number);
+    const d = new Date(day);
+    d.setHours(h ?? 0, mi ?? 0, 0, 0);
+    out.push({ at: d.getTime(), title: W.own_title, body: withCount(m.t, m.n) });
+  }
+  const ends: [PrayerName, keyof PrayerTimes][] = [['fajr', 'sunrise'], ['dhuhr', 'asr'], ['asr', 'maghrib'], ['maghrib', 'isha']];
+  for (const [p, next] of ends) {
+    if (!marked(marks, FARD_OF[p])) {
+      out.push({ at: times[next].getTime() - 30 * 60000, title: fill(W.ends_title, { name: PRAYER_NAMES[p] }), body: W.ends_body });
+    }
+  }
+  return out;
+}
+
+/**
+ * The message to show for the time between the last check and now: the latest one that came, looking back
+ * at most 15 minutes (v23 `checkEvents`), so a phone that slept does not get a pile of old messages.
+ */
+export function dueMessage(list: readonly TimedMessage[], lastCheck: number, now: number): TimedMessage | null {
+  const from = Math.max(lastCheck, now - 15 * 60000);
+  let last: TimedMessage | null = null;
+  for (const m of list) if (m.at > from && m.at <= now && (!last || m.at > last.at)) last = m;
+  return last;
+}

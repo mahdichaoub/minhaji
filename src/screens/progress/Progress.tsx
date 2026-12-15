@@ -4,34 +4,22 @@
 // come later (D-S11-3). Reads only: nothing is saved here.
 import { useMemo, useState } from 'react';
 import { adhkarLists, periods, progressWords, type Period } from '../../content';
-import { countByPeriod } from '../../core/counts';
 import { dayAndPeriod, type PeriodId } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET } from '../../core/hijri';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
-import {
-  dayPercent, faithScore, fullDay, levelOf, myNumbers, streak, tasbihOf, trend, type DayData,
-} from '../../core/progress';
-import { khatmaCount } from '../../core/quran';
-import { dayTotal } from '../../core/tasbih';
-import { addDays, dayKey } from '../../core/time';
-import { toCountItems, unitsOn } from '../../core/today';
-import { loadMarks } from '../../storage/day-marks';
-import { loadRead } from '../../storage/nawawi';
-import { loadKhatma, loadQuranDay } from '../../storage/quran';
+import { dayPercent, levelOf } from '../../core/progress';
+import { dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { loadTasbihDay } from '../../storage/tasbih';
+import { progressData } from './data';
+import { needsYou } from '../../core/alerts';
+import { AlertCard } from '../alerts/Alerts';
+import { alertsFromData } from '../alerts/read';
+import { useDeckIndexAround } from '../alerts/deck';
 import { Button, CountUp, Deck, PageShell, useBackLayer, useMinuteClock } from '../../ui';
 import './progress.css';
 
 const NO_OFFSETS: PrayerOffsets = {};
-const PRAYERS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 const WEEKDAY = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
-
-/** The first worship day with saved marks: days before it are not counted (v23 `S.start`). */
-function firstDay(store: Store, today: string): string {
-  const keys = store.keys().filter((k) => /^day\.\d{4}-\d\d-\d\d$/.test(k)).map((k) => k.slice(4)).sort();
-  return keys[0] && keys[0] < today ? keys[0] : today;
-}
 
 function Bar({ name, value, label }: { name: string; value: number; label: string }) {
   return (
@@ -68,44 +56,18 @@ export function Progress({
   const { day, times } = dayAndPeriod(now, city, offsets);
   const todayKey = dayKey(day);
   const [range, setRange] = useState<7 | 30>(7);
-  const [shown, setShown] = useState(0);
 
-  const data = useMemo(() => {
-    const start = firstDay(store, todayKey);
-    const cache = new Map<number, DayData | null>();
-    const at = (back: number): DayData | null => {
-      if (cache.has(back)) return cache.get(back)!;
-      const d = addDays(day, -back), key = dayKey(d);
-      const v = key < start ? null : {
-        key, marks: loadMarks(store, d), units: unitsOn(d, hijriOffset, schedule),
-        quranPages: loadQuranDay(store, d).pg.length, tasbih: loadTasbihDay(store, d),
-      };
-      cache.set(back, v);
-      return v;
-    };
-    const span = (from: number, n: number) => {
-      const out: DayData[] = [];
-      for (let b = from; b < from + n; b++) { const d = at(b); if (!d) break; out.push(d); }
-      return out;
-    };
-    const today = at(0)!;
-    const past7 = span(1, 7);
-    // The worship day's times: a time before now has come (after midnight, before Fajr, all five have).
-    const due = PRAYERS.filter((p) => now >= times[p]).length;
-    const days = streak((b) => { const d = at(b); return d ? fullDay(d.marks) : null; });
-    const score = faithScore(today, past7, due, days);
-    const series = (n: number) => Array.from({ length: n }, (_, i) => {
-      const b = n - 1 - i, d = at(b), date = addDays(day, -b);
-      return { key: dayKey(date), date, value: d ? dayPercent(d) : null, today: b === 0 };
-    });
-    return {
-      today, score, streak: days, numbers: myNumbers(past7), trend: trend(past7, span(8, 7)),
-      byPeriod: countByPeriod(toCountItems(today.units, today.marks)),
-      week: series(7), month: series(30),
-      tasbih7: tasbihOf([today, ...past7]), tasbih30: tasbihOf([today, ...span(1, 29)]),
-      khatma: khatmaCount(loadKhatma(store)), hadiths: loadRead(store).length, tasbihToday: dayTotal(today.tasbih),
-    };
-  }, [store, todayKey, hijriOffset, schedule, now.getTime()]);
+  const data = useMemo(
+    () => progressData(store, now, day, times, hijriOffset, schedule),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, todayKey, hijriOffset, schedule, now.getTime()],
+  );
+  const alerts = alertsFromData(data, now, day, times, hijriOffset);
+  const hasAlert = needsYou(alerts).length > 0;
+  const [shown, setShown] = useDeckIndexAround(hasAlert, 1);
+  /** Which of the page's own cards is on show (the alerts card, second when it shows, is not one of them). */
+  const own = hasAlert && shown >= 1 ? shown - 1 : shown;
+  const onAlert = hasAlert && shown === 1;
 
   const { score } = data;
   const level = progressWords.levels[levelOf(score.score)];
@@ -115,7 +77,7 @@ export function Progress({
   const average = valid.length ? Math.round(valid.reduce((s, x) => s + x.value!, 0) / valid.length) : 0;
   const tsb = range === 7 ? data.tasbih7 : data.tasbih30;
   const n = data.numbers;
-  const key = (i: number) => (shown === i ? `on-${i}` : `off-${i}`);
+  const key = (i: number) => (!onAlert && own === i ? `on-${i}` : `off-${i}`);
 
   const cards = [
     <section key="score" className="card pr-card pr-score" data-testid="pr-score" aria-labelledby="pr-score-h">
@@ -222,7 +184,7 @@ export function Progress({
   return (
     <PageShell title="تقدّمي" page="progress" onNavigate={onNavigate}>
       <div className="pr" data-testid="progress">
-        <Deck label="تقدّمي" cards={cards} index={shown} onIndexChange={setShown} />
+        <Deck label="تقدّمي" cards={hasAlert ? [cards[0]!, <AlertCard key="al" alerts={alerts} onGo={onNavigate} />, ...cards.slice(1)] : cards} index={shown} onIndexChange={setShown} />
       </div>
     </PageShell>
   );
