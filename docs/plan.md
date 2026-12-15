@@ -21,8 +21,8 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S12 | Alerts inside the app, eve reminders | 8. Android and your data | | Merged |
 | S13 | Android shell: offline fonts, back button | 8 | | Merged |
 | S14 | Phone reminders with the app closed | 8 | | Merged |
-| S15 | Backup file and import of v23 data | 8 | | PR open |
-| S16 | Test APK built on GitHub; final check against R01–R21 | 9. Test app | Try 3 (installed) | Part 1 (APK build) merged |
+| S15 | Backup file and import of v23 data | 8 | | Merged |
+| S16 | Test APK built on GitHub; final check against R01–R21 | 9. Test app | Try 3 (installed) | Part 1 (APK build) merged; part 2: Mahdi's check on his phone |
 
 Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
 Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.

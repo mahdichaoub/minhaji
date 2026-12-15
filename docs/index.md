@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S15, backup file and the v23 import: all your data in one file, sent out by the share menu on the phone, restored after its date and days with one undo, and a v23 backup file read into the new app. Its PR is open. S13, S14 and S16 part 1 are merged. **Next:** S16 part 2, the final check on the installed test app.
+**Current step:** S16 part 2, the final check on the installed test app: Mahdi installs it and runs the 14 phone checks (R01–R21). Every other step, S00 to S18, is merged. **Next:** a small fix PR for anything that fails, then the MVP is done.
 
 | Need | File |
 |---|---|
