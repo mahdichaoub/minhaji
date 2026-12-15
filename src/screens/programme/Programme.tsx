@@ -9,13 +9,15 @@ import { periods, programmeWords, type ScheduleItem } from '../../content';
 import { hijriLabel } from '../../core/hijri';
 import { CITIES, prayerTimes, type CityId, type PrayerKey } from '../../core/prayer-times';
 import {
-  canHide, countOf, deleteMy, myError, PRAYER_KEYS, removeAdded, saveMy, setCount, setShown, toggleMy, whenWords, LIBRARY,
+  canHide, countOf, deleteMy, myError, PRAYER_KEYS, removeAdded, saveMy, setCount, setNawawiDaily, setShown, toggleMy, whenWords, LIBRARY,
   type MyDhikr, type MyWhen, type Programme as Prog,
 } from '../../core/programme';
 import { formatTime } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
 import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
+import { loadRead } from '../../storage/nawawi';
+import type { PeriodId } from '../../core/day';
 import { Button, Deck, IconButton, PageShell, useBackLayer } from '../../ui';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
 import { BackupCard } from './BackupCard';
@@ -98,6 +100,29 @@ export function Programme({
         <p className="pg-empty">لم تضف ذكراً خاصاً بعد. مثال: «لا حول ولا قوة إلا بالله» 33 مرة بعد العصر.</p>
       )}
       {!draft && <Button kind="primary" icon="plus" onClick={() => { setDraft({ ...NEW, p: [] }); setErr(null); setIndex(1); }}>أضف ذكراً</Button>}
+    </section>
+  );
+
+  /* ---- «الأربعون النووية»: a hadith every day in your tasks (item 2, v23 `progExtras` 2906–2909) ---- */
+  const nwCard = (
+    <section key="nw" className="card pg-card" data-testid="pg-nawawi" aria-labelledby="pg-nw-h">
+      <h2 id="pg-nw-h" className="title">الأربعون النووية</h2>
+      <p className="note">حديث كل يوم من الأحاديث الاثنين والأربعين، يظهر في مهامك حتى تقرأه. قرأت {loadRead(store).length} من 42.</p>
+      <div className="pg-rows">
+        <div className="pg-row">
+          <span className="pg-name"><b>حديث كل يوم</b></span>
+          <Switch on={prog.nw.on} label="حديث كل يوم" onChange={() => change(setNawawiDaily(prog, { on: !prog.nw.on }))} />
+        </div>
+      </div>
+      {prog.nw.on && (
+        <label className="pg-field">
+          <span>في وقت</span>
+          <select value={prog.nw.pid} onChange={(e) => change(setNawawiDaily(prog, { pid: e.target.value as PeriodId }))}>
+            {periods.map((p) => <option key={p.id} value={p.id}>{p.tab}</option>)}
+          </select>
+        </label>
+      )}
+      <Button icon="nawawi" onClick={() => onNavigate('nawawi')}>افتح الأربعين النووية</Button>
     </section>
   );
 
@@ -299,7 +324,7 @@ export function Programme({
     <BackupCard key="backup" store={store} />,
   ];
 
-  const cards = tab === 'prog' ? [myCard, ...formCards, ...periodCards] : salatCards;
+  const cards = tab === 'prog' ? [myCard, ...formCards, nwCard, ...periodCards] : salatCards;
   return (
     <PageShell title="برنامجي" page="programme" subtitle="اختر أذكارك وعددها ووقتها، وهدف ختمتك، والتنبيهات." onNavigate={onNavigate}>
       <div className="pg" data-testid="programme">

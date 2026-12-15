@@ -90,6 +90,22 @@ describe('«برنامجي» (S10)', () => {
     expect(saved.at(-1)!.rem).toMatchObject({ adhan: false, sound: false });
   });
 
+  it('S26: v23 «الأربعون النووية»: the daily hadith switch and its time are saved; the button opens the Forty', () => {
+    const { store, go } = show();
+    const card = screen.getByTestId('pg-nawawi');
+    expect(card.textContent).toContain('قرأت 0 من 42');
+    const time = within(card).getByLabelText('في وقت') as HTMLSelectElement;
+    expect(time.value).toBe('isha');
+    fireEvent.change(time, { target: { value: 'fajr' } });
+    expect(loadProgramme(store).nw).toEqual({ on: true, pid: 'fajr' });
+    const sw = within(card).getByRole('switch', { name: 'حديث كل يوم', hidden: true });
+    fireEvent.click(sw);
+    expect(loadProgramme(store).nw).toEqual({ on: false, pid: 'fajr' });
+    expect(within(screen.getByTestId('pg-nawawi')).queryByLabelText('في وقت')).toBeNull();
+    fireEvent.click(within(screen.getByTestId('pg-nawawi')).getByRole('button', { name: 'افتح الأربعين النووية', hidden: true }));
+    expect(go).toHaveBeenCalledWith('nawawi');
+  });
+
   it('each prayer time links to the library', () => {
     const { go } = show();
     fireEvent.click(screen.getAllByRole('button', { name: 'أضف ذكراً لهذا الوقت من المكتبة', hidden: true })[0]!);

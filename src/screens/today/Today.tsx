@@ -11,7 +11,7 @@ import {
   addOne, clearUnit, markDone, minusOne, nextOpen, nextPeriodWithWork, toCountItems, unitDone, unitsIn, unitsOn,
   type DayMarks, type Unit,
 } from '../../core/today';
-import { adhkarLists, periods, type Period } from '../../content';
+import { adhkarLists, loadNawawi, periods, type Hadith, type Period } from '../../content';
 
 const NO_OFFSETS: PrayerOffsets = {};
 import { addHour, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, type TasbihDay } from '../../core/tasbih';
@@ -29,6 +29,7 @@ import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
 import { TaskSheetBody } from './TaskSheet';
 import { wirdQuran } from './quranWird';
+import { isNawawiDay, nawawiOfDay, setNawawiDay } from './nawawiDay';
 import './today.css';
 
 /** Where the page opens: a time and an act (from Home), the «ما لم أنجزه» list, or guided mode. */
@@ -120,6 +121,19 @@ export function Today({
   const [saveFailed, setSaveFailed] = useState(false);
   // S25: today's Quran pages and the last page read, for the Quran wird (v23 qpg, qkTarget, qlast)
   const quran = useMemo(() => wirdQuran(store, day), [store, dayId]);
+  // item 2: «حديث اليوم من الأربعين النووية» names today's hadith and opens it (v23 1711, 2742)
+  const hasNawawi = units.some(isNawawiDay);
+  const [nwTick, setNwTick] = useState(0);
+  const nwN = useMemo(() => nawawiOfDay(store, day), [store, dayId, nwTick]);
+  const [nwList, setNwList] = useState<Hadith[] | null>(null);
+  useEffect(() => {
+    if (!hasNawawi || nwList) return;
+    let live = true;
+    loadNawawi().then((l) => live && setNwList(l)).catch(() => live && setNwList([]));
+    return () => { live = false; };
+  }, [hasNawawi, nwList]);
+  const nawawi = hasNawawi ? { n: nwN, ...(nwList?.find((h) => h.n === nwN)?.ti ? { title: nwList.find((h) => h.n === nwN)!.ti } : {}) } : null;
+  const openNawawi = (n: number) => onNavigate(`nawawi:${n}`);
   const openQuranLink = (href: string) => { const p = placeOfLink(href); onNavigate(p ? `quran:${p.s}:${p.a}` : 'quran'); };
   const openQuranPage = (pg: number) => onNavigate(`quran:page:${pg}`);
   const [opts, setOpts] = useState<TodayOptions>(() => loadTodayOptions(store));
@@ -263,6 +277,7 @@ export function Today({
     const was = unitDone(u, m);
     const next = u.target > 1 ? addOne(m, u) : was ? clearUnit(m, u, units) : markDone(m, u);
     save(next);
+    if (isNawawiDay(u)) { setNawawiDay(store, day, unitDone(u, next)); setNwTick((t) => t + 1); }
     if (!was && unitDone(u, next)) afterDone(u, next, fromCard);
   };
   const minus = (u: Unit) => save(minusOne(marksRef.current, u, units));
@@ -407,6 +422,8 @@ export function Today({
             onTapGroup={tapGroup}
             onOpen={setSheet}
             quran={quran}
+            nawawi={nawawi}
+            onNawawi={openNawawi}
             orderKey={sel}
             onReorder={reorder}
             hint={!hintSeen}
@@ -432,6 +449,8 @@ export function Today({
             onQuran={openQuranLink}
             quran={quran}
             onQuranPage={openQuranPage}
+            nawawi={nawawi}
+            onNawawi={openNawawi}
           />
         )}
         {toast && <p className="today-toast" role="status">{toast}</p>}

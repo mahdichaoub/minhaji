@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { periods, programmeWords } from '../../src/content';
 import {
   addToProgramme, canHide, countOf, deleteMy, EMPTY_PROGRAMME, myError, normalise, personalSchedule, removeAdded,
-  saveMy, searchLibrary, setCount, setShown, toggleMy, whenWords, type Programme,
+  saveMy, searchLibrary, setCount, setNawawiDaily, setShown, toggleMy, whenWords, type Programme,
 } from '../../src/core/programme';
 import { createStore, memoryBackend } from '../../src/storage/store';
 import {
@@ -16,9 +16,18 @@ const ids = (prog: Programme, pid: PeriodId, at: PeriodId = 'dhuhr') =>
 const words = programmeWords.when;
 
 describe('«برنامجي» rules (S10)', () => {
-  it('an empty programme gives the fixed schedule unchanged', () => {
+  it('an empty programme gives the fixed schedule unchanged, with v23’s daily hadith at «العشاء» (item 2)', () => {
     const s = personalSchedule(EMPTY_PROGRAMME, () => 'dhuhr', words);
-    expect(s.map((p) => p.items.map((x) => x.id))).toEqual(periods.map((p) => p.items.map((x) => x.id)));
+    expect(s.map((p) => p.items.map((x) => x.id))).toEqual(periods.map((p) => [...p.items.map((x) => x.id), ...(p.id === 'isha' ? ['nw_day'] : [])]));
+    expect(s.find((p) => p.id === 'isha')!.items.at(-1)).toEqual({ id: 'nw_day', t: 'حديث اليوم من الأربعين النووية' });
+    const off = personalSchedule(setNawawiDaily(EMPTY_PROGRAMME, { on: false }), () => 'dhuhr', words);
+    expect(off.map((p) => p.items.map((x) => x.id))).toEqual(periods.map((p) => p.items.map((x) => x.id)));
+  });
+
+  it('«حديث كل يوم» moves to the time you pick (v23 `nwpid`)', () => {
+    const s = personalSchedule(setNawawiDaily(EMPTY_PROGRAMME, { pid: 'fajr' }), () => 'dhuhr', words);
+    expect(s.find((p) => p.id === 'fajr')!.items.map((x) => x.id)).toContain('nw_day');
+    expect(s.find((p) => p.id === 'isha')!.items.map((x) => x.id)).not.toContain('nw_day');
   });
 
   it('an act switched off is left out, an obligatory prayer never is', () => {
@@ -94,7 +103,12 @@ describe('«برنامجي» records (S10)', () => {
     expect(saveProgramme(store, p).ok).toBe(true);
     expect(loadProgramme(store)).toEqual(p);
     store.set(PROGRAMME_KEY, { hidden: ['tasb', 5], n: { tasb: 0, x: 7 }, added: [{ id: 'c_zz_fajr', lid: 'zz', pid: 'fajr' }, ...p.added], my: [{ t: '' }, ...p.my] });
-    expect(loadProgramme(store)).toEqual({ hidden: ['tasb'], n: { x: 7 }, added: p.added, my: p.my });
+    expect(loadProgramme(store)).toEqual({ hidden: ['tasb'], n: { x: 7 }, added: p.added, my: p.my, nw: { on: true, pid: 'isha' } });
+    // «حديث كل يوم» (item 2): kept as saved, a wrong time falls back to «العشاء»
+    store.set(PROGRAMME_KEY, { ...p, nw: { on: false, pid: 'asr' } });
+    expect(loadProgramme(store).nw).toEqual({ on: false, pid: 'asr' });
+    store.set(PROGRAMME_KEY, { ...p, nw: { on: 'yes', pid: 'noon' } });
+    expect(loadProgramme(store).nw).toEqual({ on: true, pid: 'isha' });
   });
 
   it('saves and loads the settings, with v23 defaults for anything wrong', () => {

@@ -11,7 +11,7 @@ import { PERIODS, type PeriodId } from '../core/day';
 import { cleanAdhan, DEFAULT_ADHAN, type AdhanSetting } from '../core/adhan';
 import { DEFAULT_HIJRI_OFFSET } from '../core/hijri';
 import { CITIES, type CityId, type PrayerKey, type PrayerOffsets } from '../core/prayer-times';
-import { EMPTY_PROGRAMME, LIBRARY, PRAYER_KEYS, type MyDhikr, type MyWhen, type Programme } from '../core/programme';
+import { DEFAULT_NAWAWI_DAILY, EMPTY_PROGRAMME, LIBRARY, PRAYER_KEYS, type MyDhikr, type MyWhen, type Programme } from '../core/programme';
 import type { SaveResult, Store } from './store';
 
 export const PROGRAMME_KEY = 'prog.v1';
@@ -42,7 +42,10 @@ export function loadProgramme(store: Store): Programme {
       isObj(a) && typeof a.lid === 'string' && !!LIBRARY[a.lid] && PERIODS.includes(a.pid as PeriodId) && a.id === `c_${a.lid}_${a.pid}`)
     : [];
   const my = Array.isArray(v.my) ? v.my.map(cleanMy).filter((m): m is MyDhikr => m !== null) : [];
-  return { hidden: [...new Set(hidden)], n, added, my };
+  const nw = isObj(v.nw)
+    ? { on: v.nw.on !== false, pid: PERIODS.includes(v.nw.pid as PeriodId) ? (v.nw.pid as PeriodId) : DEFAULT_NAWAWI_DAILY.pid }
+    : { ...DEFAULT_NAWAWI_DAILY };
+  return { hidden: [...new Set(hidden)], n, added, my, nw };
 }
 export const saveProgramme = (store: Store, p: Programme): SaveResult => store.set(PROGRAMME_KEY, p);
 

@@ -4,7 +4,9 @@ import { useLayoutEffect, useRef } from 'react';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { Button, Counter, Deck, Icon } from '../../ui';
 import { rowsOf } from './TaskList';
+import { isNawawiDay, nawawiLine } from './nawawiDay';
 import { isWird, wirdLine, type WirdQuran } from './quranWird';
+import type { NawawiTask } from './TaskList';
 
 /** Shrinks a long dhikr until its box holds it (v23 `fitText`), between `max` and `min` px. */
 function fit(el: HTMLElement | null, max = 26, min = 16) {
@@ -19,7 +21,7 @@ function fit(el: HTMLElement | null, max = 26, min = 16) {
 
 export function TaskCards({
   units, marks, periodName, quote, missedPrayer, index, instant, onIndex, flip, glow,
-  onTap, onMinus, onReset, onSkip, onOpen, onQuran, quran = null, onQuranPage,
+  onTap, onMinus, onReset, onSkip, onOpen, onQuran, quran = null, onQuranPage, nawawi = null, onNawawi,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -42,6 +44,9 @@ export function TaskCards({
   quran?: WirdQuran | null;
   /** opens the mushaf at a page */
   onQuranPage?: (pg: number) => void;
+  /** today's hadith, for the «حديث اليوم» card (v23 2742) */
+  nawawi?: NawawiTask | null;
+  onNawawi?: (n: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const current = units[index - 1];
@@ -87,12 +92,13 @@ export function TaskCards({
 
   const cards = [overview, ...units.map((u, i) => {
     const done = unitDone(u, marks);
+    const nw = nawawi && isNawawiDay(u) ? nawawi : null;
     const label = u.parentTitle && u.of ? `${u.parentTitle} · ${(u.index ?? 0) + 1} من ${u.of}` : `عمل ${i + 1} من ${units.length}`;
     return wrap(i + 1, (
       <article className={`card tc-card tc-act ${done ? 'is-done' : ''} ${u.fard ? 'is-fard' : ''}`} data-testid={`card-${u.id}`} data-unit={u.id}>
         <p className="tc-label mute small">{label}</p>
         <h2 className="title tc-title">{u.title}</h2>
-        {u.sub && u.sub !== u.title && <p className="tc-sub mute">{u.sub}</p>}
+        {nw ? <p className="tc-sub mute">{nawawiLine(nw.n, nw.title)}</p> : u.sub && u.sub !== u.title && <p className="tc-sub mute">{u.sub}</p>}
         {u.text ? <p className="tc-text text">{u.text}</p>
           : quran && isWird(u) && !done ? (
             <div className="tc-qr" data-testid="wird-quran">
@@ -103,6 +109,7 @@ export function TaskCards({
         <div className="tc-links">
           {(u.virtue || u.source) && <Button kind="quiet" onClick={() => onOpen(u)}>الفضل</Button>}
           {u.link && <Button kind="quiet" icon="quran" onClick={() => onQuran(u.link![0])}>{`${u.link[1]} ‹`}</Button>}
+          {nw && <Button kind="quiet" icon="nawawi" onClick={() => onNawawi?.(nw.n)}>اقرأ الحديث</Button>}
         </div>
         <div className="tc-do">
           {u.target > 1 ? (
@@ -118,7 +125,7 @@ export function TaskCards({
             />
           ) : (
             <Button kind={done ? 'gold' : 'primary'} icon="check" aria-pressed={done} onClick={() => onTap(u)}>
-              {done ? 'تمّ بحمد الله' : 'تمّ'}
+              {done ? (nw ? 'قرأته' : 'تمّ بحمد الله') : 'تمّ'}
             </Button>
           )}
           {!done && <Button kind="quiet" icon="next" onClick={() => onSkip(u)}>تخطَّ</Button>}

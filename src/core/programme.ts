@@ -38,9 +38,18 @@ export interface Programme {
   n: Record<string, number>;
   added: Added[];
   my: MyDhikr[];
+  /** «حديث كل يوم» (v23 `cfg.nw`, item 2): today's hadith of the Forty as a task, in the time `pid`. */
+  nw: NawawiDaily;
 }
 
-export const EMPTY_PROGRAMME: Programme = { hidden: [], n: {}, added: [], my: [] };
+/** v23 `cfg.nw`: on, and in which time (default: on, at «العشاء»). */
+export interface NawawiDaily { on: boolean; pid: PeriodId }
+export const DEFAULT_NAWAWI_DAILY: NawawiDaily = { on: true, pid: 'isha' };
+/** v23's id and title for the daily hadith task (reference 2888). */
+export const NAWAWI_DAY_ID = 'nw_day';
+export const NAWAWI_DAY_TITLE = 'حديث اليوم من الأربعين النووية';
+
+export const EMPTY_PROGRAMME: Programme = { hidden: [], n: {}, added: [], my: [], nw: DEFAULT_NAWAWI_DAILY };
 
 /** v23 `{morning:'fajr',evening:'maghrib',sleep:'nawm'}`. */
 const WHEN_PERIOD: Partial<Record<MyWhen, PeriodId>> = { morning: 'fajr', evening: 'maghrib', sleep: 'nawm' };
@@ -109,6 +118,7 @@ export function personalSchedule(
         .filter((it) => !it.fard ? !prog.hidden.includes(it.id) : true)
         .map((it) => (it.n && prog.n[it.id] ? { ...it, n: prog.n[it.id]! } : it)),
       ...myItems(prog, p.id, periodOfTime, words),
+      ...(prog.nw.on && prog.nw.pid === p.id ? [{ id: NAWAWI_DAY_ID, t: NAWAWI_DAY_TITLE }] : []),
       ...prog.added.filter((a) => a.pid === p.id).map(addedItem).filter((x): x is ScheduleItem => x !== null),
     ],
   }));
@@ -166,6 +176,8 @@ export function saveMy(prog: Programme, d: Omit<MyDhikr, 'id'> & { id?: string }
   return { ...prog, my: i >= 0 ? prog.my.map((x, j) => (j === i ? m : x)) : [...prog.my, m] };
 }
 export const deleteMy = (prog: Programme, id: string): Programme => ({ ...prog, my: prog.my.filter((x) => x.id !== id) });
+/** «حديث كل يوم» on or off, or in another time (v23 `nwon`, `nwpid`). */
+export const setNawawiDaily = (prog: Programme, nw: Partial<NawawiDaily>): Programme => ({ ...prog, nw: { ...prog.nw, ...nw } });
 export const toggleMy = (prog: Programme, id: string): Programme => ({ ...prog, my: prog.my.map((x) => (x.id === id ? { ...x, on: !x.on } : x)) });
 
 /* ---- library search (v23 `renderLib`) ---- */

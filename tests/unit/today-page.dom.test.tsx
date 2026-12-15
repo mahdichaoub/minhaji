@@ -13,6 +13,11 @@ import { adhkarLists, periods } from '../../src/content';
 import { loadTasbihDay } from '../../src/storage/tasbih';
 import { saveLast, saveQuranDay } from '../../src/storage/quran';
 import { hourDhikrOf } from '../../src/core/tasbih';
+import { loadNawawiDay, loadRead, saveRead } from '../../src/storage/nawawi';
+import { loadProgramme, saveProgramme } from '../../src/storage/programme';
+import { NAWAWI_DAY_ID, NAWAWI_DAY_TITLE, personalSchedule, setNawawiDaily } from '../../src/core/programme';
+import { programmeWords, type Period } from '../../src/content';
+const mine = (store: Store): Period[] => personalSchedule(loadProgramme(store), () => 'fajr', programmeWords.when);
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
@@ -21,12 +26,12 @@ const TUE = new Date(2026, 11, 15, 14, 30);
 const FRI = new Date(2026, 11, 18, 14, 30);
 const P = (id: string) => periods.find((p) => p.id === id)!;
 
-function show({ now = TUE, store = createStore(memoryBackend()), start }: { now?: Date; store?: Store; start?: TodayStart } = {}) {
+function show({ now = TUE, store = createStore(memoryBackend()), start, schedule }: { now?: Date; store?: Store; start?: TodayStart; schedule?: Period[] } = {}) {
   const go = vi.fn();
   const back = vi.fn();
   render(
     <BackProvider browserHistory={false}>
-      <Today store={store} now={now} start={start} onNavigate={go} onBack={back} />
+      <Today store={store} now={now} start={start} schedule={schedule} onNavigate={go} onBack={back} />
     </BackProvider>,
   );
   return { go, back, store };
@@ -324,6 +329,43 @@ describe('«ورد اليوم» (S05)', () => {
     expect(currentCard().getAttribute('data-unit')).toBe('wird_m');
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'أكمل من صفحة 57 ‹' }));
     expect(second.go).toHaveBeenCalledWith('quran:page:57');
+  });
+
+  it('S26: «حديث اليوم» sits in Isha, names today\'s hadith and opens it (v23 nw_day)', async () => {
+    const store = createStore(memoryBackend());
+    saveRead(store, [1, 2]);
+    const { go } = show({ store, start: { period: 'isha' }, schedule: mine(store) });
+    expect(rowIds()).toContain(NAWAWI_DAY_ID);
+    const body = await screen.findByRole('button', { name: new RegExp(`^${NAWAWI_DAY_TITLE}، الحديث 3: .+: اقرأ الحديث$`) });
+    expect(body.textContent).toContain('اقرأ الحديث');
+    fireEvent.click(body);
+    expect(go).toHaveBeenCalledWith('nawawi:3');
+  });
+
+  it('S26: ticking «حديث اليوم» reads today\'s hadith; unticking forgets today only', () => {
+    const store = createStore(memoryBackend());
+    saveRead(store, [1, 2]);
+    show({ store, start: { period: 'isha' }, schedule: mine(store) });
+    const check = screen.getByRole('checkbox', { name: NAWAWI_DAY_TITLE });
+    fireEvent.click(check);
+    expect(loadMarks(store, TUE)[NAWAWI_DAY_ID]).toBe(true);
+    expect(loadNawawiDay(store, TUE)).toBe(3);
+    expect(loadRead(store)).toEqual([1, 2, 3]);
+    fireEvent.click(screen.getByRole('checkbox', { name: NAWAWI_DAY_TITLE }));
+    expect(loadMarks(store, TUE)[NAWAWI_DAY_ID]).toBeUndefined();
+    expect(loadNawawiDay(store, TUE)).toBeNull();
+    expect(loadRead(store)).toEqual([1, 2, 3]);
+  });
+
+  it('S26: the task follows the programme: another time, or off', () => {
+    const store = createStore(memoryBackend());
+    saveProgramme(store, setNawawiDaily(loadProgramme(store), { pid: 'fajr' }));
+    show({ store, start: { period: 'fajr' }, schedule: mine(store) });
+    expect(rowIds()).toContain(NAWAWI_DAY_ID);
+    cleanup();
+    saveProgramme(store, setNawawiDaily(loadProgramme(store), { on: false }));
+    show({ store, start: { period: 'fajr' }, schedule: mine(store) });
+    expect(rowIds()).not.toContain(NAWAWI_DAY_ID);
   });
 
   it('S25: «quran:page:<n>» is a page of the mushaf', () => {

@@ -341,3 +341,6 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 .tk-sheet-act { display: grid; justify-items: center; gap: 6px; }
 .tk-sheet-done { width: 100%; min-height: 56px; font-size: 17px; }
 .tc-qr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+
+/* item 2: v23 `.fchip` «اقرأ الحديث» under the daily hadith's row (13 px, R05; v23 12 px) */
+.tk-fchip { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--gold-ink); }

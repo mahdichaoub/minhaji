@@ -5,6 +5,9 @@ import { Nawawi } from '../../src/screens/nawawi/Nawawi';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
 import { loadNawawiDay, loadNawawiLast, loadRead, saveRead } from '../../src/storage/nawawi';
+import { loadMarks } from '../../src/storage/day-marks';
+import { loadProgramme, saveProgramme } from '../../src/storage/programme';
+import { NAWAWI_DAY_ID, setNawawiDaily } from '../../src/core/programme';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -71,6 +74,25 @@ describe('«الأربعون النووية» (S08)', () => {
     expect(screen.getByTestId('nawawi-count').textContent).toBe('1 / 42');
     const row = within(screen.getByRole('list', { name: 'الأحاديث' })).getAllByRole('button')[0]!;
     expect(row.textContent).toContain('✓ قرأته');
+  });
+
+  it('S26: reading today’s hadith ticks «حديث اليوم» in today’s tasks; unreading unticks it (v23 2949–2950)', async () => {
+    const { store } = show({ start: 1 });
+    await screen.findByTestId('nw-card');
+    fireEvent.click(doneBtn());
+    expect(loadMarks(store, TUE)[NAWAWI_DAY_ID]).toBe(true);
+    fireEvent.click(doneBtn());
+    expect(loadMarks(store, TUE)[NAWAWI_DAY_ID]).toBeUndefined();
+  });
+
+  it('S26: with the daily task off, reading today’s hadith ticks nothing', async () => {
+    const store = createStore(memoryBackend());
+    saveProgramme(store, setNawawiDaily(loadProgramme(store), { on: false }));
+    show({ store, start: 1 });
+    await screen.findByTestId('nw-card');
+    fireEvent.click(doneBtn());
+    expect(loadNawawiDay(store, KEY)).toBe(1);
+    expect(loadMarks(store, TUE)[NAWAWI_DAY_ID]).toBeUndefined();
   });
 
   it('reading another hadith does not make it today’s', async () => {

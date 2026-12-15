@@ -242,3 +242,26 @@ test('S25: a task opened from the list has v23\'s «تمّ بحمد الله» i
   await done.click();
   await expect(page.getByTestId('task-sheet')).toHaveCount(0);
 });
+
+test('S26: «حديث اليوم» sits in the Isha tasks, ticks, and opens today\'s hadith (v23 nw_day)', async ({ page }, info) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 15, 19, 40)); // Tuesday, the Isha time
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.getByTestId('home')).toBeVisible();
+  await page.getByRole('button', { name: 'المهام' }).click();
+  await expect(page.getByTestId('today')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const row = page.locator('[data-row="nw_day"]');
+  await row.scrollIntoViewIfNeeded();
+  await expect(row).toContainText('الحديث 1: ');
+  await expect(row).toContainText('اقرأ الحديث');
+  expectClean(await audit(page), 'nawawi task');
+  await shot(page, 'today-light-nawawi-task', info.project.name);
+  await row.getByRole('checkbox').click();
+  await expect(row.getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
+  await shot(page, 'today-light-nawawi-task-done', info.project.name);
+  await row.locator('.tk-body').click();
+  await expect(page.getByTestId('nw-card')).toBeVisible();
+  await expect(page.getByRole('button', { name: /قرأته، بارك الله فيك/ })).toBeVisible();
+  await shot(page, 'today-light-nawawi-opened', info.project.name);
+});

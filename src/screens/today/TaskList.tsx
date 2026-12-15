@@ -5,7 +5,11 @@ import { flushSync } from 'react-dom';
 import { groupKey } from '../../core/order';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { Icon, installHoldReorder } from '../../ui';
+import { isNawawiDay, nawawiLine } from './nawawiDay';
 import { isWird, wirdLine, type WirdQuran } from './quranWird';
+
+/** Today's hadith for the «حديث اليوم» task (item 2). */
+export interface NawawiTask { n: number; title?: string }
 
 type Row = { kind: 'one'; unit: Unit } | { kind: 'group'; id: string; title: string; units: Unit[] };
 
@@ -23,7 +27,7 @@ export function rowsOf(units: readonly Unit[]): Row[] {
 
 export function TaskList({
   units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen, hour = null,
-  orderKey, onReorder, hint = false, quran = null,
+  orderKey, onReorder, hint = false, quran = null, nawawi = null, onNawawi,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -38,6 +42,10 @@ export function TaskList({
   onOpen: (u: Unit) => void;
   /** today's Quran pages, for the Quran wird's line (S25, v23 rowHTML) */
   quran?: WirdQuran | null;
+  /** today's hadith, for the «حديث اليوم» row (v23 1711) */
+  nawawi?: NawawiTask | null;
+  /** opens the Forty at a hadith */
+  onNawawi?: (n: number) => void;
   /** «ذكر هذه الساعة» (S06), shown first while an hour is open */
   hour?: ReactNode;
   /** The key this time's order is saved under (its id); its lists use `g:<list id>`. */
@@ -84,7 +92,7 @@ export function TaskList({
       <ol className="tk-rows" key={orderKey ?? 'rows'}>
         {rowsOf(units).map((r, i) => r.kind === 'one' ? (
           <li key={r.unit.id} data-row={r.unit.id} style={{ '--i': i } as CSSProperties} className={rowClass(unitDone(r.unit, marks), r.unit, focus === r.unit.id)}>
-            <ActRow u={r.unit} marks={marks} onTap={onTap} onOpen={onOpen} quran={quran} />
+            <ActRow u={r.unit} marks={marks} onTap={onTap} onOpen={onOpen} quran={quran} nawawi={nawawi} onNawawi={onNawawi} />
           </li>
         ) : (
           <GroupRow
@@ -112,9 +120,14 @@ export function TaskList({
 const rowClass = (done: boolean, u: Unit | null, focus: boolean) =>
   `tk-row ${done ? 'is-done' : ''} ${u?.fard ? 'is-fard' : ''} ${focus ? 'is-focus' : ''}`.replace(/\s+/g, ' ').trim();
 
-function ActRow({ u, marks, onTap, onOpen, quran = null }: { u: Unit; marks: DayMarks; onTap: (u: Unit) => void; onOpen: (u: Unit) => void; quran?: WirdQuran | null }) {
+function ActRow({ u, marks, onTap, onOpen, quran = null, nawawi = null, onNawawi }: {
+  u: Unit; marks: DayMarks; onTap: (u: Unit) => void; onOpen: (u: Unit) => void;
+  quran?: WirdQuran | null; nawawi?: NawawiTask | null; onNawawi?: (n: number) => void;
+}) {
   const done = unitDone(u, marks);
-  const sub = quran && isWird(u) && !done ? wirdLine(quran) : u.sub;
+  // v23 1711: the daily hadith's row names its hadith and opens it (not a sheet), with the chip «اقرأ الحديث».
+  const nw = nawawi && isNawawiDay(u) ? nawawi : null;
+  const sub = nw ? nawawiLine(nw.n, nw.title) : quran && isWird(u) && !done ? wirdLine(quran) : u.sub;
   const c = doneCount(u, marks);
   return (
     <>
@@ -127,9 +140,15 @@ function ActRow({ u, marks, onTap, onOpen, quran = null }: { u: Unit; marks: Day
           <Icon name="check" size={22} />
         </button>
       )}
-      <button type="button" className="tk-body" onClick={() => onOpen(u)} aria-label={`${u.title}: الذكر والفضل`}>
+      <button
+        type="button"
+        className="tk-body"
+        onClick={() => (nw && onNawawi ? onNawawi(nw.n) : onOpen(u))}
+        aria-label={nw ? `${u.title}، ${sub}: اقرأ الحديث` : `${u.title}: الذكر والفضل`}
+      >
         <b className="tk-title">{u.title}</b>
         {sub && <span className="tk-sub">{sub}</span>}
+        {nw && <span className="tk-fchip" aria-hidden="true">اقرأ الحديث</span>}
       </button>
     </>
   );

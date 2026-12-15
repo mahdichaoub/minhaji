@@ -154,6 +154,8 @@ export function fromV23(S: Record<string, unknown>): Records {
     n: isObj(cfg.n) ? cfg.n : {},
     added: Array.isArray(S.custom) ? S.custom : [],
     my: Array.isArray(cfg.my) ? cfg.my : [],
+    // v23 «حديث كل يوم» (item 2): on, and in which time.
+    ...(isObj(cfg.nw) ? { nw: { on: cfg.nw.on, pid: cfg.nw.pid } } : {}),
   };
   out['settings.v1'] = {
     city: cfg.city,

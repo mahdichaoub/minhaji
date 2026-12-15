@@ -9,6 +9,9 @@ import { HADITHS, hadithOfDay, toggleRead } from '../../core/nawawi';
 import { dayKey } from '../../core/time';
 import { loadNawawi, type Hadith } from '../../content';
 import type { Store } from '../../storage/store';
+import { NAWAWI_DAY_ID } from '../../core/programme';
+import { loadMarks, saveMarks } from '../../storage/day-marks';
+import { loadProgramme } from '../../storage/programme';
 import { loadNawawiDay, loadRead, saveNawawiDay, saveNawawiLast, saveRead } from '../../storage/nawawi';
 import { PageShell, useBackLayer } from '../../ui';
 import { HadithCards } from './HadithCards';
@@ -82,16 +85,25 @@ export function Nawawi({
     saved(saveNawawiLast(store, m));
   };
 
+  /** v23 2949–2950: today's hadith read or unread ticks or unticks the «حديث اليوم» task (`o.nw_day`). */
+  const markDayTask = (on: boolean) => {
+    if (on && !loadProgramme(store).nw.on) return;
+    const m = { ...loadMarks(store, worshipDay) };
+    if (on) m[NAWAWI_DAY_ID] = true; else delete m[NAWAWI_DAY_ID];
+    saved(saveMarks(store, worshipDay, m));
+  };
+
   const toggle = (x: number) => {
     const r = toggleRead(read, x, count);
     setRead(r.read);
     saved(saveRead(store, r.read));
     if (r.event === 'unread') {
-      if (dayN === x) { setDayN(null); saved(saveNawawiDay(store, todayKey, null)); }
+      if (dayN === x) { setDayN(null); saved(saveNawawiDay(store, todayKey, null)); markDayTask(false); }
       return;
     }
     // The hadith read as today's stays today's hadith for the rest of the worship day (v23 `nwn`).
-    if (!dayN && x === today) { setDayN(x); saved(saveNawawiDay(store, todayKey, x)); }
+    // v23 2950: it also ticks «حديث اليوم» in today's tasks when that task is on.
+    if (!dayN && x === today) { setDayN(x); saved(saveNawawiDay(store, todayKey, x)); markDayTask(true); }
     if (r.event === 'all') {
       buzz([30, 60, 30]);
       setToast('أتممت الأربعين النووية كاملة، بارك الله فيك');

@@ -174,7 +174,7 @@ describe('v23 import (S15)', () => {
     const store = createStore(memoryBackend(), () => NOW);
     restoreRecords(store, fromV23({ d: {} }), NOW);
     expect(loadSettings(store)).toEqual({ city: 'marrakech', hoff: loadSettings(createStore(memoryBackend())).hoff, off: {}, look: 'auto', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true } });
-    expect(loadProgramme(store)).toEqual({ hidden: [], n: {}, added: [], my: [] });
+    expect(loadProgramme(store)).toEqual({ hidden: [], n: {}, added: [], my: [], nw: { on: true, pid: 'isha' } });
     expect(store.get(V23_REST_KEY)).toBeUndefined();
   });
 
