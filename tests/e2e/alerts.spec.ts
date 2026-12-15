@@ -118,7 +118,8 @@ function expectClean(r: Awaited<ReturnType<typeof audit>>, where: string) {
 }
 
 for (const look of ['light', 'night'] as const) {
-  test(`${look}: Home shows the bell with a count, the alerts card second, and the full list in a sheet`, async ({ page }, info) => {
+  // S27: v23 shows the alerts at the top of the first card («المتبقي اليوم»), not as a card of their own (D-S27-1)
+  test(`${look}: Home shows the bell with a count, the alerts inside the first card, and the full list in a sheet`, async ({ page }, info) => {
     await open(page, look);
     const bell = page.getByTestId('alert-bell');
     await expect(bell).toHaveAttribute('aria-label', /^التنبيهات: [1-9]/);
@@ -129,8 +130,8 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `alerts-${look}-home-bell`, info.project.name);
 
     await page.locator('.home-deck').evaluate((e) => e.scrollIntoView({ block: 'end' }));
-    await showCard(page, 'alert-card');
-    const card = page.locator('.deck-card.is-current [data-testid="alert-card"]');
+    await showCard(page, 'card-remaining');
+    const card = page.locator('.deck-card.is-current [data-testid="rem-alerts"]');
     await expect(card).toContainText('لم تُسجَّل أمس');
     expectClean(await audit(page), 'home alert card');
     await shot(page, `alerts-${look}-home-card`, info.project.name);

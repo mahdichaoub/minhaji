@@ -33,6 +33,13 @@ export interface Palette {
   /** deep end of the saffron «الآن» card */ goldLo: string;
   /** done / on time, as text on the green pages (S20 calendar) */ headOk: string;
   /** missed, as text on the green pages (S20 calendar) */ headMiss: string;
+  /** Home's sky header (S27, v23 .hero line 453 by day, `.nite #vHome .hero` line 3297 at night): glow corner */ heroHi: string;
+  /** Home's sky header: middle */ heroMid: string;
+  /** Home's sky header: edge */ heroLo: string;
+  /** the night stars on Home's sky (v23 line 3298, decor) */ star: string;
+  /** the blue night stars (decor) */ starBlue: string;
+  /** the «الآن» ring's progress on the saffron card (v23 #nowRing, decor) */ ringOnGold: string;
+  /** the night tint of the prayers card (v23 line 3303, decor) */ nightTint: string;
   /** tasbih beads: highlight, body and shade (v23 #bdG) */ beadHi: string;
   /** tasbih bead body */ beadMid: string;
   /** tasbih bead shade */ beadLo: string;
@@ -80,6 +87,13 @@ export const PALETTES: Record<Look, Palette> = {
     goldLo: '#eb8f2c',
     headOk: '#7fe0b8',
     headMiss: '#ffb3a6',
+    heroHi: '#2c625c',
+    heroMid: '#1d4a42',
+    heroLo: '#163633',
+    star: '#ffffff',
+    starBlue: '#cfe3ff',
+    ringOnGold: '#823e00',
+    nightTint: '#13304a',
     beadHi: '#fff1cf',
     beadMid: '#f3a948',
     beadLo: '#7f430b',
@@ -125,6 +139,13 @@ export const PALETTES: Record<Look, Palette> = {
     goldLo: '#eb8f2c',
     headOk: '#7fe0b8',
     headMiss: '#ffb3a6',
+    heroHi: '#1c3d55',
+    heroMid: '#10283a',
+    heroLo: '#0a1724',
+    star: '#ffffff',
+    starBlue: '#cfe3ff',
+    ringOnGold: '#823e00',
+    nightTint: '#13304a',
     beadHi: '#fff1cf',
     beadMid: '#f3a948',
     beadLo: '#7f430b',
@@ -155,6 +176,7 @@ export const TEXT_PAIRS: ReadonlyArray<[keyof Palette, keyof Palette]> = [
   ['headInk', 'head'], ['headMute', 'head'], ['headGold', 'head'],
   ['headInk', 'headCard'], ['headMute', 'headCard'], ['headGold', 'headCard'],
   ['headInk', 'headHi'], ['headMute', 'headHi'],
+  ['headInk', 'heroHi'], ['headInk', 'heroMid'], ['headInk', 'heroLo'], ['headMute', 'heroMid'], ['headMute', 'heroLo'],
   ['onGold', 'goldHi'], ['onGold', 'goldLo'],
   ['headOk', 'head'], ['headOk', 'headCard'], ['head', 'headOk'], ['headMiss', 'head'], ['headMiss', 'headCard'],
   ['paperInk', 'paper'], ['paperMute', 'paper'], ['paperNum', 'paper'], ['paperRed', 'paper'],
@@ -216,6 +238,17 @@ export const SPLASH_TIME = {
   /** when the app starts fading in behind the opening */ leave: 3900,
   /** when the opening is gone */ end: 4500,
   /** how long the still frame stays with reduced motion */ still: 1200,
+} as const;
+
+/**
+ * Home's 4 shortcut squares (S27, v23 `nav.qa .qai` line 557 and its fill, line 3318): each square is a gradient
+ * from its light colour to its deep colour, with a white icon. The same in both looks, as in v23.
+ */
+export const TILES = {
+  quran: ['#f6b65a', '#c96f0d'],
+  nawawi: ['#43c3ae', '#17695e'],
+  tasbih: ['#9aa7ff', '#3a4fc4'],
+  calendar: ['#ecc867', '#a9760f'],
 } as const;
 
 // v23 pictures (S20): the colours of the water drop, lantern, Quran stand, mosque, prayer rug, moon and the seven

@@ -47,7 +47,7 @@ function phoneBackend(): Backend {
 }
 
 /**
- * Pages can carry where to open: «today:left» (what is left today), «today:<time>:<act>» (one act),
+ * Pages can carry where to open: «today:left» (what is left today), «today:guide» (guided mode, S27), «today:<time>:<act>» (one act),
  * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
 export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; hadith?: number } {
@@ -62,6 +62,7 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
   }
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
+  if (a === 'guide') return { id, start: { guide: true } };
   return { id, start: { period: a as PeriodId, ...(b ? { unitId: b } : {}) } };
 }
 
