@@ -19,3 +19,4 @@ export * from './back';
 export * from './clock';
 export * from './frame';
 export * from './Stage';
+export * from './holdReorder';

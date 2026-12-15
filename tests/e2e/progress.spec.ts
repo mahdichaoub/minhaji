@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard, prevCard } from './deck';
 
 // Step 11: «تقدّمي» — the faith score, today, the week or month, «أرقامي», the score's parts and the tasbih.
 // A user with ten saved days, and a new user. Each card shows whole at each of the 3 phone sizes, day and night,
@@ -120,7 +121,7 @@ async function shownCardFits(page: Page) {
     return c ? c.scrollHeight - c.clientHeight : 999;
   });
 }
-const next = (page: Page) => page.getByRole('button', { name: 'البطاقة التالية' });
+const next = (page: Page) => nextCard(page);
 /** Turn the cards until the one with this test id is on show (an alerts card can sit second, S12). */
 async function showCard(page: Page, id: string) {
   for (let i = 0; i < 8; i++) {
@@ -145,7 +146,7 @@ for (const look of ['light', 'night'] as const) {
     // The month: thirty bars.
     for (let i = 0; i < 8; i++) {
       if (await page.locator('.deck-card.is-current [data-testid="pr-range"]').count()) break;
-      await page.getByRole('button', { name: 'البطاقة السابقة' }).click();
+      await prevCard(page).click();
     }
     await page.getByRole('button', { name: 'شهر' }).click();
     await expect(page.locator('.deck-card:not([aria-hidden]) .pr-chart > div')).toHaveCount(30);

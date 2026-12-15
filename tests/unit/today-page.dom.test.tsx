@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { FLIP_MS, GLOW_MS, NEXT_TIME_MS, Today, type TodayStart } from '../../src/screens/today/Today';
+import { FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, Today, type TodayStart } from '../../src/screens/today/Today';
 import { App, parsePage } from '../../src/App';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
@@ -120,9 +120,9 @@ describe('«ورد اليوم» (S05)', () => {
     act(() => { vi.advanceTimersByTime(FLIP_MS); });
     expect(currentCard().getAttribute('data-unit')).toBe(here[1]!.id);
     expect(document.querySelector('.deck-card.is-current .tc-face.flip-in')).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(FLIP_MS); });
+    act(() => { vi.advanceTimersByTime(FLIP_IN_MS); });
     expect(document.querySelector('.flip-in, .flip-out')).toBeNull();
-    expect(FLIP_MS * 2).toBeGreaterThanOrEqual(700);
+    expect(FLIP_MS + FLIP_IN_MS).toBeGreaterThanOrEqual(1100);
   });
 
   it('with reduced motion the next card shows at once, with no turn', () => {
@@ -147,7 +147,7 @@ describe('«ورد اليوم» (S05)', () => {
     cardsView(store);
     show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تخطَّ' }));
-    act(() => { vi.advanceTimersByTime(FLIP_MS * 2); });
+    act(() => { vi.advanceTimersByTime(FLIP_MS + FLIP_IN_MS); });
     expect(currentCard().getAttribute('data-unit')).not.toBe('adh_z');
     expect(loadMarks(store, TUE)).toEqual({});
   });

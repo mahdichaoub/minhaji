@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard } from './deck';
 
 // Step 12: the alerts. The bell on Home and its list, the alerts card on Home and «تقدّمي», and the pop-up message at
 // an adhan. Each at the 3 phone sizes, day and night, with screen pictures for Mahdi.
@@ -27,7 +28,7 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
 }
 
 const bar = (page: Page) => page.getByRole('navigation', { name: 'الأقسام' });
-const next = (page: Page) => page.getByRole('button', { name: 'البطاقة التالية' });
+const next = (page: Page) => nextCard(page);
 async function showCard(page: Page, id: string) {
   for (let i = 0; i < 8; i++) {
     if (await page.locator(`.deck-card.is-current [data-testid="${id}"]`).count()) return;

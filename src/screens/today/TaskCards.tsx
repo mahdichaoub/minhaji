@@ -118,7 +118,7 @@ export function TaskCards({
 
   return (
     <div className="tc-wrap" ref={box} data-testid="task-cards">
-      <Deck label={`بطاقات ${periodName}`} cards={cards} index={index} onIndexChange={onIndex} instant={instant} />
+      <Deck label={`بطاقات ${periodName}`} cards={cards} index={index} onIndexChange={onIndex} instant={instant} flip menuTo={0} />
     </div>
   );
 }
