@@ -4,12 +4,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { countByPeriod, countTasks } from '../../core/counts';
 import { PERIODS, periodIndex, type PeriodId } from '../../core/day';
 import type { PrayerTimes } from '../../core/prayer-times';
-import { dayKey } from '../../core/time';
-import { PRAYER_NAMES } from '../../core/time-words';
+import { dayKey, formatTime } from '../../core/time';
+import { PRAYER_NAMES, type PrayerName } from '../../core/time-words';
+import { adhanOn, DEFAULT_ADHAN, type AdhanSetting } from '../../core/adhan';
 import { FARD_IDS, MOSQUE_IDS, toCountItems, type DayMarks, type Unit } from '../../core/today';
 import { libraryCategories, loadNawawi, periods, type Hadith } from '../../content';
 import { hadithOfDay } from '../../core/nawawi';
-import { Art, Button } from '../../ui';
+import { Art, Button, Icon, Sky } from '../../ui';
 
 /** Whole days since 1970 for the worship day, as v23 counts them (`new Date(K+'T12:00:00')/864e5`). */
 const dayNumber = (day: Date): number => Math.floor(new Date(`${dayKey(day)}T12:00:00`).getTime() / 864e5);
@@ -49,38 +50,55 @@ export function RemainingCard({ units, marks, period, onOpen }: { units: Unit[];
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 export function PrayersCard({
-  marks, now, period, times, onToggle, onCalendar,
-}: { marks: DayMarks; now: Date; period: PeriodId; times: PrayerTimes; onToggle: (id: string) => void; onCalendar?: () => void }) {
+  marks, now, period, times, rem = DEFAULT_ADHAN, onToggle, onBell, onCalendar,
+}: {
+  marks: DayMarks; now: Date; period: PeriodId; times: PrayerTimes;
+  /** The adhan bells (S24); without onBell the bells do not show. */
+  rem?: AdhanSetting;
+  onToggle: (id: string) => void;
+  onBell?: (k: PrayerName) => void;
+  onCalendar?: () => void;
+}) {
   const done = FARD_IDS.filter((f) => marks[f]).length;
   const mosque = MOSQUE_IDS.filter((m) => marks[m]).length;
+  const nx = PRAYER_KEYS.find((k) => times[k] > now) ?? null;
   return (
-    <section className="card day-card" data-testid="card-prayers" aria-labelledby="pp-h">
-      <div className="day-head">
-        <h2 id="pp-h" className="title">صلواتي اليوم</h2>
-        <span className="mute num">{done}/5 · في المسجد {mosque}/5</span>
+    <section className="card day-card pp-card" data-testid="card-prayers" aria-labelledby="pp-h">
+      <div className="pph">
+        <h2 id="pp-h">أوقات الصلاة</h2>
+        <span className="num">{done}/5 · المسجد {mosque}/5</span>
+        {onCalendar && <button type="button" className="ppall" onClick={onCalendar}>التقويم ‹</button>}
       </div>
-      <div className="pp-row">
+      <div className="prs">
         {PRAYER_KEYS.map((k, i) => {
           const f = FARD_IDS[i]!;
-          const ok = !!marks[f];
-          const state = ok ? 'ok' : period === k ? 'now' : period === 'nawm' || now >= times[k] ? 'missed' : 'coming';
+          const ok = !!marks[f], mj = !!marks[MOSQUE_IDS[i]!];
+          const cur = period === k, past = period === 'nawm' || now >= times[k];
+          const cls = ok ? 'ok' : cur ? 'cur' : past ? 'miss' : k === nx ? 'nx' : 'up';
+          const m = Math.max(0, Math.round((times[k].getTime() - now.getTime()) / 60000));
+          const lab = ok ? (mj ? 'صُلّيت في المسجد' : 'صُلّيت') : cur ? 'الوقت الآن' : past ? 'لم تُسجَّل'
+            : k === nx ? `بعد ${Math.floor(m / 60) ? Math.floor(m / 60) + ' س ' : ''}${m % 60} د` : '';
+          const on = adhanOn(rem, k);
           return (
-            <button
-              key={k}
-              type="button"
-              className={`pp pp-${state}`}
-              aria-pressed={ok}
-              aria-label={`صلاة ${PRAYER_NAMES[k]}${ok ? '، تمّت' : '، اضغط إذا صلّيتها'}`}
-              onClick={() => onToggle(f)}
-            >
-              <i aria-hidden="true">{ok ? '✓' : ''}</i>
-              <span>{PRAYER_NAMES[k]}</span>
-            </button>
+            <div key={k} className={`pr ${cls}`} data-testid={`pr-${k}`}>
+              <span className="pi"><Sky prayer={k} /></span>
+              <button type="button" className="pnm" onClick={onCalendar}>
+                <b>{PRAYER_NAMES[k]}</b>{lab && <small>{lab}</small>}
+              </button>
+              <em className="ptm2 num">{formatTime(times[k])}</em>
+              <button type="button" className="pk" aria-pressed={ok} aria-label={`صلاة ${PRAYER_NAMES[k]}${ok ? '، تمّت' : '، اضغط إذا صلّيتها'}`} onClick={() => onToggle(f)}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+              </button>
+              {onBell && (
+                <button type="button" className={`pb${on ? ' on' : ''}`} aria-pressed={on} aria-label={`تنبيه أذان ${PRAYER_NAMES[k]}`} onClick={() => onBell(k)}>
+                  <Icon name={on ? 'bell' : 'bellx'} size={19} />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>
-      <p className="note">{done === 5 ? 'أتممت الصلوات الخمس، تقبّل الله منك' : 'اضغط على الصلاة بعد أن تصلّيها'}</p>
-      {onCalendar && <Button icon="calendar" onClick={onCalendar}>التقويم ‹</Button>}
+      <p className="ppf">الشروق <span className="num">{formatTime(times.sunrise)}</span> · اضغط ✓ بعد أن تصلّي، و🔔 لتنبيه الأذان</p>
     </section>
   );
 }

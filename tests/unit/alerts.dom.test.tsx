@@ -5,6 +5,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Home } from '../../src/screens/home/Home';
 import { Progress } from '../../src/screens/progress/Progress';
 import { AlertToast } from '../../src/screens/alerts/AlertToast';
+import { DEFAULT_SETTINGS, saveSettings } from '../../src/storage/programme';
+import { DEFAULT_ADHAN } from '../../src/core/adhan';
 import { BackProvider } from '../../src/ui';
 import { periods } from '../../src/content';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
@@ -101,6 +103,18 @@ describe('the pop-up message (S12)', () => {
     expect(toast.textContent).toContain('حان الآن أذان العصر');
     fireEvent.click(screen.getByRole('button', { name: 'حسناً' }));
     expect(screen.queryByTestId('alert-toast')).toBeNull();
+  });
+
+  it('S24: no pop-up at the adhan of a prayer whose bell is off (v23 evToday), but the others still come', () => {
+    const store = createStore(memoryBackend());
+    saveSettings(store, { ...DEFAULT_SETTINGS, rem: { ...DEFAULT_ADHAN, ap: { ...DEFAULT_ADHAN.ap, asr: false } } });
+    wrap(<AlertToast store={store} city="marrakech" offsets={{}} hijriOffset={0}
+      schedule={periods} now={plus(T.asr, 1)} since={plus(T.asr, -1).getTime()} />);
+    expect(screen.queryByTestId('alert-toast')).toBeNull();
+    cleanup();
+    wrap(<AlertToast store={store} city="marrakech" offsets={{}} hijriOffset={0}
+      schedule={periods} now={plus(T.maghrib, 1)} since={plus(T.maghrib, -1).getTime()} />);
+    expect(screen.getByTestId('alert-toast').textContent).toContain('أذان المغرب');
   });
 
   it('stays quiet when nothing is due', () => {

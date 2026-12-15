@@ -8,6 +8,7 @@
  * Missing or unreadable = v23's defaults. Each part is checked, so one bad entry never loses the rest.
  */
 import { PERIODS, type PeriodId } from '../core/day';
+import { cleanAdhan, DEFAULT_ADHAN, type AdhanSetting } from '../core/adhan';
 import { DEFAULT_HIJRI_OFFSET } from '../core/hijri';
 import { CITIES, type CityId, type PrayerKey, type PrayerOffsets } from '../core/prayer-times';
 import { EMPTY_PROGRAMME, LIBRARY, PRAYER_KEYS, type MyDhikr, type MyWhen, type Programme } from '../core/programme';
@@ -45,14 +46,15 @@ export function loadProgramme(store: Store): Programme {
 }
 export const saveProgramme = (store: Store, p: Programme): SaveResult => store.set(PROGRAMME_KEY, p);
 
-export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting }
-export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto' };
+/** `rem`: the adhan alerts (S24, v23 `S.cfg.rem`): on or off, each prayer's bell, and the alert sound. */
+export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting; rem: AdhanSetting }
+export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto', rem: DEFAULT_ADHAN };
 const OFF_KEYS: readonly PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const LOOKS: readonly LookSetting[] = ['auto', 'light', 'night'];
 
 export function loadSettings(store: Store): Settings {
   const v = store.get<unknown>(SETTINGS_KEY);
-  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {} };
+  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {}, rem: cleanAdhan(undefined) };
   const off: PrayerOffsets = {};
   if (isObj(v.off)) for (const k of OFF_KEYS) { const x = v.off[k]; if (typeof x === 'number' && Number.isInteger(x) && x !== 0 && Math.abs(x) <= 60) off[k] = x; }
   return {
@@ -60,6 +62,7 @@ export function loadSettings(store: Store): Settings {
     hoff: typeof v.hoff === 'number' && Number.isInteger(v.hoff) && Math.abs(v.hoff) <= 2 ? v.hoff : DEFAULT_SETTINGS.hoff,
     off,
     look: LOOKS.includes(v.look as LookSetting) ? (v.look as LookSetting) : DEFAULT_SETTINGS.look,
+    rem: cleanAdhan(v.rem),
   };
 }
 export const saveSettings = (store: Store, s: Settings): SaveResult => store.set(SETTINGS_KEY, s);

@@ -128,6 +128,8 @@ const PATHS = {
       <path d="M10 20.5a2 2 0 0 0 4 0" />
     </>
   ),
+  // v23 BELLX (reference line 2970): the adhan bell turned off.
+  bellx: (<><path d="M6 17v-6a6 6 0 0 1 9.4-5M18 11v6l1.5 2H5" /><path d="M10 21.5a2.2 2.2 0 0 0 4 0M4 4l16 16" /></>),
   // v23's «ضبط الأوقات» sliders (reference line 1150).
   tune: (<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" {...soft} /><circle cx="9" cy="17" r="2.2" {...soft} /></>),
   settings: (
