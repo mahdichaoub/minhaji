@@ -72,7 +72,14 @@ export function TaskList({
   useEffect(() => {
     if (!focus) return;
     const el = box.current?.querySelector<HTMLElement>(`[data-row="${focus}"]`);
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // v23 focusTask (line 1804): the row flashes saffron for 2.4 s.
+    el.classList.remove('is-hl');
+    void el.offsetWidth;
+    el.classList.add('is-hl');
+    const t = setTimeout(() => el.classList.remove('is-hl'), 2400);
+    return () => clearTimeout(t);
   }, [focus]);
 
   return (

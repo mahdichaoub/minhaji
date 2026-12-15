@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, Today, type TodayStart } from '../../src/screens/today/Today';
+import {
+  FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, SHEET_CLOSE_MS, SHEET_NEXT_MS, SHEET_OPEN_MS, Today, type TodayStart,
+} from '../../src/screens/today/Today';
 import { App, parsePage } from '../../src/App';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
 import { loadMarks, saveMarks } from '../../src/storage/day-marks';
 import { loadTodayOptions, saveTodayOptions } from '../../src/storage/today-options';
 import { dayAndPeriod } from '../../src/core/day';
-import { unitsIn, unitsOn, type DayMarks } from '../../src/core/today';
+import { nextOpen, unitsIn, unitsOn, type DayMarks } from '../../src/core/today';
 import { adhkarLists, periods } from '../../src/content';
 import { loadTasbihDay } from '../../src/storage/tasbih';
 import { saveLast, saveQuranDay } from '../../src/storage/quran';
@@ -280,18 +282,46 @@ describe('«ورد اليوم» (S05)', () => {
     expect(go).toHaveBeenCalledWith('quran:18:1');
   });
 
-  it('S25: the sheet of an act has v23\'s «تمّ بحمد الله», which marks the act and closes the sheet', () => {
+  // Mahdi, 15 Dec 2026 22:43: «تمّ بحمد الله» "with the effect" as v23. v23 does (line 2160 and autoAdvL line 1780):
+  // a 25 ms buzz, the mark, the sheet closes 450 ms later, 520 ms after the tap the next act flashes saffron in the
+  // list for 2.4 s, and 450 ms after that the next act's own sheet opens. A tap on the done button takes the mark
+  // back with a 10 ms buzz and the sheet stays open. The app now does the same.
+  it('S25: «تمّ بحمد الله» in the sheet works as v23: buzz, mark, close after 450 ms, flash the next act, open its sheet', () => {
+    vi.useFakeTimers();
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
     const { store } = show();
     const item = P('dhuhr').items.find((i) => i.f && i.txt && !i.list && !i.n)!;
     fireEvent.click(screen.getByRole('button', { name: `${item.t}: الذكر والفضل` }));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'تمّ بحمد الله' }));
+    const done = within(screen.getByRole('dialog')).getByRole('button', { name: 'تمّ بحمد الله' });
+    expect(done.className).toContain('tk-sheet-done');
+    fireEvent.click(done);
+    expect(vibrate).toHaveBeenLastCalledWith(25);
     expect(loadMarks(store, TUE)[item.id]).toBe(true);
+    act(() => { vi.advanceTimersByTime(SHEET_CLOSE_MS - 50); });
+    expect(screen.getByTestId('task-sheet'), 'the sheet stays a moment, as v23').toBeTruthy();
+    act(() => { vi.advanceTimersByTime(50); });
     expect(screen.queryByTestId('task-sheet')).toBeNull();
+    const nx = nextOpen(unitsOn(TUE), 'dhuhr', loadMarks(store, TUE), item.id)!;
+    act(() => { vi.advanceTimersByTime(SHEET_NEXT_MS - SHEET_CLOSE_MS); });
+    const row = document.querySelector(`[data-row="${nx.parentId ?? nx.id}"]`)!;
+    expect(row.className).toContain('is-focus');
+    expect(row.className, 'the next act flashes as v23 .hl').toContain('is-hl');
+    act(() => { vi.advanceTimersByTime(SHEET_OPEN_MS); });
+    if (nx.parentId) expect(screen.queryByTestId('task-sheet')).toBeNull();
+    else expect(within(screen.getByRole('dialog')).getByText(nx.title)).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(2400); });
+    expect(row.className, 'the flash ends after 2.4 s').not.toContain('is-hl');
+    // Back on the first act: its done button takes the mark back, with a 10 ms buzz, and the sheet stays.
+    if (screen.queryByRole('dialog')) fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: /إغلاق|رجوع/ })[0]!);
     fireEvent.click(screen.getByRole('button', { name: `${item.t}: الذكر والفضل` }));
     const undo = within(screen.getByRole('dialog')).getByRole('button', { name: '✓ تمّ، بارك الله فيك (اضغط للتراجع)' });
     expect(undo.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(undo);
+    expect(vibrate).toHaveBeenLastCalledWith(10);
     expect(loadMarks(store, TUE)[item.id]).toBeUndefined();
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByTestId('task-sheet'), 'taking the mark back keeps the sheet open').toBeTruthy();
   });
 
   it('S25: the sheet of a counted dhikr has the counter, and stays open while counting', () => {

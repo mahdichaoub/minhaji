@@ -1,8 +1,9 @@
 // The sheet of one act (S25), v23 sheetHTML (reference 1835–1850): opened from the list, it shows the dhikr, its
 // count, the Quran wird's pages and buttons, the virtue, and the act itself: the counter for a counted dhikr, or
-// «تمّ بحمد الله», which marks the act and closes the sheet (v23 `data-close`).
+// «تمّ بحمد الله». v23's 'ck' tap (line 2160): a buzz (25 ms when it marks the act, 10 when it takes the mark back),
+// the mark, and, when it marked the act, the sheet closes 450 ms later (`data-close`); the next act follows (Today).
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
-import { Button, Counter } from '../../ui';
+import { Button, buzz, Counter } from '../../ui';
 import { isWird, type WirdQuran } from './quranWird';
 
 export function TaskSheetBody({
@@ -11,10 +12,11 @@ export function TaskSheetBody({
   u: Unit;
   marks: DayMarks;
   quran?: WirdQuran | null;
-  onTap: (u: Unit) => void;
+  /** fromSheet: the tap came from this sheet's «تمّ بحمد الله» (v23 `wasSheet`) */
+  onTap: (u: Unit, fromSheet?: boolean) => void;
   onMinus: (u: Unit) => void;
   onReset: (u: Unit) => void;
-  /** after «تمّ بحمد الله»: close the sheet */
+  /** «تمّ بحمد الله» marked the act: close the sheet (450 ms later, as v23) */
   onDone: () => void;
   onQuran: (href: string) => void;
   onQuranPage: (pg: number) => void;
@@ -56,7 +58,7 @@ export function TaskSheetBody({
           kind={done ? 'gold' : 'primary'}
           className="tk-sheet-done"
           aria-pressed={done}
-          onClick={() => { onTap(u); onDone(); }}
+          onClick={() => { const marks = !done; buzz(marks ? 25 : 10); onTap(u, true); if (marks) onDone(); }}
         >
           {done ? '✓ تمّ، بارك الله فيك (اضغط للتراجع)' : 'تمّ بحمد الله'}
         </Button>

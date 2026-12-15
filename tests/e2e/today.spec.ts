@@ -239,6 +239,28 @@ test('S25: a task opened from the list has v23\'s «تمّ بحمد الله» i
   await expect(done).toBeInViewport();
   expectClean(await audit(page), 'sheet');
   await shot(page, 'today-light-sheet-done', info.project.name);
+  // v23 .shdone (lines 665–666, 907): dark green, full width, 54 px high, round ends, 17 px bold white words.
+  const look = await done.evaluate((b) => {
+    const s = getComputedStyle(b), r = b.getBoundingClientRect(), d = b.closest('.sheet')!.getBoundingClientRect();
+    const head = getComputedStyle(document.documentElement).getPropertyValue('--head').trim();
+    const probe = document.createElement('i'); probe.style.color = head; document.body.append(probe);
+    const headRgb = getComputedStyle(probe).color; probe.remove();
+    return { bg: s.backgroundColor, headRgb, h: r.height, radius: s.borderRadius, size: s.fontSize, weight: s.fontWeight, wide: r.width / d.width };
+  });
+  expect(look.bg).toBe(look.headRgb);
+  expect(look.h).toBeGreaterThanOrEqual(53.5);
+  expect(look.radius).toBe('27px');
+  expect(look.size).toBe('17px');
+  expect(look.weight).toBe('700');
+  expect(look.wide).toBeGreaterThan(0.85);
+  const title = (await page.getByRole('dialog').locator('h2, [id]').first().textContent())?.trim() ?? '';
   await done.click();
-  await expect(page.getByTestId('task-sheet')).toHaveCount(0);
+  // v23: the sheet closes 450 ms after the tap; 520 ms after it the next act flashes in the list, and its own
+  // sheet opens 450 ms after that (a list of adhkar opens in the list instead).
+  await expect(page.locator('.tk-row.is-hl')).toHaveCount(1);
+  await expect(page.locator('.tk-row.is-focus')).toBeInViewport();
+  await page.waitForTimeout(1200);
+  const next = page.getByTestId('task-sheet');
+  if (await next.count()) await expect(page.getByRole('dialog')).not.toContainText(title === '' ? '\u0000' : title);
+  await shot(page, 'today-light-sheet-next', info.project.name);
 });
