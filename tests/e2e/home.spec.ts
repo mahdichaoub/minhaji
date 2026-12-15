@@ -163,3 +163,20 @@ test('MK1.1: Home has the bar and no menu; a page from the bar has the menu, and
   await page.evaluate(() => history.back());
   await expect(page.getByTestId('home')).toBeVisible();
 });
+
+test('S24: a bell per prayer (v23 toggleAdh): tap turns Asr off with v23’s message, kept after a reload', async ({ page }, info) => {
+  await open(page);
+  await toCard(page, 'card-prayers');
+  const bell = page.getByRole('button', { name: 'تنبيه أذان العصر' });
+  await expect(bell).toHaveAttribute('aria-pressed', 'true');
+  expectClean(await audit(page), 'prayer rows with bells');
+  await bell.click();
+  await expect(page.getByTestId('celebrate')).toHaveText('أُوقف تنبيه أذان العصر');
+  await expect(bell).toHaveAttribute('aria-pressed', 'false');
+  await shot(page, 'home-light-adhan-bell-off', info.project.name);
+  await page.reload();
+  await expect(page.getByTestId('home')).toBeVisible();
+  await toCard(page, 'card-prayers');
+  await expect(page.getByRole('button', { name: 'تنبيه أذان العصر' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'تنبيه أذان المغرب' })).toHaveAttribute('aria-pressed', 'true');
+});

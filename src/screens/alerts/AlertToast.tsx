@@ -5,13 +5,14 @@
 // app closed come in S14.
 import { useEffect, useRef, useState } from 'react';
 import { adhkarLists, alertWords, type Period } from '../../content';
+import { adhanOn } from '../../core/adhan';
 import { dueMessage, messagesOn, type TimedMessage } from '../../core/alerts';
 import { dayAndPeriod } from '../../core/day';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { addHour, hourDhikrOf, hourSlot } from '../../core/tasbih';
 import { unitsOn } from '../../core/today';
 import { loadMarks } from '../../storage/day-marks';
-import { loadProgramme } from '../../storage/programme';
+import { loadProgramme, loadSettings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { Button, useBackLayer, useMinuteClock } from '../../ui';
@@ -74,7 +75,10 @@ export function AlertToast({
     const { day, times } = dayAndPeriod(now, city, offsets);
     const marks = loadMarks(store, day);
     const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at }));
-    const msg = dueMessage(messagesOn(day, times, unitsOn(day, hijriOffset, schedule), marks, own), last.current, now.getTime());
+    // The adhan bells and the sound are read at each check, so a change on Home or in the settings counts at once (S24).
+    const rem = loadSettings(store).rem;
+    const ring = () => { if (rem.sound) chime(); };
+    const msg = dueMessage(messagesOn(day, times, unitsOn(day, hijriOffset, schedule), marks, own, (p) => adhanOn(rem, p)), last.current, now.getTime());
     last.current = now.getTime();
     // A new hour of the hour dhikr, seen while the app is open (not the first hour seen after it opens).
     const slot = hourSlot(now, times);
@@ -83,13 +87,13 @@ export function AlertToast({
     if (msg) {
       setShown(msg);
       buzz([40, 60, 40]);
-      chime();
+      ring();
     } else if (newHour) {
       const z = hourDhikrOf(slot, adhkarLists.hour_dhikr);
       if (z?.t) {
         setShown({ at: now.getTime(), title: alertWords.hour_title, body: z.t, hour: slot });
         buzz([30, 60, 30]);
-        chime();
+        ring();
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

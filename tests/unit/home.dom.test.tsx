@@ -67,7 +67,39 @@ describe('Home (S04)', () => {
     fireEvent.click(fajr);
     expect(loadMarks(store, NOON)).toEqual({ ff: true });
     expect(screen.getByRole('button', { name: 'صلاة الفجر، تمّت', hidden: true }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByTestId('card-prayers').textContent).toContain('1/5 · في المسجد 0/5');
+    expect(screen.getByTestId('card-prayers').textContent).toContain('1/5 · المسجد 0/5');
+  });
+
+  it('S24: v23 prayer rows: done, now, in how long, not logged; each row has its time', () => {
+    show();
+    const row = (k: string) => screen.getByTestId(`pr-${k}`);
+    expect(row('fajr').className).toContain('miss');
+    expect(row('fajr').textContent).toContain('لم تُسجَّل');
+    expect(row('dhuhr').className).toContain('cur');
+    expect(row('dhuhr').textContent).toContain('الوقت الآن');
+    expect(row('asr').className).toContain('nx');
+    expect(row('asr').textContent).toMatch(/بعد (\d+ س )?\d+ د/);
+    expect(row('isha').className).toContain('up');
+    const t = prayerTimes(NOON, 'marrakech');
+    const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    expect(row('maghrib').textContent).toContain(hm(t.maghrib));
+  });
+
+  it('S24: a bell per prayer, as v23 toggleAdh: off for one, the message, and back on', () => {
+    const store = createStore(memoryBackend());
+    const rem = { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true };
+    const onRem = vi.fn();
+    render(<BackProvider browserHistory={false}><Home store={store} onNavigate={vi.fn()} now={NOON} rem={rem} onRem={onRem} /></BackProvider>);
+    const bell = screen.getByRole('button', { name: 'تنبيه أذان العصر', hidden: true });
+    expect(bell.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(bell);
+    expect(onRem).toHaveBeenCalledWith({ ...rem, ap: { ...rem.ap, asr: false } });
+    expect(screen.getByTestId('celebrate').textContent).toBe('أُوقف تنبيه أذان العصر');
+  });
+
+  it('S24: without onRem (tests, gallery) the bells do not show', () => {
+    show();
+    expect(screen.queryByRole('button', { name: 'تنبيه أذان العصر', hidden: true })).toBeNull();
   });
 
   it('the prayers card has v23’s «التقويم ‹» button, which opens the calendar (S09)', () => {

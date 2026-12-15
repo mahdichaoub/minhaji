@@ -270,6 +270,22 @@ export function Programme({
       <div className="pg-rows">{(['asr', 'maghrib', 'isha'] as const).map(offRow)}</div>
       <p className="note">أوقات الصلاة محسوبة فلكياً (الفجر 19° والعشاء 17°) وهي تقريبية. تتجدّد المهام كل يوم مع أذان الفجر.</p>
     </section>,
+    // v23 «التنبيهات» and the sound switch of «ذكر بين الصلوات» (reference 1939–1946, S24); the hour dhikr comes in item 5.
+    <section key="alerts" className="card pg-card" data-testid="pg-alerts" aria-labelledby="pg-alerts-h">
+      <h2 id="pg-alerts-h" className="title">التنبيهات</h2>
+      <p className="note">داخل التطبيق: صوت واهتزاز ورسالة عند كل أذان، وفي وقت أذكارك الخاصة، وقبل خروج وقت الصلاة بنصف ساعة إن لم تسجّلها.</p>
+      <div className="pg-rows">
+        <div className="pg-row">
+          <span className="pg-name"><b>تنبيه عند الأذان</b></span>
+          <Switch on={settings.rem.adhan} label="تنبيه عند الأذان" onChange={() => onSettings({ ...settings, rem: { ...settings.rem, adhan: !settings.rem.adhan } })} />
+        </div>
+        <div className="pg-row">
+          <span className="pg-name"><b>صوت التنبيه</b></span>
+          <Switch on={settings.rem.sound} label="صوت التنبيه" onChange={() => onSettings({ ...settings, rem: { ...settings.rem, sound: !settings.rem.sound } })} />
+        </div>
+      </div>
+      <p className="note">ومن الصفحة الرئيسية: اضغط 🔔 بجانب كل صلاة لتشغيل تنبيه أذانها أو إيقافه.</p>
+    </section>,
     ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" />] : []),
     <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
       <h2 id="pg-look-h" className="title">المظهر</h2>

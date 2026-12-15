@@ -79,6 +79,17 @@ describe('«برنامجي» (S10)', () => {
     expect(saved.at(-1)!.look).toBe('night');
   });
 
+  it('S24: v23 «التنبيهات»: adhan alerts and the sound switch on and off, and are saved', () => {
+    const { saved } = show({ tab: 'salat' });
+    const card = screen.getByTestId('pg-alerts');
+    const adhan = within(card).getByRole('switch', { name: 'تنبيه عند الأذان', hidden: true });
+    expect(adhan.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(adhan);
+    expect(saved.at(-1)!.rem.adhan).toBe(false);
+    fireEvent.click(within(card).getByRole('switch', { name: 'صوت التنبيه', hidden: true }));
+    expect(saved.at(-1)!.rem).toMatchObject({ adhan: false, sound: false });
+  });
+
   it('each prayer time links to the library', () => {
     const { go } = show();
     fireEvent.click(screen.getAllByRole('button', { name: 'أضف ذكراً لهذا الوقت من المكتبة', hidden: true })[0]!);
