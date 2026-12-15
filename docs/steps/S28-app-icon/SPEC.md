@@ -1,6 +1,6 @@
 # S28 · The app icon from Mahdi's picture — SPEC v1
 
-Status: building · Owner of the code: builder · Go from Mahdi: 15 Dec 2026, 20:53 (his picture, "The icons of the app"), 21:38 ("You forget to change the app icon")
+Status: built · launcher icon without the words · Owner of the code: builder · Go from Mahdi: 15 Dec 2026, 20:53 (his picture, "The icons of the app"), 21:38 ("You forget to change the app icon")
 
 Source: Mahdi's picture, kept outside the repo (manhaji-work/icon/mahdi-icon-original.png, 1254 × 1254). Nothing is redrawn: every layer is cut and scaled from it.
 
@@ -15,7 +15,7 @@ Source: Mahdi's picture, kept outside the repo (manhaji-work/icon/mahdi-icon-ori
 ## 2. Two versions for Mahdi to choose
 - **With the words**: his picture as he drew it (arch, book, moon, «منهاجي الإيماني», «تعلم • قرب • اطمئن»), the art 60 dp wide so it stays inside the 66 dp safe circle.
 - **Without the words**: the arch, the book and the moon only, 66 dp wide; `docs/store/icon-512-no-text.png` is its store icon.
-This PR builds the version with the words; the other is one file swap. Previews at real phone size, in the circle and rounded-square shapes, go to Mahdi before merge.
+Mahdi chose **without the words** for the launcher icon (15 Dec 2026, 22:16). The Play store icon keeps the full design with the words (`docs/store/icon-512.png`); the opening already shows the art without its words. Previews at real phone size, in the circle and rounded-square shapes, go to Mahdi before merge.
 
 ## 3. Rules that still hold
 R08 (no colours in `src` outside the tokens: the icon is pictures only). The Android opening screen stays the plain emerald ground (D-SPLASH-1).
