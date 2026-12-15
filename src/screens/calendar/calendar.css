@@ -55,6 +55,6 @@ button.cal-row { cursor: pointer; }
   .cal-top { padding: 0 4px 2px; }
   .cal-d { padding: 0; min-height: var(--tap); }
   .cal-d small, .cal-d b, .cal-d em { line-height: 1.15; }
-  .cal-card { gap: 6px; padding: 14px; }
+  .cal-card { gap: 4px; padding: 12px 14px; }
   .cal-row { padding-block: 0; }
 }
