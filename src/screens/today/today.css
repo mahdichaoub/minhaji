@@ -145,7 +145,8 @@
 .tc-chip.is-fard { border-color: var(--accent); }
 .tc-chip.is-done { background: var(--soft); color: var(--mute); }
 .tc-chip.is-done svg { color: var(--accent); }
-.tc-act { overflow: hidden; }
+/* the text scrolls first; on the shortest screens the whole card scrolls so «تخطَّ» is never hidden under its edge */
+.tc-act { overflow-x: hidden; overflow-y: auto; }
 .tc-act.is-fard { border-color: var(--accent); }
 .tc-label { line-height: 1.4; }
 .tc-title { font-size: 20px; overflow-wrap: anywhere; }
