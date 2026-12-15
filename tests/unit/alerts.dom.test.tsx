@@ -71,8 +71,8 @@ describe('alerts on Home (S12)', () => {
     const store = createStore(memoryBackend());
     wrap(<Home store={store} now={plus(T.dhuhr, 5)} onNavigate={vi.fn()} />);
     expect(screen.getByTestId('alert-card')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'البطاقة التالية' }));
-    fireEvent.click(screen.getByRole('button', { name: 'البطاقة التالية' }));
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     const current = () => document.querySelector('.deck-card.is-current')!;
     expect(current().querySelector('[data-testid="card-prayers"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'صلاة الفجر، اضغط إذا صلّيتها' }));

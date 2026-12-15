@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard } from './deck';
 
 // Step 10: «برنامجي» — your own dhikr in two cards, each prayer time's acts with switches and counts, and
 // «الصلاة والتنبيهات» (city, hijri correction, minutes, colours, and the backup file of step 15).
@@ -106,7 +107,7 @@ async function shownCardFits(page: Page) {
     return c ? c.scrollHeight - c.clientHeight : 999;
   });
 }
-const next = (page: Page) => page.getByRole('button', { name: 'البطاقة التالية' });
+const next = (page: Page) => nextCard(page);
 const shown = (page: Page) => page.locator('.deck-card:not([aria-hidden])');
 
 for (const look of ['light', 'night'] as const) {

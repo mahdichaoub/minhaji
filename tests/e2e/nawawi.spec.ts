@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard } from './deck';
 
 // Step 8: «الأربعون النووية» — the index with today's hadith, a long hadith spread over cards that each fit
 // the screen, the read mark kept after a reload. Checked at each of the 3 phone sizes, with screen pictures for Mahdi.
@@ -122,7 +123,7 @@ for (const look of ['light', 'night'] as const) {
     await expect(page.locator('.nw-pg').first()).toHaveText(`1/${n}`);
     expectClean(await audit(page), 'hadith 2, card 1');
     await shot(page, `nawawi-${look}-hadith2-card1`, info.project.name);
-    for (let i = 1; i < n; i++) await page.getByRole('button', { name: 'البطاقة التالية' }).click();
+    for (let i = 1; i < n; i++) await nextCard(page).click();
     await expect(page.getByRole('button', { name: 'قرأتُ هذا الحديث' })).toBeInViewport();
     expectClean(await audit(page), 'hadith 2, last card');
     await shot(page, `nawawi-${look}-hadith2-last`, info.project.name);
@@ -134,7 +135,7 @@ test('MK9.2: today’s hadith opens with hadith 1; reading it is kept after a re
   await page.getByTestId('nawawi-today').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('الحديث 1');
   const cards = page.getByTestId('nw-card');
-  for (let i = 1; i < (await cards.count()); i++) await page.getByRole('button', { name: 'البطاقة التالية' }).click();
+  for (let i = 1; i < (await cards.count()); i++) await nextCard(page).click();
   await page.getByRole('button', { name: 'قرأتُ هذا الحديث' }).click();
   await expect(page.getByRole('button', { name: '✓ قرأته، بارك الله فيك، اضغط للتراجع' })).toBeVisible();
   await shot(page, 'nawawi-light-read', info.project.name);
