@@ -1,4 +1,4 @@
-# S19 · Cinematic opening animation
+# S23 · Cinematic opening animation
 
 ## 1. Goal
 At each launch, a premium opening: emerald darkness, golden light, gold dust, the mihrab emblem rising into place above «منهاجي الإيماني», a light sweep across the name, the tagline «تعلم • قرب • اطمئن», a last halo, then a smooth fade into Home with no blank frame.
@@ -23,7 +23,7 @@ Plain CSS animations (chosen: no library, GPU only). A Lottie or video file was 
 - `src/ui/Splash.tsx`, `src/ui/splash.css`, `src/ui/tokens.ts`, `src/App.tsx`, `src/main.tsx`, `index.html`, `capacitor.config.ts`
 - `android/app/src/main/res/**`
 - `tests/unit/splash.dom.test.tsx`, `tests/unit/android-shell.test.ts`, `tests/e2e/splash.spec.ts`
-- `docs/steps/S19-splash/**`, `docs/decisions.md`, `docs/plan.md`, `docs/factory-log.md`
+- `docs/steps/S23-splash/**`, `docs/decisions.md`, `docs/plan.md`, `docs/factory-log.md`
 
 ## 8. Out of scope
 Other screens; the launcher icon; Mahdi's logo file (swapped in when it arrives, D-SPLASH-2).

@@ -70,12 +70,20 @@ const PATHS = {
       <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" />
     </>
   ),
-  more: (
+  /** v23's menu button: four rounded squares (reference line 1193) */
+  menu: (
     <>
-      <rect x="4" y="4" width="6.5" height="6.5" rx="1.8" {...soft} />
-      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" />
-      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" />
-      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" {...soft} />
+      <rect x="4" y="4" width="6.5" height="6.5" rx="2" />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="2" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="2" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2" />
+    </>
+  ),
+  /** v23's location pin on the Home header (reference line 482) */
+  pin: (
+    <>
+      <path d="M12 21.5s-7-5.8-7-11.5a7 7 0 0 1 14 0c0 5.7-7 11.5-7 11.5z" {...soft} />
+      <circle cx="12" cy="10" r="2.6" />
     </>
   ),
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,

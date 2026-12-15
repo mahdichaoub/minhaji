@@ -78,14 +78,14 @@ describe('S15 backup file on Android', () => {
 });
 
 describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
-  const teal = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
-  it('the icon ground is the teal header colour from the design tokens', () => {
-    expect(read(`${RES}/values/ic_launcher_background.xml`).toUpperCase()).toContain(teal);
+  const green = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
+  it('the icon ground is the v23 green header colour from the design tokens', () => {
+    expect(read(`${RES}/values/ic_launcher_background.xml`).toUpperCase()).toContain(green);
   });
-  it('the icon is the amber star with a teal centre, drawn as a vector', () => {
+  it('the icon is the amber star with a green centre, drawn as a vector', () => {
     const star = read(`${RES}/drawable/ic_launcher_foreground.xml`).toUpperCase();
     expect(star).toContain(amber);
-    expect(star).toContain(teal);
+    expect(star).toContain(green);
   });
   it('the adaptive icons use that star, with a one-colour version for themed icons', () => {
     for (const f of ['ic_launcher.xml', 'ic_launcher_round.xml']) {

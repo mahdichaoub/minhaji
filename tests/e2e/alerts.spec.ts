@@ -149,8 +149,7 @@ for (const look of ['light', 'night'] as const) {
 
   test(`${look}: «تقدّمي» keeps the score first and shows the alerts card second`, async ({ page }, info) => {
     await open(page, look);
-    await bar(page).getByRole('button', { name: 'المزيد' }).click();
-    await page.getByTestId('more').getByRole('button', { name: 'تقدّمي' }).click();
+    await bar(page).getByRole('button', { name: 'تقدّمي' }).click();
     await expect(page.locator('.deck-card.is-current [data-testid="pr-score"]')).toBeVisible();
     await next(page).click();
     await expect(page.locator('.deck-card.is-current [data-testid="alert-card"]')).toBeVisible();

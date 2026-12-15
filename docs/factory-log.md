@@ -162,7 +162,15 @@
 - **Why:** the artifact link showed Mahdi a 404 on his phone; Mahdi's "File in the chat".
 - **Rollback:** close the PR; the checks stay as they were.
 
-## S19 · Cinematic opening animation (15 Dec 2026)
+## S16 part 2 merged (15 Dec 2026)
+- PR 23 merged on Mahdi's "Build it" (step 0 of the v23 plan). The test app went to the chat as a file.
+
+## S19 · v23 look part 1 (15 Dec 2026)
+- **What:** S17 and S18 taken out; v23's green patterned headers, saffron «الآن» card, floating 5-tab bar on Home, side rail menu that slides in from the left; finger swipe fixed (cards no longer keep a sideways swipe); icon colours follow the tokens; R17 line for the menu slide.
+- **Why:** Mahdi, 15 Dec: "All 9 gaps", "Bring back the v23 look too", the v23 touches, then "Build it".
+- **Tests:** new `v23-look.spec.ts` (headers, bar, rail, slide and reduced motion, edge swipe, a real touch swipe on a Home card); contrast pairs for the new colours; the S12 and S15 specs reach pages from the bar again.
+- **Rollback:** close the PR; nothing saved changes.
+## S23 · Cinematic opening animation (15 Dec 2026)
 - **What:** `src/ui/Splash.tsx` and `splash.css` (emblem, name with light sweep, tagline, gold dust, pattern, halo, fade into Home), `SPLASH` and `SPLASH_TIME` tokens, `App` `splash` prop turned on in `main.tsx`, emerald first colour in `index.html`, Android opening screen and web view ground in the same emerald.
 - **Why:** Mahdi's request of 15 Dec; D-SPLASH-1, D-SPLASH-2.
 - **Tests:** `splash.dom.test.tsx` (11: order, tokens, contrast, timing, tap, back, reduced motion, launch only, index.html colour), Android opening test updated, `splash.spec.ts` at 3 sizes (12). Measured 59 FPS in Chromium, 55 FPS with the CPU slowed 4×.

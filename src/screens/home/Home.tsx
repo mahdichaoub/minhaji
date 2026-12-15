@@ -1,6 +1,5 @@
-// Home (step S04, new look in S17, alerts in S12): teal header with the greeting and the amber «الآن» card, a sheet with six section
-// tiles and the deck of the day, over the tab bar (D-S17-1). The bell, and an alerts card second in the deck
-// when something needs you (S12, D-S12-2).
+// Home (step S04, v23 look back in S19, alerts in S12): greeting, the «الآن» card, round icons and the deck of the day,
+// over the bottom bar (MK1.1). The bell, and an alerts card second in the deck when something needs you (S12, D-S12-2).
 // Layout and words kept from v23 (reference/v23/index.html 482–558, 2395–2412). Every number counts through
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,7 +16,7 @@ import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Button, Deck, HomeShell, TileIcon, useMinuteClock, type TileIconName } from '../../ui';
+import { Button, Deck, HomeShell, Icon, useMinuteClock, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { needsYou } from '../../core/alerts';
 import { AlertBell, AlertCard } from '../alerts/Alerts';
@@ -29,13 +28,10 @@ import './home.css';
 export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
-/** The six section tiles, 3 × 2, right to left (handoff §4). */
-const TILES: { id: string; label: string; icon: TileIconName }[] = [
-  { id: 'today', label: 'الورد', icon: 'today' },
-  { id: 'library', label: 'الأذكار', icon: 'library' },
+const ICONS: { id: string; label: string; icon: IconName }[] = [
   { id: 'quran', label: 'المصحف', icon: 'quran' },
-  { id: 'tasbih', label: 'المسبحة', icon: 'tasbih' },
   { id: 'nawawi', label: 'الأربعون', icon: 'nawawi' },
+  { id: 'tasbih', label: 'التسبيح', icon: 'tasbih' },
   { id: 'calendar', label: 'التقويم', icon: 'calendar' },
 ];
 
@@ -110,14 +106,16 @@ export function Home({
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
       <div className="home" data-testid="home">
-        <div className="home-top">
-          <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
+        <div className="home-hero green-head">
           <header className="home-greet">
-            <p className="home-salam">السلام عليكم ورحمة الله</p>
-            <h1 className="home-city">{CITIES[city][0]}</h1>
-            <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
+            <span className="home-pin" aria-hidden="true"><Icon name="pin" /></span>
+            <div className="home-where">
+              <p className="home-salam">السلام عليكم ورحمة الله</p>
+              <h1 className="home-city">{CITIES[city][0]}</h1>
+              <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
+            </div>
+            <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
           </header>
-          {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
 
           <section className="now-card" aria-labelledby="now-k" data-testid="now-card">
             <div className="now-text">
@@ -143,32 +141,31 @@ export function Home({
             </div>
           </section>
         </div>
+        {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
 
-        <div className="home-sheet">
-          <nav className="home-tiles" aria-label="اختصارات">
-            {TILES.map((t) => (
-              <button key={t.id} type="button" className="home-tile" onClick={() => onNavigate(t.id)}>
-                <span className="home-tile-icon"><TileIcon name={t.icon} /></span>
-                <span>{t.label}</span>
-              </button>
-            ))}
-          </nav>
+        <nav className="home-icons" aria-label="اختصارات">
+          {ICONS.map((i) => (
+            <button key={i.id} type="button" onClick={() => onNavigate(i.id)}>
+              <span className="home-orb"><Icon name={i.icon} /></span>
+              <span>{i.label}</span>
+            </button>
+          ))}
+        </nav>
 
-          <div className="home-deck">
-            <Deck
-              label="بطاقات اليوم"
-              index={shown}
-              onIndexChange={setShown}
-              cards={[
-                <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
-                ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
-                <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
-                <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
-                <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
-                <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
-              ]}
-            />
-          </div>
+        <div className="home-deck">
+          <Deck
+            label="بطاقات اليوم"
+            index={shown}
+            onIndexChange={setShown}
+            cards={[
+              <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
+              ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
+              <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
+              <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
+              <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
+              <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
+            ]}
+          />
         </div>
       </div>
     </HomeShell>
