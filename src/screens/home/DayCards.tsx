@@ -65,6 +65,9 @@ export const REM_ROWS = 4;
 /**
  * v23 `remBox` (reference 1751–1764 and CSS 3352–3369, 3400, 3523): the alerts on top, then «المتبقي اليوم» with
  * «القائمة», «▶ ابدأ» and the count; then each time with open acts, from now, with its first 4 acts.
+ * One change from v23, Mahdi's choice (15 Dec 2026, 22:38, «Keep both rules»): v23's card scrolls inside itself;
+ * here it shows only the lines that fit (R10, no scrolling inside a card) and every row keeps a 48 px tap (R04).
+ * Rows that do not fit are counted in that time's «و n أخرى ‹»; later times wait on «مهامي» and «القائمة».
  */
 export function RemainingCard({
   units, marks, period, alerts = [], onGo, onList, onGuide,
@@ -86,8 +89,28 @@ export function RemainingCard({
   const order = PERIODS.slice(ci).concat(PERIODS.slice(0, ci)).filter((p) => by[p].left > 0);
   const missed = PERIODS.slice(0, ci).filter((p) => by[p].left > 0);
   const shown = needsYou(alerts).slice(0, 4);
+  // How many lines (a time's row, or one of its acts) fit in the card: start with all, drop one while it overflows.
+  const card = useRef<HTMLElement>(null);
+  const [fit, setFit] = useState(Infinity);
+  const sig = `${order.join()}|${all.left}|${shown.length}|${missed.length}`;
+  useLayoutEffect(() => { setFit(Infinity); }, [sig]);
+  useLayoutEffect(() => {
+    const el = card.current;
+    if (el && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1 && fit > 1) {
+      setFit(Number.isFinite(fit) ? fit - 1 : lineCount(order.map((p) => remRows(units, marks, p).length)) - 1);
+    }
+  });
+  useEffect(() => {
+    const el = card.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let h = el.clientHeight;
+    const ro = new ResizeObserver(() => { if (el.clientHeight !== h) { h = el.clientHeight; setFit(Infinity); } });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  let budget = fit;
   return (
-    <section className="card day-card rmc" data-testid="card-remaining" aria-labelledby="rem-h">
+    <section ref={card} className="card day-card rmc" data-testid="card-remaining" aria-labelledby="rem-h">
       {(shown.length > 0 || missed.length > 0) && (
         <div className="rma" data-testid="rem-alerts">
           {shown.map((a, i) => (
@@ -125,22 +148,26 @@ export function RemainingCard({
       ) : (
         <div className="rml">
           {order.map((p) => {
+            if (budget < 1) return null;
+            budget -= 1;
             const rows = remRows(units, marks, p);
+            const k = Math.min(REM_ROWS, rows.length, budget);
+            budget -= k;
             return (
               <div key={p} className="rm-time" data-testid={`rem-${p}`}>
                 <button type="button" className={`rmp${p === period ? ' cur' : ''}`} onClick={() => onGo(`today:${p}`)}>
                   <span>{NAME[p]}{p === period ? ' · الآن' : periodIndex(p) < ci ? ' · فات وقته' : ''}</span>
                   <em className="num">{by[p].left}</em>
                 </button>
-                {rows.slice(0, REM_ROWS).map((r) => (
+                {rows.slice(0, k).map((r) => (
                   <button key={r.id} type="button" className={`rmr${r.fard ? ' fd' : ''}`} onClick={() => onGo(`today:${p}:${r.openId}`)}>
                     <i aria-hidden="true" />
                     <span>{r.title}</span>
                     {r.label && <small className="num">{r.label}</small>}
                   </button>
                 ))}
-                {rows.length > REM_ROWS && (
-                  <button type="button" className="rmm" onClick={() => onGo(`today:${p}`)}>و {rows.length - REM_ROWS} أخرى ‹</button>
+                {rows.length > k && (
+                  <button type="button" className="rmm" onClick={() => onGo(`today:${p}`)}>و {rows.length - k} أخرى ‹</button>
                 )}
               </div>
             );
@@ -150,6 +177,9 @@ export function RemainingCard({
     </section>
   );
 }
+
+/** The lines the card would show with room for all: each time's row and its first 4 acts. */
+const lineCount = (rowsPerTime: number[]): number => rowsPerTime.reduce((n, r) => n + 1 + Math.min(REM_ROWS, r), 0);
 
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 

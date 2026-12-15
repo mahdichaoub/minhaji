@@ -240,6 +240,33 @@ describe('Home as v23 (S27)', () => {
     if (more) expect(more.textContent).toMatch(/^و \d+ أخرى ‹$/);
   });
 
+  it('Mahdi, 15 Dec 2026 («Keep both rules»): the card shows only the lines that fit, never scrolling inside (R10)', () => {
+    const lines = (el: Element) => el.querySelectorAll('.rmp, .rmr, .rmm').length;
+    show();
+    const before = lines(screen.getByTestId('card-remaining'));
+    cleanup();
+    // jsdom has no layout: give the card room for 8 lines of 48 px under a 150 px head
+    const ch = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.testid === 'card-remaining' ? 150 + 8 * 48 : 0;
+    });
+    const sh = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return this.dataset.testid === 'card-remaining' ? 150 + lines(this) * 48 : 0;
+    });
+    try {
+      show();
+      const card = screen.getByTestId('card-remaining');
+      expect(before).toBeGreaterThan(8);
+      expect(lines(card)).toBeLessThanOrEqual(8);
+      expect(lines(card)).toBeGreaterThan(0);
+      // what is cut is still counted: the last time shown says how many acts wait in «مهامي»
+      const last = Array.from(card.querySelectorAll('.rm-time')).pop()!;
+      expect(last.querySelector('.rmm')!.textContent).toMatch(/^و \d+ أخرى ‹$/);
+    } finally {
+      ch.mockRestore();
+      sh.mockRestore();
+    }
+  });
+
   it('the count on the first card is the sum of the times’ counts (R07)', () => {
     show();
     const card = screen.getByTestId('card-remaining');
