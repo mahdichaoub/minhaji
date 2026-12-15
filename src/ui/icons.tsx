@@ -136,6 +136,11 @@ const PATHS = {
       <path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" />
     </>
   ),
+  // v23's own bar and rail icons (reference lines 1187-1191), S21.
+  barHome: (<><path d="M4.5 21V11a7.5 7.5 0 0 1 15 0v10z" {...soft} /><path d="M9.5 21v-5.3a2.5 2.5 0 0 1 5 0V21" /><path d="M12 1.8v1.7" /></>),
+  barToday: (<><rect x="4" y="3.5" width="16" height="17" rx="4" {...soft} /><path d="M8.5 9.2l1.6 1.6 2.9-3.2" /><path d="M8.5 15h7" /></>),
+  barLibrary: (<><rect x="5.2" y="5.2" width="13.6" height="13.6" rx=".8" {...soft} /><rect x="5.2" y="5.2" width="13.6" height="13.6" rx=".8" transform="rotate(45 12 12)" /></>),
+  barProgress: (<><path d="M4 18a8 8 0 0 1 16 0z" {...soft} /><path d="M12 18l3.2-4.8" /><circle cx="12" cy="18" r="1.2" /></>),
   moon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" {...soft} />,
   bookmark: <path d="M7 3.5h10v17l-5-4-5 4z" {...soft} />,
 } satisfies Record<string, ReactNode>;
