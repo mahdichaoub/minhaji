@@ -118,8 +118,8 @@ for (const look of ['light', 'night'] as const) {
 
   test(`${look}: the calendar is dark green with a sky picture beside each prayer`, async ({ page }, info) => {
     await open(page, look);
-    // Home has no menu (MK1.1): the calendar opens from Home's bar.
-    await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'التقويم', exact: true }).click();
+    // Home has no menu (MK1.1): the calendar opens from its icon on Home, as the tasbih does below.
+    await page.getByRole('button', { name: 'التقويم', exact: true }).click();
     await expect(page.getByTestId('calendar')).toBeVisible();
     const skies = page.locator('.cal-sky');
     expect(await skies.count()).toBeGreaterThanOrEqual(6);
