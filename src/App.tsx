@@ -20,6 +20,7 @@ import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
+import { Splash } from './ui/Splash';
 import { AlertToast } from './screens/alerts/AlertToast';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
 
@@ -76,7 +77,8 @@ function LaterPage({ page, onNavigate, onBack }: { page: string; onNavigate: (id
   );
 }
 
-export function App({ backend }: { backend?: Backend } = {}) {
+/** `splash`: play the opening animation over the app (main.tsx turns it on at launch; tests leave it off). */
+export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
   const systemDark = useSystemDark();
   const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
   const [settings, setSettings] = useState<Settings>(() => loadSettings(store));
@@ -136,6 +138,7 @@ export function App({ backend }: { backend?: Backend } = {}) {
           <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} />}
+        {splash && hash !== '#gallery' && <Splash />}
       </div>
     </BackProvider>
   );

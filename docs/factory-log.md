@@ -179,3 +179,12 @@
 - **Why:** Mahdi, 15 Dec: "Bring back the v23 look too", "Build it", then "Merge and go on".
 - **Tests:** new `v23-pictures.spec.ts` and `art.test.ts`; new contrast pairs for the paper and green pages.
 - **Rollback:** close the PR; nothing saved changes.
+## S23 · Cinematic opening animation (15 Dec 2026)
+- **What:** `src/ui/Splash.tsx` and `splash.css` (emblem, name with light sweep, tagline, gold dust, pattern, halo, fade into Home), `SPLASH` and `SPLASH_TIME` tokens, `App` `splash` prop turned on in `main.tsx`, emerald first colour in `index.html`, Android opening screen and web view ground in the same emerald.
+- **Why:** Mahdi's request of 15 Dec; D-SPLASH-1, D-SPLASH-2.
+- **Tests:** `splash.dom.test.tsx` (11: order, tokens, contrast, timing, tap, back, reduced motion, launch only, index.html colour), Android opening test updated, `splash.spec.ts` at 3 sizes (12). Measured 59 FPS in Chromium, 55 FPS with the CPU slowed 4×.
+- **Rollback:** close the PR; the app opens straight on Home as before.
+
+
+## S23 merged (15 Dec 2026)
+- PR 25 merged on Mahdi's "Merge it", green first.

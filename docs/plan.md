@@ -27,6 +27,7 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S20 | v23 look part 2: v23 pictures, beaded tasbih ring, cream mushaf page, green calendar (D-S20-1 to D-S20-3) | 7c | | Building |
 | S21 | Gaps 1 to 4 (guided card picture and virtue, morning and evening dedupe, Home prayer card, open today list) and long-press reorder | 7c | | Planned |
 | S22 | Gaps 5 to 9 (calendar 5 prayers, progress 3 numbers, Nawawi A−/A+, Quran night button, library category check), then the new test app and the phone check | 7c | Try 3 (installed) | Planned |
+| S23 | Cinematic opening animation (D-SPLASH-1, D-SPLASH-2) | 7c | | Merged |
 
 Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
 Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.
