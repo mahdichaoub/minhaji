@@ -1,0 +1,198 @@
+// Generates the parts of docs/v23-guide that come straight from v23's code:
+//   16-function-map.md   every function in reference/v23/index.html, its line, its inputs, the page ids it touches
+//   14-motion-catalogue.md every @keyframes, transition, animation and scripted move, with exact values and lines
+// and, when tests/v23-guide wrote its measurements (docs/v23-guide/pictures/styles.json):
+//   15-style-dictionary.md for each screen state, every visible element's final size, font, colour and spacing
+// Run: node tools/v23-guide.mjs        (reads v23, never changes it; religious text is never copied here)
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+const SRC = 'reference/v23/index.html';
+const OUT = 'docs/v23-guide';
+const text = readFileSync(SRC, 'utf8');
+const lineStarts = [0];
+for (let i = 0; i < text.length; i++) if (text[i] === '\n') lineStarts.push(i + 1);
+const lineOf = (pos) => {
+  let lo = 0, hi = lineStarts.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (lineStarts[mid] <= pos) lo = mid; else hi = mid - 1; }
+  return lo + 1;
+};
+const cell = (s) => String(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+// Arabic text in a snippet is shown as «…» so no religious text is retyped or cut in the middle
+const noArabic = (s) => s.replace(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF][\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\s\u064B-\u065F،؛؟.!:]*/g, '«…»');
+
+// ---------- the script parts of the page ----------
+const scripts = [];
+for (const m of text.matchAll(/<script>([\s\S]*?)<\/script>/g)) scripts.push({ start: m.index + 8, body: m[1] });
+
+/** end of a { … } block starting at `open`, skipping strings, templates and comments */
+const prevCode = (src, i) => { for (let j = i - 1; j >= 0; j--) if (!/\s/.test(src[j])) return src[j]; return '('; };
+function blockEnd(src, open) {
+  const st = []; // '{', '${' or '`'
+  for (let i = open; i < src.length; i++) {
+    const c = src[i];
+    if (st[st.length - 1] === '`') {
+      if (c === '\\') i++;
+      else if (c === '`') st.pop();
+      else if (c === '$' && src[i + 1] === '{') { st.push('${'); i++; }
+      continue;
+    }
+    if (c === '/' && src[i + 1] === '/') { i = src.indexOf('\n', i); if (i < 0) return src.length; continue; }
+    if (c === '/' && src[i + 1] === '*') { i = src.indexOf('*/', i + 2) + 1; continue; }
+    if (c === '/' && /[(,=:[!&|?{};+\-*%<>~^]/.test(prevCode(src, i))) { // a regex literal
+      let cls = false;
+      for (i++; i < src.length && src[i] !== '\n'; i++) {
+        if (src[i] === '\\') { i++; continue; }
+        if (src[i] === '[') cls = true; else if (src[i] === ']') cls = false; else if (src[i] === '/' && !cls) break;
+      }
+      continue;
+    }
+    if (c === '"' || c === "'") { for (i++; i < src.length && src[i] !== c && src[i] !== '\n'; i++) if (src[i] === '\\') i++; continue; }
+    if (c === '`') st.push('`');
+    else if (c === '{') st.push('{');
+    else if (c === '}') { st.pop(); if (!st.length) return i; }
+  }
+  return src.length;
+}
+
+function functions() {
+  const found = [];
+  const re = /(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)\s*\{|(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\(([^)]*)\)|([A-Za-z_$][\w$]*))\s*=>\s*(\{)?/g;
+  for (const s of scripts) {
+    for (const m of s.body.matchAll(re)) {
+      const name = m[1] ?? m[3];
+      const params = (m[2] ?? m[4] ?? m[5] ?? '').replace(/\s+/g, ' ').trim();
+      const pos = s.start + m.index;
+      let end = pos + m[0].length;
+      const braceAt = m[0].endsWith('{') ? s.start + m.index + m[0].length - 1 : -1;
+      if (braceAt >= 0) end = blockEnd(text, braceAt);
+      else { const nl = text.indexOf(';', end); end = nl < 0 ? end : nl; }
+      const body = text.slice(pos, end + 1);
+      const ids = [...new Set([...body.matchAll(/\$\(\s*['"]([\w-]+)['"]\s*\)|getElementById\(\s*['"]([\w-]+)['"]\s*\)/g)].map((x) => x[1] ?? x[2]))];
+      const actions = [...new Set([...body.matchAll(/data-a=\\?["']?([\w-]+)|a===['"]([\w-]+)['"]/g)].map((x) => x[1] ?? x[2]))];
+      found.push({ name, params, line: lineOf(pos), endLine: lineOf(end), ids, actions, decl: m[1] !== undefined });
+    }
+  }
+  return found.sort((a, b) => a.line - b.line);
+}
+
+function functionMap() {
+  const fns = functions();
+  const calls = new Map(fns.map((f) => [f.name, 0]));
+  for (const s of scripts) for (const m of s.body.matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)) if (calls.has(m[1])) calls.set(m[1], calls.get(m[1]) + 1);
+  const rows = fns.map((f) => `| \`${f.name}\` | ${f.line}${f.endLine !== f.line ? `–${f.endLine}` : ''} | ${cell(f.params) || ' '} | ${Math.max(0, calls.get(f.name) - (f.decl ? 1 : 0))} | ${f.ids.map((x) => `#${x}`).join(' ') || ' '} | ${f.actions.join(' ') || ' '} |`);
+  return `# 16. Function map (generated)
+
+Every function in \`${SRC}\` (${fns.length}), in file order. Generated by \`node tools/v23-guide.mjs\`; do not edit by hand.
+
+- **Lines**: where the function starts and ends. Read it with \`sed -n 'A,Bp' ${SRC}\`, never the whole file.
+- **Calls**: how many other places in v23's code call it by name (event handlers reached through \`data-a\` show 0).
+- **Page ids**: the elements it reads or writes with \`$('id')\`.
+- **Actions**: the \`data-a\` actions it renders or handles.
+
+| Function | Lines | Inputs | Calls | Page ids | Actions |
+|---|---|---|---|---|---|
+${rows.join('\n')}
+`;
+}
+
+// ---------- motion ----------
+function cssBlocks() {
+  const out = [];
+  for (const m of text.matchAll(/<style>([\s\S]*?)<\/style>/g)) out.push({ start: m.index + 7, body: m[1] });
+  return out;
+}
+
+function motionCatalogue() {
+  const keyframes = [], decl = [], scripted = [], reduced = [];
+  for (const b of cssBlocks()) {
+    for (const m of b.body.matchAll(/@keyframes\s+([\w-]+)\s*\{/g)) {
+      const open = b.start + m.index + m[0].length - 1;
+      const end = blockEnd(text, open);
+      keyframes.push({ name: m[1], line: lineOf(b.start + m.index), body: text.slice(open + 1, end).replace(/\s+/g, ' ').trim() });
+    }
+    for (const m of b.body.matchAll(/@media[^{]*prefers-reduced-motion[^{]*\{/g)) {
+      const open = b.start + m.index + m[0].length - 1;
+      reduced.push({ line: lineOf(b.start + m.index), body: text.slice(open + 1, blockEnd(text, open)).replace(/\s+/g, ' ').trim() });
+    }
+    // rules: selector { declarations } (flat; @media and @keyframes bodies are skipped above or read as their inner rules)
+    for (const m of b.body.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+      const sel = m[1].trim();
+      if (/^(from|to|\d+%)/.test(sel)) continue; // keyframe steps
+      for (const d of m[2].split(';')) {
+        const dm = d.match(/^\s*(transition(?:-[\w-]+)?|animation(?:-[\w-]+)?|will-change|scroll-behavior|scroll-snap-type)\s*:\s*(.+)$/i);
+        if (dm) decl.push({ sel, prop: dm[1], value: dm[2].trim(), line: lineOf(b.start + m.index + m[0].indexOf(d)) });
+      }
+    }
+  }
+  for (const s of scripts) {
+    const re = /\.animate\(|\.style\.(transition|animation|transform|opacity)\s*=|\.style\.setProperty\(\s*['"](transition|animation|transform|--[\w-]+)|requestAnimationFrame\(|setTimeout\(|setInterval\(|cubic-bezier\(|scrollTo\(|scrollBy\(|scrollIntoView\(|navigator\.vibrate\(/g;
+    for (const m of s.body.matchAll(re)) {
+      const pos = s.start + m.index;
+      const ls = lineStarts[lineOf(pos) - 1];
+      const from = Math.max(ls, pos - 60);
+      scripted.push({ line: lineOf(pos), what: m[0].replace(/\($/, '').replace(/^\./, ''), snippet: noArabic(text.slice(from, pos + 140).split('\n')[0]) });
+    }
+  }
+  const fns = functions();
+  const inFn = (line) => { let best = null; for (const f of fns) if (f.line <= line && f.endLine >= line && (!best || f.line >= best.line)) best = f; return best ? best.name : ' '; };
+  return `# 14. Motion catalogue (generated)
+
+Every keyframe, transition, animation and scripted move in \`${SRC}\`, with exact values and lines. Generated by \`node tools/v23-guide.mjs\`; do not edit by hand. Copy the values as written: durations in ms or s, easings, delays.
+
+Reduced motion: v23 turns moves off in the rules listed in section 4. The app keeps one global rule plus a check before every scripted move (ground rule 3).
+
+## 1. Keyframes (${keyframes.length})
+
+| Name | Line | Steps |
+|---|---|---|
+${keyframes.map((k) => `| \`${k.name}\` | ${k.line} | \`${cell(k.body)}\` |`).join('\n')}
+
+## 2. CSS transitions and animations (${decl.length})
+
+| Selector | Property | Value | Line |
+|---|---|---|---|
+${decl.map((d) => `| \`${cell(d.sel).slice(0, 160)}\` | ${d.prop} | \`${cell(d.value)}\` | ${d.line} |`).join('\n')}
+
+## 3. Scripted moves and timers (${scripted.length})
+
+Arabic text inside a line is shown as «…»: read it in v23 itself.
+
+| Line | Function | What | Code around it |
+|---|---|---|---|
+${scripted.map((x) => `| ${x.line} | \`${inFn(x.line)}\` | ${x.what} | \`${cell(x.snippet).replace(/`/g, "'")}\` |`).join('\n')}
+
+## 4. Reduced motion in v23 (${reduced.length})
+
+| Line | Rules |
+|---|---|
+${reduced.map((r) => `| ${r.line} | \`${cell(r.body)}\` |`).join('\n')}
+`;
+}
+
+// ---------- style dictionary (from the browser's measurements) ----------
+function styleDictionary() {
+  const file = `${OUT}/pictures/styles.json`;
+  if (!existsSync(file)) return null;
+  const states = JSON.parse(readFileSync(file, 'utf8'));
+  const parts = [`# 15. Style dictionary (generated)
+
+For each screen state in \`pictures/\`, every visible element's final size, font, colour, background, corner radius, padding, border and shadow, as Chromium computed them on v23 at 412×915 (touch on). Generated from \`pictures/styles.json\` by \`node tools/v23-guide.mjs\`; do not edit by hand.
+
+- **Box**: x, y, width × height in CSS px, from the top left of the screen.
+- **Font**: size / line height, weight, family (first name only).
+- Text in the element is shown as its first words; Arabic religious text is shown as «…» and must be copied from v23's data.
+`];
+  for (const st of states) {
+    parts.push(`\n## ${st.name}\n\n${st.note ?? ''}\n\n| Element | Text | Box | Font | Colour | Background | Radius | Padding | Border | Shadow |\n|---|---|---|---|---|---|---|---|---|---|`);
+    for (const e of st.elements) {
+      parts.push(`| \`${cell(e.sel)}\` | ${cell(noArabic(e.text ?? '')).slice(0, 40) || ' '} | ${e.box} | ${cell(e.font)} | ${e.color} | ${cell(e.bg) || ' '} | ${e.radius || ' '} | ${e.padding || ' '} | ${cell(e.border) || ' '} | ${cell(e.shadow) || ' '} |`);
+    }
+  }
+  return parts.join('\n') + '\n';
+}
+
+writeFileSync(`${OUT}/16-function-map.md`, functionMap());
+writeFileSync(`${OUT}/14-motion-catalogue.md`, motionCatalogue());
+const sd = styleDictionary();
+if (sd) writeFileSync(`${OUT}/15-style-dictionary.md`, sd);
+console.log(`wrote 16-function-map.md, 14-motion-catalogue.md${sd ? ', 15-style-dictionary.md' : ' (15 waits for pictures/styles.json)'}`);
