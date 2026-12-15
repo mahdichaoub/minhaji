@@ -3,12 +3,12 @@
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { nextPrayer } from '../../core/calendar';
-import { CITIES, type CityId } from '../../core/prayer-times';
+import { CITIES, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
 import { nextPrayerWords } from '../../core/time-words';
 import { markDone, nowTask, toggle, unitsOn, type DayMarks } from '../../core/today';
-import { periods } from '../../content';
+import { periods, type Period } from '../../content';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import { loadKhatma, loadLast, loadQuranDay, loadQuranOptions } from '../../storage/quran';
 import { khatmaPercent, khatmaTarget } from '../../core/quran';
@@ -21,6 +21,7 @@ import './home.css';
 
 /** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
 export { nextPrayer } from '../../core/calendar';
+const NO_OFFSETS: PrayerOffsets = {};
 
 const ICONS: { id: string; label: string; icon: IconName }[] = [
   { id: 'quran', label: 'المصحف', icon: 'quran' },
@@ -34,20 +35,26 @@ export function Home({
   onNavigate,
   city = 'marrakech',
   hijriOffset = DEFAULT_HIJRI_OFFSET,
+  offsets = NO_OFFSETS,
+  schedule = periods,
   now: fixedNow,
 }: {
   store: Store;
   onNavigate: (page: string) => void;
   city?: CityId;
   hijriOffset?: number;
+  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  offsets?: PrayerOffsets;
+  /** The day's schedule with «برنامجي» (S10). */
+  schedule?: readonly Period[];
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
   const clock = useMinuteClock();
   const now = fixedNow ?? clock;
-  const { day, period, times } = dayAndPeriod(now, city);
+  const { day, period, times } = dayAndPeriod(now, city, offsets);
   const dayId = day.toDateString();
-  const units = useMemo(() => unitsOn(day, hijriOffset), [dayId, hijriOffset]);
+  const units = useMemo(() => unitsOn(day, hijriOffset, schedule), [dayId, hijriOffset, schedule]);
   // The Quran card (S07): last reading, khatma percent, today's pages of the target. Read when Home shows.
   const quran = useMemo(() => {
     const k = loadKhatma(store), d = loadQuranDay(store, day), key = dayKey(day);
@@ -73,7 +80,7 @@ export function Home({
 
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
-  const next = nextPrayer(now, city);
+  const next = nextPrayer(now, city, offsets);
   const dateLabel = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
 
   const mainButton = !n.first

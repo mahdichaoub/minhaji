@@ -7,17 +7,18 @@ import { chooseDay, dayAt, hasDot, moveWeek, nextPrayer, rowState, specialRules,
 import { countByPeriod } from '../../core/counts';
 import { dayAndPeriod, type PeriodId } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriDate, hijriLabel } from '../../core/hijri';
-import { CITIES, prayerTimes, type CityId, type PrayerKey } from '../../core/prayer-times';
+import { CITIES, prayerTimes, type CityId, type PrayerKey, type PrayerOffsets } from '../../core/prayer-times';
 import { formatTime } from '../../core/time';
 import { inWords, PRAYER_NAMES } from '../../core/time-words';
 import { FARD_IDS, toCountItems, unitsOn } from '../../core/today';
-import { periods, specialDays } from '../../content';
+import { periods, specialDays, type Period } from '../../content';
 import { loadMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useMinuteClock } from '../../ui';
 import './calendar.css';
 
 /** v23 `WDN`: the short weekday names of the strip. */
+const NO_OFFSETS: PrayerOffsets = {};
 const WEEKDAYS = ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
 const STATE_WORDS: Record<RowState, string> = { ok: 'صُلّيت', now: 'حان الآن', missed: 'لم تُسجَّل', later: '' };
 const FARD: Partial<Record<PeriodId, string>> = { fajr: FARD_IDS[0], dhuhr: FARD_IDS[1], asr: FARD_IDS[2], maghrib: FARD_IDS[3], isha: FARD_IDS[4] };
@@ -34,6 +35,8 @@ export function Calendar({
   onBack,
   city = 'marrakech',
   hijriOffset = DEFAULT_HIJRI_OFFSET,
+  offsets = NO_OFFSETS,
+  schedule = periods,
   now: fixedNow,
 }: {
   store: Store;
@@ -41,13 +44,17 @@ export function Calendar({
   onBack: () => void;
   city?: CityId;
   hijriOffset?: number;
+  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  offsets?: PrayerOffsets;
+  /** The day's schedule with «برنامجي» (S10). */
+  schedule?: readonly Period[];
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
   useBackLayer(true, onBack);
   const clock = useMinuteClock();
   const now = fixedNow ?? clock;
-  const { day, period, times } = dayAndPeriod(now, city);
+  const { day, period, times } = dayAndPeriod(now, city, offsets);
   const [place, setPlace] = useState<CalendarPlace>(TODAY);
   const sel = dayAt(day, place.sel);
   const isToday = place.sel === 0;
@@ -56,10 +63,10 @@ export function Calendar({
   // Today's rows: each prayer's mark and what is left of its tasks, counted as «ورد اليوم» counts them (R07).
   const dayId = day.toDateString();
   const counts = useMemo(() => {
-    const units = unitsOn(day, hijriOffset);
+    const units = unitsOn(day, hijriOffset, schedule);
     const marks = loadMarks(store, day);
     return { marks, by: countByPeriod(toCountItems(units, marks), period) };
-  }, [store, dayId, hijriOffset, period]);
+  }, [store, dayId, hijriOffset, period, schedule]);
 
   const tab = (p: PeriodId) => periods.find((x) => x.id === p)?.tab ?? '';
   const todayRows = (): Row[] => {
@@ -80,7 +87,7 @@ export function Calendar({
     ];
   };
   const otherRows = (): Row[] => {
-    const t = prayerTimes(sel, city);
+    const t = prayerTimes(sel, city, offsets);
     return [
       { key: 'fajr', name: PRAYER_NAMES.fajr, time: t.fajr },
       { key: 'sunrise', name: 'الشروق', time: t.sunrise },
@@ -123,7 +130,7 @@ export function Calendar({
     </ul>
   );
 
-  const next = nextPrayer(now, city);
+  const next = nextPrayer(now, city, offsets);
   const left = next.at.getTime() - now.getTime();
   const first = isToday ? (
     <section className="card cal-card" data-testid="cal-next" aria-labelledby="cal-next-k">
@@ -139,7 +146,7 @@ export function Calendar({
     <section className="card cal-card" data-testid="cal-day" aria-labelledby="cal-day-h">
       <h2 id="cal-day-h" className="title">{dayLabel(sel)}</h2>
       {specialList || <p className="mute">لا مناسبة خاصة في هذا اليوم</p>}
-      <p className="note">التاريخ الهجري محسوب وقد يختلف بيوم عن رؤية الهلال في المغرب.</p>
+      <p className="note">التاريخ الهجري محسوب وقد يختلف بيوم عن رؤية الهلال في المغرب؛ اضبطه من «الصلاة والتنبيهات».</p>
       <Button kind="primary" className="cal-back" onClick={() => setPlace(TODAY)}>العودة إلى اليوم</Button>
     </section>
   );
@@ -161,7 +168,12 @@ export function Calendar({
 
   const h = hijriDate(sel, hijriOffset);
   return (
-    <PageShell title="التقويم وأوقات الصلاة" page="calendar" onNavigate={onNavigate}>
+    <PageShell
+      title="التقويم وأوقات الصلاة"
+      page="calendar"
+      onNavigate={onNavigate}
+      actions={<IconButton icon="settings" label="الصلاة والتنبيهات" onClick={() => onNavigate('programme:salat')} />}
+    >
       <div className="cal" data-testid="calendar">
         <div className="cal-top">
           <div className="cal-head">

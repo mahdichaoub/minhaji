@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** group 7 (S09 «التقويم وأوقات الصلاة», then S10 «المكتبة» and «برنامجي», S11 «تقدّمي»). S09's PR is open. Groups 1 to 6 (S00–S08) merged on 14 Dec. **Next:** the teal and amber look with a bottom tab bar (Home, Wird, Tasbih, More; Mahdi's choice on 14 Dec) as its own step after group 7.
+**Current step:** group 7 (S09 «التقويم وأوقات الصلاة», then S10 «المكتبة» and «برنامجي», S11 «تقدّمي»). S09's and S10's PRs are open. Groups 1 to 6 (S00–S08) merged on 14 Dec. **Next:** the teal and amber look with a bottom tab bar (Home, Wird, Tasbih, More; Mahdi's choice on 14 Dec) as its own step after group 7.
 
 | Need | File |
 |---|---|

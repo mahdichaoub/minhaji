@@ -4,7 +4,9 @@
 // v23's seconds stopwatch is left out (R18: no timer under one minute).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dayAndPeriod } from '../../core/day';
-import type { CityId } from '../../core/prayer-times';
+import type { CityId, PrayerOffsets } from '../../core/prayer-times';
+
+const NO_OFFSETS: PrayerOffsets = {};
 import {
   addHour, addPhrase, dayTotal, GOALS, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, nextOf, RANGES, setDone, setKey, setOf,
   weekOf, type TasbihDay,
@@ -56,6 +58,7 @@ export function Tasbih({
   onBack,
   hour: startHour = false,
   city = 'marrakech',
+  offsets = NO_OFFSETS,
   now: fixedNow,
 }: {
   store: Store;
@@ -64,12 +67,14 @@ export function Tasbih({
   /** open on the hour dhikr (from «ورد اليوم» or «ما لم أنجزه») */
   hour?: boolean;
   city?: CityId;
+  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  offsets?: PrayerOffsets;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
   useBackLayer(true, onBack);
   const now = useMinute(fixedNow);
-  const { day, times } = dayAndPeriod(now, city);
+  const { day, times } = dayAndPeriod(now, city, offsets);
   const todayKey = dayKey(day);
   const slot = hourSlot(now, times);
 

@@ -1,7 +1,8 @@
 // Copies the worship content of v23 into data files, exactly as written (step S02).
 // It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
 // src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06), quran-words.json (S07) and
-// special-days.json (S09, the calendar's special-day lines). It never retypes or changes a text.
+// special-days.json (S09, the calendar's special-day lines) and programme.json (S10, the ready texts for your own
+// dhikr and the «متى؟» words). It never retypes or changes a text.
 // Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
 // v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
 // Usage: node tools/extract-content.mjs            (writes the files)
@@ -45,6 +46,13 @@ for (const [rule, [m, d, w]] of Object.entries(SAMPLES)) {
   specialDays[rule] = { t: last[0], kind: last[1] };
 }
 
+// «برنامجي» (S10): the ready texts offered for your own dhikr («const MYPRE=[...]») and the «متى؟» words («const WHEN={...}»).
+const myAt = lines.findIndex((l) => l.startsWith('const MYPRE=['));
+const whenAt = lines.findIndex((l) => l.startsWith('const WHEN={'));
+if (myAt < 0 || whenAt < 0) throw new Error('MYPRE or WHEN line not found in v23');
+const MYPRE = vm.runInContext(`${lines[myAt]}\n;MYPRE`, vm.createContext({}));
+const MYWHEN = vm.runInContext(`${lines[whenAt]}\n;WHEN`, vm.createContext({}));
+
 const WHEN = { isFri: 'friday', isThu: 'thursday', isFast: 'fasting_day' };
 function clean(v) {
   if (typeof v === 'function') {
@@ -85,6 +93,11 @@ const files = {
   'src/content/special-days.json': {
     note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${spAt + 1}-${spEnd + 1} («function special»). Do not edit by hand.`,
     days: specialDays,
+  },
+  'src/content/programme.json': {
+    note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${myAt + 1} («const MYPRE») and ${whenAt + 1} («const WHEN»). Do not edit by hand.`,
+    presets: [...MYPRE],
+    when: { ...MYWHEN },
   },
 };
 const check = process.argv.includes('--check');

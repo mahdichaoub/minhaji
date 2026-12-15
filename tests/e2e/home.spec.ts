@@ -156,7 +156,7 @@ test('MK1.1: Home has the bar and no menu; a page from the bar has the menu, and
   await open(page);
   await expect(page.getByRole('button', { name: 'القائمة' })).toHaveCount(0);
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المكتبة' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('المكتبة');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('مكتبة الأذكار');
   await expect(page.getByRole('button', { name: 'القائمة' })).toBeVisible();
   await shot(page, 'home-light-later-page', info.project.name);
   await page.evaluate(() => history.back());

@@ -1,0 +1,41 @@
+/* «مكتبة الأذكار» (S10). Only CSS variables. */
+.lib { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.lib-top { display: flex; gap: 8px; align-items: center; padding: 4px var(--page-pad) 8px; }
+.lib-search {
+  flex: 1; min-width: 0; min-height: var(--tap); padding: 0 14px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 16px;
+}
+.lib-search::placeholder { color: var(--mute); }
+.lib-back { flex: none; }
+.lib-err { padding: 0 var(--page-pad); color: var(--danger); }
+.lib .deck { flex: 1; min-height: 0; }
+.lib-grid-card { display: flex; flex-direction: column; gap: 8px; }
+.lib-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 8px; }
+.lib-cat, .lib-tile {
+  min-height: var(--tap); display: flex; flex-direction: column; gap: 4px; align-items: flex-start; justify-content: flex-start;
+  padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface);
+  color: var(--ink); font: inherit; text-align: start; overflow: hidden; cursor: pointer;
+}
+.lib-cat b, .lib-tile b { font-size: 15px; line-height: 1.4; }
+.lib-cat small, .lib-tile small { font-size: 13px; line-height: 1.45; color: var(--mute); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.lib-cat em, .lib-tile em { margin-top: auto; font-style: normal; font-size: 13px; color: var(--accent); }
+.lib-intro { display: flex; flex-direction: column; gap: 10px; }
+.lib-intro-t { line-height: 1.8; }
+.lib-item { display: flex; flex-direction: column; gap: 10px; }
+.lib-item-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lib-item-h em { font-style: normal; color: var(--accent); font-size: 16px; }
+.lib-text { font-family: var(--font-text); font-size: 20px; line-height: 1.9; }
+.lib-fadl { font-size: 14px; line-height: 1.7; color: var(--mute); }
+.lib-fadl b { color: var(--ink); }
+.lib-fadl small { font-size: 13px; }
+.lib-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
+.lib-add > .btn { flex: 1 1 100%; }
+.lib-pill { display: inline-flex; align-items: center; gap: 2px; padding-inline-start: 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--accent); color: var(--ink); font-size: 14px; }
+.lib-pick { flex: 1 1 100%; }
+.lib-pick p { margin-bottom: 6px; font-weight: 700; }
+.lib-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lib-chips button {
+  min-height: var(--tap); border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
+}
+.lib-chips button:disabled { opacity: 0.45; cursor: default; }
