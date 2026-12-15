@@ -108,6 +108,11 @@ for (const look of ['light', 'night'] as const) {
     await bar(page).getByRole('button', { name: 'المسبحة' }).click();
     await expect(page.getByTestId('tasbih')).toBeVisible();
     await expect(page.getByTestId('tb-count')).toHaveText('0');
+    // the set size starts at 100: switch it to 33 (100 → 1000 → 33), as tasbih.spec does
+    const rangeBtn = page.getByRole('button', { name: /^المدى \d+، اضغط للتغيير$/ });
+    await rangeBtn.click();
+    await rangeBtn.click();
+    await expect(page.getByRole('button', { name: 'المدى 33، اضغط للتغيير' })).toBeVisible();
     const track = (await page.getByTestId('tb-track').boundingBox())!;
     const x0 = await knobX(page);
     expect(x0, 'the knob starts at the right').toBeGreaterThan(track.x + track.width / 2);
