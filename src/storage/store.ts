@@ -1,7 +1,7 @@
 /**
  * Saving (audit rule R03): each change is saved at once, as a small record with a version number.
  * A failed save is reported (the screen shows a warning) and never throws.
- * Backup and the import of v23 data come in step S15.
+ * Backup and the import of v23 data: `backup.ts` (step S15).
  */
 export const SCHEMA_VERSION = 1;
 export const PREFIX = 'manhaji.';

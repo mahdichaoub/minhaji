@@ -63,6 +63,20 @@ describe('S14 phone reminders on Android (R02)', () => {
   });
 });
 
+describe('S15 backup file on Android', () => {
+  it('the save-a-file and share packages are in the Android project and ask for no permission', () => {
+    const settings = read('android/capacitor.settings.gradle');
+    for (const p of ['capacitor-filesystem', 'capacitor-share']) expect(settings).toContain(`':${p}'`);
+    for (const p of ['filesystem', 'share']) {
+      expect(read(`node_modules/@capacitor/${p}/android/src/main/AndroidManifest.xml`)).not.toContain('uses-permission');
+    }
+  });
+  it('the share menu can reach a file in the app’s cache', () => {
+    expect(read('android/app/src/main/AndroidManifest.xml')).toContain('${applicationId}.fileprovider');
+    expect(read(`${RES}/xml/file_paths.xml`)).toMatch(/<cache-path [^>]*path="\."/);
+  });
+});
+
 describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
   const teal = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
   it('the icon ground is the teal header colour from the design tokens', () => {

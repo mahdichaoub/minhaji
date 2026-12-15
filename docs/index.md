@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S14, phone reminders with the app closed: the adhans, the time-ends reminders, your own dhikr and the eve reminders, set 8 days ahead, with a card for exact minutes. Its PR is open. S13 (Android shell) and S16 part 1 (the test app built on every check) are merged. **Next:** S15, backup and the v23 import.
+**Current step:** S15, backup file and the v23 import: all your data in one file, sent out by the share menu on the phone, restored after its date and days with one undo, and a v23 backup file read into the new app. Its PR is open. S13, S14 and S16 part 1 are merged. **Next:** S16 part 2, the final check on the installed test app.
 
 | Need | File |
 |---|---|

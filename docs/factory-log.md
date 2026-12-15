@@ -144,3 +144,12 @@
 - **Tests:** 14 new unit tests (plan, phone link, card) and 2 more Android checks. The web app is unchanged except the card, which shows only in the app.
 - **Findings for Mahdi:** the hour dhikr stays in the app (D-S14-1); exact minutes need a phone setting on Android 14 and up (D-S14-4).
 - **Rollback:** close the PR; no reminders on the phone, nothing saved changes.
+
+## S14 merged (15 Dec 2026)
+- PR 21 merged on Mahdi's "Merge 21 and go on", green first.
+
+## S15 · Backup file and v23 import (15 Dec 2026)
+- **What:** `src/storage/backup.ts` (the file, restore with one undo, the v23 import), `src/native/backup-file.ts` (share menu in the app, download in a browser), the «نسختك الاحتياطية» card, the 2 packages Mahdi OK'd.
+- **Why:** plan row S15; pick 8; Mahdi's "Build it" on the plan of 15 Dec.
+- **Tests:** 18 new unit tests (file, restore, undo, full phone, v23 import into every loader, card, share menu) and 2 more Android checks; the e2e settings walk now has 5 cards, plus a download and v23 restore test.
+- **Rollback:** close the PR; nothing saved changes.
