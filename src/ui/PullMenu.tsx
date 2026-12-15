@@ -4,7 +4,7 @@
 // It stays open until closed (R11): by ✕, the dimmed area, back, or choosing a page. Its handle sits in the
 // page header, so it never covers text (R11). A swipe from the left edge also opens it, but the edge strip
 // is switched off while a sheet or view is open on top (v23 gap).
-import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { IconButton } from './Button';
 import { Icon, type IconName } from './icons';
 import { useBackLayer, useBackStack } from './back';
@@ -64,7 +64,6 @@ export function PullMenu({
   current?: string;
   onSelect?: (id: string) => void;
 }) {
-  const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const close = () => menu.setOpen(false);
   useBackLayer(menu.open, close);
@@ -78,9 +77,8 @@ export function PullMenu({
       <EdgeSwipe onOpen={() => menu.setOpen(true)} disabled={menu.open} />
       <div className={`menu-layer ${menu.open ? 'is-open' : ''}`} hidden={!menu.open} data-testid="pull-menu">
         <div className="scrim" onClick={close} aria-hidden="true" />
-        <div className="menu-panel" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={panel}>
+        <div className="menu-panel" role="dialog" aria-modal="true" aria-label="منهاجي" ref={panel}>
           <div className="menu-head">
-            <h2 id={titleId}>منهاجي</h2>
             <IconButton icon="close" label="إغلاق القائمة" onClick={close} />
           </div>
           <nav aria-label="صفحات التطبيق">

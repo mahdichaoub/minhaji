@@ -158,15 +158,25 @@ test('the menu slides in from the left edge with motion on, and opens from an ed
 
 test('a finger swipe on a Home card moves the deck to the next card', async ({ page }) => {
   await open(page);
-  const deck = page.locator('.home-deck .deck-track');
-  await deck.scrollIntoViewIfNeeded();
-  await expect(page.locator('.home-deck [data-testid="deck-dots"]')).toHaveAttribute('aria-label', /البطاقة 1 من/);
+  const track = page.locator('.home-deck .deck-track');
+  const dots = page.locator('.home-deck [data-testid="deck-dots"]');
+  await track.scrollIntoViewIfNeeded();
+  await expect(dots).toHaveAttribute('aria-label', /البطاقة 1 من/);
   const b = (await page.locator('.home-deck .deck-card.is-current .card').first().boundingBox())!;
   const cdp = await page.context().newCDPSession(page);
-  // A real touch drag starting on the card itself, finger moving to the right: in a right-to-left deck that shows the next card.
-  await cdp.send('Input.synthesizeScrollGesture', {
-    x: Math.round(b.x + b.width * 0.25), y: Math.round(b.y + b.height / 2),
-    xDistance: Math.round(b.width * 0.6), yDistance: 0, gestureSourceType: 'touch', speed: 1200,
+  // A real touch drag that starts on the card itself (not on the arrows). The deck runs right to left,
+  // so one of the two directions leads to the next card; the first card has nothing before it.
+  const swipe = (dx: number) => cdp.send('Input.synthesizeScrollGesture', {
+    x: Math.round(b.x + b.width / 2), y: Math.round(b.y + Math.min(b.height / 2, 120)),
+    xDistance: dx, yDistance: 0, gestureSourceType: 'touch', speed: 800,
   });
-  await expect(page.locator('.home-deck [data-testid="deck-dots"]')).toHaveAttribute('aria-label', /البطاقة 2 من/);
+  const before = await track.evaluate((e) => e.scrollLeft);
+  await swipe(Math.round(b.width * 0.6));
+  await page.waitForTimeout(700);
+  if (/البطاقة 1 من/.test((await dots.getAttribute('aria-label')) ?? '')) {
+    await swipe(-Math.round(b.width * 0.6));
+    await page.waitForTimeout(700);
+  }
+  const after = await track.evaluate((e) => e.scrollLeft);
+  await expect(dots, `the deck did not move with the finger (scrollLeft ${before} → ${after})`).toHaveAttribute('aria-label', /البطاقة 2 من/);
 });

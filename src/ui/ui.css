@@ -41,8 +41,8 @@ h1, h2, h3, p { margin: 0; }
 .page-home { grid-template-rows: minmax(0, 1fr) auto; padding-top: 0; }
 /* v23's dark green header with its star lattice (S19; reference .hero line 453, .mhero line 906, .l-wall line 454) */
 .green-head {
+  /* no isolation here: a sheet or menu opened from inside the header must still sit above the whole page */
   position: relative;
-  isolation: isolate;
   overflow: hidden;
   color: var(--head-ink);
   background: radial-gradient(120% 120% at 85% 0%, var(--head-hi) 0%, var(--head) 55%, var(--head-lo) 100%);
@@ -54,9 +54,9 @@ h1, h2, h3, p { margin: 0; }
   background-image: var(--wall);
   background-size: 56px 56px;
   opacity: 0.07;
-  z-index: -1;
   pointer-events: none;
 }
+.green-head > * { position: relative; }
 .page-head {
   display: flex;
   align-items: center;
@@ -214,7 +214,7 @@ h1, h2, h3, p { margin: 0; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--head-ink) 14%, transparent);
 }
 .page-head.green-head .menu-handle.ibtn { color: var(--on-gold); border-color: transparent; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); }
-.menu-layer { position: fixed; inset: 0; z-index: 40; }
+.menu-layer { position: fixed; inset: 0; z-index: 40; color: var(--ink); }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
 .menu-layer .scrim { animation: menu-fade 0.25s var(--ease) both; }
 .menu-panel {
@@ -243,7 +243,6 @@ h1, h2, h3, p { margin: 0; }
 @keyframes menu-in { from { transform: translate(-140%, -50%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
 @keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
 .menu-head { display: flex; justify-content: center; }
-.menu-head h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .menu-item {
   width: 100%;
@@ -283,6 +282,7 @@ h1, h2, h3, p { margin: 0; }
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface);
+  color: var(--ink);
   border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: var(--shadow);
   padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
