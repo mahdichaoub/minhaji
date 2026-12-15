@@ -2,7 +2,7 @@
 // the last 7 days and the streak, and the hour dhikr as a category (must-keep, v23).
 // Kept from v23 (reference/v23/index.html 1126–1146 view, 2497–2520 logic, 2564 week). Every tap counts and is saved at once (R03).
 // v23's seconds stopwatch is left out (R18: no timer under one minute).
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { dayAndPeriod } from '../../core/day';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 
@@ -19,6 +19,13 @@ import {
 } from '../../storage/tasbih';
 import { Button, IconButton, PageShell, Sheet, useBackLayer } from '../../ui';
 import './tasbih.css';
+
+/** v23's string of 33 beads (tsBeads): their places on a circle of radius 46 in a 120 box, the first at the top. */
+const BEADS = 33;
+const BEAD_SPOTS: [string, string][] = Array.from({ length: BEADS }, (_, i) => {
+  const a = -Math.PI / 2 + (i * 2 * Math.PI) / BEADS;
+  return [(60 + 46 * Math.cos(a)).toFixed(2), (60 + 46 * Math.sin(a)).toFixed(2)];
+});
 
 export const TOAST_MS = 3500;
 const PHRASES = adhkarLists.tasbih;
@@ -102,6 +109,7 @@ export function Tasbih({
     for (const k of tasbihDayKeys(store)) if (k !== todayKey) m.set(k, dayTotal(loadTasbihDay(store, k)));
     return m;
   }, [store, todayKey]);
+  const beadId = 'bd' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const total = dayTotal(rec);
   const allDays = [...others.values()].reduce((a, n) => a + n, 0) + total;
   const week = weekOf(day, (k) => (k === todayKey ? total : others.get(k) ?? 0), opts.goal);
@@ -173,18 +181,42 @@ export function Tasbih({
           <i aria-hidden="true">▾</i>
         </button>
         <div className="tb-orb-box">
-          <button
-            type="button"
-            className={`tb-orb ${inSet === 0 && count > 0 ? 'is-full' : ''}`}
-            style={{ ['--p' as string]: ((inSet / range) * 100).toFixed(1) }}
-            aria-label={`${name}: ${inSet} من ${range}، اضغط مع كل ذكر`}
-            onClick={tap}
-            data-testid="tb-orb"
-          >
+          {/* v23's beaded ring (reference line 1134 and tsBeads, line 2613): 33 beads that slide one bead per tap, the
+              set's progress around them, and the count in the middle. The press button under it does the counting. */}
+          <div className={`tb-dial ${inSet === 0 && count > 0 ? 'is-full' : ''}`} data-testid="tb-dial">
+            <svg className="tb-beads" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id={beadId} cx="35%" cy="30%" r="75%">
+                  <stop offset="0" className="tb-bead-hi" />
+                  <stop offset=".38" className="tb-bead-mid" />
+                  <stop offset="1" className="tb-bead-lo" />
+                </radialGradient>
+              </defs>
+              <circle className="tb-thread" cx="60" cy="60" r="46" />
+              <g className="tb-bead-ring" data-testid="tb-beads" style={{ transform: `rotate(${(-count * 360) / BEADS}deg)` }}>
+                {BEAD_SPOTS.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="4.1" fill={`url(#${beadId})`} />)}
+              </g>
+              <circle className="tb-bead-mark" cx="60" cy="14" r="6.8" />
+            </svg>
+            <svg className="tb-prog" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <circle className="tb-prog-track" cx="60" cy="60" r="55" />
+              <circle className="tb-prog-fill" cx="60" cy="60" r="55" pathLength="100" strokeDasharray={`${((inSet / range) * 100).toFixed(1)} 100`} transform="rotate(-90 60 60)" />
+            </svg>
             <span className="tb-face">
               <b data-testid="tb-count">{inSet}</b>
               <small>{`من ${range}`}</small>
             </span>
+          </div>
+        </div>
+        <div className="tb-track">
+          <button
+            type="button"
+            className="tb-press"
+            aria-label={`${name}: ${inSet} من ${range}، اضغط مع كل ذكر`}
+            onClick={tap}
+            data-testid="tb-orb"
+          >
+            اضغط
           </button>
         </div>
         <p className="tb-goal" data-testid="tb-goal">

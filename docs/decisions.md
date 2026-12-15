@@ -128,6 +128,9 @@
 | D-S19-3 | R17 gets one line: the pull-out menu may slide in from the left (about 0.4 s). Reduced motion stops it. | Mahdi's OK with the plan, 15 Dec ("Build it"). |
 | D-S19-4 | The green header grey is #c4dbd5, not v23's #b9d2cc, to reach 4.5 : 1 on the header's light corner (R06). The rail's words are 13 px, not v23's 12 px (R05). | Audit rules hold in the v23 look. |
 | D-S19-5 | Finger swipe fix: a card keeps its own up-down scroll contained but lets a sideways swipe reach the deck (`overscroll-behavior-y` only). | Mahdi, 15 Dec: "the card don't switch or slide just by my fingers". |
+| D-S20-1 | v23's pictures (book, lamp, the prayer skies, and the mosque, rug, drop and moon for S21) are kept as v23's own drawings with their colours moved to the tokens (`ART_COLOURS`); each copy gets its own ids. They decorate only and are hidden from screen readers. | Mahdi, 15 Dec: "Bring back the v23 look too"; rule 8. |
+| D-S20-2 | The calendar and tasbih pages take v23's dark green by turning the page's colour names to the header's green ones; sheets opened from them stay in their own colours. | Plan PDF «Manhaji plan v23 look and 9 gaps», "Build it". |
+| D-S20-3 | The tasbih counts with v23's big round press button under a ring of 33 beads (one bead turns per press); the ring itself is a picture, not a button. The mushaf page is v23's framed paper in both page looks. | Same plan; R04 and R12 hold. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |

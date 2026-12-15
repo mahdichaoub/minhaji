@@ -31,6 +31,24 @@ export interface Palette {
   /** mint location pin on the green header (decor) */ headMint: string;
   /** light end of the saffron «الآن» card */ goldHi: string;
   /** deep end of the saffron «الآن» card */ goldLo: string;
+  /** done / on time, as text on the green pages (S20 calendar) */ headOk: string;
+  /** missed, as text on the green pages (S20 calendar) */ headMiss: string;
+  /** tasbih beads: highlight, body and shade (v23 #bdG) */ beadHi: string;
+  /** tasbih bead body */ beadMid: string;
+  /** tasbih bead shade */ beadLo: string;
+  /** mushaf paper (v23 #qv --pp): cream by day, dark at night */ paper: string;
+  /** around the mushaf paper (--pbg) */ paperBg: string;
+  /** Quran text on the paper (--pink) */ paperInk: string;
+  /** page head and foot text on the paper (--pmute) */ paperMute: string;
+  /** ayah and surah numbers (--pnum) */ paperNum: string;
+  /** the Name of Allah in red, when chosen (--pred) */ paperRed: string;
+  /** inner frame of the paper and surah band (--pfr) */ paperFrame: string;
+  /** outer frame of the paper (--pfr2) */ paperFrame2: string;
+  /** ayah medallion fill */ medFill: string;
+  /** ayah medallion edge and dotted ring */ medStroke: string;
+  /** ayah medallion inner ring */ medRing: string;
+  /** surah band tile */ bandFill: string;
+  /** surah band star */ bandStroke: string;
 }
 
 export const PALETTES: Record<Look, Palette> = {
@@ -60,6 +78,24 @@ export const PALETTES: Record<Look, Palette> = {
     headMint: '#7fe0b8',
     goldHi: '#f9cd7a',
     goldLo: '#eb8f2c',
+    headOk: '#7fe0b8',
+    headMiss: '#ffb3a6',
+    beadHi: '#fff1cf',
+    beadMid: '#f3a948',
+    beadLo: '#7f430b',
+    paper: '#f6eed8',
+    paperBg: '#e7dcc2',
+    paperInk: '#1f1a12',
+    paperMute: '#7a6748',
+    paperNum: '#5a4320',
+    paperRed: '#b3261e',
+    paperFrame: '#a8844a',
+    paperFrame2: '#d9c08a',
+    medFill: '#f3e2b3',
+    medStroke: '#8a6a33',
+    medRing: '#b38d4a',
+    bandFill: '#efe1bb',
+    bandStroke: '#b89355',
   },
   night: {
     bg: '#0d1816',
@@ -87,6 +123,24 @@ export const PALETTES: Record<Look, Palette> = {
     headMint: '#7fe0b8',
     goldHi: '#f9cd7a',
     goldLo: '#eb8f2c',
+    headOk: '#7fe0b8',
+    headMiss: '#ffb3a6',
+    beadHi: '#fff1cf',
+    beadMid: '#f3a948',
+    beadLo: '#7f430b',
+    paper: '#151b1a',
+    paperBg: '#0b100f',
+    paperInk: '#ebe4d0',
+    paperMute: '#a99c7f',
+    paperNum: '#f2d79b',
+    paperRed: '#ff8f80',
+    paperFrame: '#b8955a',
+    paperFrame2: '#5e4d2c',
+    medFill: '#2c2616',
+    medStroke: '#c9a560',
+    medRing: '#8f7440',
+    bandFill: '#211c11',
+    bandStroke: '#8f7440',
   },
 };
 
@@ -102,6 +156,9 @@ export const TEXT_PAIRS: ReadonlyArray<[keyof Palette, keyof Palette]> = [
   ['headInk', 'headCard'], ['headMute', 'headCard'], ['headGold', 'headCard'],
   ['headInk', 'headHi'], ['headMute', 'headHi'],
   ['onGold', 'goldHi'], ['onGold', 'goldLo'],
+  ['headOk', 'head'], ['headOk', 'headCard'], ['head', 'headOk'], ['headMiss', 'head'], ['headMiss', 'headCard'],
+  ['paperInk', 'paper'], ['paperMute', 'paper'], ['paperNum', 'paper'], ['paperRed', 'paper'],
+  ['paperNum', 'medFill'], ['paperInk', 'bandFill'],
 ];
 
 export const FONTS = {
@@ -134,4 +191,23 @@ export const MOTION = {
   /** page and card turns */ turn: 320,
   /** the card flip when a card is done (must-keep, about 760 ms in all) */ flip: 380,
   ease: 'cubic-bezier(.2,.8,.2,1)',
+} as const;
+
+// v23 pictures (S20): the colours of the water drop, lantern, Quran stand, mosque, prayer rug, moon and the seven
+// prayer skies, taken unchanged from reference/v23/index.html (lines 2599–2609). The same in both looks, as in v23.
+// `src/ui/art.ts` holds the shapes, with {0}, {1}… where these colours go.
+export const ART_COLOURS = {
+  mosque: ['#fffaf0', '#e2d3b0', '#48b09a', '#1f6f65', '#123f39', '#ffe7a8', '#cf8a22', 'rgba(0,0,0,.14)', '#cbb88e', 'rgba(255,255,255,.35)', '#174a44', '#2c625c'],
+  rug: ['#b63b35', '#6e1d1b', '#ffe2a0', '#c98a24', '#1f6f65', '#123f39', 'rgba(0,0,0,.16)', '#e8c27a'],
+  drop: ['#9ee6ff', '#3aa7e0', '#1b5fa8', 'rgba(58,167,224,.35)', 'rgba(58,167,224,0)', 'rgba(58,167,224,.45)', 'rgba(58,167,224,.6)', 'rgba(255,255,255,.75)', 'rgba(255,255,255,.6)'],
+  book: ['#e9dcb9', '#fffaf0', '#d9c79c', '#c58548', '#6b3c15', '#2f8f7c', '#0d4239', '#ffe7a8', '#c4841f', 'rgba(255,228,160,.55)', 'rgba(255,228,160,0)', 'rgba(0,0,0,.25)', '#8a7650', 'rgba(120,90,40,.35)', '#f2a541'],
+  lamp: ['rgba(255,236,170,.95)', 'rgba(255,190,90,.55)', 'rgba(255,190,90,0)', '#6b4214', '#e2b062', '#f6d48f', '#fff7d6', '#ff9f2e', '#5a3a12', 'rgba(255,226,150,.35)', '#fff'],
+  moon: ['#2a3d7a', '#0b1233', '#fff6d6', '#f6d58b', '#d7a246', 'rgba(255,226,150,.5)', 'rgba(255,226,150,0)', '#fff'],
+  'sky_fajr': ['#27346e', '#c8708f', '#f4bd7a', '#ffd49a', '#ffe0a8', '#fff', '#173b38'],
+  'sky_sunrise': ['#3f5ea8', '#f09a6d', '#ffd79a', '#ffd49a', '#ffe0a8', '#173b38'],
+  'sky_dhuhr': ['#2a7bd3', '#79bdf0', '#d3ecfc', '#fff6c8', '#fff3b0', '#173b38'],
+  'sky_asr': ['#4a82c4', '#e6b46a', '#f8deac', '#ffe2a0', '#ffd27a', '#173b38'],
+  'sky_maghrib': ['#2a2462', '#c4475d', '#f39a54', '#ff9a5a', '#ffb26b', '#2a1830'],
+  'sky_isha': ['#0a1233', '#15255c', '#24387e', '#f8e3a6', '#fff', '#060a1c'],
+  'sky_nawm': ['#03071a', '#0a1336', '#131e48', '#f8e3a6', '#fff', '#060a1c'],
 } as const;

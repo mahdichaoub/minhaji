@@ -170,3 +170,12 @@
 - **Why:** Mahdi, 15 Dec: "All 9 gaps", "Bring back the v23 look too", the v23 touches, then "Build it".
 - **Tests:** new `v23-look.spec.ts` (headers, bar, rail, slide and reduced motion, edge swipe, a real touch swipe on a Home card); contrast pairs for the new colours; the S12 and S15 specs reach pages from the bar again.
 - **Rollback:** close the PR; nothing saved changes.
+
+## S19 merged (15 Dec 2026)
+- PR 24 merged on Mahdi's "Merge and go on".
+
+## S20 · v23 look part 2 (15 Dec 2026)
+- **What:** v23's book and lamp pictures on Home, a sky picture per prayer on the calendar, green calendar and tasbih pages, v23's 33-bead tasbih ring with its big press button, v23's framed cream mushaf paper with medallion numbers and band headers.
+- **Why:** Mahdi, 15 Dec: "Bring back the v23 look too", "Build it", then "Merge and go on".
+- **Tests:** new `v23-pictures.spec.ts` and `art.test.ts`; new contrast pairs for the paper and green pages.
+- **Rollback:** close the PR; nothing saved changes.

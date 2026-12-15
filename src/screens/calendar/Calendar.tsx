@@ -14,7 +14,7 @@ import { FARD_IDS, toCountItems, unitsOn } from '../../core/today';
 import { periods, specialDays, type Period } from '../../content';
 import { loadMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
-import { Button, Deck, IconButton, PageShell, useBackLayer, useMinuteClock } from '../../ui';
+import { Button, Deck, IconButton, PageShell, Sky, useBackLayer, useMinuteClock } from '../../ui';
 import './calendar.css';
 
 /** v23 `WDN`: the short weekday names of the strip. */
@@ -103,6 +103,7 @@ export function Calendar({
     const words = r.state ? STATE_WORDS[r.state] : '';
     const inner = (
       <>
+        <Sky prayer={r.key} className="cal-sky" />
         <span className="cal-rname">
           <b>{r.name}</b>
           {words && <span className={`cal-st cal-st-${r.state}`}>{words}</span>}

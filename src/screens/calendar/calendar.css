@@ -48,3 +48,16 @@ button.cal-row { cursor: pointer; }
 .cal-st-now { color: var(--ink); font-weight: 700; }
 .cal-st-missed { color: var(--danger); }
 .cal-time { font-style: normal; font-size: 17px; }
+
+/* v23's green calendar (S20, reference .ptr lines 975–984): the page is green (ui.css), each prayer row shows its sky,
+   and the chosen day and the current prayer are saffron with dark green text (onGold on goldHi and gold). */
+.cal-row { justify-content: flex-start; gap: 12px; padding: 6px 4px; }
+.cal-rname { flex: 1; }
+.cal-sky { width: 40px; height: 40px; }
+.cal-row.is-now { background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); padding-inline: 8px; border-bottom-color: transparent; }
+.cal-row.is-now .cal-rname small, .cal-row.is-now .cal-st { color: var(--on-gold); }
+.cal-d.is-on { background: linear-gradient(160deg, var(--gold-hi), var(--gold)); border-color: transparent; color: var(--on-gold); }
+.cal-d.is-on small, .cal-d.is-on em { color: var(--on-gold); }
+.cal-d.is-on .cal-dot { background: var(--on-gold); }
+.cal-next-left { color: var(--head-gold); }
+.cal-sp-e, .cal-sp-g { border-color: var(--head-gold); }
