@@ -13,9 +13,11 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S06 | Tasbih and hour dhikr | 5. Tasbih | | Merged |
 | S07 | Quran reader, bookmarks, khatma | 6. Quran and Nawawi | | Merged |
 | S08 | 40 Nawawi | 6 | | Merged |
-| S09 | Calendar and prayer times | 7. Other screens | | PR open |
-| S10 | Library and My programme | 7 | | PR open |
-| S11 | Progress | 7 | Try 2 (browser) | PR open |
+| S09 | Calendar and prayer times | 7. Other screens | | Merged |
+| S10 | Library and My programme | 7 | | Merged |
+| S11 | Progress | 7 | Try 2 (browser) | Merged |
+| S17 | New look: teal and amber, bottom tab bar, «المزيد», Home (D-S17-1, D-S17-2) | 7b. New look | | PR open |
+| S18 | New look on the tasbih counter and progress; hero's second card; two-colour icons; motion (D-S17-3) | 7b | | |
 | S12 | Alerts inside the app, eve reminders | 8. Android and your data | | |
 | S13 | Android shell: offline fonts, back button | 8 | | |
 | S14 | Phone reminders with the app closed | 8 | | |

@@ -85,3 +85,13 @@
 - **Built on:** the S10 branch (PR 14), so it shows S09's and S10's changes until those are merged.
 - **Findings for Mahdi:** none needing his OK (no new saved record, no new library). D-S11-2 lists what waits.
 - **Rollback:** close the PR; «تقدّمي» goes back to «قيد الإنشاء».
+
+## Group 7 merged (15 Dec 2026)
+- PRs 13, 14 and 15 merged in order on Mahdi's "Merge all", each green first. D-S10-1 (`prog.v1`, `settings.v1`) OK'd.
+
+## S17 · New look: teal and amber, bottom tab bar (15 Dec 2026)
+- **What:** `src/ui/tokens.ts` (teal and amber palettes, day and night), `src/ui/Shell.tsx` and `src/ui/pages.ts` (tab bar on every page, «الأقسام» sheet in full views, page rows), the pull-out menu removed, `src/screens/more` («المزيد»), Home's new layout (teal header, amber «الآن» card, six tiles, the deck), amber primary buttons, active chips and done marks.
+- **Why:** Mahdi picked the teal and amber look and the bottom tab bar on 14 Dec (D-S17-1, D-S17-2).
+- **Tests:** tokens (every text pair ≥ 4.5 in both looks), tab bar and «الأقسام» screen tests, App tabs and «المزيد»; new e2e `look` at 3 phone sizes in light and night; older e2e specs now open pages through the tabs, tiles and «المزيد».
+- **Findings for Mahdi:** MK1.1–MK1.3 rewritten for the tab bar by his choice. No new saved record, no new library, no new font.
+- **Rollback:** close the PR; the Nour colours and the pull-out menu stay.

@@ -9,7 +9,7 @@ export * from './motion';
 export * from './icons';
 export * from './Button';
 export * from './Deck';
-export * from './PullMenu';
+export * from './pages';
 export * from './Sheet';
 export * from './Counter';
 export * from './Shell';

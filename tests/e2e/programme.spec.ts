@@ -13,7 +13,8 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
   // Home has the bar at the bottom, not the menu (MK1.1).
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المزيد' }).click();
+  await page.getByTestId('more').getByRole('button', { name: 'برنامجي' }).click();
   await expect(page.getByTestId('programme')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -146,7 +147,7 @@ test('the hijri correction set in «الصلاة والتنبيهات» moves th
   await open(page);
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
   await shown(page).getByRole('button', { name: 'يوم بعد' }).click();
-  await page.getByRole('button', { name: 'القائمة' }).click();
-  await page.getByRole('button', { name: 'التقويم وأوقات الصلاة' }).click();
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المزيد' }).click();
+  await page.getByTestId('more').getByRole('button', { name: 'التقويم وأوقات الصلاة' }).click();
   await expect(page.getByTestId('cal-hijri')).toContainText('6 رجب');
 });

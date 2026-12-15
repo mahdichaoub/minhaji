@@ -4,6 +4,7 @@
 - Pages hold **cards in horizontal decks** with dots or a counter «3 / 12» and ‹ › arrows. Neighbour cards shrink and fade; at the edge the card stretches (Android 12 style); pulling harder moves to the next page with a zoom and fade.
 - Long sections (programme, day plan, surah or hadith lists) are split into cards to fit the screen height.
 - **Newer decision (handoff, v19):** Home has a horizontal bottom bar; every other page, and every full-screen view, has the **left pull-out menu**.
+- **Newest decision (Mahdi, 14 Dec 2026, D-S17-1):** every page has one **bottom tab bar** (الرئيسية، الورد، المسبحة، المزيد); «المزيد» lists the other pages; a full-screen view has ✕ and «الأقسام». The pull-out menu is gone.
 - **Audit rule R15:** lists (the vertical task list) scroll down; only decks move sideways.
 
 ## The 9 screens

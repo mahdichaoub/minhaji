@@ -1,4 +1,5 @@
-// Home (step S04): greeting, the «الآن» card, round icons and the deck of the day, over the bottom bar (MK1.1).
+// Home (step S04, new look in S17): teal header with the greeting and the amber «الآن» card, a sheet with six section
+// tiles and the deck of the day, over the tab bar (D-S17-1).
 // Layout and words kept from v23 (reference/v23/index.html 482–558, 2395–2412). Every number counts through
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -23,10 +24,13 @@ import './home.css';
 export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
-const ICONS: { id: string; label: string; icon: IconName }[] = [
+/** The six section tiles, 3 × 2, right to left (handoff §4). */
+const TILES: { id: string; label: string; icon: IconName }[] = [
+  { id: 'today', label: 'الورد', icon: 'today' },
+  { id: 'library', label: 'الأذكار', icon: 'library' },
   { id: 'quran', label: 'المصحف', icon: 'quran' },
+  { id: 'tasbih', label: 'المسبحة', icon: 'tasbih' },
   { id: 'nawawi', label: 'الأربعون', icon: 'nawawi' },
-  { id: 'tasbih', label: 'التسبيح', icon: 'tasbih' },
   { id: 'calendar', label: 'التقويم', icon: 'calendar' },
 ];
 
@@ -92,59 +96,61 @@ export function Home({
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
       <div className="home" data-testid="home">
-        <header className="home-greet">
-          <div>
+        <div className="home-top">
+          <header className="home-greet">
             <p className="home-salam">السلام عليكم ورحمة الله</p>
             <h1 className="home-city">{CITIES[city][0]}</h1>
             <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
-          </div>
-        </header>
-        {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
+          </header>
+          {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
 
-        <section className="now-card" aria-labelledby="now-k" data-testid="now-card">
-          <div className="now-text">
-            <p id="now-k" className="now-k">الآن · وقت {pName}</p>
-            <h2 className="now-t">{n.first ? n.first.title : `أتممت مهام ${pName}`}</h2>
-            <p className="now-s">
-              {n.first
-                ? `${n.first.parentTitle ? n.first.parentTitle + ' · ' : ''}باقي ${n.counts.left} من ${n.counts.total} في هذا الوقت`
-                : 'تقبّل الله منك، وثبّتك على الطاعة'}
-            </p>
-            <p className="now-next" data-testid="next-prayer">{nextPrayerWords(next.prayer, next.at.getTime() - now.getTime())}</p>
-          </div>
-          <div className="now-ring" role="img" aria-label={`أنجزت ${n.counts.done} من ${n.counts.total}`}>
-            <svg viewBox="0 0 40 40" aria-hidden="true">
-              <circle className="bg" cx="20" cy="20" r="16" pathLength="100" />
-              <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${n.counts.percent} 100`} />
-            </svg>
-            <span className="num">{n.counts.percent}%</span>
-          </div>
-          <div className="now-actions">
-            <Button kind="primary" onClick={mainButton.act}>{mainButton.label}</Button>
-            <Button onClick={() => onNavigate('today')}>المهام</Button>
-          </div>
-        </section>
+          <section className="now-card" aria-labelledby="now-k" data-testid="now-card">
+            <div className="now-text">
+              <p id="now-k" className="now-k">الآن · وقت {pName}</p>
+              <h2 className="now-t">{n.first ? n.first.title : `أتممت مهام ${pName}`}</h2>
+              <p className="now-s">
+                {n.first
+                  ? `${n.first.parentTitle ? n.first.parentTitle + ' · ' : ''}باقي ${n.counts.left} من ${n.counts.total} في هذا الوقت`
+                  : 'تقبّل الله منك، وثبّتك على الطاعة'}
+              </p>
+              <p className="now-next" data-testid="next-prayer">{nextPrayerWords(next.prayer, next.at.getTime() - now.getTime())}</p>
+            </div>
+            <div className="now-ring" role="img" aria-label={`أنجزت ${n.counts.done} من ${n.counts.total}`}>
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <circle className="bg" cx="20" cy="20" r="16" pathLength="100" />
+                <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${n.counts.percent} 100`} />
+              </svg>
+              <span className="num"><bdi dir="ltr">{n.counts.percent}%</bdi></span>
+            </div>
+            <div className="now-actions">
+              <Button kind="primary" onClick={mainButton.act}>{mainButton.label}</Button>
+              <Button onClick={() => onNavigate('today')}>المهام</Button>
+            </div>
+          </section>
+        </div>
 
-        <nav className="home-icons" aria-label="اختصارات">
-          {ICONS.map((i) => (
-            <button key={i.id} type="button" onClick={() => onNavigate(i.id)}>
-              <span className="home-orb"><Icon name={i.icon} /></span>
-              <span>{i.label}</span>
-            </button>
-          ))}
-        </nav>
+        <div className="home-sheet">
+          <nav className="home-tiles" aria-label="اختصارات">
+            {TILES.map((t) => (
+              <button key={t.id} type="button" className="home-tile" onClick={() => onNavigate(t.id)}>
+                <span className="home-tile-icon"><Icon name={t.icon} size={28} /></span>
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </nav>
 
-        <div className="home-deck">
-          <Deck
-            label="بطاقات اليوم"
-            cards={[
-              <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
-              <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
-              <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
-              <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
-              <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
-            ]}
-          />
+          <div className="home-deck">
+            <Deck
+              label="بطاقات اليوم"
+              cards={[
+                <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
+                <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
+                <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
+                <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
+                <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
+              ]}
+            />
+          </div>
         </div>
       </div>
     </HomeShell>

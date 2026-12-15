@@ -25,7 +25,7 @@
 .time-tabs b { font-size: 14px; font-weight: 700; }
 .time-tabs span { font-family: var(--font-number); font-size: 14px; color: var(--mute); }
 .time-tabs button.is-done span { color: var(--accent); }
-.time-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.time-tabs button[aria-selected='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .time-tabs button[aria-selected='true'] span { color: var(--on-accent); }
 .now-dot { position: absolute; top: 5px; inset-inline-start: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
 
@@ -93,7 +93,7 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.tk-check.is-done, .tk-count.is-done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tk-check.is-done, .tk-count.is-done { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .tk-check[aria-checked='mixed'] { border-color: var(--gold); }
 .tk-count { color: var(--ink); border-color: var(--gold); }
 .tk-count b { display: grid; justify-items: center; font-size: 15px; line-height: 1.05; }

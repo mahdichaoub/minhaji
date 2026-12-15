@@ -1,0 +1,2 @@
+/* «المزيد» (S17). Colours and sizes only through the design file's variables (rule 8). */
+.more { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 4px var(--page-pad) 16px; }

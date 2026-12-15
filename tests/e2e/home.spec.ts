@@ -152,12 +152,14 @@ test('«تمّ» and a prayer circle are saved and still there after a reload (R
   await expect(page.getByTestId('card-prayers')).toContainText('2/5');
 });
 
-test('MK1.1: Home has the bar and no menu; a page from the bar has the menu, and back returns Home', async ({ page }, info) => {
+test('MK1.1 (D-S17-1): Home has the tab bar and no menu; a tile opens a page with the same bar, and back returns Home', async ({ page }, info) => {
   await open(page);
   await expect(page.getByRole('button', { name: 'القائمة' })).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المكتبة' }).click();
+  const bar = page.getByRole('navigation', { name: 'الأقسام' });
+  await expect(bar.getByRole('button', { name: 'الرئيسية' })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('navigation', { name: 'اختصارات' }).getByRole('button', { name: 'الأذكار' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('مكتبة الأذكار');
-  await expect(page.getByRole('button', { name: 'القائمة' })).toBeVisible();
+  await expect(bar.getByRole('button', { name: 'المزيد' })).toHaveAttribute('aria-current', 'page');
   await shot(page, 'home-light-later-page', info.project.name);
   await page.evaluate(() => history.back());
   await expect(page.getByTestId('home')).toBeVisible();

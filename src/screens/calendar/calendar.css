@@ -16,7 +16,7 @@
 .cal-d b { font-size: 17px; line-height: 1.3; }
 .cal-d em { font-style: normal; font-size: 13px; color: var(--mute); line-height: 1.3; }
 .cal-d.is-today { border-color: var(--line); }
-.cal-d.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cal-d.is-on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .cal-d.is-on small, .cal-d.is-on em { color: var(--on-accent); }
 .cal-dot { position: absolute; top: 4px; inset-inline-end: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
 .cal-d.is-on .cal-dot { background: var(--on-accent); }
