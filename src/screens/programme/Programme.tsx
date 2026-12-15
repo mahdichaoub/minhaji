@@ -1,6 +1,7 @@
 // «برنامجي» (step S10): two tabs. «أذكاري وبرنامجي»: your own dhikr (added in two cards: 1. the dhikr, 2. how many and
 // when), then each prayer time's acts to switch on or off and count, with the library adhkar you added.
-// «الصلاة والتنبيهات»: the city, the hijri correction, the minutes for each prayer and the colours.
+// «الصلاة والتنبيهات»: the city, the hijri correction, the minutes for each prayer, the phone reminders (S14, in the
+// Android app only) and the colours.
 // Kept from v23 (reference/v23/index.html 800–803, 1918–1975, 2205–2226, 2882–2903). The ready texts and the «متى؟»
 // words come from src/content/programme.json. Saved as `prog.v1` and `settings.v1`.
 import { useMemo, useState, type ReactNode } from 'react';
@@ -16,6 +17,8 @@ import { PRAYER_NAMES } from '../../core/time-words';
 import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer } from '../../ui';
+import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
+import { isPhoneApp } from '../../native/reminders';
 import './programme.css';
 
 export type ProgrammeTab = 'prog' | 'salat';
@@ -266,6 +269,7 @@ export function Programme({
       <div className="pg-rows">{(['asr', 'maghrib', 'isha'] as const).map(offRow)}</div>
       <p className="note">أوقات الصلاة محسوبة فلكياً (الفجر 19° والعشاء 17°) وهي تقريبية. تتجدّد المهام كل يوم مع أذان الفجر.</p>
     </section>,
+    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" />] : []),
     <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
       <h2 id="pg-look-h" className="title">المظهر</h2>
       <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>

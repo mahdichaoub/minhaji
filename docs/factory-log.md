@@ -134,3 +134,13 @@
 - **What:** a second job, `android`, in `.github/workflows/check.yml`: build the web app, copy it into the Android project, `gradlew assembleDebug`, keep `app-debug.apk` 30 days.
 - **Why:** Mahdi's "Merge and add"; the first compile of the S13 Android code.
 - **Rollback:** close the PR; the checks stay as they were.
+
+## S16 part 1 merged (15 Dec 2026)
+- PR 20 merged on Mahdi's "Merge 20", green first. Every check now builds the test app.
+
+## S14 · Phone reminders (15 Dec 2026)
+- **What:** `src/core/reminders.ts` (the plan), `src/native/reminders.ts` (the phone link, loaded only in the app), `usePhoneReminders` in `App.tsx`, the «التنبيهات على الهاتف» card, the top-bar star icon, `eveTexts` shared from `core/alerts`.
+- **Why:** plan row S14; R02; Android notes.
+- **Tests:** 14 new unit tests (plan, phone link, card) and 2 more Android checks. The web app is unchanged except the card, which shows only in the app.
+- **Findings for Mahdi:** the hour dhikr stays in the app (D-S14-1); exact minutes need a phone setting on Android 14 and up (D-S14-4).
+- **Rollback:** close the PR; no reminders on the phone, nothing saved changes.

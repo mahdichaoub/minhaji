@@ -41,6 +41,19 @@ export interface AlertInput {
   trend: number | null;
 }
 
+/** The eve reminders of a worship day: tomorrow is Friday, or a fasting day (never in Ramadan or a feast). */
+export function eveTexts(day: Date, hijriOffset = 0): string[] {
+  const out: string[] = [];
+  const tomorrow = addDays(day, 1), w = tomorrow.getDay();
+  if (w === 5) out.push(W.friday_eve);
+  if (isFastingDay(tomorrow, hijriOffset)) {
+    const h = hijriDate(tomorrow, hijriOffset);
+    const dayWord = w === 1 ? W.fasting_monday : w === 4 ? W.fasting_thursday : W.fasting_white + (h ? fill(W.fasting_white_day, { d: h.d }) : '');
+    out.push(fill(W.fasting_eve, { day: dayWord }));
+  }
+  return out;
+}
+
 /** The alerts list, most urgent first (v23 `alerts()`). */
 export function alertsFor(a: AlertInput): Alert[] {
   const out: Alert[] = [];
@@ -66,14 +79,7 @@ export function alertsFor(a: AlertInput): Alert[] {
     if (live) out.push(live);
   }
   // Eve reminders go right after the danger alerts: tomorrow is Friday, or a fasting day (never in Ramadan or a feast).
-  const eve: Alert[] = [];
-  const tomorrow = addDays(a.day, 1), w = tomorrow.getDay();
-  if (w === 5) eve.push({ level: 'w', text: W.friday_eve });
-  if (isFastingDay(tomorrow, a.hijriOffset ?? 0)) {
-    const h = hijriDate(tomorrow, a.hijriOffset ?? 0);
-    const dayWord = w === 1 ? W.fasting_monday : w === 4 ? W.fasting_thursday : W.fasting_white + (h ? fill(W.fasting_white_day, { d: h.d }) : '');
-    eve.push({ level: 'w', text: fill(W.fasting_eve, { day: dayWord }) });
-  }
+  const eve: Alert[] = eveTexts(a.day, a.hijriOffset ?? 0).map((text) => ({ level: 'w', text }));
   out.splice(out.filter((x) => x.level === 'd').length, 0, ...eve);
   if (!out.length && scored && a.score.score >= 60) out.push({ level: 'ok', text: fill(W.good, { score: a.score.score }) });
   const rank: Record<AlertLevel, number> = { d: 0, w: 1, ok: 2 };

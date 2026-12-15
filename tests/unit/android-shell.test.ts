@@ -47,6 +47,22 @@ describe('S13 Android project', () => {
   });
 });
 
+describe('S14 phone reminders on Android (R02)', () => {
+  it('the notifications package brings the exact-time, restart and notification permissions', () => {
+    const m = read('node_modules/@capacitor/local-notifications/android/src/main/AndroidManifest.xml');
+    for (const p of ['SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'POST_NOTIFICATIONS']) expect(m).toContain(`android.permission.${p}`);
+    expect(m).toMatch(/BOOT_COMPLETED/); // set again after the phone restarts
+  });
+  it('reminders show the one-colour star in the top bar, amber in the list', () => {
+    const icon = read(`${RES}/drawable/ic_stat_star.xml`);
+    expect(icon).toMatch(/fillColor="#FFFFFFFF"/);
+    expect(icon).not.toMatch(/#(?!FFFFFFFF)[0-9A-F]{6,8}"/i);
+    const cfg = read('capacitor.config.ts');
+    expect(cfg).toMatch(/smallIcon:\s*'ic_stat_star'/);
+    expect(cfg.toUpperCase()).toContain(`ICONCOLOR: '${PALETTES.light.gold.toUpperCase()}'`);
+  });
+});
+
 describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
   const teal = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
   it('the icon ground is the teal header colour from the design tokens', () => {

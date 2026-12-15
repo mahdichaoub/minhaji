@@ -112,6 +112,12 @@
 
 | D-S16-1 | Every GitHub check also builds a debug APK (job `android`, Java 21) and keeps it 30 days as `manhaji-test-app`. Debug key only; no secret. | Mahdi, 15 Dec 2026: "Merge and add". |
 
+| D-S14-1 | The phone reminders are the S12 messages (adhan, your own dhikr at its hour, 30 minutes before a prayer ends when not logged) plus the eve reminders. The hour dhikr stays in the app only, as in v23 (`checkSlot` ran only with the app on screen). | About 15 hour reminders a day would be too many without on/off switches (D-S12-3). |
+| D-S14-2 | The current worship day and the 7 after it are planned, again at each open, return to the front and page change. If the app is not opened for 8 days, reminders stop until it is. | Android keeps at most 500 alarms per app; about 80 are used. |
+| D-S14-3 | The eve reminder comes 30 minutes after Isha's adhan. v23 had it only in the alerts list. | After the last prayer, with time left to prepare the fast. |
+| D-S14-4 | Exact minutes need Android's exact-alarm permission, which Android 14 and up leave off: a card on «الصلاة والتنبيهات» (app only) says so and opens the setting. Without it the reminders still come, maybe a few minutes late. | R02. Play allows this permission for apps whose main use is timed reminders. |
+| D-S14-5 | The in-app pop-up still shows when the app is open, as v23 did with its browser notification. Nothing new is saved. | No change to saved data (rule 11). |
+
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
 |---|---|---|
