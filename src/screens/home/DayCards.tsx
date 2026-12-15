@@ -235,7 +235,7 @@ export function QuranCard({
       <h2 id="q-h" className="lr-t">{last ? (last.n ? `سورة ${last.n}` : `صفحة ${last.pg}`) : 'ابدأ ختمتك'}</h2>
       <span className="lr-s">{last ? `صفحة ${last.pg} · ` : ''}الختمة {percent}% · اليوم {today} من {target} صفحة</span>
       <button type="button" className="lr-b" onClick={onOpen}>{last ? 'أكمل القراءة ←' : 'افتح المصحف ←'}</button>
-      <Art name="book" className="il" />
+      <Art name="book" className="il day-art" />
     </section>
   );
 }
@@ -278,7 +278,7 @@ export function HadithCard({
       <h2 id="h-h" className="lr-t">{h ? h.ti : '…'}</h2>
       <span className="lr-s num">الحديث {n} من {count} · قرأت {read.length}</span>
       <button type="button" className="lr-b" onClick={() => onOpen(n)}>اقرأ الحديث ←</button>
-      <Art name="lamp" className="il" />
+      <Art name="lamp" className="il day-art" />
     </section>
   );
 }

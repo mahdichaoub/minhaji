@@ -353,3 +353,28 @@
   text-overflow: ellipsis;
 }
 .lrc.alt .rsm { background: color-mix(in srgb, var(--on-gold) 12%, transparent); color: var(--on-gold); border-color: color-mix(in srgb, var(--on-gold) 25%, transparent); min-height: 34px; }
+
+/* R04 (S27): v23's small pills stay the same size to the eye, but each button is a 48 px touch box. The pill is
+   the padding box (a clear top and bottom border, background clipped to it) and a line is an inset shadow, so the
+   colour behind the words stays on the button itself; negative margins keep v23's spacing. */
+.pbtn, .mlo, .gstart, .ppall, .edb, .lr-b, .rsm:is(button) {
+  min-height: 48px;
+  min-width: 48px;
+  border-inline: 0;
+  border-block: var(--pill-gap) solid transparent;
+  background-clip: padding-box;
+  margin-block: calc(0px - var(--pill-gap));
+}
+.pbtn::after, .mlo::after, .gstart::after, .ppall::after, .edb::after, .lr-b::after { content: none; }
+.pbtn { --pill-gap: 5px; }
+.pbtn.gh { box-shadow: none; }
+.mlo { --pill-gap: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.gstart { --pill-gap: 7px; }
+.ppall { --pill-gap: 7px; box-shadow: inset 0 0 0 1px var(--line); }
+.edb { --pill-gap: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+.lr-b { --pill-gap: 6px; margin-top: 8px; }
+.rsm:is(button) { --pill-gap: 8px; padding-block: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+.lrc.alt .rsm:is(button) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-gold) 25%, transparent); }
+.rmp, .rmr, .rmm { min-height: 48px; }
+.al-go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; margin: -13px -6px; vertical-align: middle; }
+.al-go::after { content: none; }
