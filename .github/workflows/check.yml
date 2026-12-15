@@ -45,3 +45,37 @@ jobs:
             tar -czf - screens | base64 -w 76
             echo "SCREENS-END"
           fi
+
+  # S16: the test app (debug APK) for Mahdi's phone, built on every check. Mahdi's OK: 15 Dec 2026, "Merge and add".
+  # Debug build only: Android signs it with a throwaway debug key made on the runner. No secret, no Play upload.
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build the test app
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Test app size and fingerprint (for Claude's report)
+        run: |
+          f=android/app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$f"
+          sha256sum "$f"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manhaji-test-app
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -110,6 +110,8 @@
 | D-S13-6 | The app draws edge to edge; Capacitor's SystemBars setting passes the phone bars' sizes to the page, which already pads with the safe-area values. | Android 15 and up draws edge to edge by default. |
 | D-S13-7 | Android's own backup of app data is left as Capacitor sets it (on). The app's own backup and the v23 import are S15. | Shape of saved data is S15, with Mahdi. |
 
+| D-S16-1 | Every GitHub check also builds a debug APK (job `android`, Java 21) and keeps it 30 days as `manhaji-test-app`. Debug key only; no secret. | Mahdi, 15 Dec 2026: "Merge and add". |
+
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
 |---|---|---|
