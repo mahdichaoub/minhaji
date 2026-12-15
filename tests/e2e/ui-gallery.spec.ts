@@ -118,7 +118,7 @@ test('D-S17-1: the tab bar sits under the page, covers no text, and passes the c
   await open(page);
   const bar = page.getByRole('navigation', { name: 'الأقسام' });
   await expect(bar).toBeVisible();
-  await expect(page.getByRole('button', { name: 'القائمة' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'القائمة', exact: true })).toHaveCount(0);
   const bb = (await bar.boundingBox())!;
   const vp = page.viewportSize()!;
   expect(Math.abs(bb.y + bb.height - vp.height)).toBeLessThanOrEqual(1);

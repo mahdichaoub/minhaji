@@ -26,7 +26,7 @@
 .time-tabs span { font-family: var(--font-number); font-size: 14px; color: var(--mute); }
 .time-tabs button.is-done span { color: var(--accent); }
 .time-tabs button[aria-selected='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
-.time-tabs button[aria-selected='true'] span { color: var(--on-accent); }
+.time-tabs button[aria-selected='true'] span { color: var(--on-gold); }
 .now-dot { position: absolute; top: 5px; inset-inline-start: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
 
 /* status line: progress, what is left, list / cards */
@@ -113,7 +113,7 @@
 }
 .tk-title { font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--ink); overflow-wrap: anywhere; }
 .tk-sub { font-size: 14px; color: var(--mute); line-height: 1.45; }
-.tk-missed { font-size: 14px; color: var(--danger); background: var(--soft); border-radius: var(--radius-small); padding: 8px 12px; line-height: 1.5; }
+.tk-missed { font-size: 14px; color: var(--danger); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-small); padding: 8px 12px; line-height: 1.5; }
 .tk-done-all { font-size: 16px; font-weight: 700; color: var(--accent); text-align: center; padding: 8px; line-height: 1.6; }
 .tk-quote { font-size: 17px; color: var(--mute); text-align: center; line-height: 1.8; padding: 4px 8px; }
 .tk-sheet-text { white-space: pre-line; }

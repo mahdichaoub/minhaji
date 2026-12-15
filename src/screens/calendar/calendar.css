@@ -17,9 +17,9 @@
 .cal-d em { font-style: normal; font-size: 13px; color: var(--mute); line-height: 1.3; }
 .cal-d.is-today { border-color: var(--line); }
 .cal-d.is-on { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
-.cal-d.is-on small, .cal-d.is-on em { color: var(--on-accent); }
+.cal-d.is-on small, .cal-d.is-on em { color: var(--on-gold); }
 .cal-dot { position: absolute; top: 4px; inset-inline-end: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
-.cal-d.is-on .cal-dot { background: var(--on-accent); }
+.cal-d.is-on .cal-dot { background: var(--on-gold); }
 .cal .deck { flex: 1; min-height: 0; }
 .cal-card { display: flex; flex-direction: column; gap: 10px; }
 .cal-next { text-align: center; }
@@ -48,3 +48,12 @@ button.cal-row { cursor: pointer; }
 .cal-st-now { color: var(--ink); font-weight: 700; }
 .cal-st-missed { color: var(--danger); }
 .cal-time { font-style: normal; font-size: 17px; }
+
+/* Short phones (360 × 560): the tab bar (S17) takes the room the menu button left, so the strip and
+   the cards tighten to keep each card whole without scrolling (R10). */
+@media (max-height: 600px) {
+  .cal-top { padding: 0 4px 2px; }
+  .cal-d { padding: 0; min-height: var(--tap); }
+  .cal-d small, .cal-d b, .cal-d em { line-height: 1.15; }
+  .cal-card { gap: 6px; padding: 14px; }
+}

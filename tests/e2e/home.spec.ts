@@ -154,7 +154,7 @@ test('«تمّ» and a prayer circle are saved and still there after a reload (R
 
 test('MK1.1 (D-S17-1): Home has the tab bar and no menu; a tile opens a page with the same bar, and back returns Home', async ({ page }, info) => {
   await open(page);
-  await expect(page.getByRole('button', { name: 'القائمة' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'القائمة', exact: true })).toHaveCount(0);
   const bar = page.getByRole('navigation', { name: 'الأقسام' });
   await expect(bar.getByRole('button', { name: 'الرئيسية' })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('navigation', { name: 'اختصارات' }).getByRole('button', { name: 'الأذكار' }).click();

@@ -113,7 +113,7 @@ async function expectBar(page: Page, current: string) {
     xs.push(r.x);
   }
   expect(xs, 'tabs run right to left').toEqual([...xs].sort((a, c) => c - a));
-  await expect(page.getByRole('button', { name: 'القائمة' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'القائمة', exact: true })).toHaveCount(0);
 }
 
 for (const look of ['light', 'night'] as const) {

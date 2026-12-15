@@ -52,11 +52,13 @@ export function BackProvider({ children, browserHistory = true }: { children: Re
 
   useEffect(() => {
     if (!browserHistory || typeof window === 'undefined') return;
-    stack.onChange = (size, closedByBack) => {
-      if (closedByBack) {
-        entries.current = Math.max(0, entries.current - 1);
-        return;
-      }
+    // A page that opens another page closes its layer and opens the next one in the same render.
+    // Syncing history once, after that render, keeps one entry instead of a back() and a push racing
+    // each other (S17: a stray back took the user Home after the second page hop).
+    let queued = false;
+    const sync = () => {
+      queued = false;
+      const size = stack.size();
       while (entries.current < size) {
         window.history.pushState({ manhajiLayer: entries.current + 1 }, '');
         entries.current++;
@@ -66,6 +68,16 @@ export function BackProvider({ children, browserHistory = true }: { children: Re
         entries.current--;
         ignorePops.current++;
         window.history.back();
+      }
+    };
+    stack.onChange = (_size, closedByBack) => {
+      if (closedByBack) {
+        entries.current = Math.max(0, entries.current - 1);
+        return;
+      }
+      if (!queued) {
+        queued = true;
+        queueMicrotask(sync);
       }
     };
     const onPop = () => {
