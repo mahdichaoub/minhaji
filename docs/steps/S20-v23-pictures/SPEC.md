@@ -58,9 +58,9 @@ function, effect and gesture, keeping only the contrast rule (R06) and the batte
 
 - Tasbih exactly as v23 (reference lines 1095–1146, 2504–2517, 987–994): phrase chips in a sliding row (hour dhikr
   first, with its n/100), the phrase in big letters, the session stopwatch 00:00:00 (ticks once a second while shown,
-  stops while hidden: R18 allows a timer whose screen changes), the gold three-digit number that pops on each press,
+  stops while hidden: R18 allows a timer whose screen changes), the gold three-digit number,
   the day's target as the ring round the beads and the line under it, the Press button's glow ring on each press,
-  the tick that pops, draws itself and fades when a set or the target is done, the week circles in a soft panel, and
+  at a finished set or target the tick that pops, draws itself and fades, the number flying up and back, 26 gold sparks and a wide glow (tsCelebrate), the week circles in a soft panel, and
   the bar of five round buttons (reset, range, target, vibration, stats) in v23's order. The picker sheet goes.
 - Fixes for the first CI run: calendar rows fit at 360×560, verse numbers stay at 13 px.
 - Calendar as v23 (glass date card, big gold countdown, city chip, settings button, circle reveal): next commit.

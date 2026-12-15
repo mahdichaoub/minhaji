@@ -89,6 +89,48 @@ function replay(el: Element | null, cls: string) {
   el.classList.add(cls);
 }
 
+/** True when the phone or the app asks for no motion (R17). */
+function stillMotion(): boolean {
+  if (typeof document !== 'undefined' && document.documentElement.dataset.motion === 'reduce') return true;
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** v23's set-complete celebration (tsCelebrate, reference lines 2428–2437): the tick, the number flying up and coming
+ *  back, 26 gold sparks bursting from the middle, and a wide glow round the Press button. */
+function celebrate(chk: HTMLElement | null, num: HTMLElement | null, fx: HTMLElement | null, orb: HTMLElement | null) {
+  replay(chk, 'is-on');
+  if (stillMotion()) return;
+  const can = (el: HTMLElement | null): el is HTMLElement => !!el && typeof el.animate === 'function';
+  if (can(num)) {
+    num.animate([
+      { transform: 'scale(1)', opacity: 1, filter: 'none' },
+      { transform: 'translateY(-18px) scale(1.25)', opacity: 1, offset: 0.35 },
+      { transform: 'translateY(-90px) scale(1.9)', opacity: 0, filter: 'blur(2px)' },
+    ], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    setTimeout(() => num.animate([{ transform: 'translateY(36px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'cubic-bezier(.16,1,.3,1)' }), 1250);
+  }
+  if (fx) {
+    fx.replaceChildren();
+    const N = 26;
+    for (let i = 0; i < N; i++) {
+      const sp = document.createElement('i');
+      if (i % 3 === 0) sp.className = 'is-round';
+      fx.appendChild(sp);
+      if (!can(sp)) continue;
+      const ang = (i / N) * Math.PI * 2 + Math.random() * 0.3;
+      const dist = 90 + Math.random() * 90;
+      const sc = 0.6 + Math.random() * 1.1;
+      sp.animate([
+        { transform: 'translate(0,0) scale(.2) rotate(0)', opacity: 1 },
+        { transform: `translate(${Math.cos(ang) * dist * 0.6}px,${Math.sin(ang) * dist * 0.6}px) scale(${sc}) rotate(${Math.floor(Math.random() * 180)}deg)`, opacity: 1, offset: 0.55 },
+        { transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist + 30}px) scale(0) rotate(240deg)`, opacity: 0 },
+      ], { duration: 1100 + Math.random() * 500, easing: 'cubic-bezier(.16,1,.3,1)', delay: Math.random() * 120, fill: 'forwards' });
+    }
+    setTimeout(() => fx.replaceChildren(), 1900);
+  }
+  if (can(orb)) orb.animate([{ boxShadow: '0 0 0 0 var(--gold-hi)' }, { boxShadow: '0 0 0 60px transparent' }], { duration: 900, easing: 'ease-out' });
+}
+
 export function Tasbih({
   store,
   onNavigate,
@@ -126,6 +168,7 @@ export function Tasbih({
   const pressRef = useRef<HTMLButtonElement>(null);
   const numRef = useRef<HTMLElement>(null);
   const chkRef = useRef<HTMLDivElement>(null);
+  const fxRef = useRef<HTMLDivElement>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -180,9 +223,8 @@ export function Tasbih({
     const finished = setDone(c, d.off[key] ?? 0, range);
     if (opts.vibrate) buzz(finished ? [60, 80, 60] : 8);
     replay(pressRef.current, 'is-pulse');
-    replay(numRef.current, 'is-pop');
     const goalReached = b4 < opts.goal && dayTotal(d) >= opts.goal;
-    if (finished || hourReached || goalReached) replay(chkRef.current, 'is-on');
+    if (finished || hourReached || goalReached) celebrate(chkRef.current, numRef.current, fxRef.current, pressRef.current);
     if (hourReached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
     else if (finished) say(`أتممت ${range} من «${name}»، تقبّل الله منك`);
     if (b4 < opts.goal && dayTotal(d) >= opts.goal) say(`بلغت هدف اليوم: ${opts.goal} ذكر، تقبّل الله منك`);
@@ -246,6 +288,7 @@ export function Tasbih({
             <div className="tb-check" ref={chkRef} aria-hidden="true" onAnimationEnd={(e) => { if (e.target === e.currentTarget) e.currentTarget.classList.remove('is-on'); }}>
               <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" /><path d="M19 33l9 9 17-19" /></svg>
             </div>
+            <div className="tb-fx" ref={fxRef} aria-hidden="true" />
           </div>
         </div>
         <p className="tb-goal" data-testid="tb-goal">

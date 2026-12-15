@@ -68,15 +68,13 @@
 .tb-prog-track { fill: none; stroke: var(--line); stroke-width: 3; }
 .tb-prog-fill { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 160ms var(--ease); }
 /* v23's gold number (reference .tsn, lines 1111 and 103): three digits in Oswald with a gold fall. The solid gold
-   colour stays for the contrast check (R06); the fall is painted over it. */
+   colour stays for the contrast check (R06); the fall is painted over it. It moves only when a set is done. */
 .tb-num {
   position: relative; font-family: var(--font-number); font-weight: 600; line-height: 1; direction: ltr;
   font-variant-numeric: tabular-nums; font-size: clamp(40px, min(14vw, 8.5dvh), 82px); color: var(--gold);
   background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, var(--gold-lo));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.tb-num.is-pop { animation: tb-pop .5s cubic-bezier(.2,.8,.2,1); }
-@keyframes tb-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); filter: drop-shadow(0 0 9px var(--gold)); } 100% { transform: scale(1); } }
 /* v23's set-complete tick (reference lines 987–994): it pops in, draws itself, turns a little and fades. */
 .tb-check { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
 .tb-check svg { width: 42%; height: 42%; fill: var(--gold); stroke: var(--bg); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
@@ -88,6 +86,10 @@
   40% { transform: scale(1) rotate(0); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); }
 }
 @keyframes tb-chk-draw { to { stroke-dashoffset: 0; } }
+/* v23's gold sparks (reference lines 995–997): star-shaped, every third one round. */
+.tb-fx { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.tb-fx i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; background: var(--gold-hi); clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+.tb-fx i.is-round { background: var(--ink); border-radius: 50%; clip-path: none; width: 7px; height: 7px; left: -3.5px; top: -3.5px; }
 
 /* v23's track and big round press button (reference lines 987–997): one press, one dhikr. */
 .tb-track {
