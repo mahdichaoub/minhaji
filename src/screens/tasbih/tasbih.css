@@ -144,7 +144,9 @@
   font-size: 14px;
   color: var(--on-accent);
 }
-.tb-week li.is-met i { background: var(--accent); border-color: var(--accent); }
+.tb-week li.is-met i { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+/* v23 .tswr .td: today's circle wears a soft gold ring. */
+.tb-week li.is-today i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 35%, transparent); }
 .tb-week li.is-today span { color: var(--ink); font-weight: 700; }
 .tb-week p { margin: 0; font-size: 13px; color: var(--mute); }
 .tb-total { margin: 0; font-size: 13px; color: var(--mute); text-align: center; max-width: 100%; overflow-wrap: anywhere; }

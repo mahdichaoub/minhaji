@@ -128,6 +128,8 @@ const PATHS = {
       <path d="M10 20.5a2 2 0 0 0 4 0" />
     </>
   ),
+  // v23's «ضبط الأوقات» sliders (reference line 1150).
+  tune: (<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" {...soft} /><circle cx="9" cy="17" r="2.2" {...soft} /></>),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" {...soft} />

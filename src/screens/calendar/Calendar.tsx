@@ -203,7 +203,7 @@ export function Calendar({
       title="التقويم وأوقات الصلاة"
       page="calendar"
       onNavigate={onNavigate}
-      actions={<IconButton icon="settings" label="ضبط الأوقات" onClick={() => onNavigate('programme:salat')} />}
+      actions={<IconButton icon="tune" label="ضبط الأوقات" onClick={() => onNavigate('programme:salat')} />}
     >
       <div className="cal" data-testid="calendar" ref={reveal}>
         <div className="cal-top">
