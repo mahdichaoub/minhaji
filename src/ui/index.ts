@@ -7,6 +7,7 @@ export * from './look';
 export * from './contrast';
 export * from './motion';
 export * from './icons';
+export * from './TileIcon';
 export * from './Button';
 export * from './Deck';
 export * from './pages';

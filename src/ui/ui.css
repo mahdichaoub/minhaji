@@ -252,6 +252,10 @@ h1, h2, h3, p { margin: 0; }
 .counter-face small { font-size: 14px; color: var(--mute); }
 .counter-orb.is-done .counter-face b { color: var(--accent); }
 
+/* Page turn (S18, handoff §6, inside R17): the new page comes in 24 px from the left and fades in. */
+.page { animation: page-in 280ms var(--ease); }
+@keyframes page-in { from { opacity: 0; transform: translateX(-24px); } }
+
 /* ---------- motion: page turns and card flips only (R17); nothing with reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -280,3 +284,7 @@ h1, h2, h3, p { margin: 0; }
 .tile-num { font-size: 28px; line-height: 1.2; color: var(--ink); }
 .big-num { font-size: 32px; color: var(--accent); }
 .placeholder { padding: 24px var(--page-pad); display: grid; gap: 16px; align-content: start; }
+
+/* ---------- two-colour section icons (S18, handoff §4): emerald shapes with one amber detail ---------- */
+.duo .duo-a { fill: var(--accent); }
+.duo .duo-b { fill: var(--gold); }

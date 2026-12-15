@@ -16,7 +16,7 @@ import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Button, Deck, HomeShell, Icon, useMinuteClock, type IconName } from '../../ui';
+import { Button, Deck, HomeShell, TileIcon, useMinuteClock, type TileIconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import './home.css';
 
@@ -25,7 +25,7 @@ export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
 /** The six section tiles, 3 × 2, right to left (handoff §4). */
-const TILES: { id: string; label: string; icon: IconName }[] = [
+const TILES: { id: string; label: string; icon: TileIconName }[] = [
   { id: 'today', label: 'الورد', icon: 'today' },
   { id: 'library', label: 'الأذكار', icon: 'library' },
   { id: 'quran', label: 'المصحف', icon: 'quran' },
@@ -133,7 +133,7 @@ export function Home({
           <nav className="home-tiles" aria-label="اختصارات">
             {TILES.map((t) => (
               <button key={t.id} type="button" className="home-tile" onClick={() => onNavigate(t.id)}>
-                <span className="home-tile-icon"><Icon name={t.icon} size={28} /></span>
+                <span className="home-tile-icon"><TileIcon name={t.icon} /></span>
                 <span>{t.label}</span>
               </button>
             ))}

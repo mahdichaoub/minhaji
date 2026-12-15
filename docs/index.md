@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S17, the teal and amber look with the bottom tab bar (Home, Wird, Tasbih, More; Mahdi's choice on 14 Dec). Its PR is open. Groups 1 to 7 (S00–S11) are merged (group 7 on 15 Dec). **Next:** S18, the new look on the tasbih counter and progress, then group 8 (S12–S16).
+**Current step:** S18, the new look on the tasbih counter, progress and the Home section icons, with a page turn. Its PR is open. Groups 1 to 7 (S00–S11) and S17 (the teal and amber look with the bottom tab bar) are merged. **Next:** group 8 (S12–S16).
 
 | Need | File |
 |---|---|
