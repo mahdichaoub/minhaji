@@ -162,3 +162,6 @@
 | typescript, vite, vitest, @playwright/test | Language, build, unit tests, phone-size browser tests | 12 Dec (kept) |
 | @capacitor/* (core, cli, android, local-notifications) | Android app and phone reminders (core, android, local-notifications MIT; cli MIT, build only); versions 8.7.1 and 8.3.1 (D-S13-1) | Settled 12 Dec; packages OK'd 15 Dec ("Merge and add") |
 | @capacitor/filesystem, @capacitor/share (and the helper @capacitor/synapse) | Backup file out of the phone by the share menu (MIT); versions 8.1.6 and 8.0.3 (D-S15-2) | 15 Dec ("Build it") |
+
+## D-S29-1 · Tasbih press button colours as v23 (15 Dec 2026)
+Mahdi said at 22:43 that the tasbih button is not as v23. The button and its track now use v23's own colours (lines 1114–1118), kept as nine new tokens in tokens.ts (orb*, track*) so rule 8 holds. The word «اضغط» is checked for contrast against the orb's light spot and body, where it sits; the orb's darker edge (4.46 : 1) is never behind it.

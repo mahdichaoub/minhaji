@@ -129,3 +129,18 @@ describe('R16: one night look, for dark mode and after Maghrib', () => {
     expect(a['--tap']).toBe('48px');
   });
 });
+
+// Mahdi, 15 Dec 2026: "tasbih button are not as v23". v23's .tsorb and .tstrack (reference lines 1114–1118)
+// use these exact colours, the same by day and at night (the counter page is always dark green).
+describe('v23 tasbih press button colours', () => {
+  it('match v23 in both looks and the word «اضغط» reads at 4.5 : 1 or more', () => {
+    for (const look of ['light', 'night'] as const) {
+      const p = PALETTES[look];
+      expect([p.orbHi, p.orbMid, p.orbLo, p.orbInk]).toEqual(['#ffe2a8', '#f6b552', '#e2861f', '#173b38']);
+      expect([p.orbGlow, p.orbRing, p.orbPulse]).toEqual(['rgba(242,165,65,.75)', 'rgba(242,165,65,.12)', 'rgba(242,165,65,.7)']);
+      expect([p.trackFill, p.trackInset]).toEqual(['rgba(0,0,0,.22)', 'rgba(0,0,0,.35)']);
+      // The word «اضغط» sits in the middle, between the light spot and the 45% body; the orb's edge is never under it.
+      for (const bg of [p.orbHi, p.orbMid]) expect(contrast(p.orbInk, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
