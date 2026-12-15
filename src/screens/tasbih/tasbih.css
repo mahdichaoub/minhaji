@@ -72,7 +72,7 @@
    colour stays for the contrast check (R06); the fall is painted over it. It moves only when a set is done. */
 .tb-num {
   position: relative; font-family: var(--font-number); font-weight: 600; line-height: 1; direction: ltr;
-  font-variant-numeric: tabular-nums; font-size: clamp(40px, min(14vw, 8.5dvh), 82px); color: var(--gold);
+  font-variant-numeric: tabular-nums; font-size: clamp(28px, calc(var(--size) * 0.36), 82px); color: var(--gold);
   background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, var(--gold-lo));
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }

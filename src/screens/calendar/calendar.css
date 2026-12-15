@@ -70,14 +70,14 @@ button.cal-row { cursor: pointer; }
 .cal-d em { color: var(--gold-hi); }
 .cal-d.is-today { border-color: var(--line); }
 .cal-special { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-.cal-sp { padding: 4px 10px; border-radius: 12px; border: 0; background: var(--soft); font-size: 13px; line-height: 1.5; }
+.cal-sp { padding: 4px 10px; border-radius: 12px; border: 0; background: color-mix(in srgb, var(--ink) 10%, transparent); font-size: 13px; line-height: 1.5; }
 .cal-sp-e, .cal-sp-r { background: var(--gold); color: var(--on-gold); }
 .cal-next { margin: 6px 0 0; }
 .cal-next-k { font-weight: 400; font-size: 14px; color: var(--mute); }
 .cal-next-left { font-family: var(--font-title); font-size: clamp(40px, 12vw, 56px); line-height: 1.05; color: var(--gold-ink); margin: 4px 0; }
 .cal-next-at { color: var(--ink); font-size: 15px; }
 .cal-meta { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.cal-meta span { padding: 5px 12px; border-radius: 14px; background: var(--soft); font-size: 13px; color: var(--ink); }
+.cal-meta span { padding: 5px 12px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 9%, transparent); font-size: 13px; color: var(--ink); }
 .cal-rows { gap: 8px; }
 .cal-row {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
