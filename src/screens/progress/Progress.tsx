@@ -143,7 +143,7 @@ export function Progress({
           <circle className="bg" cx="20" cy="20" r="16" pathLength="100" />
           <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${todayPct} 100`} />
         </svg>
-        <b className="num" aria-hidden="true"><CountUp to={todayPct} replayKey={key(1)} />%</b>
+        <b className="num" aria-hidden="true"><bdi dir="ltr"><CountUp to={todayPct} replayKey={key(1)} />%</bdi></b>
       </div>
       <div className="pr-bars">
         {schedule.map((p) => {
