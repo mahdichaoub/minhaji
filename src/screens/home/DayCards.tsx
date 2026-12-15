@@ -96,9 +96,22 @@ export function RemainingCard({
   useLayoutEffect(() => { setFit(Infinity); }, [sig]);
   useLayoutEffect(() => {
     const el = card.current;
-    if (el && el.clientHeight > 0 && el.scrollHeight > el.clientHeight + 1 && fit > 1) {
-      setFit(Number.isFinite(fit) ? fit - 1 : lineCount(order.map((p) => remRows(units, marks, p).length)) - 1);
+    if (!el || el.clientHeight <= 0 || el.scrollHeight <= el.clientHeight + 1 || fit <= 1) return;
+    // one measure: keep the lines whose bottom, plus room for a «و n أخرى ‹», stays inside the card
+    const box = el.getBoundingClientRect();
+    const limit = box.bottom - (parseFloat(getComputedStyle(el).paddingBottom) || 0);
+    const more = el.querySelector('.rmm')?.getBoundingClientRect().height || 48;
+    let n = 0;
+    if (box.height > 0) {
+      for (const b of el.querySelectorAll('.rmp, .rmr')) {
+        if (b.getBoundingClientRect().bottom + more <= limit) n += 1;
+        else break;
+      }
     }
+    const all = lineCount(order.map((p) => remRows(units, marks, p).length));
+    const now = Math.min(fit, all);
+    // the measure may still leave a little over (a cut between two times): then one line less each time
+    setFit(Math.max(1, n > 0 && n < now ? n : now - 1));
   });
   useEffect(() => {
     const el = card.current;
