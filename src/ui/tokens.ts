@@ -1,91 +1,92 @@
-// Design tokens: the teal and amber look (S17, D-S17-2; was «Nour», v18). The only place in the app with raw
-// colours (CLAUDE.md rule 8). Everything else reads these through CSS variables (see applyLook in look.ts).
-// Source: /mnt/project-files/manhaji-design/teal-amber-handoff.md §1, every text pair checked ≥ 4.5 (R06).
+// Nour design tokens (v18 look: cream + emerald + gold). The only place in the app with raw colours
+// (CLAUDE.md rule 8). Everything else reads these through CSS variables (see applyLook in look.ts).
+// Source: reference/v23 index.html line 3382 (Nour) and line 21 (night values), adjusted for contrast ≥ 4.5 (R06).
+// The head* colours are v23's dark green patterned header (.hero, line 453), the same in both looks (S19).
 
 export type Look = 'light' | 'night';
 
 export interface Palette {
-  /** page background: the light sheet by day, teal by night */ bg: string;
-  /** cards and tiles */ surface: string;
+  /** page background */ bg: string;
+  /** cards */ surface: string;
   /** quiet panels inside cards */ soft: string;
   /** main text */ ink: string;
   /** secondary text */ mute: string;
-  /** emerald by day, light teal by night: links, icons, switches */ accent: string;
-  /** text on an accent fill */ onAccent: string;
-  /** amber: what matters now (primary button, active tab and chip, done marks, rings) */ gold: string;
-  /** the amber gradient's lighter start */ gold2: string;
-  /** amber that can be used as text */ goldInk: string;
-  /** text on an amber surface */ onGold: string;
+  /** emerald: links, active items, primary buttons */ accent: string;
+  /** text on an emerald button */ onAccent: string;
+  /** gold: rings, highlights, the «الآن» card (decor, not small text) */ gold: string;
+  /** gold that can be used as text */ goldInk: string;
+  /** text on a gold surface */ onGold: string;
   /** missed / past time */ danger: string;
   /** hairlines and empty ring tracks */ line: string;
-  /** the teal header and dark grounds */ head: string;
-  /** cards on the teal header */ headCard: string;
-  /** text on the teal header */ headInk: string;
-  /** secondary text on the teal header */ headMute: string;
-  /** amber text on the teal header */ headGold: string;
-  /** hairlines on the teal header */ headLine: string;
-  /** the tab bar */ bar: string;
-  /** dimmed layer behind sheets */ scrim: string;
+  /** dimmed layer behind sheets and the menu */ scrim: string;
   /** card shadow */ shadow: string;
-  /** the tasbih knob's dark track (S18) */ track: string;
-  /** the soft amber the track fills with behind the knob (S18) */ trackFill: string;
-  /** the amber glow around the tasbih knob (S18) */ glow: string;
+  /** v23 dark green header (--deep) */ head: string;
+  /** lighter corner of the header glow */ headHi: string;
+  /** darker edge of the header glow */ headLo: string;
+  /** cards on the green header */ headCard: string;
+  /** text on the green header */ headInk: string;
+  /** secondary text on the green header */ headMute: string;
+  /** saffron text on the green header */ headGold: string;
+  /** hairlines on the green header */ headLine: string;
+  /** mint location pin on the green header (decor) */ headMint: string;
+  /** light end of the saffron «الآن» card */ goldHi: string;
+  /** deep end of the saffron «الآن» card */ goldLo: string;
 }
 
 export const PALETTES: Record<Look, Palette> = {
   light: {
-    bg: '#f6f7f4',
-    surface: '#ffffff',
-    soft: '#eef3f1',
-    ink: '#10302d',
-    mute: '#5b6f6b',
-    accent: '#0f6b5f',
+    bg: '#f6f1e6',
+    surface: '#fffdf8',
+    soft: '#faf6ec',
+    ink: '#1b2b27',
+    mute: '#646c5b',
+    accent: '#1b6b5c',
     onAccent: '#ffffff',
-    gold: '#f5a93a',
-    gold2: '#ffc65c',
-    goldInk: '#a35f0a',
-    onGold: '#10302d',
-    danger: '#c0392b',
-    line: '#dfe7e4',
-    head: '#0e3533',
-    headCard: '#134542',
-    headInk: '#eef5f3',
-    headMute: '#b9d3ce',
-    headGold: '#ffc65c',
-    headLine: '#2a5c57',
-    bar: '#ffffff',
-    scrim: 'rgba(10, 40, 38, 0.45)',
-    shadow: '0 3px 10px rgba(16, 48, 45, 0.07)',
-    track: '#0a2826',
-    trackFill: 'rgba(245, 169, 58, 0.3)',
-    glow: '0 0 14px rgba(255, 198, 92, 0.6)',
+    gold: '#f2a541',
+    goldInk: '#94560a',
+    onGold: '#173b38',
+    danger: '#b9372a',
+    line: '#e7dfce',
+    scrim: 'rgba(20, 30, 25, 0.45)',
+    shadow: '0 1px 2px rgba(60,45,10,.05), 0 16px 36px -18px rgba(60,45,10,.22)',
+    head: '#1d4a42',
+    headHi: '#2c625c',
+    headLo: '#163633',
+    headCard: '#275a52',
+    headInk: '#ffffff',
+    headMute: '#c4dbd5',
+    headGold: '#f7c46c',
+    headLine: '#3a6b62',
+    headMint: '#7fe0b8',
+    goldHi: '#f9cd7a',
+    goldLo: '#eb8f2c',
   },
   night: {
-    bg: '#0e3533',
-    surface: '#134542',
-    soft: '#1a4f4b',
-    ink: '#eef5f3',
-    mute: '#b9d3ce',
-    accent: '#7fd6c6',
-    onAccent: '#0a2826',
-    gold: '#f5a93a',
-    gold2: '#ffc65c',
-    goldInk: '#ffc65c',
-    onGold: '#10302d',
+    bg: '#0d1816',
+    surface: '#152422',
+    soft: '#18261f',
+    ink: '#e9f0ec',
+    mute: '#a3b5ad',
+    accent: '#6fd3c2',
+    onAccent: '#0d1816',
+    gold: '#f2a541',
+    goldInk: '#f2a541',
+    onGold: '#173b38',
     danger: '#ff8a7a',
-    line: '#2a5c57',
-    head: '#0a2826',
-    headCard: '#134542',
-    headInk: '#eef5f3',
-    headMute: '#b9d3ce',
-    headGold: '#ffc65c',
-    headLine: '#2a5c57',
-    bar: '#0a2826',
-    scrim: 'rgba(0, 0, 0, 0.55)',
-    shadow: '0 3px 10px rgba(0, 0, 0, 0.3)',
-    track: '#061c1a',
-    trackFill: 'rgba(245, 169, 58, 0.3)',
-    glow: '0 0 14px rgba(255, 198, 92, 0.6)',
+    line: '#2b3f3a',
+    scrim: 'rgba(0, 0, 0, 0.6)',
+    shadow: '0 1px 2px rgba(0,0,0,.3), 0 16px 36px -18px rgba(0,0,0,.6)',
+    head: '#1d4a42',
+    headHi: '#2c625c',
+    headLo: '#163633',
+    headCard: '#275a52',
+    headInk: '#ffffff',
+    headMute: '#c4dbd5',
+    headGold: '#f7c46c',
+    headLine: '#3a6b62',
+    headMint: '#7fe0b8',
+    goldHi: '#f9cd7a',
+    goldLo: '#eb8f2c',
   },
 };
 
@@ -96,10 +97,11 @@ export const TEXT_PAIRS: ReadonlyArray<[keyof Palette, keyof Palette]> = [
   ['accent', 'bg'], ['accent', 'surface'],
   ['goldInk', 'bg'], ['goldInk', 'surface'],
   ['danger', 'bg'], ['danger', 'surface'],
-  ['onAccent', 'accent'], ['onGold', 'gold'], ['onGold', 'gold2'],
+  ['onAccent', 'accent'], ['onGold', 'gold'],
   ['headInk', 'head'], ['headMute', 'head'], ['headGold', 'head'],
   ['headInk', 'headCard'], ['headMute', 'headCard'], ['headGold', 'headCard'],
-  ['ink', 'bar'], ['mute', 'bar'],
+  ['headInk', 'headHi'], ['headMute', 'headHi'],
+  ['onGold', 'goldHi'], ['onGold', 'goldLo'],
 ];
 
 export const FONTS = {
@@ -114,7 +116,7 @@ export const SIZE = {
   /** smallest tap target, in CSS px = dp (pick 6, R04) */ tap: 48,
   /** smallest text (R05) */ minText: 13,
   /** smallest note under a dhikr (R05) */ minNote: 14,
-  radius: 18,
+  radius: 22,
   radiusSmall: 14,
   gap: 12,
   pagePad: 16,

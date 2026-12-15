@@ -33,7 +33,7 @@
   min-height: var(--tap); min-width: var(--tap); padding: 0 14px; border: 1px solid var(--line); border-radius: 999px;
   background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
 }
-.pr-chips button[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.pr-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .pr-chart { display: flex; align-items: flex-end; gap: 4px; height: 96px; flex: none; }
 .pr-chart-30 { gap: 1px; }
 .pr-chart > div { flex: 1; height: 100%; display: flex; align-items: flex-end; }
@@ -50,19 +50,3 @@
 }
 .pr-tsb b { font-size: 17px; color: var(--accent); }
 .pr-go { margin-top: auto; }
-
-/* The range card (S18, handoff §5.4): a teal card, chips with the amber pill on the chosen one, bars with
-   arch-shaped tops, today's bar amber, big amber totals. */
-.card.pr-range { background: var(--head); border-color: var(--head); color: var(--head-ink); }
-.pr-range .title { color: var(--head-ink); }
-.pr-range .note { color: var(--head-mute); }
-.pr-range .pr-chips button { background: transparent; border-color: var(--head-line); color: var(--head-ink); }
-.pr-range .pr-chips button[aria-pressed='true'] {
-  background: linear-gradient(90deg, var(--gold2), var(--gold)); border-color: var(--gold); color: var(--on-gold); font-weight: 700;
-}
-.pr-range .pr-chart i { border-radius: 999px 999px 3px 3px; background: var(--head-mute); opacity: 1; }
-.pr-range .pr-chart .is-today i { background: var(--gold); }
-.pr-range .pr-axis span { color: var(--head-mute); }
-.pr-range .pr-pair > div { border-color: var(--head-line); }
-.pr-range .pr-pair b { font-size: 26px; font-weight: 600; color: var(--head-gold); }
-.pr-range .pr-pair small { color: var(--head-mute); }

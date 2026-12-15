@@ -185,11 +185,6 @@ export function Tasbih({
               <b data-testid="tb-count">{inSet}</b>
               <small>{`من ${range}`}</small>
             </span>
-            {/* The knob shows how far the set has come; counting stays a tap anywhere on this panel (handoff §5.3). */}
-            <span className="tb-track" aria-hidden="true" data-testid="tb-track">
-              <i className="tb-fill" />
-              <i className="tb-knob" />
-            </span>
           </button>
         </div>
         <p className="tb-goal" data-testid="tb-goal">

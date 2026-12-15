@@ -11,7 +11,7 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المسبحة' }).click();
+  await page.getByRole('button', { name: 'التسبيح', exact: true }).click();
   await expect(page.getByTestId('tasbih')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -140,7 +140,7 @@ test('R03: 50 fast taps count 50, a set of 33 ends, and all stays after a reload
   await expect(page.getByTestId('tb-set')).toHaveText('2');
   await shot(page, 'tasbih-light-counting', info.project.name);
   await page.reload();
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المسبحة' }).click();
+  await page.getByRole('button', { name: 'التسبيح', exact: true }).click();
   await expect(page.getByTestId('tb-count')).toHaveText('17');
   await expect(page.getByTestId('tb-total')).toContainText('اليوم: 50');
 });

@@ -161,3 +161,12 @@
 - **What:** one step in the `android` job prints the test app as text in its log (D-S16-2).
 - **Why:** the artifact link showed Mahdi a 404 on his phone; Mahdi's "File in the chat".
 - **Rollback:** close the PR; the checks stay as they were.
+
+## S16 part 2 merged (15 Dec 2026)
+- PR 23 merged on Mahdi's "Build it" (step 0 of the v23 plan). The test app went to the chat as a file.
+
+## S19 · v23 look part 1 (15 Dec 2026)
+- **What:** S17 and S18 taken out; v23's green patterned headers, saffron «الآن» card, floating 5-tab bar on Home, side rail menu that slides in from the left; finger swipe fixed (cards no longer keep a sideways swipe); icon colours follow the tokens; R17 line for the menu slide.
+- **Why:** Mahdi, 15 Dec: "All 9 gaps", "Bring back the v23 look too", the v23 touches, then "Build it".
+- **Tests:** new `v23-look.spec.ts` (headers, bar, rail, slide and reduced motion, edge swipe, a real touch swipe on a Home card); contrast pairs for the new colours; the S12 and S15 specs reach pages from the bar again.
+- **Rollback:** close the PR; nothing saved changes.

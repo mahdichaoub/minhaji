@@ -1,4 +1,4 @@
-/* Shared parts (teal and amber look, S17). Colours, fonts and sizes come only from the CSS variables set by applyLook()
+/* Nour shared parts. Colours, fonts and sizes come only from the CSS variables set by applyLook()
    (src/ui/look.ts, from src/ui/tokens.ts). No raw colour may appear in this file (CLAUDE.md rule 8). */
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -35,71 +35,78 @@ h1, h2, h3, p { margin: 0; }
   display: grid;
   /* minmax(0, 1fr): a wide deck must never widen the page (R10); without it the grid column grows to the cards' total width */
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   padding-top: env(safe-area-inset-top);
 }
 .page-home { grid-template-rows: minmax(0, 1fr) auto; padding-top: 0; }
+/* v23's dark green header with its star lattice (S19; reference .hero line 453, .mhero line 906, .l-wall line 454) */
+.green-head {
+  /* no isolation here: a sheet or menu opened from inside the header must still sit above the whole page */
+  position: relative;
+  overflow: hidden;
+  color: var(--head-ink);
+  background: radial-gradient(120% 120% at 85% 0%, var(--head-hi) 0%, var(--head) 55%, var(--head-lo) 100%);
+}
+.green-head::before {
+  content: '';
+  position: absolute;
+  inset: -40px 0 0;
+  background-image: var(--wall);
+  background-size: 56px 56px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+.green-head > * { position: relative; }
 .page-head {
   display: flex;
   align-items: center;
   gap: 8px;
   min-height: calc(var(--tap) + 12px);
-  padding: 6px var(--page-pad);
+  padding: 10px var(--page-pad) 12px;
 }
-.page-title { flex: 1; min-width: 0; font-family: var(--font-title); font-size: 24px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.page > .page-head { margin-top: calc(-1 * env(safe-area-inset-top)); padding-top: calc(10px + env(safe-area-inset-top)); }
+.page-head.green-head .ibtn { color: var(--head-ink); border-color: var(--head-line); background: color-mix(in srgb, var(--head-ink) 7%, transparent); }
+.page-head.green-head .ibtn:focus-visible, .green-head :focus-visible { outline-color: var(--head-gold); }
+.page-title { flex: 1; min-width: 0; font-family: var(--font-title); font-size: 26px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
 .page-title.small { font-family: var(--font-ui); font-size: 18px; font-weight: 700; }
 .page-actions { display: flex; align-items: center; gap: 6px; }
 .page-body { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 
-/* ---------- the bottom tab bar (S17, D-S17-1): 4 tabs, the current icon on an amber pill ---------- */
-.tab-bar {
+/* Home's bar: v23's floating pill with the saffron current item (reference .nav lines 853 and 900) */
+.home-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  background: var(--bar);
-  border-top: 1px solid var(--line);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  margin: 4px 12px calc(10px + env(safe-area-inset-bottom));
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: var(--shadow);
-  padding: 4px 6px env(safe-area-inset-bottom);
 }
-.tab-bar button {
+.home-bar button {
+  min-width: 0;
   min-height: 56px;
   border: 0;
+  border-radius: 20px;
   background: none;
   color: var(--mute);
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 2px;
-  padding: 2px 0;
-  touch-action: manipulation;
-  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.3;
+  transition: transform 0.15s var(--ease);
 }
-.tab-pill { width: 52px; height: 30px; border-radius: 999px; display: grid; place-items: center; transition: background var(--turn) var(--ease); }
-.tab-label { font-size: 13px; line-height: 1.3; }
-.tab-bar button[aria-current='page'] { color: var(--ink); font-weight: 700; }
-.tab-bar button[aria-current='page'] .tab-pill { background: linear-gradient(90deg, var(--gold2), var(--gold)); color: var(--on-gold); }
-
-/* ---------- rows that open pages («المزيد», the «الأقسام» sheet) ---------- */
-.page-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.page-row {
-  width: 100%;
-  min-height: 56px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 600;
-  text-align: start;
-  cursor: pointer;
+.home-bar button:active { transform: scale(0.94); }
+.home-bar button[aria-current='page'] {
+  color: var(--on-gold);
+  font-weight: 700;
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold));
 }
-.page-row-icon { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; background: var(--soft); color: var(--accent); }
-.page-row-label { flex: 1; min-width: 0; }
-.page-row-go { color: var(--mute); }
 
 .full-view {
   position: fixed;
@@ -130,7 +137,7 @@ h1, h2, h3, p { margin: 0; }
   touch-action: manipulation;
   cursor: pointer;
 }
-.btn-primary { background: linear-gradient(90deg, var(--gold2), var(--gold)); border-color: var(--gold); color: var(--on-gold); border-radius: 12px; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .btn-gold { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .btn:disabled, .ibtn:disabled { opacity: 0.45; cursor: default; }
 .ibtn {
@@ -152,7 +159,8 @@ h1, h2, h3, p { margin: 0; }
 .card {
   height: 100%;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  /* y only (S19): «contain» on both sides kept a sideways finger swipe inside the card, so the deck never moved */
+  overscroll-behavior-y: contain;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -197,8 +205,70 @@ h1, h2, h3, p { margin: 0; }
 .deck-dots i.on { width: 22px; background: var(--gold); }
 .deck-count { font-family: var(--font-number); font-size: 16px; color: var(--mute); min-width: 64px; text-align: center; }
 
-/* ---------- dimmed layer under sheets ---------- */
+/* ---------- pull-out menu: v23's side rail (reference lines 3211 to 3226) ---------- */
+/* The handle: v23's saffron round button, in the page header so it never covers text (R11). */
+.menu-handle.ibtn {
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold));
+  color: var(--on-gold);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--head-ink) 14%, transparent);
+}
+.page-head.green-head .menu-handle.ibtn { color: var(--on-gold); border-color: transparent; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); }
+.menu-layer { position: fixed; inset: 0; z-index: 40; color: var(--ink); }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
+.menu-layer .scrim { animation: menu-fade 0.25s var(--ease) both; }
+.menu-panel {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96px;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: menu-in 0.42s var(--ease-out) both;
+}
+.menu-panel::-webkit-scrollbar { display: none; }
+@keyframes menu-in { from { transform: translate(-140%, -50%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
+@keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
+.menu-head { display: flex; justify-content: center; }
+.menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.menu-item {
+  width: 100%;
+  min-height: 60px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+.menu-item:active { transform: scale(0.94); }
+.menu-item[aria-current='page'] {
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold));
+  color: var(--on-gold);
+  font-weight: 700;
+}
+.edge-swipe { position: fixed; left: 0; top: 72px; bottom: 0; width: 18px; z-index: 20; touch-action: pan-y; }
 
 /* ---------- sheet ---------- */
 .sheet-layer { position: fixed; inset: 0; z-index: 50; }
@@ -212,7 +282,8 @@ h1, h2, h3, p { margin: 0; }
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--surface);
-  border-radius: 24px 24px 0 0;
+  color: var(--ink);
+  border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: var(--shadow);
   padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
 }
@@ -252,10 +323,6 @@ h1, h2, h3, p { margin: 0; }
 .counter-face small { font-size: 14px; color: var(--mute); }
 .counter-orb.is-done .counter-face b { color: var(--accent); }
 
-/* Page turn (S18, handoff §6, inside R17): the new page comes in 24 px from the left and fades in. */
-.page { animation: page-in 280ms var(--ease); }
-@keyframes page-in { from { opacity: 0; transform: translateX(-24px); } }
-
 /* ---------- motion: page turns and card flips only (R17); nothing with reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
@@ -284,7 +351,3 @@ h1, h2, h3, p { margin: 0; }
 .tile-num { font-size: 28px; line-height: 1.2; color: var(--ink); }
 .big-num { font-size: 32px; color: var(--accent); }
 .placeholder { padding: 24px var(--page-pad); display: grid; gap: 16px; align-content: start; }
-
-/* ---------- two-colour section icons (S18, handoff §4): emerald shapes with one amber detail ---------- */
-.duo .duo-a { fill: var(--accent); }
-.duo .duo-b { fill: var(--gold); }

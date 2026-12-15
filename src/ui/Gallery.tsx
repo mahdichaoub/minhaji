@@ -18,18 +18,16 @@ const COLOUR_NAMES: Partial<Record<keyof Palette, string>> = {
   ink: 'النص',
   mute: 'نص ثانوي',
   accent: 'الزمردي',
-  gold: 'الكهرماني',
-  goldInk: 'كهرماني للنص',
-  head: 'الرأس الفيروزي',
-  headCard: 'بطاقة على الرأس',
+  gold: 'الذهبي',
+  goldInk: 'ذهبي للنص',
   danger: 'فات وقته',
   line: 'الخطوط',
 };
 
 const ICON_WORDS: Record<string, string> = {
   home: 'الرئيسية', today: 'اليوم', quran: 'المصحف', nawawi: 'الأربعون', tasbih: 'التسبيح', calendar: 'التقويم',
-  library: 'المكتبة', progress: 'تقدّمي', programme: 'برنامجي', more: 'المزيد', close: 'إغلاق', next: 'التالي',
-  prev: 'السابق', check: 'تمّ', plus: 'زيادة', minus: 'إنقاص', reset: 'من جديد', bell: 'تنبيه', settings: 'الإعدادات', moon: 'الليل', bookmark: 'علامة',
+  library: 'المكتبة', progress: 'تقدّمي', programme: 'برنامجي', menu: 'القائمة', close: 'إغلاق', next: 'التالي',
+  prev: 'السابق', check: 'تمّ', plus: 'زيادة', minus: 'إنقاص', reset: 'من جديد', bell: 'تنبيه', settings: 'الإعدادات', moon: 'الليل',
 };
 
 /** The shortest morning dhikr in the content files, to show the text font with real content. */
@@ -48,7 +46,7 @@ export function Gallery({ look, onToggleLook }: { look: Look; onToggleLook: () =
 
   const cards = [
     <div className="card" key="c" data-testid="card-colours">
-      <h2 className="big-title">ألوان منهاجي</h2>
+      <h2 className="big-title">ألوان نور</h2>
       <p className="mute small">كريمي وزمردي وذهبي. {look === 'night' ? 'المظهر الليلي.' : 'المظهر النهاري.'}</p>
       <ul className="swatches">
         {(Object.keys(COLOUR_NAMES) as (keyof Palette)[]).map((k) => (
@@ -133,7 +131,7 @@ export function Gallery({ look, onToggleLook }: { look: Look; onToggleLook: () =
 
   return (
     <PageShell
-      title="ملف التصميم"
+      title="ملف التصميم نور"
       page="gallery"
       actions={<IconButton icon="moon" label={look === 'night' ? 'المظهر النهاري' : 'المظهر الليلي'} onClick={onToggleLook} />}
     >
@@ -145,7 +143,7 @@ export function Gallery({ look, onToggleLook }: { look: Look; onToggleLook: () =
       </Sheet>
       <FullView open={view} title="عرض بملء الشاشة" onClose={() => setView(false)}>
         <div className="card" style={{ margin: 'var(--page-pad)' }}>
-          <p>زر «الأقسام» يفتح كل الصفحات من هنا، والرجوع يغلق هذا العرض أولًا.</p>
+          <p>القائمة الجانبية موجودة هنا أيضًا، والرجوع يغلق هذا العرض أولًا.</p>
         </div>
       </FullView>
     </PageShell>

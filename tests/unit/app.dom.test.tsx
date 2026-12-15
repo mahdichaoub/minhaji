@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { App, parsePage } from '../../src/App';
 import { memoryBackend } from '../../src/storage/store';
 
@@ -13,56 +13,22 @@ describe('App', () => {
     expect(screen.getByText('السلام عليكم ورحمة الله')).toBeTruthy();
   });
 
-  const tab = (name: string) => within(screen.getByRole('navigation', { name: 'الأقسام' })).getByRole('button', { name });
-  const more = (name: string) => {
-    fireEvent.click(tab('المزيد'));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('المزيد');
-    fireEvent.click(within(screen.getByTestId('more')).getByRole('button', { name }));
-  };
-
-  it('S17: the four tabs open Home, the wird, the tasbih and «المزيد», and light the current one', () => {
+  it('opens «تقدّمي» from the menu (S11)', () => {
     render(<App backend={memoryBackend()} />);
-    expect(tab('الرئيسية').getAttribute('aria-current')).toBe('page');
-    fireEvent.click(tab('الورد'));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('ورد اليوم');
-    expect(tab('الورد').getAttribute('aria-current')).toBe('page');
-    fireEvent.click(tab('المسبحة'));
-    expect(screen.getByTestId('tasbih')).toBeTruthy();
-    fireEvent.click(tab('المزيد'));
-    expect(screen.getByTestId('more')).toBeTruthy();
-    expect(tab('المزيد').getAttribute('aria-current')).toBe('page');
-    fireEvent.click(tab('الرئيسية'));
-    expect(screen.getByTestId('home')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
-  });
-
-  it('S17: «المزيد» lists every page without a tab, and each opens', () => {
-    render(<App backend={memoryBackend()} />);
-    fireEvent.click(tab('المزيد'));
-    const rows = within(screen.getByTestId('more')).getAllByRole('button').map((b) => b.textContent);
-    expect(rows).toEqual(['المصحف', 'الأربعون النووية', 'المكتبة', 'التقويم وأوقات الصلاة', 'تقدّمي', 'برنامجي', 'الصلاة والتنبيهات']);
-    more('التقويم وأوقات الصلاة');
-    expect(screen.getByTestId('calendar')).toBeTruthy();
-    expect(tab('المزيد').getAttribute('aria-current')).toBe('page');
-  });
-
-  it('opens «تقدّمي» from «المزيد» (S11)', () => {
-    render(<App backend={memoryBackend()} />);
-    more('تقدّمي');
+    fireEvent.click(screen.getByRole('button', { name: 'تقدّمي' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('تقدّمي');
+    expect(screen.getByRole('button', { name: 'القائمة' })).toBeTruthy();
     expect(screen.getByTestId('progress')).toBeTruthy();
   });
 
-  it('opens «المكتبة» from its Home tile and «برنامجي» from «المزيد» (S10)', () => {
+  it('opens «المكتبة» and «برنامجي» from the menu (S10)', () => {
     render(<App backend={memoryBackend()} />);
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'اختصارات' })).getByRole('button', { name: 'الأذكار' }));
+    fireEvent.click(screen.getByRole('button', { name: 'المكتبة' }));
     expect(screen.getByTestId('library')).toBeTruthy();
-    more('برنامجي');
+    fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'برنامجي' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('برنامجي');
     expect(screen.getByTestId('programme')).toBeTruthy();
-    fireEvent.click(tab('المزيد'));
-    fireEvent.click(within(screen.getByTestId('more')).getByRole('button', { name: 'الصلاة والتنبيهات' }));
-    expect(screen.getByRole('tab', { name: /الصلاة والتنبيهات/ }).getAttribute('aria-selected')).toBe('true');
   });
 
 
@@ -73,9 +39,9 @@ describe('App', () => {
     expect(screen.getByTestId('calendar')).toBeTruthy();
   });
 
-  it('opens «عدّاد التسبيح» from its Home tile (S06)', () => {
+  it('opens «عدّاد التسبيح» from Home (S06)', () => {
     render(<App backend={memoryBackend()} />);
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'اختصارات' })).getByRole('button', { name: 'المسبحة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'التسبيح' }));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('عدّاد التسبيح');
     expect(screen.getByTestId('tasbih')).toBeTruthy();
   });
