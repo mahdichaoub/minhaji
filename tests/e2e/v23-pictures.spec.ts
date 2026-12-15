@@ -142,7 +142,7 @@ for (const look of ['light', 'night'] as const) {
     await expect(press).toHaveText('اضغط');
     await press.click();
     await press.click();
-    await expect(page.getByTestId('tb-count')).toHaveText('2');
+    await expect(page.getByTestId('tb-count')).toHaveText('002');
     expect(await turn()).not.toBe(before);
     // nothing scrolls: the whole counter fits the phone (R12)
     expect(await page.evaluate(() => [...document.querySelectorAll('.tb')].every((e) => e.scrollHeight <= e.clientHeight + 1))).toBe(true);

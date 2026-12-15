@@ -117,11 +117,8 @@ for (const look of ['light', 'night'] as const) {
     expectClean(await audit(page), 'tasbih');
     await shot(page, `tasbih-${look}`, info.project.name);
 
-    await page.getByRole('button', { name: /^الذكر: / }).click();
-    await expect(page.getByRole('dialog', { name: 'اختر الذكر' })).toBeVisible();
-    expectClean(await audit(page), 'picker');
-    if (look === 'light') await shot(page, `tasbih-${look}-picker`, info.project.name);
-    await page.getByRole('dialog', { name: 'اختر الذكر' }).locator('.tb-pick-hour').click();
+    // v23's phrase chips: the hour dhikr chip comes first while its hour runs.
+    await page.getByRole('group', { name: 'اختر الذكر' }).locator('.tb-chip-hour').click();
     await expect(page.locator('.tb.is-hour')).toBeVisible();
     expect((await fits(page)).scrolls, 'hour mode does not scroll').toBe(false);
     expectClean(await audit(page), 'hour mode');
@@ -133,15 +130,15 @@ test('R03: 50 fast taps count 50, a set of 33 ends, and all stays after a reload
   await open(page);
   const orb = page.getByTestId('tb-orb');
   for (let i = 0; i < 50; i++) await orb.click({ delay: 0 });
-  await expect(page.getByTestId('tb-count')).toHaveText('50');
+  await expect(page.getByTestId('tb-count')).toHaveText('050');
   await page.getByRole('button', { name: /^المدى \d+، اضغط للتغيير$/ }).click(); // 100 → 1000
   await page.getByRole('button', { name: /^المدى \d+، اضغط للتغيير$/ }).click(); // 1000 → 33
-  await expect(page.getByTestId('tb-count')).toHaveText('17'); // 50 = one set of 33 and 17
+  await expect(page.getByTestId('tb-count')).toHaveText('017'); // 50 = one set of 33 and 17
   await expect(page.getByTestId('tb-set')).toHaveText('2');
   await shot(page, 'tasbih-light-counting', info.project.name);
   await page.reload();
   await page.getByRole('button', { name: 'التسبيح', exact: true }).click();
-  await expect(page.getByTestId('tb-count')).toHaveText('17');
+  await expect(page.getByTestId('tb-count')).toHaveText('017');
   await expect(page.getByTestId('tb-total')).toContainText('اليوم: 50');
 });
 
@@ -164,7 +161,7 @@ test('the hour dhikr: first in «ورد اليوم», counted there and on the c
   await shot(page, 'today-light-left-hour', info.project.name);
   await row.click();
   await expect(page.locator('.tb.is-hour')).toBeVisible();
-  await expect(page.getByTestId('tb-count')).toHaveText('3');
+  await expect(page.getByTestId('tb-count')).toHaveText('003');
   await page.getByTestId('tb-orb').click();
-  await expect(page.getByTestId('tb-count')).toHaveText('4');
+  await expect(page.getByTestId('tb-count')).toHaveText('004');
 });

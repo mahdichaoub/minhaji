@@ -14,25 +14,37 @@
 .tb-meta { margin: 0; display: flex; gap: 18px; font-size: 14px; color: var(--mute); }
 .tb-meta b { color: var(--ink); font-family: var(--font-number); font-weight: 500; }
 
-.tb-phrase {
-  min-height: var(--tap);
-  max-width: 100%;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 999px;
-  padding: 6px 18px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 8px;
-  color: var(--ink);
-  font: inherit;
-  font-size: 18px;
-  cursor: pointer;
+/* v23's phrase chips (reference lines 1104–1107, 3518–3521): a row that slides sideways. Each chip keeps a 48 px
+   tap area (R04) with v23's 36 px pill drawn inside it. */
+.tb-chips { width: 100%; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: none; }
+.tb-chips::-webkit-scrollbar { display: none; }
+.tb-chips button {
+  position: relative; flex: none; min-height: var(--tap); padding: 0 14px; border: 0; background: none; isolation: isolate;
+  color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
 }
-.tb-phrase small { grid-column: 1 / -1; font-size: 13px; color: var(--accent); }
-.tb-phrase span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tb-phrase i { font-style: normal; color: var(--mute); font-size: 14px; }
+.tb-chips button::before {
+  content: ''; position: absolute; inset: 6px 0; z-index: -1; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--soft);
+}
+.tb-chips button[aria-pressed='true'] { color: var(--bg); }
+.tb-chips button[aria-pressed='true']::before { background: var(--ink); border-color: var(--ink); }
+.tb-chips .tb-chip-hour { color: var(--on-gold); font-weight: 700; }
+.tb-chips .tb-chip-hour::before { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); border-color: transparent; }
+.tb-chips .tb-chip-hour[aria-pressed='true']::before { box-shadow: 0 0 0 2px var(--ink), 0 0 18px var(--gold); }
+.tb-chips .tb-chip-hour i { font-style: normal; }
+.tb-chips .tb-chip-hour em { font-style: normal; font-family: var(--font-number); font-size: 13px; padding: 0 6px; border-radius: 9px; background: var(--soft); }
+
+/* v23's big phrase and the session stopwatch (reference lines 1108–1109). */
+.tb-say {
+  margin: 0; max-width: 100%; text-align: center; font-family: var(--font-text); color: var(--ink);
+  font-size: clamp(24px, min(9vw, 5dvh), 40px); line-height: 1.4; overflow-wrap: anywhere;
+}
+.tb.is-hour .tb-say { color: var(--gold-hi); }
+.tb-time {
+  font-family: var(--font-number); font-size: 14px; letter-spacing: .04em; direction: ltr;
+  padding: 4px 14px; border-radius: 14px; background: var(--soft); color: var(--ink);
+}
 
 .tb-orb-box { flex: 1 1 auto; min-height: 0; display: grid; place-items: center; width: 100%; }
 /* v23's dial (reference lines 293–359): a string of 33 beads, the set's progress around it, the count in the middle. */
@@ -55,16 +67,27 @@
 .tb-bead-mark { fill: var(--gold-hi); stroke: var(--ink); stroke-width: 1.3; }
 .tb-prog-track { fill: none; stroke: var(--line); stroke-width: 3; }
 .tb-prog-fill { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 160ms var(--ease); }
-.tb-face {
-  position: relative;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  line-height: 1.05;
+/* v23's gold number (reference .tsn, lines 1111 and 103): three digits in Oswald with a gold fall. The solid gold
+   colour stays for the contrast check (R06); the fall is painted over it. */
+.tb-num {
+  position: relative; font-family: var(--font-number); font-weight: 600; line-height: 1; direction: ltr;
+  font-variant-numeric: tabular-nums; font-size: clamp(40px, min(14vw, 8.5dvh), 82px); color: var(--gold);
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold) 60%, var(--gold-lo));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
 }
-.tb-face b { font-family: var(--font-number); font-size: clamp(36px, 7.5dvh, 64px); font-weight: 500; color: var(--gold-ink); }
-.tb-face small { font-size: 14px; color: var(--mute); }
-.tb-dial.is-full .tb-face b { color: var(--accent); }
+.tb-num.is-pop { animation: tb-pop .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes tb-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); filter: drop-shadow(0 0 9px var(--gold)); } 100% { transform: scale(1); } }
+/* v23's set-complete tick (reference lines 987–994): it pops in, draws itself, turns a little and fades. */
+.tb-check { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; }
+.tb-check svg { width: 42%; height: 42%; fill: var(--gold); stroke: var(--bg); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.tb-check path { fill: none; stroke-dasharray: 44; stroke-dashoffset: 44; }
+.tb-check.is-on { animation: tb-chk-in 1.5s var(--ease-out) both; }
+.tb-check.is-on path { animation: tb-chk-draw .45s .25s var(--ease-out) forwards; }
+@keyframes tb-chk-in {
+  0% { opacity: 0; transform: scale(.3) rotate(-25deg); } 25% { opacity: 1; transform: scale(1.15) rotate(6deg); }
+  40% { transform: scale(1) rotate(0); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); }
+}
+@keyframes tb-chk-draw { to { stroke-dashoffset: 0; } }
 
 /* v23's track and big round press button (reference lines 987–997): one press, one dhikr. */
 .tb-track {
@@ -96,21 +119,15 @@
   cursor: pointer;
   transition: transform 90ms var(--ease);
 }
-.tb-press:active { transform: scale(0.95); }
+.tb-press:active { transform: scale(0.93); }
+/* v23's glow ring on each press (reference .tsorb.pulse, lines 1117–1118). */
+.tb-press.is-pulse { animation: tb-pulse .5s var(--ease-out); }
+@keyframes tb-pulse { 0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold); } 100% { box-shadow: var(--shadow), 0 0 0 30px transparent; } }
 
-.tb-goal { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--ink); }
-.tb-goal b { font-family: var(--font-number); font-weight: 500; }
-.tb-ring {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0);
-  display: grid;
-  place-items: center;
-}
-.tb-ring::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); }
+.tb-goal { margin: 0; font-size: 14px; color: var(--ink); }
+.tb-goal b { font-family: var(--font-number); font-weight: 500; font-size: 16px; color: var(--gold); }
 
-.tb-week { display: grid; justify-items: center; gap: 2px; }
+.tb-week { display: grid; justify-items: center; gap: 2px; width: 100%; max-width: 340px; padding: 6px 10px; border-radius: 18px; background: var(--soft); border: 1px solid var(--line); }
 .tb-week ol { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
 .tb-week li { display: grid; justify-items: center; gap: 1px; font-size: 13px; color: var(--mute); }
 .tb-week li i {
@@ -129,25 +146,11 @@
 .tb-week p { margin: 0; font-size: 13px; color: var(--mute); }
 .tb-total { margin: 0; font-size: 13px; color: var(--mute); text-align: center; max-width: 100%; overflow-wrap: anywhere; }
 
-.tb-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
-.tb-opt { min-height: var(--tap); padding-inline: 12px; font-size: 14px; }
-.tb-switch {
-  min-height: var(--tap);
-  border: 0;
-  background: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 6px;
-  font: inherit;
-  font-size: 14px;
-  color: var(--ink);
-  cursor: pointer;
-}
-.tb-switch i { width: 44px; height: 26px; flex: none; border-radius: 13px; background: var(--line); position: relative; transition: background var(--turn) var(--ease); }
-.tb-switch i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); transition: inset-inline-start var(--turn) var(--ease); }
-.tb-switch[aria-checked='true'] i { background: var(--accent); }
-.tb-switch[aria-checked='true'] i::after { inset-inline-start: 21px; }
+/* v23's bar of five round buttons in a soft panel (reference lines 1121–1125). */
+.tb-bar { margin-top: auto; width: 100%; display: flex; justify-content: center; }
+.tb-bar > div { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--soft); border: 1px solid var(--line); }
+.tb-bar .ibtn { width: 52px; border: 0; background: transparent; border-radius: 18px; color: var(--ink); }
+.tb-bar .ibtn[aria-pressed='false'] { opacity: .45; }
 
 .tb-toast {
   position: fixed;
@@ -163,26 +166,3 @@
   font-size: 15px;
   line-height: 1.5;
 }
-
-.tb-pick { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.tb-pick button {
-  width: 100%;
-  min-height: var(--tap);
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: var(--radius-small);
-  padding: 8px 14px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font: inherit;
-  font-size: 17px;
-  color: var(--ink);
-  text-align: start;
-  cursor: pointer;
-}
-.tb-pick button small { font-size: 13px; color: var(--mute); font-family: var(--font-number); }
-.tb-pick button[aria-pressed='true'] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.tb-pick .tb-pick-hour { flex-direction: column; align-items: flex-start; }
-.tb-pick .tb-pick-hour small { color: var(--accent); font-family: inherit; }

@@ -50,3 +50,21 @@ About 21 files with tests and docs (12 in the app): the look reaches four screen
 3. The tasbih is v23's ring of 33 beads that turns one bead per press, with the big round button.
 4. The mushaf page is v23's cream paper with gold frames and star medallions on the numbers.
 5. Nothing saved changes.
+
+## Rework: step 1 of "match v23 exactly" (Mahdi's OK, 15 Dec 2026, 13:18: "Keep the 2 rules")
+
+After the side-by-side review (manhaji-work/Manhaji v23 vs S19 side by side.pdf), Mahdi chose to copy every v23
+function, effect and gesture, keeping only the contrast rule (R06) and the battery rule (R18). This step now also does:
+
+- Tasbih exactly as v23 (reference lines 1095–1146, 2504–2517, 987–994): phrase chips in a sliding row (hour dhikr
+  first, with its n/100), the phrase in big letters, the session stopwatch 00:00:00 (ticks once a second while shown,
+  stops while hidden: R18 allows a timer whose screen changes), the gold three-digit number that pops on each press,
+  the day's target as the ring round the beads and the line under it, the Press button's glow ring on each press,
+  the tick that pops, draws itself and fades when a set or the target is done, the week circles in a soft panel, and
+  the bar of five round buttons (reset, range, target, vibration, stats) in v23's order. The picker sheet goes.
+- Fixes for the first CI run: calendar rows fit at 360×560, verse numbers stay at 13 px.
+- Calendar as v23 (glass date card, big gold countdown, city chip, settings button, circle reveal): next commit.
+
+The rule-line changes that copying v23 needs in docs/audit-rules.md (R05 12 px menu words, R11 menu closes after 6 s,
+R15 up/down swipe on card decks, R17 v23's motion) wait for Mahdi to OK that exact text: the guard keeps that file
+for him. Motion added here is stopped by the reduced-motion setting, as R17 still requires.
