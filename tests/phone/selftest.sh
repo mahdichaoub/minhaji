@@ -57,7 +57,15 @@ if alive; then pass "the app opens"; else fatal "the app closed at start"; fi
 # (up to 2 minutes), keeping a picture of what shows meanwhile.
 shot opening-still
 waited=11
-until has "الرئيسية" || [ $waited -ge 130 ]; do sleep 5; waited=$((waited + 5)); done
+reopened=0
+until has "الرئيسية" || [ $waited -ge 130 ]; do
+  # If the virtual phone's system closed the app while it loaded, say so and open it once more.
+  if ! alive && [ $reopened -eq 0 ]; then
+    gap "the virtual phone's system closed the app while it loaded (after ${waited} s); opening it again"
+    adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; reopened=1
+  fi
+  sleep 5; waited=$((waited + 5))
+done
 cp "$OUT/ui.xml" "$OUT/ui-home.xml" 2>/dev/null || true
 shot home
 if has "الرئيسية"; then pass "Home shows its tab bar (after ${waited} s on the virtual phone)"; else gap "Home's tab bar not found after ${waited} s"; fi

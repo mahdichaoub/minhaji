@@ -109,7 +109,9 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          # Plain Android, no Google services: on the slow virtual phone Google's services stall and the
+          # system closes our app with them (seen 15 Dec, run 2). Mahdi's phone does not have this problem.
+          target: default
           arch: x86_64
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
