@@ -19,7 +19,13 @@ pass() { echo "PASS  $*" | tee -a "$RES"; }
 gap() { echo "GAP   $*" | tee -a "$RES"; }
 fatal() { echo "FATAL $*" | tee -a "$RES"; FAILED=1; }
 shot() { n=$((n + 1)); adb exec-out screencap -p > "$OUT/$(printf %02d $n)-$1.png"; }
-dump() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" > /dev/null 2>&1; }
+# A dump that fails (for example "could not get idle state" while something keeps moving) is kept in dump-errors.txt.
+dump() {
+  adb shell rm -f /sdcard/ui.xml > /dev/null 2>&1
+  local o; o=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1)
+  echo "$o" | grep -qi "dumped to" || echo "$(date +%T) $o" >> "$OUT/dump-errors.txt"
+  rm -f "$OUT/ui.xml"; adb pull /sdcard/ui.xml "$OUT/ui.xml" > /dev/null 2>&1
+}
 at() { dump; python3 -I "$HERE/ui.py" "$OUT/ui.xml" "$1" "${2:-1}"; }
 has() { at "$1" > /dev/null; }
 tap() { local p; p=$(at "$1" "${2:-1}") || return 1; adb shell input tap $p; sleep "${3:-1.5}"; }
@@ -47,8 +53,14 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 sleep 11
 pullclip 01-opening
 if alive; then pass "the app opens"; else fatal "the app closed at start"; fi
+# The virtual phone draws without a graphics card, so the opening plays slowly: wait for Home's tab bar
+# (up to 2 minutes), keeping a picture of what shows meanwhile.
+shot opening-still
+waited=11
+until has "الرئيسية" || [ $waited -ge 130 ]; do sleep 5; waited=$((waited + 5)); done
+cp "$OUT/ui.xml" "$OUT/ui-home.xml" 2>/dev/null || true
 shot home
-has "الرئيسية" && pass "Home shows its tab bar" || gap "Home's tab bar not found"
+if has "الرئيسية"; then pass "Home shows its tab bar (after ${waited} s on the virtual phone)"; else gap "Home's tab bar not found after ${waited} s"; fi
 
 # 3. Home cards: a finger swipe moves the deck (v23: cards follow the finger).
 clip 02-card-swipe 7
@@ -149,6 +161,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 1.5
 adb shell input keyevent KEYCODE_BACK; sleep 1.5
 alive && pass "back never quits the app" || gap "back closed the app"
 shot after-back
+dump; cp "$OUT/ui.xml" "$OUT/ui-end.xml" 2>/dev/null || true
 
 # 11. Crashes.
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null
