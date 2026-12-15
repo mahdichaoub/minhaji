@@ -200,6 +200,10 @@
 /* v23 remBox (reference 3352–3369, 3400–3401, 3523–3524): alerts on top, the head with «القائمة», «▶ ابدأ» and the
    count, then each time and its first 4 acts; the card scrolls down inside itself */
 .rmc { padding: 14px 16px; gap: 6px; justify-content: flex-start; }
+/* v23 (#hdeck>.dc.rmc, lines 3352–3353): the remaining-tasks card scrolls inside itself, with no scroll bar.
+   Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is" (44 px rows, 36 px «و … أخرى»). */
+.home .rmc { overflow-y: auto; scrollbar-width: none; }
+.home .rmc::-webkit-scrollbar { display: none; }
 .rma { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
 .rma .al { margin: 0; font-size: 14px; line-height: 1.55; padding: 8px 12px; border-radius: 14px; border-inline-start: 4px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
 .rma .al-d { border-inline-start-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
@@ -375,6 +379,5 @@
 .lr-b { --pill-gap: 6px; margin-top: 8px; }
 .rsm:is(button) { --pill-gap: 8px; padding-block: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
 .lrc.alt .rsm:is(button) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-gold) 25%, transparent); }
-.rmp, .rmr, .rmm { min-height: 48px; }
 .al-go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; margin: -13px -6px; vertical-align: middle; }
 .al-go::after { content: none; }
