@@ -100,6 +100,23 @@ export function PullMenu({
   };
   const up = () => { start.current = null; };
 
+  // a drag to the right that starts on the tab opens the menu too, as from the edge (v23's edge touch, x ≤ 24)
+  const tabStart = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
+  const tabDown = (e: PointerEvent<HTMLButtonElement>) => {
+    tabStart.current = { x: e.clientX, y: e.clientY };
+    dragged.current = false;
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* the finger already lifted */ }
+  };
+  const tabMove = (e: PointerEvent) => {
+    const s = tabStart.current;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dy) > Math.abs(dx) * 1.5 && Math.abs(dy) > 20) tabStart.current = null;
+    else if (dx > 28) { tabStart.current = null; dragged.current = true; setOpen(true); buzz(12); }
+  };
+  const tabUp = () => { tabStart.current = null; };
+
   return (
     <>
       <EdgeSwipe onOpen={() => { setOpen(true); buzz(12); }} disabled={open} />
@@ -110,7 +127,14 @@ export function PullMenu({
         aria-label="القائمة"
         aria-expanded={open}
         tabIndex={open ? -1 : 0}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          if (dragged.current) { dragged.current = false; return; }
+          setOpen(!open);
+        }}
+        onPointerDown={tabDown}
+        onPointerMove={tabMove}
+        onPointerUp={tabUp}
+        onPointerCancel={tabUp}
       >
         <span className="menu-tab-bar" aria-hidden="true" />
       </button>
