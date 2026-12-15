@@ -282,9 +282,11 @@ h1, h2, h3, p { margin: 0; }
   font-size: 15px;
   box-shadow: 0 4px 14px color-mix(in srgb, var(--gold) 40%, transparent);
   cursor: pointer;
-  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  animation: deck-menu-in 0.25s var(--ease) backwards;
 }
-.deck-menu:disabled { opacity: 0; pointer-events: none; transform: translateY(-50%) scale(0.9); }
+@keyframes deck-menu-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .deck-menu { animation: none; } }
+:root[data-motion='reduce'] .deck-menu { animation: none; }
 
 /* ---------- pull-out menu: v23's edge tab and side rail (S21; reference lines 1074-1080, 3211-3226, 3370-3379) ---------- */
 /* The handle: v23's thin saffron tab on the left edge, half way down (16 × 92). It sits in the page margin, so it

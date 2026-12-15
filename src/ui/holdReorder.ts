@@ -23,7 +23,7 @@ export interface HoldReorderOptions {
 interface Hold { el: HTMLElement; x: number; y: number; tm: number }
 interface Drag {
   el: HTMLElement; list: HTMLElement; start: Element[];
-  py: number; grab: number; ty: number; sc: HTMLElement;
+  py: number; y0: number; moved: boolean; grab: number; ty: number; sc: HTMLElement;
 }
 
 function scrollerOf(el: HTMLElement): HTMLElement {
@@ -94,6 +94,9 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
   const tick = () => {
     if (!G) return;
     const sc = G.sc;
+    // The page scrolls by itself only once the finger has moved the lifted row: a row lifted near the bottom
+    // of a small screen and let go where it is stays where it is.
+    if (!G.moved) { raf = requestAnimationFrame(tick); return; }
     const top = sc === document.scrollingElement ? 0 : sc.getBoundingClientRect().top;
     const bottom = sc === document.scrollingElement ? window.innerHeight : sc.getBoundingClientRect().bottom;
     const e = 56;
@@ -115,7 +118,7 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
     el.classList.remove('is-holding');
     const list = el.parentElement!;
     const r = el.getBoundingClientRect();
-    G = { el, list, start: [...list.children], py: H.y, grab: H.y - r.top, ty: 0, sc: scrollerOf(el) };
+    G = { el, list, start: [...list.children], py: H.y, y0: H.y, moved: false, grab: H.y - r.top, ty: 0, sc: scrollerOf(el) };
     H = null;
     el.classList.add('is-lifted');
     document.body.classList.add('is-dragging');
@@ -123,7 +126,7 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
     o.onLift?.(el);
     tick();
   };
-  const moveTo = (y: number) => { if (G) { G.py = y; place(); } };
+  const moveTo = (y: number) => { if (G) { G.py = y; if (Math.abs(y - G.y0) > MOVE_PX) G.moved = true; place(); } };
   const drop = () => {
     const g = G;
     if (!g) return;

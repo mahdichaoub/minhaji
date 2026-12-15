@@ -53,7 +53,7 @@ describe('v23 deck dots (S22): a saffron pill for the current card, at most 7 do
     const pill = screen.getByRole('button', { name: 'العودة إلى قائمة المهام' });
     fireEvent.click(pill);
     expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
-    expect(pill).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'العودة إلى قائمة المهام' })).toBeNull();
   });
   it('a flip deck turns on a swipe up or sideways', () => {
     const { container } = render(<Deck label="مهام" cards={cards(4)} flip />);
