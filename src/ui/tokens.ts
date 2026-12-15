@@ -27,6 +27,9 @@ export interface Palette {
   /** the tab bar */ bar: string;
   /** dimmed layer behind sheets */ scrim: string;
   /** card shadow */ shadow: string;
+  /** the tasbih knob's dark track (S18) */ track: string;
+  /** the soft amber the track fills with behind the knob (S18) */ trackFill: string;
+  /** the amber glow around the tasbih knob (S18) */ glow: string;
 }
 
 export const PALETTES: Record<Look, Palette> = {
@@ -53,6 +56,9 @@ export const PALETTES: Record<Look, Palette> = {
     bar: '#ffffff',
     scrim: 'rgba(10, 40, 38, 0.45)',
     shadow: '0 3px 10px rgba(16, 48, 45, 0.07)',
+    track: '#0a2826',
+    trackFill: 'rgba(245, 169, 58, 0.3)',
+    glow: '0 0 14px rgba(255, 198, 92, 0.6)',
   },
   night: {
     bg: '#0e3533',
@@ -77,6 +83,9 @@ export const PALETTES: Record<Look, Palette> = {
     bar: '#0a2826',
     scrim: 'rgba(0, 0, 0, 0.55)',
     shadow: '0 3px 10px rgba(0, 0, 0, 0.3)',
+    track: '#061c1a',
+    trackFill: 'rgba(245, 169, 58, 0.3)',
+    glow: '0 0 14px rgba(255, 198, 92, 0.6)',
   },
 };
 

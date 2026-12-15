@@ -95,3 +95,13 @@
 - **Tests:** tokens (every text pair ≥ 4.5 in both looks), tab bar and «الأقسام» screen tests, App tabs and «المزيد»; new e2e `look` at 3 phone sizes in light and night; older e2e specs now open pages through the tabs, tiles and «المزيد».
 - **Findings for Mahdi:** MK1.1–MK1.3 rewritten for the tab bar by his choice. No new saved record, no new library, no new font.
 - **Rollback:** close the PR; the Nour colours and the pull-out menu stay.
+
+## S17 merged (15 Dec 2026)
+- PR 16 merged on Mahdi's "Merge and go on", green first.
+
+## S18 · New look, part 2 (15 Dec 2026)
+- **What:** the tasbih counter as a teal panel with a big amber number, a knob track that moves right to left and a dock for the tools; the progress week / month card in teal with an amber chip, round-top bars and amber totals; six two-colour section icons on Home (`src/ui/TileIcon.tsx`); a 280 ms page turn; three colour values (`track`, `trackFill`, `glow`).
+- **Why:** the second half of the teal and amber handoff (D-S17-3, D-S18-1).
+- **Tests:** new unit `tile-icons` (one amber detail per icon); new e2e `look2` at 3 phone sizes in light and night (knob moves, set fills at 33, dock taps 48, chips and arch bars, icons), with screen pictures.
+- **Findings for Mahdi:** the handoff's other motion moments are held by R17 (page turns and card flips only); the hero's second card and «اليوم» / «السنة» chips are held (D-S18-1). No new saved record, no new library.
+- **Rollback:** close the PR; S17's look stays.
