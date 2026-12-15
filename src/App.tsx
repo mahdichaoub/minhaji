@@ -1,4 +1,4 @@
-// The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat» opens «الصلاة والتنبيهات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu. Pages not built yet open a page frame with the menu (MK1.2) that says so.
+// The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat» opens «الصلاة والتنبيهات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu; «تقدّمي» (S11) reads the saved days. A page id with no page yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
 import { useEffect, useMemo, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
@@ -10,6 +10,7 @@ import { Nawawi } from './screens/nawawi/Nawawi';
 import { Calendar } from './screens/calendar/Calendar';
 import { Library } from './screens/library/Library';
 import { Programme } from './screens/programme/Programme';
+import { Progress } from './screens/progress/Progress';
 import { programmeWords } from './content';
 import { dayAndPeriod } from './core/day';
 import { personalSchedule } from './core/programme';
@@ -126,6 +127,8 @@ export function App({ backend }: { backend?: Backend } = {}) {
         ) : pageId === 'programme' ? (
           <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
             tab={page === 'programme:salat' ? 'salat' : 'prog'} onNavigate={go} onBack={() => setPage('home')} />
+        ) : pageId === 'progress' ? (
+          <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={() => setPage('home')} />
         ) : (
           <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
         )}

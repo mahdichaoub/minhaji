@@ -77,3 +77,11 @@
 - **Built on:** the S09 branch (PR 13), so it shows S09's changes until PR 13 is merged.
 - **Findings for Mahdi:** D-S10-1 (two new saved records, needs his OK), D-S10-3 (what waits for later).
 - **Rollback:** close the PR; the library and programme go back to «قيد الإنشاء».
+
+## S11 · «تقدّمي» (14 Dec 2026)
+- **What:** `src/screens/progress` (six cards: the faith score with the streak, today by prayer time, week or month, «أرقامي», the score's parts, the tasbih), `src/core/progress.ts` (v23's score, streak, numbers, trend), `src/content/progress.json` (extracted).
+- **Why:** must-keep progress page from v23; every percent goes through the one counting function.
+- **Tests:** 11 unit tests, 6 screen tests, 1 App test; e2e `progress` at 3 phone sizes in light and night, with ten saved days and a new user.
+- **Built on:** the S10 branch (PR 14), so it shows S09's and S10's changes until those are merged.
+- **Findings for Mahdi:** none needing his OK (no new saved record, no new library). D-S11-2 lists what waits.
+- **Rollback:** close the PR; «تقدّمي» goes back to «قيد الإنشاء».

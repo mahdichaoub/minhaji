@@ -12,6 +12,7 @@ import adhkar from './adhkar.json';
 import quranWords from './quran-words.json';
 import specialDayLines from './special-days.json';
 import programmeLines from './programme.json';
+import progressLines from './progress.json';
 import type { PeriodId } from '../core/day';
 
 export type DayRule = 'friday' | 'thursday' | 'fasting_day';
@@ -108,4 +109,10 @@ export const specialDays = (specialDayLines as unknown as { days: Record<string,
 export const programmeWords = programmeLines as unknown as {
   presets: string[];
   when: Record<'after' | 'time' | 'morning' | 'evening' | 'sleep', string>;
+};
+
+/** «تقدّمي» words (S11), copied from v23 `IMNOTE` (the note under the score's parts) and `ILV` (the level words). */
+export const progressWords = progressLines as unknown as {
+  score_note: string;
+  levels: { from80: string; from60: string; from40: string; below40: string };
 };
