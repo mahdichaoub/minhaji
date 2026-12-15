@@ -333,3 +333,11 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 @keyframes tk-row-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tk-list > .tk-rows > li { animation: none; } }
 :root[data-motion='reduce'] .tk-list > .tk-rows > li { animation: none; }
+
+/* The act's sheet (S25, v23 sheetHTML): the count line, and the act at the bottom (v23 .shdone, .shact). */
+.tk-sheet { display: flex; flex-direction: column; gap: 12px; }
+.tk-cn { margin: 0; font-size: 15px; line-height: 1.7; color: var(--mute); }
+.tk-cn b { color: var(--ink); }
+.tk-sheet-act { display: grid; justify-items: center; gap: 6px; }
+.tk-sheet-done { width: 100%; min-height: 56px; font-size: 17px; }
+.tc-qr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }

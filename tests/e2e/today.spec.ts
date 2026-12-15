@@ -229,3 +229,16 @@ test('MK8 from Home: «ما لم أنجزه اليوم» opens the list; a row o
   await expect(page.locator('.tk-row.is-focus')).toBeInViewport();
   await shot(page, 'today-light-opened-from-left', info.project.name);
 });
+
+test('S25: a task opened from the list has v23\'s «تمّ بحمد الله» in its sheet, which marks it and closes the sheet', async ({ page }, info) => {
+  await open(page);
+  const body = page.locator('.tk-body').filter({ hasText: 'التحميد' }).first();
+  const row = (await body.count()) ? body : page.locator('.tk-body').nth(1);
+  await row.click();
+  const done = page.getByRole('dialog').getByRole('button', { name: 'تمّ بحمد الله' });
+  await expect(done).toBeInViewport();
+  expectClean(await audit(page), 'sheet');
+  await shot(page, 'today-light-sheet-done', info.project.name);
+  await done.click();
+  await expect(page.getByTestId('task-sheet')).toHaveCount(0);
+});

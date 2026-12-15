@@ -11,6 +11,7 @@ import { dayAndPeriod } from '../../src/core/day';
 import { unitsIn, unitsOn, type DayMarks } from '../../src/core/today';
 import { adhkarLists, periods } from '../../src/content';
 import { loadTasbihDay } from '../../src/storage/tasbih';
+import { saveLast, saveQuranDay } from '../../src/storage/quran';
 import { hourDhikrOf } from '../../src/core/tasbih';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -275,8 +276,59 @@ describe('«ورد اليوم» (S05)', () => {
     cardsView(store);
     const { go } = show({ store, now: FRI, start: { period: 'fajr', unitId: 'kahf_d' } });
     expect(currentCard().getAttribute('data-unit')).toBe('kahf_d');
-    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'افتح في المصحف' }));
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'اقرأها في المصحف ‹' }));
     expect(go).toHaveBeenCalledWith('quran:18:1');
+  });
+
+  it('S25: the sheet of an act has v23\'s «تمّ بحمد الله», which marks the act and closes the sheet', () => {
+    const { store } = show();
+    const item = P('dhuhr').items.find((i) => i.f && i.txt && !i.list && !i.n)!;
+    fireEvent.click(screen.getByRole('button', { name: `${item.t}: الذكر والفضل` }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'تمّ بحمد الله' }));
+    expect(loadMarks(store, TUE)[item.id]).toBe(true);
+    expect(screen.queryByTestId('task-sheet')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `${item.t}: الذكر والفضل` }));
+    const undo = within(screen.getByRole('dialog')).getByRole('button', { name: '✓ تمّ، بارك الله فيك (اضغط للتراجع)' });
+    expect(undo.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(undo);
+    expect(loadMarks(store, TUE)[item.id]).toBeUndefined();
+  });
+
+  it('S25: the sheet of a counted dhikr has the counter, and stays open while counting', () => {
+    const { store } = show();
+    const entry = unitsIn(unitsOn(TUE), 'dhuhr').find((u) => u.parentId && u.target > 1 && u.text)!;
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`${P('dhuhr').items.find((i) => i.id === entry.parentId)!.t}`) }));
+    fireEvent.click(screen.getByRole('button', { name: `${entry.title}: الذكر والفضل` }));
+    const sheet = screen.getByTestId('task-sheet');
+    expect(sheet.textContent).toContain('اضغط على الدائرة مع كل ذكر.');
+    fireEvent.click(within(sheet).getByRole('button', { name: new RegExp(`0 من ${entry.target}`) }));
+    expect(loadMarks(store, TUE)[entry.id]).toBe(1);
+    expect(screen.getByTestId('task-sheet')).toBeTruthy();
+  });
+
+  it('S25: the Quran wird shows today\'s pages and opens the mushaf where the reader stopped (v23)', () => {
+    const store = createStore(memoryBackend());
+    saveLast(store, { pg: 57, s: 3, a: 1, n: 'آل عمران', t: 1 });
+    saveQuranDay(store, '2026-12-15', { pg: [55, 56], pk: 2 });
+    const { go } = show({ store, start: { period: 'fajr' } });
+    const row = screen.getByRole('button', { name: 'ورد القرآن الصباحي: الذكر والفضل' });
+    expect(row.textContent).toMatch(/اليوم 2 من \d+ صفحة \(هدف الختمة\)/);
+    fireEvent.click(row);
+    const sheet = screen.getByTestId('task-sheet');
+    expect(sheet.textContent).toMatch(/قرأت اليوم 2 صفحة · هدف ختمتك اليوم \d+ صفحة · الختمة 0\/604/);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'أكمل القراءة من صفحة 57 ‹' }));
+    expect(go).toHaveBeenCalledWith('quran:page:57');
+    cleanup();
+    cardsView(store);
+    const second = show({ store, start: { period: 'fajr', unitId: 'wird_m' } });
+    expect(currentCard().getAttribute('data-unit')).toBe('wird_m');
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'أكمل من صفحة 57 ‹' }));
+    expect(second.go).toHaveBeenCalledWith('quran:page:57');
+  });
+
+  it('S25: «quran:page:<n>» is a page of the mushaf', () => {
+    expect(parsePage('quran:page:57')).toEqual({ id: 'quran', pg: 57 });
+    expect(parsePage('quran:page:700')).toEqual({ id: 'quran' });
   });
 
   it('S06: no hour card during a prayer or before Fajr', () => {
