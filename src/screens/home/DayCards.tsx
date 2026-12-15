@@ -9,7 +9,7 @@ import { PRAYER_NAMES } from '../../core/time-words';
 import { FARD_IDS, MOSQUE_IDS, toCountItems, type DayMarks, type Unit } from '../../core/today';
 import { libraryCategories, loadNawawi, periods, type Hadith } from '../../content';
 import { hadithOfDay } from '../../core/nawawi';
-import { Button } from '../../ui';
+import { Art, Button } from '../../ui';
 
 /** Whole days since 1970 for the worship day, as v23 counts them (`new Date(K+'T12:00:00')/864e5`). */
 const dayNumber = (day: Date): number => Math.floor(new Date(`${dayKey(day)}T12:00:00`).getTime() / 864e5);
@@ -106,6 +106,7 @@ export function QuranCard({
       <p className="note">
         {last ? `${last.a > 1 ? `الآية ${last.a} · ` : ''}صفحة ${last.pg} · ` : ''}الختمة {percent}% · اليوم {today} من {target} صفحة
       </p>
+      <Art name="book" className="day-art" />
       <Button kind="primary" onClick={onOpen}>{last ? 'أكمل القراءة ←' : 'افتح المصحف ←'}</Button>
     </section>
   );
@@ -145,6 +146,7 @@ export function HadithCard({
       <p className="mute small">{readToday ? 'قرأت حديث اليوم ✓' : 'حديث اليوم · الأربعون النووية'}</p>
       <h2 id="h-h" className="big-title">{h ? h.ti : '…'}</h2>
       <p className="note num">الحديث {n} من {count} · قرأت {read.length}</p>
+      <Art name="lamp" className="day-art" />
       <div className="day-btns">
         <Button kind="primary" onClick={() => onOpen(n)}>اقرأ الحديث ←</Button>
         {last && last !== n && <Button onClick={() => onOpen(last)}>تابع: الحديث {last}</Button>}

@@ -28,7 +28,7 @@ const PAGE_COLOURS = (['light', 'night'] as const).map((look) => {
   return Object.fromEntries(Object.keys(PALETTES[look]).map((k) => {
     const v = '--' + k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
     return [v, all[v]!];
-  }));
+  }).concat([['--medal', all['--medal']!], ['--band', all['--band']!]]));
 });
 /** How long «ابدأ ختمة جديدة» waits for its second tap. */
 export const CONFIRM_MS = 4000;

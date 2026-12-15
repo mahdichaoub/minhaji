@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S19, v23 look part 1 (Mahdi chose v23's look back and all 9 gaps, 15 Dec). S17 and S18 are taken out. **Next:** S20, S21, S22, then the new test app and the phone check (S16 part 2).
+**Current step:** S20, v23 look part 2: pictures, beaded tasbih, cream mushaf page, green calendar (S19 merged, 15 Dec). **Next:** S21, S22, then the new test app and the phone check (S16 part 2).
 
 | Need | File |
 |---|---|

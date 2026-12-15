@@ -29,11 +29,13 @@ const orb = () => screen.getByTestId('tb-orb');
 const count = () => screen.getByTestId('tb-count').textContent;
 const tapN = (n: number) => { for (let i = 0; i < n; i++) fireEvent.click(orb()); };
 
-describe('«عدّاد التسبيح» (S06)', () => {
-  it('opens on «سبحان الله», range 100, goal 1000, with the page title and stats button', () => {
+describe('«عدّاد التسبيح» (S06, v23 layout in S20)', () => {
+  it('opens on «سبحان الله», range 100, goal 1000, with the page title, the stopwatch and the stats button', () => {
     const { go } = show();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('عدّاد التسبيح');
-    expect(count()).toBe('0');
+    expect(count()).toBe('000');
+    expect(screen.getByTestId('tb-say').textContent).toBe(P[0]);
+    expect(screen.getByTestId('tb-time').textContent).toBe('00:00:00');
     expect(orb().getAttribute('aria-label')).toBe(`${P[0]}: 0 من 100، اضغط مع كل ذكر`);
     expect(screen.getByTestId('tb-goal').textContent).toContain('هدف اليوم: 0 من 1000');
     fireEvent.click(screen.getByRole('button', { name: 'الإحصاءات' }));
@@ -43,7 +45,7 @@ describe('«عدّاد التسبيح» (S06)', () => {
   it('counts every tap, however fast, and saves each one at once (R03)', () => {
     const { store } = show();
     tapN(50);
-    expect(count()).toBe('50');
+    expect(count()).toBe('050');
     expect(loadTasbihDay(store, TUE).tsb).toEqual({ 0: 50 });
     expect(screen.getByTestId('tb-total').textContent).toBe(`«${P[0]}» اليوم: 50 · كل الأيام: 50`);
   });
@@ -53,7 +55,7 @@ describe('«عدّاد التسبيح» (S06)', () => {
     saveTasbihOptions(store, { phrase: 0, range: 33, vibrate: true, goal: 1000 });
     show({ store });
     tapN(33);
-    expect(count()).toBe('0');
+    expect(count()).toBe('000');
     expect(screen.getByTestId('tb-set').textContent).toBe('2');
     expect(screen.getByRole('status').textContent).toBe(`أتممت 33 من «${P[0]}»، تقبّل الله منك`);
   });
@@ -67,10 +69,10 @@ describe('«عدّاد التسبيح» (S06)', () => {
     tapN(33);
     expect(vib).toHaveBeenCalledTimes(33);
     expect(vib).toHaveBeenLastCalledWith([60, 80, 60]);
-    const sw = screen.getByRole('switch', { name: 'الاهتزاز' });
-    expect(sw.getAttribute('aria-checked')).toBe('true');
+    const sw = screen.getByRole('button', { name: 'الاهتزاز' });
+    expect(sw.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(sw);
-    expect(sw.getAttribute('aria-checked')).toBe('false');
+    expect(sw.getAttribute('aria-pressed')).toBe('false');
     tapN(3);
     expect(vib).toHaveBeenCalledTimes(33);
     expect(loadTasbihOptions(store, P.length).vibrate).toBe(false);
@@ -79,24 +81,24 @@ describe('«عدّاد التسبيح» (S06)', () => {
   it('reset starts the set from zero without losing the day’s count', () => {
     const { store } = show();
     tapN(7);
-    fireEvent.click(screen.getByRole('button', { name: 'ابدأ المجموعة من الصفر' }));
-    expect(count()).toBe('0');
+    fireEvent.click(screen.getByRole('button', { name: 'ابدأ العدّ من الصفر' }));
+    expect(count()).toBe('000');
     expect(loadTasbihDay(store, TUE).tsb[0]).toBe(7);
     expect(screen.getByTestId('tb-goal').textContent).toContain('هدف اليوم: 7 من 1000');
     tapN(2);
-    expect(count()).toBe('2');
+    expect(count()).toBe('002');
   });
 
   it('range and goal buttons go round their values and are saved', () => {
     const { store } = show();
     const range = () => screen.getByRole('button', { name: /^المدى \d+، اضغط للتغيير$/ });
     fireEvent.click(range());
-    expect(range().textContent).toBe('المدى 1000');
+    expect(range().getAttribute('aria-label')).toBe('المدى 1000، اضغط للتغيير');
     fireEvent.click(range());
-    expect(range().textContent).toBe('المدى 33');
+    expect(range().getAttribute('aria-label')).toBe('المدى 33، اضغط للتغيير');
     const goal = () => screen.getByRole('button', { name: /^هدف اليوم \d+، اضغط للتغيير$/ });
     fireEvent.click(goal());
-    expect(goal().textContent).toBe('الهدف 3000');
+    expect(goal().getAttribute('aria-label')).toBe('هدف اليوم 3000، اضغط للتغيير');
     expect(screen.getByRole('status').textContent).toBe('هدف التسبيح اليومي: 3000');
     expect(loadTasbihOptions(store, P.length)).toMatchObject({ range: 33, goal: 3000 });
   });
@@ -126,13 +128,12 @@ describe('«عدّاد التسبيح» (S06)', () => {
     expect(screen.getByTestId('tb-week').querySelectorAll('li')[5]!.className).toContain('is-met');
   });
 
-  it('the picker lists the hour dhikr first, then the 8 phrases; a pick is kept', () => {
+  it('the phrase chips show the hour dhikr first, then the 8 phrases; a pick is kept', () => {
     const { store } = show();
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^الذكر: ${P[0]}`) }));
-    const sheet = screen.getByRole('dialog', { name: 'اختر الذكر' });
-    const btns = within(sheet).getAllByRole('button').filter((b) => b.hasAttribute('aria-pressed'));
+    const chips = screen.getByRole('group', { name: 'اختر الذكر' });
+    const btns = within(chips).getAllByRole('button');
     expect(btns).toHaveLength(9);
-    expect(btns[0]!.textContent).toContain('ذكر هذه الساعة');
+    expect(btns[0]!.textContent).toContain('ذكر الساعة');
     fireEvent.click(btns[3]!);
     expect(orb().getAttribute('aria-label')).toBe(`${P[2]}: 0 من 100، اضغط مع كل ذكر`);
     expect(loadTasbihOptions(store, P.length).phrase).toBe(2);
@@ -141,9 +142,11 @@ describe('«عدّاد التسبيح» (S06)', () => {
   it('hour mode counts the hour dhikr of this hour to 100 (from «ورد اليوم»)', () => {
     const { store } = show({ hour: true });
     const z = hourDhikrOf(8, adhkarLists.hour_dhikr)!;
-    expect(screen.getByRole('button', { name: new RegExp('^الذكر: ') }).textContent).toContain('ذكر هذه الساعة');
+    const hourChip = within(screen.getByRole('group', { name: 'اختر الذكر' })).getAllByRole('button')[0]!;
+    expect(hourChip.textContent).toContain('ذكر الساعة');
+    expect(hourChip.getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('tb-say').textContent).toBe(z.t);
     expect(orb().getAttribute('aria-label')).toBe(`${z.t}: 0 من 100، اضغط مع كل ذكر`);
-    expect(screen.queryByRole('button', { name: /^المدى/ })).toBeNull();
     tapN(100);
     expect(screen.getByRole('status').textContent).toBe('أتممت 100 من ذكر هذه الساعة، تقبّل الله منك');
     const rec = loadTasbihDay(store, TUE);
@@ -155,8 +158,8 @@ describe('«عدّاد التسبيح» (S06)', () => {
   it('during a prayer there is no hour dhikr: hour mode falls back to the phrase', () => {
     show({ now: IN_PRAYER, hour: true });
     expect(orb().getAttribute('aria-label')).toBe(`${P[0]}: 0 من 100، اضغط مع كل ذكر`);
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^الذكر: ${P[0]}`) }));
-    const sheet = screen.getByRole('dialog', { name: 'اختر الذكر' });
-    expect(within(sheet).queryByText(/ذكر هذه الساعة/)).toBeNull();
+    const chips = screen.getByRole('group', { name: 'اختر الذكر' });
+    expect(within(chips).queryByText(/ذكر الساعة/)).toBeNull();
+    expect(within(chips).getAllByRole('button')).toHaveLength(P.length);
   });
 });

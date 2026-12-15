@@ -12,6 +12,8 @@ export * from './Deck';
 export * from './PullMenu';
 export * from './Sheet';
 export * from './Counter';
+export * from './art';
+export * from './Art';
 export * from './Shell';
 export * from './back';
 export * from './clock';

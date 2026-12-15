@@ -100,12 +100,36 @@ const PATHS = {
       <path d="M5 4.5V8h3.5" />
     </>
   ),
+  // The tasbih's bottom bar (reference/v23 index.html lines 1140–1143): range, daily target, vibration, stats.
+  range: <path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="1.2" {...dot} />
+    </>
+  ),
+  vibrate: (
+    <>
+      <rect x="8" y="3.5" width="8" height="17" rx="2.5" {...soft} />
+      <path d="M4.5 8.5v7M19.5 8.5v7" />
+    </>
+  ),
+  stats: (
+    <>
+      <rect x="4.5" y="12" width="3.5" height="8" rx="1.2" {...soft} />
+      <rect x="10.25" y="5" width="3.5" height="15" rx="1.2" {...soft} />
+      <rect x="16" y="9" width="3.5" height="11" rx="1.2" {...soft} />
+    </>
+  ),
   bell: (
     <>
       <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z" {...soft} />
       <path d="M10 20.5a2 2 0 0 0 4 0" />
     </>
   ),
+  // v23's «ضبط الأوقات» sliders (reference line 1150).
+  tune: (<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" {...soft} /><circle cx="9" cy="17" r="2.2" {...soft} /></>),
   settings: (
     <>
       <circle cx="12" cy="12" r="3" {...soft} />
