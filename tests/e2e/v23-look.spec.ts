@@ -163,13 +163,22 @@ test('a finger swipe on a Home card moves the deck to the next card', async ({ p
   await track.scrollIntoViewIfNeeded();
   await expect(dots).toHaveAttribute('aria-label', /البطاقة 1 من/);
   const b = (await page.locator('.home-deck .deck-card.is-current .card').first().boundingBox())!;
+  const x = Math.round(b.x + b.width / 2), y = Math.round(b.y + Math.min(b.height / 2, 120));
   const cdp = await page.context().newCDPSession(page);
   // A real touch drag that starts on the card itself (not on the arrows). The deck runs right to left,
   // so one of the two directions leads to the next card; the first card has nothing before it.
   const swipe = (dx: number) => cdp.send('Input.synthesizeScrollGesture', {
-    x: Math.round(b.x + b.width / 2), y: Math.round(b.y + Math.min(b.height / 2, 120)),
-    xDistance: dx, yDistance: 0, gestureSourceType: 'touch', speed: 800,
+    x, y, xDistance: dx, yDistance: 0, gestureSourceType: 'touch', speed: 800,
   });
+  // What lies under the finger, from the card up to the page: which boxes scroll, and how they pass a swipe on.
+  const chain = await page.evaluate(([px, py]) => {
+    const out: string[] = [];
+    for (let e = document.elementFromPoint(px!, py!); e && e !== document.body; e = e.parentElement) {
+      const c = getComputedStyle(e);
+      out.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().split(' ')[0]} ox=${c.overflowX} obx=${c.overscrollBehaviorX} ta=${c.touchAction} sw=${e.scrollWidth}/${e.clientWidth}`);
+    }
+    return out.join(' > ');
+  }, [x, y]);
   const before = await track.evaluate((e) => e.scrollLeft);
   await swipe(Math.round(b.width * 0.6));
   await page.waitForTimeout(700);
@@ -178,5 +187,22 @@ test('a finger swipe on a Home card moves the deck to the next card', async ({ p
     await page.waitForTimeout(700);
   }
   const after = await track.evaluate((e) => e.scrollLeft);
-  await expect(dots, `the deck did not move with the finger (scrollLeft ${before} → ${after})`).toHaveAttribute('aria-label', /البطاقة 2 من/);
+  await expect(dots, `the deck did not move with the finger (scrollLeft ${before} → ${after}); under the finger: ${chain}`)
+    .toHaveAttribute('aria-label', /البطاقة 2 من/);
+});
+
+test('the touch tool itself moves a plain sideways box (control for the swipe test)', async ({ page }) => {
+  await open(page);
+  await page.evaluate(() => {
+    const box = document.createElement('div');
+    box.id = 'ctl';
+    box.style.cssText = 'position:fixed;left:0;top:100px;width:300px;height:200px;overflow-x:auto;z-index:99;background:white';
+    box.innerHTML = '<div style="width:1200px;height:200px"></div>';
+    document.body.appendChild(box);
+  });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.synthesizeScrollGesture', { x: 150, y: 200, xDistance: -200, yDistance: 0, gestureSourceType: 'touch', speed: 800 });
+  await cdp.send('Input.synthesizeScrollGesture', { x: 150, y: 200, xDistance: 200, yDistance: 0, gestureSourceType: 'touch', speed: 800 });
+  const moved = await page.evaluate(() => document.getElementById('ctl')!.scrollLeft);
+  expect(moved, 'the touch gesture tool did not scroll a plain box').not.toBe(0);
 });
