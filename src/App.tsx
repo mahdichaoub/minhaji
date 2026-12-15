@@ -111,7 +111,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     return personalSchedule(loadProgramme(store), periodOfTime, programmeWords.when);
   }, [store, page, city, off]);
   const place = { city, hijriOffset: hoff, offsets: off };
-  usePhoneReminders(store, city, off, hoff, schedule, page);
+  usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem);
   const go = (id: string) => setPage(id);
   // v23's tap bounce and the tapped box that screens open from (S21)
   useEffect(installTapEffects, []);
@@ -120,7 +120,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     const { id: pageId, start, at, pg, hadith } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
-      <Home store={store} onNavigate={go} {...place} schedule={schedule} />
+      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} />
     ) : pageId === 'today' ? (
       <Today key={page} store={store} start={start} {...place} schedule={schedule} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (

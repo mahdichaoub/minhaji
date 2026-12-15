@@ -6,6 +6,7 @@ import { eveTexts, messagesOn, type TimedDhikr } from './alerts';
 import { dayAndPeriod } from './day';
 import { prayerTimes, type CityId, type PrayerOffsets } from './prayer-times';
 import { addDays } from './time';
+import type { PrayerName } from './time-words';
 import type { DayMarks, Unit } from './today';
 
 /** One phone reminder. The id is stable for a day and a place in that day, so a new plan replaces the old one. */
@@ -27,6 +28,8 @@ export interface PlanInput {
   marksOn: (day: Date) => DayMarks;
   /** Your own dhikr at a set hour. */
   own: readonly TimedDhikr[];
+  /** Which prayers' adhan rings (S24); by default all of them. */
+  adhan?: (p: PrayerName) => boolean;
   days?: number;
 }
 
@@ -39,7 +42,7 @@ export function planReminders(p: PlanInput): Reminder[] {
   for (let i = 0; i <= days; i++) {
     const day = addDays(start, i);
     const times = prayerTimes(day, p.city, p.offsets);
-    const list = messagesOn(day, times, p.unitsOn(day), p.marksOn(day), p.own);
+    const list = messagesOn(day, times, p.unitsOn(day), p.marksOn(day), p.own, p.adhan);
     const eveAt = times.isha.getTime() + EVE_AFTER_ISHA_MIN * 60000;
     for (const text of eveTexts(day, p.hijriOffset)) list.push({ at: eveAt, title: W.title, body: text });
     list.forEach((m, k) => {

@@ -7,7 +7,8 @@ import { nextPrayer } from '../../core/calendar';
 import { CITIES, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
-import { nextPrayerWords } from '../../core/time-words';
+import { nextPrayerWords, type PrayerName } from '../../core/time-words';
+import { adhanToggleText, DEFAULT_ADHAN, toggleAdhan, type AdhanSetting } from '../../core/adhan';
 import { markDone, nowTask, toggle, unitsOn, type DayMarks } from '../../core/today';
 import { periods, type Period } from '../../content';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
@@ -16,7 +17,7 @@ import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Button, Deck, HomeShell, Icon, useMinuteClock, type IconName } from '../../ui';
+import { Button, Deck, HomeShell, Icon, useCelebrate, useMinuteClock, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { needsYou } from '../../core/alerts';
 import { AlertBell, AlertCard } from '../alerts/Alerts';
@@ -42,6 +43,8 @@ export function Home({
   hijriOffset = DEFAULT_HIJRI_OFFSET,
   offsets = NO_OFFSETS,
   schedule = periods,
+  rem = DEFAULT_ADHAN,
+  onRem,
   now: fixedNow,
 }: {
   store: Store;
@@ -52,6 +55,9 @@ export function Home({
   offsets?: PrayerOffsets;
   /** The day's schedule with «برنامجي» (S10). */
   schedule?: readonly Period[];
+  /** The adhan bells (S24, v23 «rem»): a tap on a prayer's bell changes them through onRem. */
+  rem?: AdhanSetting;
+  onRem?: (rem: AdhanSetting) => void;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
@@ -91,6 +97,15 @@ export function Home({
   );
   const urgent = needsYou(alerts);
   const [shown, setShown] = useDeckIndexAround(urgent.length > 0, 1);
+
+  // v23 `toggleAdh` (reference 2982–2986): the bell's new state is saved, a short buzz, then v23's message.
+  const [note, celebrate] = useCelebrate();
+  const bell = (k: PrayerName) => {
+    const next = toggleAdhan(rem, k);
+    onRem?.(next);
+    try { navigator.vibrate?.(10); } catch { /* no vibration */ }
+    celebrate(adhanToggleText(next, k));
+  };
 
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
@@ -160,7 +175,7 @@ export function Home({
             cards={[
               <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
               ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
-              <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
+              <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} rem={rem} onToggle={(id) => change(toggle(marks, id))} {...(onRem ? { onBell: bell } : {})} onCalendar={() => onNavigate('calendar')} />,
               <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
               <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
               <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
@@ -168,6 +183,7 @@ export function Home({
           />
         </div>
       </div>
+      {note}
     </HomeShell>
   );
 }

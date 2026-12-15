@@ -161,7 +161,7 @@ describe('v23 import (S15)', () => {
     expect(prog.n).toEqual({ sabah_x: 7 });
     expect(prog.added).toEqual([{ id: 'c_s1_fajr', lid: 's1', pid: 'fajr' }]);
     expect(prog.my.map((m) => [m.t, m.n, m.w, m.p])).toEqual([['سبحان الله', 33, 'after', ['asr']]]);
-    expect(loadSettings(store)).toEqual({ city: 'rabat', hoff: -1, off: { fajr: 2, isha: -3 }, look: 'night' });
+    expect(loadSettings(store)).toEqual({ city: 'rabat', hoff: -1, off: { fajr: 2, isha: -3 }, look: 'night', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true } });
     // Parts with no screen yet are kept, unchanged.
     expect(store.get(V23_REST_KEY)).toEqual({
       'cfg.sleep': '23:00', 'cfg.work': V23.cfg.work, 'cfg.tgt': { quran: 20 }, 'cfg.rem': { on: true, every: 60 },
@@ -173,8 +173,14 @@ describe('v23 import (S15)', () => {
     expect((fromV23({ d: {}, cfg: { look: 'claude' } })['settings.v1'] as { look: string }).look).toBe('auto');
     const store = createStore(memoryBackend(), () => NOW);
     restoreRecords(store, fromV23({ d: {} }), NOW);
-    expect(loadSettings(store)).toEqual({ city: 'marrakech', hoff: loadSettings(createStore(memoryBackend())).hoff, off: {}, look: 'auto' });
+    expect(loadSettings(store)).toEqual({ city: 'marrakech', hoff: loadSettings(createStore(memoryBackend())).hoff, off: {}, look: 'auto', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true } });
     expect(loadProgramme(store)).toEqual({ hidden: [], n: {}, added: [], my: [] });
     expect(store.get(V23_REST_KEY)).toBeUndefined();
+  });
+
+  it('keeps v23’s adhan bells and sound (S24)', () => {
+    const store = createStore(memoryBackend(), () => NOW);
+    restoreRecords(store, fromV23({ d: {}, cfg: { rem: { on: false, every: 90, sound: false, adhan: true, ap: { fajr: true, dhuhr: false, asr: true, maghrib: true, isha: true } } } }), NOW);
+    expect(loadSettings(store).rem).toEqual({ adhan: true, ap: { fajr: true, dhuhr: false, asr: true, maghrib: true, isha: true }, sound: false });
   });
 });

@@ -135,7 +135,8 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `programme-${look}-fajr`, info.project.name);
 
     await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-    for (let i = 0; i < 5; i++) {
+    // city, times 1, times 2, alerts (S24), look, backup
+    for (let i = 0; i < 6; i++) {
       if (i) await next(page).click();
       expectClean(await audit(page), `settings card ${i + 1}`);
       await shot(page, `programme-${look}-salat-${i + 1}`, info.project.name);
@@ -157,7 +158,7 @@ test('the hijri correction set in «الصلاة والتنبيهات» moves th
 test('S15: a backup file downloads in the browser, and a v23 backup file is read back after its date and days', async ({ page }, info) => {
   await open(page);
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  for (let i = 0; i < 4; i++) await next(page).click();
+  for (let i = 0; i < 5; i++) await next(page).click(); // the backup card is sixth since S24 added «التنبيهات»
   const card = page.getByTestId('pg-backup');
   await expect(card).toBeVisible();
 
@@ -187,6 +188,22 @@ test('S15: a backup file downloads in the browser, and a v23 backup file is read
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('rabat');
-  for (let i = 0; i < 4; i++) await next(page).click();
+  for (let i = 0; i < 5; i++) await next(page).click();
   await expect(page.getByRole('button', { name: 'تراجع عن آخر استرجاع' })).toBeVisible();
+});
+
+test('S24: «التنبيهات» turns adhan alerts and the sound off, and they stay off after a reload (v23 1939–1946)', async ({ page }) => {
+  await open(page);
+  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
+  for (let i = 0; i < 3; i++) await next(page).click();
+  const card = page.getByTestId('pg-alerts');
+  await expect(card).toBeVisible();
+  await card.getByRole('switch', { name: 'تنبيه عند الأذان' }).click();
+  await card.getByRole('switch', { name: 'صوت التنبيه' }).click();
+  await page.reload();
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
+  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
+  for (let i = 0; i < 3; i++) await next(page).click();
+  await expect(page.getByTestId('pg-alerts').getByRole('switch', { name: 'تنبيه عند الأذان' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByTestId('pg-alerts').getByRole('switch', { name: 'صوت التنبيه' })).toHaveAttribute('aria-checked', 'false');
 });

@@ -100,9 +100,10 @@ describe('«برنامجي» records (S10)', () => {
   it('saves and loads the settings, with v23 defaults for anything wrong', () => {
     const store = createStore(memoryBackend());
     expect(loadSettings(store)).toEqual(DEFAULT_SETTINGS);
-    saveSettings(store, { city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night' });
-    expect(loadSettings(store)).toEqual({ city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night' });
-    store.set(SETTINGS_KEY, { city: 'paris', hoff: 9, off: { fajr: 0, isha: 99, asr: -2 }, look: 'pink' });
+    const rem = { adhan: true, ap: { fajr: false, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: false };
+    saveSettings(store, { city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night', rem });
+    expect(loadSettings(store)).toEqual({ city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night', rem });
+    store.set(SETTINGS_KEY, { city: 'paris', hoff: 9, off: { fajr: 0, isha: 99, asr: -2 }, look: 'pink', rem: 'loud' });
     expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, off: { asr: -2 } });
   });
 });
