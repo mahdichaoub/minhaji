@@ -293,3 +293,19 @@
   color: var(--accent);
   cursor: pointer;
 }
+
+/* hold to reorder (S22, v23 .plhold / .drg / body.dragging, lines 3406–3410) */
+.tk-rows > li[data-row] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.tk-row.is-holding { transform: scale(.97); transition: transform .55s ease !important; }
+.tk-row.is-lifted {
+  position: relative;
+  z-index: 50;
+  transition: none !important;
+  box-shadow: 0 20px 40px -14px color-mix(in srgb, var(--head-lo) 50%, transparent);
+  border-radius: 16px;
+  opacity: .97;
+  background: var(--surface);
+  outline: 2px solid var(--gold);
+}
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
+.tk-hint { font-size: 13px; color: var(--mute); text-align: center; margin: 6px 0 0; }

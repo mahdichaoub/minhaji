@@ -23,6 +23,8 @@ import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../sto
 import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer } from '../../ui';
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
+import { orderUnits, withOrder, type Order } from '../../core/order';
+import { loadOrder, markOrderHintSeen, orderHintSeen, saveOrder } from '../../storage/order';
 import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
 import './today.css';
@@ -98,7 +100,15 @@ export function Today({
   const now = useMinute(fixedNow);
   const { day, period: current, starts, times } = dayAndPeriod(now, city, offsets);
   const dayId = day.toDateString();
-  const units = useMemo(() => unitsOn(day, hijriOffset, schedule), [dayId, hijriOffset, schedule]);
+  const [ord, setOrd] = useState<Order>(() => loadOrder(store));
+  const [hintSeen, setHintSeen] = useState(() => orderHintSeen(store));
+  const units = useMemo(() => orderUnits(unitsOn(day, hijriOffset, schedule), ord), [dayId, hijriOffset, schedule, ord]);
+  const reorder = (key: string, ids: string[]) => {
+    const next = withOrder(ord, key, ids);
+    setOrd(next);
+    if (!saveOrder(store, next).ok) setSaveFailed(true);
+    if (!hintSeen) { setHintSeen(true); markOrderHintSeen(store); }
+  };
   const [marks, setMarks] = useState<DayMarks>(() => loadMarks(store, day));
   const marksRef = useRef(marks);
   marksRef.current = marks;
@@ -388,6 +398,9 @@ export function Today({
             onTap={(u) => tap(u)}
             onTapGroup={tapGroup}
             onOpen={setSheet}
+            orderKey={sel}
+            onReorder={reorder}
+            hint={!hintSeen}
             hour={hourDhikr ? <HourCard dhikr={hourDhikr} count={hourN} onTap={tapHour} onTasbih={() => onNavigate('tasbih:hour')} /> : null}
           />
         ) : (

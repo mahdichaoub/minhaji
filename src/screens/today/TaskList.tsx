@@ -1,8 +1,10 @@
 // The list view of one time (MK3.1, v23 `renderVList` 1737–1750, `actHTML` 2736–2790):
 // each act on its own line, a list of adhkar as one line that opens, the act now highlighted (MK5.2).
 import { useEffect, useRef, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import { groupKey } from '../../core/order';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
-import { Icon } from '../../ui';
+import { Icon, installHoldReorder } from '../../ui';
 
 type Row = { kind: 'one'; unit: Unit } | { kind: 'group'; id: string; title: string; units: Unit[] };
 
@@ -20,6 +22,7 @@ export function rowsOf(units: readonly Unit[]): Row[] {
 
 export function TaskList({
   units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen, hour = null,
+  orderKey, onReorder, hint = false,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -34,8 +37,35 @@ export function TaskList({
   onOpen: (u: Unit) => void;
   /** «ذكر هذه الساعة» (S06), shown first while an hour is open */
   hour?: ReactNode;
+  /** The key this time's order is saved under (its id); its lists use `g:<list id>`. */
+  orderKey?: string;
+  /** Hold a row 0.6 s and drag it (S22, v23); called with the list's key and its new order. */
+  onReorder?: (key: string, ids: string[]) => void;
+  /** v23's one-time hint under the list. */
+  hint?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
+  const live = useRef({ orderKey, onReorder, openGroups, onToggleGroup });
+  live.current = { orderKey, onReorder, openGroups, onToggleGroup };
+  const canReorder = !!onReorder && !!orderKey;
+  useEffect(() => {
+    const root = box.current;
+    if (!root || !canReorder) return;
+    return installHoldReorder(root, {
+      rows: '.tk-rows > li[data-row]',
+      onLift: (row) => {
+        const id = row.dataset['row'];
+        const l = live.current;
+        if (id && row.classList.contains('tk-group') && l.openGroups.has(id)) flushSync(() => l.onToggleGroup(id));
+      },
+      onDrop: (list, keys) => {
+        const l = live.current;
+        const grp = list.closest<HTMLElement>('li.tk-group');
+        const key = list.classList.contains('tk-sub-rows') && grp?.dataset['row'] ? groupKey(grp.dataset['row']) : l.orderKey;
+        if (key && l.onReorder) flushSync(() => l.onReorder!(key, keys));
+      },
+    });
+  }, [canReorder]);
   useEffect(() => {
     if (!focus) return;
     const el = box.current?.querySelector<HTMLElement>(`[data-row="${focus}"]`);
@@ -68,6 +98,7 @@ export function TaskList({
           />
         ))}
       </ol>
+      {hint && canReorder && units.length > 1 && <p className="tk-hint">اضغط مطوّلاً على أي عمل واسحبه لتغيير الترتيب</p>}
       {quote && <p className="tk-quote text">{quote}</p>}
     </div>
   );
