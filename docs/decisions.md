@@ -117,6 +117,11 @@
 | D-S14-3 | The eve reminder comes 30 minutes after Isha's adhan. v23 had it only in the alerts list. | After the last prayer, with time left to prepare the fast. |
 | D-S14-4 | Exact minutes need Android's exact-alarm permission, which Android 14 and up leave off: a card on «الصلاة والتنبيهات» (app only) says so and opens the setting. Without it the reminders still come, maybe a few minutes late. | R02. Play allows this permission for apps whose main use is timed reminders. |
 | D-S14-5 | The in-app pop-up still shows when the app is open, as v23 did with its browser notification. Nothing new is saved. | No change to saved data (rule 11). |
+| D-S15-1 | The backup file holds every saved record by its key, as saved: `{ app: 'manhaji', format: 1, schemaVersion: 1, at, records }`, named `manhaji-backup-<day>.json`. A file of a newer format is refused. | Mahdi, 15 Dec 2026: "Build it" (shape of saved data, rule 11). |
+| D-S15-2 | In the Android app the file goes out by the phone's share menu, written first to the app's cache: two official Capacitor packages, `@capacitor/filesystem` 8.1.6 and `@capacitor/share` 8.0.3 (version 8 line; 9 needs Capacitor 9). Neither asks for a permission. The filesystem package brings one small helper package, `@capacitor/synapse`. | Mahdi, 15 Dec 2026: "Build it" (new library, rule 11). A web download does nothing inside the app. |
+| D-S15-3 | A restore replaces everything, as v23 did, after the card shows the file's date and days. The data in place is kept first as one undo (`backup.undo`, never in a file); a full phone half way puts it back. | Mahdi's plan, 15 Dec: "with one undo". |
+| D-S15-4 | A v23 file is read into the new records (SPEC §2). v23's «داكن» colours are the night look; «Claude» colours become automatic. v23 parts with no screen yet are kept unchanged in `v23.rest`. | Pick 8; nothing of v23 is lost. |
+| D-S15-5 | The backup card is the last card of «الصلاة والتنبيهات», where v23 kept it; after a restore or an undo the app starts again on the new data. | Same place as v23. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
@@ -126,3 +131,4 @@
 | @testing-library/react, jsdom | React's test tools: screen tests without a phone | 14 Dec, with pick 2 |
 | typescript, vite, vitest, @playwright/test | Language, build, unit tests, phone-size browser tests | 12 Dec (kept) |
 | @capacitor/* (core, cli, android, local-notifications) | Android app and phone reminders (core, android, local-notifications MIT; cli MIT, build only); versions 8.7.1 and 8.3.1 (D-S13-1) | Settled 12 Dec; packages OK'd 15 Dec ("Merge and add") |
+| @capacitor/filesystem, @capacitor/share (and the helper @capacitor/synapse) | Backup file out of the phone by the share menu (MIT); versions 8.1.6 and 8.0.3 (D-S15-2) | 15 Dec ("Build it") |

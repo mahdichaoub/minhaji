@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // Step 10: «برنامجي» — your own dhikr in two cards, each prayer time's acts with switches and counts, and
-// «الصلاة والتنبيهات» (city, hijri correction, minutes, colours).
+// «الصلاة والتنبيهات» (city, hijri correction, minutes, colours, and the backup file of step 15).
 // Checked at each of the 3 phone sizes, day and night, with screen pictures for Mahdi.
 
 const TUE = new Date(2026, 11, 15, 14, 30); // Tuesday (Marrakech), 5 Rajab 1448
@@ -135,7 +135,7 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `programme-${look}-fajr`, info.project.name);
 
     await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       if (i) await next(page).click();
       expectClean(await audit(page), `settings card ${i + 1}`);
       await shot(page, `programme-${look}-salat-${i + 1}`, info.project.name);
@@ -150,4 +150,42 @@ test('the hijri correction set in «الصلاة والتنبيهات» moves th
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المزيد' }).click();
   await page.getByTestId('more').getByRole('button', { name: 'التقويم وأوقات الصلاة' }).click();
   await expect(page.getByTestId('cal-hijri')).toContainText('6 رجب');
+});
+
+test('S15: a backup file downloads in the browser, and a v23 backup file is read back after its date and days', async ({ page }, info) => {
+  await open(page);
+  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
+  for (let i = 0; i < 4; i++) await next(page).click();
+  const card = page.getByTestId('pg-backup');
+  await expect(card).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await card.getByRole('button', { name: 'احفظ نسخة في ملف' }).click();
+  expect((await download).suggestedFilename()).toBe('manhaji-backup-2026-12-15.json');
+
+  const S = {
+    d: { '2026-12-14': { fajr_fard: true } },
+    cfg: { city: 'rabat', hoff: 0, off: {}, look: 'light' },
+  };
+  // The file a person picks, given to the file box as the phone's file chooser would.
+  await page.getByTestId('pg-backup-file').evaluate((el, text) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([text], 'manhaj-backup-2026-12-14.json', { type: 'application/json' }));
+    (el as HTMLInputElement).files = dt.files;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, JSON.stringify({ app: 'manhaj', v: 1, at: '2026-12-14T20:00:00.000Z', S }));
+  const ask = page.getByTestId('pg-backup-ask');
+  await expect(ask).toContainText('من منهاجي القديم');
+  await expect(ask).toContainText('أيام مسجّلة: 1');
+  expectClean(await audit(page), 'backup restore question');
+  await shot(page, 'programme-light-backup-ask', info.project.name);
+
+  await ask.getByRole('button', { name: 'استرجع' }).click();
+  await expect(page.getByTestId('home')).toBeVisible();
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المزيد' }).click();
+  await page.getByTestId('more').getByRole('button', { name: 'برنامجي' }).click();
+  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
+  await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('rabat');
+  for (let i = 0; i < 4; i++) await next(page).click();
+  await expect(page.getByRole('button', { name: 'تراجع عن آخر استرجاع' })).toBeVisible();
 });
