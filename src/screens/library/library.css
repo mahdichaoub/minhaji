@@ -27,6 +27,7 @@
 .lib-text { font-family: var(--font-text); font-size: 20px; line-height: 1.9; }
 .lib-fadl { font-size: 14px; line-height: 1.7; color: var(--mute); }
 .lib-fadl b { color: var(--ink); }
+.lib-fadl small { font-size: 13px; }
 .lib-add { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: auto; }
 .lib-add > .btn { flex: 1 1 100%; }
 .lib-pill { display: inline-flex; align-items: center; gap: 2px; padding-inline-start: 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--accent); color: var(--ink); font-size: 14px; }
