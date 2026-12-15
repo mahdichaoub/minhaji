@@ -123,3 +123,7 @@
 .dua-text { font-family: var(--font-text); font-size: 22px; line-height: 1.85; color: var(--ink); }
 .dua-fadl { font-size: 14px; color: var(--mute); line-height: 1.6; }
 .dua-fadl b { color: var(--ink); }
+
+/* v23 pictures on the reading cards (S20, reference .lrc .il line 82): the Quran stand and the lantern fill the free middle of the card. */
+.day-art { flex: 1 1 auto; min-height: 0; max-height: 150px; width: min(190px, 64%); align-self: center; }
+.day-art svg { width: 100%; height: 100%; }

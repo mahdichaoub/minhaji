@@ -2,19 +2,19 @@
 // the special days, the next prayer and the prayer times of today or of another day.
 // Kept from v23 (reference/v23/index.html 1148–1152, 2407–2420, 2569–2594). The special-day lines come only from
 // src/content/special-days.json. Every count goes through core/counts (R07). Nothing is saved here.
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { chooseDay, dayAt, hasDot, moveWeek, nextPrayer, rowState, specialRules, stripOffsets, TODAY, type CalendarPlace, type RowState } from '../../core/calendar';
 import { countByPeriod } from '../../core/counts';
 import { dayAndPeriod, type PeriodId } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriDate, hijriLabel } from '../../core/hijri';
 import { CITIES, prayerTimes, type CityId, type PrayerKey, type PrayerOffsets } from '../../core/prayer-times';
 import { formatTime } from '../../core/time';
-import { inWords, PRAYER_NAMES } from '../../core/time-words';
+import { PRAYER_NAMES } from '../../core/time-words';
 import { FARD_IDS, toCountItems, unitsOn } from '../../core/today';
 import { periods, specialDays, type Period } from '../../content';
 import { loadMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
-import { Button, Deck, IconButton, PageShell, useBackLayer, useMinuteClock } from '../../ui';
+import { Button, Deck, IconButton, PageShell, Sky, useBackLayer, useMinuteClock } from '../../ui';
 import './calendar.css';
 
 /** v23 `WDN`: the short weekday names of the strip. */
@@ -26,6 +26,33 @@ const FARD: Partial<Record<PeriodId, string>> = { fajr: FARD_IDS[0], dhuhr: FARD
 const longDate = (d: Date) =>
   d.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
 const dayLabel = (d: Date) => d.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
+
+/** Where the last finger or click came down: v23 openPT grows the page out of the box that was tapped. */
+let lastTap: { x: number; y: number } | null = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => { lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
+}
+
+/**
+ * v23 openPT (reference 2421, CSS 964–967): the calendar opens as a growing shape from the tapped point (0.5 s),
+ * and its content rises in (0.45 s). The reduced-motion setting stops both (ui.css).
+ */
+function useReveal() {
+  return useCallback((el: HTMLElement | null) => {
+    const page = el?.closest<HTMLElement>('.page');
+    if (!page) return;
+    const at = lastTap ?? { x: innerWidth / 2, y: 0 };
+    page.style.setProperty('--cx', `${Math.round(at.x)}px`);
+    page.style.setProperty('--cy', `${Math.round(at.y)}px`);
+    page.setAttribute('data-reveal', '');
+    const done = (e: AnimationEvent) => {
+      if (e.target !== page) return;
+      page.removeAttribute('data-reveal');
+      page.removeEventListener('animationend', done);
+    };
+    page.addEventListener('animationend', done);
+  }, []);
+}
 
 type Row = { key: PrayerKey | 'nawm'; name: string; time: Date | null; sub?: string; state?: RowState; period?: PeriodId };
 
@@ -52,6 +79,7 @@ export function Calendar({
   now?: Date;
 }) {
   useBackLayer(true, onBack);
+  const reveal = useReveal();
   const clock = useMinuteClock();
   const now = fixedNow ?? clock;
   const { day, period, times } = dayAndPeriod(now, city, offsets);
@@ -103,9 +131,9 @@ export function Calendar({
     const words = r.state ? STATE_WORDS[r.state] : '';
     const inner = (
       <>
+        <Sky prayer={r.key} className="cal-sky" />
         <span className="cal-rname">
-          <b>{r.name}</b>
-          {words && <span className={`cal-st cal-st-${r.state}`}>{words}</span>}
+          <b>{r.name}{words && <span className={`cal-st cal-st-${r.state}`}>{words}</span>}</b>
           {r.sub && <small>{r.sub}</small>}
         </span>
         <em className="cal-time num">{r.time ? formatTime(r.time) : '—'}</em>
@@ -117,7 +145,7 @@ export function Calendar({
         {inner}
       </button>
     ) : (
-      <div key={r.key} className="cal-row" data-testid={`cal-row-${r.key}`}>{inner}</div>
+      <div key={r.key} className={`cal-row${r.key === 'sunrise' && isToday ? ' is-sunrise' : ''}`} data-testid={`cal-row-${r.key}`}>{inner}</div>
     );
   };
 
@@ -131,16 +159,19 @@ export function Calendar({
   );
 
   const next = nextPrayer(now, city, offsets);
-  const left = next.at.getTime() - now.getTime();
+  // v23 ptToday: whole minutes left, shown as «N س M د».
+  const mins = Math.max(0, Math.round((next.at.getTime() - now.getTime()) / 60000));
+  const hours = Math.floor(mins / 60);
   const first = isToday ? (
     <section className="card cal-card" data-testid="cal-next" aria-labelledby="cal-next-k">
       <div className="cal-next">
-        <p id="cal-next-k" className="cal-next-k">الصلاة القادمة: {PRAYER_NAMES[next.prayer]}</p>
-        <p className="cal-next-left num" data-testid="cal-left">{left < 60000 ? `حان وقت ${PRAYER_NAMES[next.prayer]}` : inWords(left)}</p>
-        <p className="cal-next-at"><span className="num">الأذان {formatTime(next.at)}</span> · {CITIES[city][0]}</p>
+        <p id="cal-next-k" className="cal-next-k">الصلاة القادمة: {PRAYER_NAMES[next.prayer]} · بعد</p>
+        <p className="cal-next-left num" data-testid="cal-left">{hours ? `${hours} س ` : ''}{mins % 60} د</p>
+        <p className="cal-next-at num">الأذان {formatTime(next.at)}</p>
       </div>
+      <div className="cal-meta"><span data-testid="cal-city">{CITIES[city][0]}</span></div>
       {specialList}
-      <p className="note">الأوقات محسوبة لمدينة {CITIES[city][0]} وتقريبية.</p>
+      <p className="note">الأوقات محسوبة لمدينة {CITIES[city][0]} وتقريبية. اضبطها على أذان مسجدك من زرّ الضبط في الأعلى.</p>
     </section>
   ) : (
     <section className="card cal-card" data-testid="cal-day" aria-labelledby="cal-day-h">
@@ -172,9 +203,9 @@ export function Calendar({
       title="التقويم وأوقات الصلاة"
       page="calendar"
       onNavigate={onNavigate}
-      actions={<IconButton icon="settings" label="الصلاة والتنبيهات" onClick={() => onNavigate('programme:salat')} />}
+      actions={<IconButton icon="tune" label="ضبط الأوقات" onClick={() => onNavigate('programme:salat')} />}
     >
-      <div className="cal" data-testid="calendar">
+      <div className="cal" data-testid="calendar" ref={reveal}>
         <div className="cal-top">
           <div className="cal-head">
             <IconButton icon="prev" label="الأسبوع السابق" onClick={() => setPlace(moveWeek(place, -1))} />

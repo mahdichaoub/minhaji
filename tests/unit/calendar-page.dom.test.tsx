@@ -39,11 +39,12 @@ describe('«التقويم وأوقات الصلاة» (S09)', () => {
     expect(on[0]!.textContent).toContain('15');
   });
 
-  it('today’s first card: the next prayer, the time left in words and the adhan time (R13)', () => {
+  it('today’s first card: the next prayer, the time left as v23 «N س M د» and the adhan time (R13)', () => {
     show();
     const card = screen.getByTestId('cal-next');
     expect(card.textContent).toContain('الصلاة القادمة: العصر');
-    expect(screen.getByTestId('cal-left').textContent).toMatch(/^بعد /);
+    expect(card.textContent).toContain('· بعد');
+    expect(screen.getByTestId('cal-left').textContent).toMatch(/^(\d+ س )?\d+ د$/);
     expect(card.textContent).toMatch(/الأذان \d\d:\d\d/);
     expect(card.textContent).toContain('مراكش');
   });
@@ -106,7 +107,7 @@ describe('«التقويم وأوقات الصلاة» (S09)', () => {
 
   it('the head button opens «الصلاة والتنبيهات» (S10)', () => {
     const { go } = show();
-    fireEvent.click(screen.getByRole('button', { name: 'الصلاة والتنبيهات' }));
+    fireEvent.click(screen.getByRole('button', { name: 'ضبط الأوقات' }));
     expect(go).toHaveBeenCalledWith('programme:salat');
   });
 });
