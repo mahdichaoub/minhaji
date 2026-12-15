@@ -92,40 +92,45 @@
 .tb-fx i { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; background: var(--gold-hi); clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
 .tb-fx i.is-round { background: var(--ink); border-radius: 50%; clip-path: none; width: 7px; height: 7px; left: -3.5px; top: -3.5px; }
 
-/* v23's track and big round press button (reference lines 987–997): one press, one dhikr. */
+/* v23's track and big round press button (reference .tstrack/.tsorb lines 1114–1118, sized by the
+   "tasbih: everything visible" rules, lines 353–354): a dark sunken pill, 300 px wide at most, with the saffron
+   orb sitting on it and spilling 12 px over its top and bottom edge. One press, one dhikr. */
 .tb-track {
-  --track: clamp(52px, 8dvh, 84px);
-  --press: clamp(68px, 11.5dvh, 120px);
+  --track: min(88px, 10dvh);
+  --press: max(48px, min(120px, 13dvh));
   width: min(300px, 86%);
   height: var(--track);
-  margin: calc((var(--press) - var(--track)) / 2) 0;
-  border-radius: 999px;
-  background: var(--head-lo);
-  border: 1px solid var(--line);
-  display: grid;
-  place-items: center;
+  margin: max(0px, calc((var(--press) - var(--track)) / 2)) 0;
+  border-radius: 48px;
+  background: var(--track-fill);
+  box-shadow: inset 0 2px 10px var(--track-inset);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .tb-press {
   width: var(--press);
   height: var(--press);
+  margin: -12px 0;
+  flex: none;
   border-radius: 50%;
   border: 0;
-  background: radial-gradient(circle at 35% 30%, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-lo) 100%);
-  color: var(--on-gold);
+  padding: 1px 6px;
+  background: radial-gradient(circle at 36% 30%, var(--orb-hi), var(--orb-mid) 45%, var(--orb-lo) 100%);
+  color: var(--orb-ink);
   font: inherit;
-  font-size: 19px;
+  font-size: 16px;
   font-weight: 700;
-  box-shadow: var(--shadow);
+  box-shadow: 0 14px 34px -6px var(--orb-glow), 0 0 0 8px var(--orb-ring);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   cursor: pointer;
-  transition: transform 90ms var(--ease);
 }
 .tb-press:active { transform: scale(0.93); }
-/* v23's glow ring on each press (reference .tsorb.pulse, lines 1117–1118). */
+/* v23's pulse ring on each press (.tsorb.pulse and @keyframes tsp, lines 1117–1118). */
 .tb-press.is-pulse { animation: tb-pulse .5s var(--ease-out); }
-@keyframes tb-pulse { 0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold); } 100% { box-shadow: var(--shadow), 0 0 0 30px transparent; } }
+@keyframes tb-pulse { 0% { box-shadow: 0 0 0 0 var(--orb-pulse); } 100% { box-shadow: 0 0 0 30px transparent; } }
 
 .tb-goal { margin: 0; font-size: 14px; color: var(--ink); }
 .tb-goal b { font-family: var(--font-number); font-weight: 500; font-size: 16px; color: var(--gold); }
@@ -177,7 +182,6 @@
   .tb { gap: 4px; }
   .tb-say { font-size: clamp(22px, 8vw, 28px); line-height: 1.3; }
   .tb-time { padding: 2px 12px; }
-  .tb-track { --press: clamp(60px, 11.5dvh, 120px); }
   .tb-week { padding: 4px 10px; }
 }
 @media (max-height: 620px) {

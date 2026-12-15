@@ -126,6 +126,45 @@ for (const look of ['light', 'night'] as const) {
   });
 }
 
+// Mahdi, 15 Dec 2026: "tasbih button are not as v23". v23 does: a dark sunken pill 300 px wide at most
+// (rgba(0,0,0,.22) with an inner shadow, .tstrack line 1114) and on it a saffron orb min(120px, 13dvh) wide
+// (.tsorb lines 1115 and 353) that spills over the pill's top and bottom, its word «اضغط» 16 px bold in dark
+// green. The app now does the same.
+test('v23 tasbih press button: the dark pill and the saffron orb that spills over it', async ({ page }, info) => {
+  await open(page);
+  const m = await page.evaluate(() => {
+    const orb = document.querySelector('[data-testid="tb-orb"]') as HTMLElement;
+    const track = orb.parentElement as HTMLElement;
+    const o = orb.getBoundingClientRect(), t = track.getBoundingClientRect();
+    const os = getComputedStyle(orb), ts = getComputedStyle(track);
+    return {
+      orbW: o.width, orbH: o.height, trackW: t.width, trackH: t.height, h: innerHeight, w: innerWidth,
+      spillTop: t.top - o.top, spillBottom: o.bottom - t.bottom, orbCentre: o.left + o.width / 2, trackCentre: t.left + t.width / 2,
+      trackBg: ts.backgroundColor, trackShadow: ts.boxShadow, trackRadius: ts.borderRadius,
+      orbBg: os.backgroundImage, orbShadow: os.boxShadow, orbColor: os.color, orbFont: os.fontSize, orbWeight: os.fontWeight,
+    };
+  });
+  const want = Math.max(48, Math.min(120, 0.13 * m.h));
+  expect(m.orbW).toBeCloseTo(want, 0);
+  expect(m.orbH).toBeCloseTo(want, 0);
+  expect(m.trackH).toBeCloseTo(Math.min(88, 0.1 * m.h), 0);
+  expect(m.trackW).toBeLessThanOrEqual(300.5);
+  expect(m.orbW, 'the orb is taller than the pill').toBeGreaterThan(m.trackH);
+  expect(m.spillTop, 'the orb spills over the pill top').toBeGreaterThan(0);
+  expect(m.spillBottom, 'and over its bottom').toBeGreaterThan(0);
+  expect(Math.abs(m.orbCentre - m.trackCentre)).toBeLessThan(1);
+  expect(m.trackBg).toMatch(/^rgba\(0, 0, 0, 0\.22\)$/);
+  expect(m.trackShadow).toContain('inset');
+  expect(m.trackRadius).toBe('48px');
+  expect(m.orbBg).toMatch(/^radial-gradient\((circle )?at 36% 30%, rgb\(255, 226, 168\), rgb\(246, 181, 82\) 45%, rgb\(226, 134, 31\) 100%\)$/);
+  expect(m.orbShadow).toContain('rgba(242, 165, 65, 0.75) 0px 14px 34px -6px');
+  expect(m.orbShadow).toContain('rgba(242, 165, 65, 0.12) 0px 0px 0px 8px');
+  expect(m.orbColor).toBe('rgb(23, 59, 56)');
+  expect(m.orbFont).toBe('16px');
+  expect(m.orbWeight).toBe('700');
+  await page.locator('[data-testid="tb-orb"]').screenshot({ path: `screens/${info.project.name}--tasbih-orb.png` });
+});
+
 test('R03: 50 fast taps count 50, a set of 33 ends, and all stays after a reload', async ({ page }, info) => {
   await open(page);
   const orb = page.getByTestId('tb-orb');

@@ -36,6 +36,15 @@ export interface Palette {
   /** tasbih beads: highlight, body and shade (v23 #bdG) */ beadHi: string;
   /** tasbih bead body */ beadMid: string;
   /** tasbih bead shade */ beadLo: string;
+  /** tasbih press button «اضغط» (v23 .tsorb line 1115): light spot of the saffron orb */ orbHi: string;
+  /** tasbih press button: orb body (45%) */ orbMid: string;
+  /** tasbih press button: orb edge */ orbLo: string;
+  /** tasbih press button: its word «اضغط» */ orbInk: string;
+  /** tasbih press button: the saffron glow under it */ orbGlow: string;
+  /** tasbih press button: the faint 8 px ring around it */ orbRing: string;
+  /** tasbih press button: the pulse ring on each press (v23 @keyframes tsp) */ orbPulse: string;
+  /** tasbih press button: the dark track behind it (v23 .tstrack) */ trackFill: string;
+  /** tasbih press button: the track's inner shadow */ trackInset: string;
   /** mushaf paper (v23 #qv --pp): cream by day, dark at night */ paper: string;
   /** around the mushaf paper (--pbg) */ paperBg: string;
   /** Quran text on the paper (--pink) */ paperInk: string;
@@ -83,6 +92,15 @@ export const PALETTES: Record<Look, Palette> = {
     beadHi: '#fff1cf',
     beadMid: '#f3a948',
     beadLo: '#7f430b',
+    orbHi: '#ffe2a8',
+    orbMid: '#f6b552',
+    orbLo: '#e2861f',
+    orbInk: '#173b38',
+    orbGlow: 'rgba(242,165,65,.75)',
+    orbRing: 'rgba(242,165,65,.12)',
+    orbPulse: 'rgba(242,165,65,.7)',
+    trackFill: 'rgba(0,0,0,.22)',
+    trackInset: 'rgba(0,0,0,.35)',
     paper: '#f6eed8',
     paperBg: '#e7dcc2',
     paperInk: '#1f1a12',
@@ -128,6 +146,15 @@ export const PALETTES: Record<Look, Palette> = {
     beadHi: '#fff1cf',
     beadMid: '#f3a948',
     beadLo: '#7f430b',
+    orbHi: '#ffe2a8',
+    orbMid: '#f6b552',
+    orbLo: '#e2861f',
+    orbInk: '#173b38',
+    orbGlow: 'rgba(242,165,65,.75)',
+    orbRing: 'rgba(242,165,65,.12)',
+    orbPulse: 'rgba(242,165,65,.7)',
+    trackFill: 'rgba(0,0,0,.22)',
+    trackInset: 'rgba(0,0,0,.35)',
     paper: '#151b1a',
     paperBg: '#0b100f',
     paperInk: '#ebe4d0',
@@ -156,6 +183,7 @@ export const TEXT_PAIRS: ReadonlyArray<[keyof Palette, keyof Palette]> = [
   ['headInk', 'headCard'], ['headMute', 'headCard'], ['headGold', 'headCard'],
   ['headInk', 'headHi'], ['headMute', 'headHi'],
   ['onGold', 'goldHi'], ['onGold', 'goldLo'],
+  ['orbInk', 'orbHi'], ['orbInk', 'orbMid'], // the word sits in the orb's middle; the edge colour (orbLo) is never under it
   ['headOk', 'head'], ['headOk', 'headCard'], ['head', 'headOk'], ['headMiss', 'head'], ['headMiss', 'headCard'],
   ['paperInk', 'paper'], ['paperMute', 'paper'], ['paperNum', 'paper'], ['paperRed', 'paper'],
   ['paperNum', 'medFill'], ['paperInk', 'bandFill'],
