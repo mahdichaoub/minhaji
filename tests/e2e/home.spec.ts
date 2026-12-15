@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard } from './deck';
 
 // Step 4: Home checked at each of the 3 phone sizes (one project per size), day and night,
 // with screen pictures for Mahdi in screens/ (uploaded and printed by GitHub Actions).
@@ -17,7 +18,7 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
 async function toCard(page: Page, id: string) {
   for (let i = 0; i < CARDS.length; i++) {
     if (await page.locator(`.deck-card.is-current [data-testid="${id}"]`).count()) break;
-    await page.getByRole('button', { name: 'البطاقة التالية' }).click();
+    await nextCard(page).click();
   }
   await expect(page.locator(`.deck-card.is-current [data-testid="${id}"]`)).toBeVisible();
   await page.locator('.home-deck').evaluate((e) => e.scrollIntoView({ block: 'end' }));

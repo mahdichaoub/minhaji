@@ -222,21 +222,73 @@ h1, h2, h3, p { margin: 0; }
   padding: 4px var(--page-pad) 8px;
   scroll-snap-align: center;
   scroll-snap-stop: always;
-  transition: transform var(--turn) var(--ease), opacity var(--turn) var(--ease);
+  will-change: transform, opacity;
 }
-.deck-card.is-side { transform: scale(0.94); opacity: 0.55; }
+/* v23 deckFx sets each card's scale and fade while the deck moves (Deck.tsx); nothing else moves them. */
+/* a flip deck (v23's task deck) does not slide: the finger turns the card (Deck.tsx turn3d) */
+.deck.is-flip .deck-track { overflow-x: hidden; scroll-snap-type: none; touch-action: pan-y; }
+.deck-ghost { position: fixed; z-index: 60; pointer-events: none; perspective: 1200px; overflow: hidden; }
 .deck-nav {
   flex: none;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  padding: 4px var(--page-pad) calc(8px + env(safe-area-inset-bottom));
+  padding: 0 var(--page-pad) env(safe-area-inset-bottom);
 }
-.deck-dots { display: flex; gap: 6px; align-items: center; }
-.deck-dots i { width: 8px; height: 8px; border-radius: 4px; background: var(--line); transition: width var(--turn) var(--ease); }
-.deck-dots i.on { width: 22px; background: var(--gold); }
-.deck-count { font-family: var(--font-number); font-size: 16px; color: var(--mute); min-width: 64px; text-align: center; }
+/* v23 deckNav: small dots, the current one a wide saffron pill with a glow; one 48 px tall strip to tap (R04) */
+/* v23 .dnav>span is direction:ltr, so the first card's dot is on the left (line 181) */
+.deck-dots {
+  direction: ltr;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 24px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.deck-dots:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }
+.deck-dot { display: grid; place-items: center; width: 16px; height: 30px; transition: width 0.3s var(--ease); }
+.deck-dot.on { width: 28px; }
+.deck-dot i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--mute) 45%, transparent);
+  transition: width 0.3s var(--ease), background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+}
+.deck-dot.on i { width: 18px; background: var(--gold); box-shadow: 0 0 8px color-mix(in srgb, var(--gold) 70%, transparent); }
+.deck-dot.sm i { transform: scale(0.6); }
+/* v23 .dmenu: the saffron «القائمة» pill back to the first card, at the line's end */
+.deck-menu {
+  position: absolute;
+  inset-inline-end: var(--page-pad);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--gold), color-mix(in srgb, var(--gold) 70%, var(--head-lo)));
+  color: var(--on-gold);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--gold) 40%, transparent);
+  cursor: pointer;
+  animation: deck-menu-in 0.25s var(--ease) backwards;
+}
+@keyframes deck-menu-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .deck-menu { animation: none; } }
+:root[data-motion='reduce'] .deck-menu { animation: none; }
 
 /* ---------- pull-out menu: v23's edge tab and side rail (S21; reference lines 1074-1080, 3211-3226, 3370-3379) ---------- */
 /* The handle: v23's thin saffron tab on the left edge, half way down (16 × 92). It sits in the page margin, so it

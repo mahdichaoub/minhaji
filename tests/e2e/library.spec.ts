@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard } from './deck';
 
 // Step 10: «مكتبة الأذكار» — the categories, a category's adhkar one card each, adding one to «برنامجي», and search.
 // Checked at each of the 3 phone sizes, day and night, with screen pictures for Mahdi.
@@ -105,7 +106,7 @@ async function shownCardFits(page: Page) {
     return c ? c.scrollHeight - c.clientHeight : 999;
   });
 }
-const next = (page: Page) => page.getByRole('button', { name: 'البطاقة التالية' });
+const next = (page: Page) => nextCard(page);
 const shown = (page: Page) => page.locator('.deck-card:not([aria-hidden])');
 
 for (const look of ['light', 'night'] as const) {

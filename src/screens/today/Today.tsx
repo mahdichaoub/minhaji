@@ -23,6 +23,8 @@ import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../sto
 import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer } from '../../ui';
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
+import { orderUnits, withOrder, type Order } from '../../core/order';
+import { loadOrder, markOrderHintSeen, orderHintSeen, saveOrder } from '../../storage/order';
 import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
 import './today.css';
@@ -34,8 +36,10 @@ export interface TodayStart {
   left?: boolean;
 }
 
-/** One flip of the card deck lasts 2 × this (turn away, turn in): about 760 ms (must-keep). */
+/** The done card turns away in this (v23 0.38 s). */
 export const FLIP_MS = 380;
+/** v23: the next card turns in over 0.76 s */
+export const FLIP_IN_MS = 760;
 /** The gold glow before a done card turns away (v23 430 ms). */
 export const GLOW_MS = 430;
 /** The wait before moving to the next time (v23 1100–1300 ms). */
@@ -98,7 +102,15 @@ export function Today({
   const now = useMinute(fixedNow);
   const { day, period: current, starts, times } = dayAndPeriod(now, city, offsets);
   const dayId = day.toDateString();
-  const units = useMemo(() => unitsOn(day, hijriOffset, schedule), [dayId, hijriOffset, schedule]);
+  const [ord, setOrd] = useState<Order>(() => loadOrder(store));
+  const [hintSeen, setHintSeen] = useState(() => orderHintSeen(store));
+  const units = useMemo(() => orderUnits(unitsOn(day, hijriOffset, schedule), ord), [dayId, hijriOffset, schedule, ord]);
+  const reorder = (key: string, ids: string[]) => {
+    const next = withOrder(ord, key, ids);
+    setOrd(next);
+    if (!saveOrder(store, next).ok) setSaveFailed(true);
+    if (!hintSeen) { setHintSeen(true); markOrderHintSeen(store); }
+  };
   const [marks, setMarks] = useState<DayMarks>(() => loadMarks(store, day));
   const marksRef = useRef(marks);
   marksRef.current = marks;
@@ -174,7 +186,7 @@ export function Today({
       setInstant(true);
       setIndex(to);
       setFlip({ phase: 'in', idx: to });
-      later(FLIP_MS, () => setFlip(null));
+      later(FLIP_IN_MS, () => setFlip(null));
     });
   };
   const goCard = (to: number) => { setInstant(false); setIndex(to); };
@@ -388,6 +400,9 @@ export function Today({
             onTap={(u) => tap(u)}
             onTapGroup={tapGroup}
             onOpen={setSheet}
+            orderKey={sel}
+            onReorder={reorder}
+            hint={!hintSeen}
             hour={hourDhikr ? <HourCard dhikr={hourDhikr} count={hourN} onTap={tapHour} onTasbih={() => onNavigate('tasbih:hour')} /> : null}
           />
         ) : (

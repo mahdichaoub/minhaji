@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import {
-  BackProvider, Button, Counter, CountUp, createBackStack, Deck, FullView, HomeShell, IconButton, PageShell, Sheet,
+  BackProvider, Button, Counter, CountUp, createBackStack, Deck, dotWindow, FullView, HomeShell, IconButton, PageShell, Sheet,
   Stage, useBackStack, type BackStack,
 } from '../../src/ui';
 
@@ -11,37 +11,63 @@ afterEach(cleanup);
 
 const cards = (n: number) => Array.from({ length: n }, (_, i) => <p key={i}>بطاقة {i + 1}</p>);
 
-describe('R09: deck dots match the cards; above 7 a counter «3 / 12»', () => {
+describe('v23 deck dots (S22): a saffron pill for the current card, at most 7 dots, no arrows', () => {
   it('5 cards: 5 dots, the first lit', () => {
     render(<Deck label="تجربة" cards={cards(5)} />);
     const dots = screen.getByTestId('deck-dots');
     expect(dots.querySelectorAll('i')).toHaveLength(5);
-    expect(dots.querySelectorAll('i.on')).toHaveLength(1);
+    expect(dots.querySelectorAll('.on i')).toHaveLength(1);
     expect(dots.getAttribute('aria-label')).toBe('البطاقة 1 من 5');
-  });
-  it('7 cards still use dots, 8 cards use the counter', () => {
-    render(<Deck label="سبع" cards={cards(7)} />);
-    expect(screen.getByTestId('deck-dots').querySelectorAll('i')).toHaveLength(7);
-    cleanup();
-    render(<Deck label="ثمان" cards={cards(8)} />);
-    expect(screen.queryByTestId('deck-dots')).toBeNull();
-    expect(screen.getByTestId('deck-count').textContent).toBe('1 / 8');
-  });
-  it('12 cards: the arrows move and the counter follows', () => {
-    render(<Deck label="اثنا عشر" cards={cards(12)} />);
-    const next = screen.getByRole('button', { name: 'البطاقة التالية' });
-    fireEvent.click(next);
-    fireEvent.click(next);
-    expect(screen.getByTestId('deck-count').textContent).toBe('3 / 12');
-    fireEvent.click(screen.getByRole('button', { name: 'البطاقة السابقة' }));
-    expect(screen.getByTestId('deck-count').textContent).toBe('2 / 12');
-  });
-  it('the arrows stop at the ends, and one card shows no navigation', () => {
-    render(<Deck label="ثلاث" cards={cards(3)} />);
-    expect(screen.getByRole('button', { name: 'البطاقة السابقة' })).toHaveProperty('disabled', true);
-    cleanup();
-    render(<Deck label="واحدة" cards={cards(1)} />);
+    expect(dots.getAttribute('role')).toBe('slider');
     expect(screen.queryByRole('button', { name: 'البطاقة التالية' })).toBeNull();
+  });
+  it('12 cards: a window of 7 dots, the cut ends small, as v23', () => {
+    render(<Deck label="اثنا عشر" cards={cards(12)} initialIndex={6} />);
+    const dots = screen.getByTestId('deck-dots');
+    expect(dots.querySelectorAll('i')).toHaveLength(7);
+    expect(dots.querySelectorAll('.sm')).toHaveLength(2);
+    expect(dotWindow(12, 0).map((d) => d.j)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(dotWindow(12, 11).map((d) => d.j)).toEqual([5, 6, 7, 8, 9, 10, 11]);
+  });
+  it('the arrow keys move (← next, → back), Home and End jump, and the ends stop', () => {
+    render(<Deck label="اثنا عشر" cards={cards(12)} />);
+    const s = screen.getByRole('slider');
+    fireEvent.keyDown(s, { key: 'ArrowLeft' });
+    fireEvent.keyDown(s, { key: 'ArrowLeft' });
+    expect(s.getAttribute('aria-valuenow')).toBe('3');
+    fireEvent.keyDown(s, { key: 'ArrowRight' });
+    expect(s.getAttribute('aria-valuetext')).toBe('البطاقة 2 من 12');
+    fireEvent.keyDown(s, { key: 'End' });
+    fireEvent.keyDown(s, { key: 'ArrowLeft' });
+    expect(s.getAttribute('aria-valuenow')).toBe('12');
+    fireEvent.keyDown(s, { key: 'Home' });
+    fireEvent.keyDown(s, { key: 'ArrowRight' });
+    expect(s.getAttribute('aria-valuenow')).toBe('1');
+  });
+  it('one card shows no dots', () => {
+    render(<Deck label="واحدة" cards={cards(1)} />);
+    expect(screen.queryByRole('slider')).toBeNull();
+  });
+  it('v23 «القائمة» pill goes back to the first card and hides there', () => {
+    render(<Deck label="مهام" cards={cards(4)} flip menuTo={0} initialIndex={2} />);
+    const pill = screen.getByRole('button', { name: 'العودة إلى قائمة المهام' });
+    fireEvent.click(pill);
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
+    expect(screen.queryByRole('button', { name: 'العودة إلى قائمة المهام' })).toBeNull();
+  });
+  it('a flip deck turns on a swipe up or sideways', () => {
+    const { container } = render(<Deck label="مهام" cards={cards(4)} flip />);
+    const track = container.querySelector('.deck-track')!;
+    const touch = (x: number, y: number) => [{ clientX: x, clientY: y }];
+    fireEvent.touchStart(track, { touches: touch(200, 400) });
+    fireEvent.touchEnd(track, { changedTouches: touch(200, 300) });
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('2');
+    fireEvent.touchStart(track, { touches: touch(200, 400) });
+    fireEvent.touchEnd(track, { changedTouches: touch(120, 404) });
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
+    fireEvent.touchStart(track, { touches: touch(200, 400) });
+    fireEvent.touchEnd(track, { changedTouches: touch(215, 410) });
+    expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
   });
   it('only the current card can be reached; the others are hidden from touch and screen readers', () => {
     const { container } = render(<Deck label="ثلاث" cards={cards(3)} />);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nextCard } from './deck';
 
 // S20: v23's look part 2. The v23 pictures (the book and the lamp on Home, a sky for each prayer on the
 // calendar), the dark beaded tasbih ring with its big press button, the cream mushaf page with medallions
@@ -110,7 +111,7 @@ for (const look of ['light', 'night'] as const) {
     expect(new Set(ids).size).toBe(ids.length);
     expectClean(await audit(page), `home ${look}`);
     for (let i = 0; i < 8 && !(await page.locator('.deck-card.is-current .day-art').count()); i++) {
-      await page.getByRole('button', { name: 'البطاقة التالية' }).first().click();
+      await nextCard(page).click();
     }
     await page.locator('.deck-card.is-current .day-art').first().scrollIntoViewIfNeeded();
     await shot(page, `v23-${look}-home-picture`, info.project.name);
