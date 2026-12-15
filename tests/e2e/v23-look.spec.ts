@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import type { CDPSession } from '@playwright/test';
 
 // S19: v23's look part 1. The dark green patterned headers, the saffron «الآن» card, v23's floating bar on Home,
 // the side rail menu that slides in from the left, and a finger swipe on a card deck (Mahdi, 15 Dec 2026:
@@ -156,6 +157,16 @@ test('the menu slides in from the left edge with motion on, and opens from an ed
   expect(await rail.evaluate((e) => getComputedStyle(e).animationName)).toBe('none');
 });
 
+// A finger drag made of real touch events: press, move in small steps, lift.
+async function fingerDrag(cdp: CDPSession, x: number, y: number, dx: number) {
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 15; i += 1) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(x + (dx * i) / 15), y }] });
+    await new Promise((r) => setTimeout(r, 16));
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+}
+
 test('a finger swipe on a Home card moves the deck to the next card', async ({ page }) => {
   await open(page);
   const track = page.locator('.home-deck .deck-track');
@@ -165,44 +176,32 @@ test('a finger swipe on a Home card moves the deck to the next card', async ({ p
   const b = (await page.locator('.home-deck .deck-card.is-current .card').first().boundingBox())!;
   const x = Math.round(b.x + b.width / 2), y = Math.round(b.y + Math.min(b.height / 2, 120));
   const cdp = await page.context().newCDPSession(page);
-  // A real touch drag that starts on the card itself (not on the arrows). The deck runs right to left,
-  // so one of the two directions leads to the next card; the first card has nothing before it.
-  const swipe = (dx: number) => cdp.send('Input.synthesizeScrollGesture', {
-    x, y, xDistance: dx, yDistance: 0, gestureSourceType: 'touch', speed: 800,
-  });
-  // What lies under the finger, from the card up to the page: which boxes scroll, and how they pass a swipe on.
-  const chain = await page.evaluate(([px, py]) => {
-    const out: string[] = [];
-    for (let e = document.elementFromPoint(px!, py!); e && e !== document.body; e = e.parentElement) {
-      const c = getComputedStyle(e);
-      out.push(`${e.tagName.toLowerCase()}.${(e.className || '').toString().split(' ')[0]} ox=${c.overflowX} obx=${c.overscrollBehaviorX} ta=${c.touchAction} sw=${e.scrollWidth}/${e.clientWidth}`);
-    }
-    return out.join(' > ');
-  }, [x, y]);
+  // The deck runs right to left, so one of the two directions leads to the next card.
   const before = await track.evaluate((e) => e.scrollLeft);
-  await swipe(Math.round(b.width * 0.6));
+  await fingerDrag(cdp, x, y, Math.round(b.width * 0.6));
   await page.waitForTimeout(700);
   if (/البطاقة 1 من/.test((await dots.getAttribute('aria-label')) ?? '')) {
-    await swipe(-Math.round(b.width * 0.6));
+    await fingerDrag(cdp, x, y, -Math.round(b.width * 0.6));
     await page.waitForTimeout(700);
   }
   const after = await track.evaluate((e) => e.scrollLeft);
-  await expect(dots, `the deck did not move with the finger (scrollLeft ${before} → ${after}); under the finger: ${chain}`)
+  await expect(dots, `the deck did not move with the finger (scrollLeft ${before} → ${after})`)
     .toHaveAttribute('aria-label', /البطاقة 2 من/);
 });
 
-test('the touch tool itself moves a plain sideways box (control for the swipe test)', async ({ page }) => {
+test('the finger drag moves a plain sideways box (control for the swipe test)', async ({ page }) => {
   await open(page);
   await page.evaluate(() => {
     const box = document.createElement('div');
     box.id = 'ctl';
+    box.dir = 'ltr';
     box.style.cssText = 'position:fixed;left:0;top:100px;width:300px;height:200px;overflow-x:auto;z-index:99;background:white';
     box.innerHTML = '<div style="width:1200px;height:200px"></div>';
     document.body.appendChild(box);
   });
   const cdp = await page.context().newCDPSession(page);
-  await cdp.send('Input.synthesizeScrollGesture', { x: 150, y: 200, xDistance: -200, yDistance: 0, gestureSourceType: 'touch', speed: 800 });
-  await cdp.send('Input.synthesizeScrollGesture', { x: 150, y: 200, xDistance: 200, yDistance: 0, gestureSourceType: 'touch', speed: 800 });
+  await fingerDrag(cdp, 250, 200, -200);
+  await page.waitForTimeout(300);
   const moved = await page.evaluate(() => document.getElementById('ctl')!.scrollLeft);
-  expect(moved, 'the touch gesture tool did not scroll a plain box').not.toBe(0);
+  expect(moved, 'a finger drag did not scroll a plain box').toBeGreaterThan(0);
 });
