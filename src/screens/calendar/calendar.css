@@ -51,7 +51,7 @@ button.cal-row { cursor: pointer; }
 
 /* v23's green calendar (S20, reference .ptr lines 975–984): the page is green (ui.css), each prayer row shows its sky,
    and the chosen day and the current prayer are saffron with dark green text (onGold on goldHi and gold). */
-.cal-row { justify-content: flex-start; gap: 12px; padding: 6px 4px; }
+.cal-row { justify-content: flex-start; gap: 12px; padding: 4px; }
 .cal-rname { flex: 1; }
 .cal-sky { width: 40px; height: 40px; }
 .cal-row.is-now { background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); padding-inline: 8px; border-bottom-color: transparent; }

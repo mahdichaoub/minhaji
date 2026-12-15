@@ -73,7 +73,7 @@
   /* v23's eight-point medallion (reference .an) behind each ayah number. */
   background: var(--medal) no-repeat center / contain;
   font-family: var(--font-text);
-  font-size: max(12px, calc(var(--qfs) * 0.5));
+  font-size: max(13px, calc(var(--qfs) * 0.5));
   font-weight: 700;
   line-height: 1;
   color: var(--paper-num);
