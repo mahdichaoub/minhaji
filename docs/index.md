@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** group 6 (S07 «المصحف» with the bookmark and khatma, S08 «الأربعون النووية»), both PRs open, waiting for Mahdi's look at the screen pictures, his OK on the new saved records (D-S07-1, D-S08-1) and his merge. S08 is built on the S07 branch. Groups 1 to 5 (S00–S06) merged on 14 Dec. **Next:** the «Nour refined» look as its own step when Mahdi places it, then group 7.
+**Current step:** group 7 (S09 «التقويم وأوقات الصلاة», then S10 «المكتبة» and «برنامجي», S11 «تقدّمي»). S09's PR is open. Groups 1 to 6 (S00–S08) merged on 14 Dec. **Next:** the teal and amber look with a bottom tab bar (Home, Wird, Tasbih, More; Mahdi's choice on 14 Dec) as its own step after group 7.
 
 | Need | File |
 |---|---|

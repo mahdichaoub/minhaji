@@ -2,49 +2,25 @@
 // Layout and words kept from v23 (reference/v23/index.html 482–558, 2395–2412). Every number counts through
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CITIES, prayerTimes, type CityId } from '../../core/prayer-times';
+import { nextPrayer } from '../../core/calendar';
+import { CITIES, type CityId } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
-import { nextPrayerWords, type PrayerName } from '../../core/time-words';
+import { nextPrayerWords } from '../../core/time-words';
 import { markDone, nowTask, toggle, unitsOn, type DayMarks } from '../../core/today';
 import { periods } from '../../content';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import { loadKhatma, loadLast, loadQuranDay, loadQuranOptions } from '../../storage/quran';
 import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
-import { addDays, dayKey } from '../../core/time';
+import { dayKey } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Button, Deck, HomeShell, Icon, type IconName } from '../../ui';
+import { Button, Deck, HomeShell, Icon, useMinuteClock, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import './home.css';
 
-/** The minute clock: one timer to the next minute, none while the app is hidden (R18). */
-export function useMinuteClock(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    let t: ReturnType<typeof setTimeout> | undefined;
-    const arm = () => {
-      clearTimeout(t);
-      if (typeof document !== 'undefined' && document.hidden) return;
-      const d = new Date();
-      t = setTimeout(() => { setNow(new Date()); arm(); }, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
-    };
-    const onShow = () => { if (!document.hidden) setNow(new Date()); arm(); };
-    arm();
-    document.addEventListener('visibilitychange', onShow);
-    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', onShow); };
-  }, []);
-  return now;
-}
-
-const PRAYERS: PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-
-/** The next of the 5 prayers after `now` (tomorrow's Fajr after Isha). */
-export function nextPrayer(now: Date, city: CityId): { prayer: PrayerName; at: Date } {
-  const t = prayerTimes(now, city);
-  for (const p of PRAYERS) if (t[p] > now) return { prayer: p, at: t[p] };
-  return { prayer: 'fajr', at: prayerTimes(addDays(now, 1), city).fajr };
-}
+/** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
+export { nextPrayer } from '../../core/calendar';
 
 const ICONS: { id: string; label: string; icon: IconName }[] = [
   { id: 'quran', label: 'المصحف', icon: 'quran' },
@@ -156,7 +132,7 @@ export function Home({
             label="بطاقات اليوم"
             cards={[
               <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
-              <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} />,
+              <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} onToggle={(id) => change(toggle(marks, id))} onCalendar={() => onNavigate('calendar')} />,
               <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
               <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
               <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,

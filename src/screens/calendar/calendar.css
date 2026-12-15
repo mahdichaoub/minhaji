@@ -1,0 +1,50 @@
+/* «التقويم وأوقات الصلاة» (S09). Only CSS variables; the top strip sits outside the cards so seven 48 dp days fit at 360 px. */
+.cal { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.cal-top { padding: 4px 4px 6px; }
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.cal-date { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; }
+.cal-date b { font-size: 17px; line-height: 1.4; }
+.cal-date small { font-size: 13px; color: var(--mute); line-height: 1.4; }
+.cal-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; margin-top: 4px; }
+.cal-d {
+  position: relative; min-width: var(--tap); min-height: 64px; padding: 4px 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent; border-radius: var(--radius-small);
+  color: var(--ink); font: inherit; cursor: pointer;
+}
+.cal-d small { font-size: 13px; color: var(--mute); line-height: 1.3; }
+.cal-d b { font-size: 17px; line-height: 1.3; }
+.cal-d em { font-style: normal; font-size: 13px; color: var(--mute); line-height: 1.3; }
+.cal-d.is-today { border-color: var(--line); }
+.cal-d.is-on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cal-d.is-on small, .cal-d.is-on em { color: var(--on-accent); }
+.cal-dot { position: absolute; top: 4px; inset-inline-end: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+.cal-d.is-on .cal-dot { background: var(--on-accent); }
+.cal .deck { flex: 1; min-height: 0; }
+.cal-card { display: flex; flex-direction: column; gap: 10px; }
+.cal-next { text-align: center; }
+.cal-next-k { font-weight: 700; }
+.cal-next-left { font-size: 28px; line-height: 1.35; color: var(--accent); }
+.cal-next-at { color: var(--mute); font-size: 14px; }
+.cal-special { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cal-sp { padding: 8px 10px; border-radius: var(--radius-small); background: var(--surface); border: 1px solid var(--line); font-size: 14px; line-height: 1.6; }
+.cal-sp-e, .cal-sp-g { border-color: var(--gold); }
+.cal-back { align-self: stretch; }
+.cal-times-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cal-rows { display: flex; flex-direction: column; }
+.cal-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--tap);
+  padding: 2px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent;
+  color: var(--ink); font: inherit; text-align: start; width: 100%;
+}
+button.cal-row { cursor: pointer; }
+.cal-row:last-child { border-bottom: 0; }
+.cal-row.is-now { background: var(--surface); border-radius: var(--radius-small); }
+.cal-rname { display: flex; flex-direction: column; min-width: 0; }
+.cal-rname b { font-size: 16px; }
+.cal-rname small { font-size: 13px; color: var(--mute); }
+.cal-st { font-size: 13px; }
+.cal-st-ok { color: var(--accent); }
+.cal-st-now { color: var(--ink); font-weight: 700; }
+.cal-st-missed { color: var(--danger); }
+.cal-time { font-style: normal; font-size: 17px; }

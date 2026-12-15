@@ -49,8 +49,8 @@ export function RemainingCard({ units, marks, period, onOpen }: { units: Unit[];
 const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
 
 export function PrayersCard({
-  marks, now, period, times, onToggle,
-}: { marks: DayMarks; now: Date; period: PeriodId; times: PrayerTimes; onToggle: (id: string) => void }) {
+  marks, now, period, times, onToggle, onCalendar,
+}: { marks: DayMarks; now: Date; period: PeriodId; times: PrayerTimes; onToggle: (id: string) => void; onCalendar?: () => void }) {
   const done = FARD_IDS.filter((f) => marks[f]).length;
   const mosque = MOSQUE_IDS.filter((m) => marks[m]).length;
   return (
@@ -80,6 +80,7 @@ export function PrayersCard({
         })}
       </div>
       <p className="note">{done === 5 ? 'أتممت الصلوات الخمس، تقبّل الله منك' : 'اضغط على الصلاة بعد أن تصلّيها'}</p>
+      {onCalendar && <Button icon="calendar" onClick={onCalendar}>التقويم ‹</Button>}
     </section>
   );
 }

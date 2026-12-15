@@ -70,6 +70,12 @@ describe('Home (S04)', () => {
     expect(screen.getByTestId('card-prayers').textContent).toContain('1/5 · في المسجد 0/5');
   });
 
+  it('the prayers card has v23’s «التقويم ‹» button, which opens the calendar (S09)', () => {
+    const { go } = show();
+    fireEvent.click(screen.getByRole('button', { name: 'التقويم ‹', hidden: true }));
+    expect(go).toHaveBeenCalledWith('calendar');
+  });
+
   it('R07: «المتبقي اليوم» and the «الآن» card agree after a mark', () => {
     show();
     const rem = () => Number(screen.getByTestId('card-remaining').querySelector('.day-num')!.textContent);

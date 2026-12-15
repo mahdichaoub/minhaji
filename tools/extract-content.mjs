@@ -1,6 +1,7 @@
 // Copies the worship content of v23 into data files, exactly as written (step S02).
 // It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
-// src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06) and quran-words.json (S07). It never retypes or changes a text.
+// src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06), quran-words.json (S07) and
+// special-days.json (S09, the calendar's special-day lines). It never retypes or changes a text.
 // Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
 // v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
 // Usage: node tools/extract-content.mjs            (writes the files)
@@ -22,6 +23,27 @@ const TSB = vm.runInContext(`${lines[tsbAt]}\n;TSB`, vm.createContext({}));
 const jlwAt = lines.findIndex((l) => l.startsWith('const JLW=new Set(['));
 if (jlwAt < 0) throw new Error('JLW line not found in v23');
 const JLW = vm.runInContext(`${lines[jlwAt]}\n;[...JLW]`, vm.createContext({}));
+
+// The calendar's special days (S09): v23's own «function special(d)» is run on one sample day per rule,
+// with a stand-in hijri date, and the line it adds is kept under the rule's name. Kinds are v23's
+// (r Ramadan, e feast, g season, f fasting, w weekday).
+const spAt = lines.findIndex((l) => l.startsWith('function special(d){'));
+const spEnd = lines.findIndex((l, i) => i > spAt && l.startsWith('  return o}'));
+if (spAt < 0 || spEnd < 0) throw new Error('special() not found in v23');
+const special = vm.runInContext(`${lines.slice(spAt, spEnd + 1).join('\n')}\n;special`, vm.createContext({ hj: (d) => d.h }));
+// rule name → [hijri month, hijri day, weekday 0 Sunday … 6 Saturday]; the rule's line is the last one added.
+const SAMPLES = {
+  ramadan: [9, 5, 2], eid_fitr: [10, 1, 2], dhul_hijja_ten: [12, 5, 2], arafah: [12, 9, 2], eid_adha: [12, 10, 2],
+  tashreeq: [12, 11, 2], new_year: [1, 1, 2], tasua: [1, 9, 2], ashura: [1, 10, 2], white_days: [2, 13, 2],
+  monday: [2, 5, 1], thursday: [2, 5, 4], friday: [2, 5, 5],
+};
+const specialDays = {};
+for (const [rule, [m, d, w]] of Object.entries(SAMPLES)) {
+  const o = special({ h: { m, d }, getDay: () => w });
+  const last = o[o.length - 1];
+  if (!last) throw new Error(`special(): no line for ${rule}`);
+  specialDays[rule] = { t: last[0], kind: last[1] };
+}
 
 const WHEN = { isFri: 'friday', isThu: 'thursday', isFast: 'fasting_day' };
 function clean(v) {
@@ -59,6 +81,10 @@ const files = {
   'src/content/quran-words.json': {
     note: `Copied by tools/extract-content.mjs from reference/v23/index.html line ${jlwAt + 1} («const JLW»). Do not edit by hand.`,
     allah_words: [...JLW],
+  },
+  'src/content/special-days.json': {
+    note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${spAt + 1}-${spEnd + 1} («function special»). Do not edit by hand.`,
+    days: specialDays,
   },
 };
 const check = process.argv.includes('--check');

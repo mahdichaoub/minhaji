@@ -10,6 +10,7 @@ import schedule from './schedule.json';
 import library from './library.json';
 import adhkar from './adhkar.json';
 import quranWords from './quran-words.json';
+import specialDayLines from './special-days.json';
 import type { PeriodId } from '../core/day';
 
 export type DayRule = 'friday' | 'thursday' | 'fasting_day';
@@ -96,3 +97,8 @@ export const loadQuran = () => import('./quran.json').then((m) => m.default as u
 /** The forms of «الله» (and «الرحمن») the Quran page colours red (S07), copied from v23 line 2537. */
 export const allahWords: string[] = (quranWords as { allah_words: string[] }).allah_words;
 export const loadNawawi = () => import('./nawawi.json').then((m) => m.default as unknown as Hadith[]);
+
+/** v23 special-day kinds: r Ramadan, e feast, g season, f fasting, w weekday. */
+export type SpecialKind = 'r' | 'e' | 'g' | 'f' | 'w';
+/** The calendar's special-day lines (S09), copied from v23 `special()` (lines 2572–2586), by rule name. */
+export const specialDays = (specialDayLines as unknown as { days: Record<string, { t: string; kind: SpecialKind }> }).days;
