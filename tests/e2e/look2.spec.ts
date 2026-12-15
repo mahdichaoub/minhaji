@@ -151,7 +151,11 @@ for (const look of ['light', 'night'] as const) {
     await bar(page).getByRole('button', { name: 'المزيد' }).click();
     await page.getByTestId('more').getByRole('button', { name: 'تقدّمي' }).click();
     await expect(page.getByTestId('progress')).toBeVisible();
-    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'البطاقة التالية' }).click();
+    // turn to the range card (an alerts card can come before it, S12)
+    for (let i = 0; i < 7; i++) {
+      if (await page.locator('.deck-card.is-current [data-testid="pr-range"]').count()) break;
+      await page.getByRole('button', { name: 'البطاقة التالية' }).click();
+    }
     const card = page.getByTestId('pr-range');
     await expect(card.getByRole('button', { name: 'أسبوع' })).toHaveAttribute('aria-pressed', 'true');
     const radius = await card.locator('.pr-chart i').first().evaluate((e) => getComputedStyle(e).borderTopLeftRadius);

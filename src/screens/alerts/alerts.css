@@ -1,0 +1,68 @@
+/* Alerts (S12): rows on the card colour with a stripe for their level, the bell on the teal head, and the message
+   at the top while the app is open. Colours from tokens only (rule 8). */
+.al-list { display: grid; gap: 10px; }
+.al {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--gold);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.al-d { border-inline-start-color: var(--danger); }
+.al-ok { border-inline-start-color: var(--accent); }
+.al .btn { justify-self: start; }
+.al-none { color: var(--mute); font-size: 15px; line-height: 1.6; }
+
+.al-card { display: flex; flex-direction: column; gap: 10px; }
+.al-card .al { background: var(--soft); }
+.al-all { align-self: start; }
+
+.al-bell {
+  position: relative;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--head-line);
+  background: transparent;
+  color: var(--head-ink);
+}
+.al-count {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.al-toast {
+  position: fixed;
+  top: calc(8px + env(safe-area-inset-top));
+  inset-inline: var(--page-pad);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--head-card);
+  color: var(--head-ink);
+  box-shadow: var(--shadow);
+}
+.al-toast-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.al-toast small { font-size: 13px; color: var(--head-gold); }
+.al-toast p { font-family: var(--font-text); font-size: 18px; line-height: 1.6; }

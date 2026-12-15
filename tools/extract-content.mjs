@@ -2,7 +2,8 @@
 // It runs v23's own data lines (reference/v23/index.html 1197–1449) in a sandbox and writes
 // src/content/schedule.json, library.json, adhkar.json (with the tasbih phrases, S06), quran-words.json (S07) and
 // special-days.json (S09, the calendar's special-day lines) and programme.json (S10, the ready texts for your own
-// dhikr and the «متى؟» words) and progress.json (S11, the score note and level words). It never retypes or changes a text.
+// dhikr and the «متى؟» words) and progress.json (S11, the score note and level words) and alerts.json (S12, the alerts and
+// the messages at adhan, at your own dhikr and before a prayer's time ends). It never retypes or changes a text.
 // Every entry with a virtue or source gets `source` (v23's src, or null) and `grade` (null:
 // v23 had no grading; a person decides it later). Entries without both get `needs_review: true`.
 // Usage: node tools/extract-content.mjs            (writes the files)
@@ -85,6 +86,99 @@ function clean(v) {
 }
 const note = 'Copied by tools/extract-content.mjs from reference/v23/index.html lines 1197-1449. Do not edit the texts by hand.';
 const tsbNote = `The tasbih phrases come from line ${tsbAt + 1} («const TSB»).`;
+
+// Alerts (S12): the texts of v23's «function alerts()» (the list on Home and «تقدّمي»), «function evToday()» (the
+// message at adhan, at your own dhikr's hour and half an hour before a prayer's time ends), the hour-dhikr message
+// («function checkSlot») and the bell's empty line. Each text is read from v23's own string literals; a «${…}» in
+// v23 becomes a named {placeholder}, and the code inside it is checked to be what this map expects.
+function literals(src) {
+  const out = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (c === "'" || c === '"') {
+      let j = i + 1, t = '';
+      while (src[j] !== c) { if (src[j] === '\\') { t += src[j + 1]; j += 2; } else t += src[j++]; }
+      out.push({ t, exprs: [] }); i = j + 1;
+    } else if (c === '`') {
+      let j = i + 1, t = ''; const exprs = [];
+      while (src[j] !== '`') {
+        if (src[j] === '$' && src[j + 1] === '{') {
+          let d = 1, k = j + 2, e = '';
+          for (;;) {
+            const ch = src[k];
+            if (ch === '{') d++;
+            else if (ch === '}') { d--; if (!d) break; }
+            else if (ch === "'" || ch === '"' || ch === '`') { e += ch; k++; while (src[k] !== ch) e += src[k++]; }
+            e += src[k++];
+          }
+          exprs.push(e); t += `\u0000${exprs.length - 1}\u0000`; j = k + 1;
+        } else t += src[j++];
+      }
+      out.push({ t, exprs }); i = j + 1;
+    } else i++;
+  }
+  return out;
+}
+const lineOf = (start) => { const at = lines.findIndex((l) => l.startsWith(start)); if (at < 0) throw new Error(`v23 line not found: ${start}`); return at; };
+/** Literal n of a line; `names` gives the placeholder for each «${…}» and the code v23 has there. */
+function text(at, n, names = []) {
+  const l = literals(lines[at])[n];
+  if (!l) throw new Error(`v23 line ${at + 1}: no literal ${n}`);
+  if (l.exprs.length !== names.length) throw new Error(`v23 line ${at + 1} literal ${n}: ${l.exprs.length} parts, expected ${names.length}`);
+  return l.t.replace(/\u0000(\d+)\u0000/g, (_, i) => {
+    const [name, code] = names[Number(i)];
+    if (l.exprs[Number(i)] !== code) throw new Error(`v23 line ${at + 1}: «${l.exprs[Number(i)]}» is not «${code}»`);
+    return `{${name}}`;
+  });
+}
+const inner = (code) => literals(code).map((l) => l.t);
+const between = (html, re) => { const m = html.match(re); if (!m) throw new Error(`v23: ${re} not found`); return m[1]; };
+const alAt = lineOf('function alerts(){');
+const missedCode = "st.missed.map(f=>'صلاة '+FNAME[f]).join('، ')";
+const fastCode = "w2===1?'الإثنين':w2===4?'الخميس':'من الأيام البيض'+(h2?' ('+h2.d+' من الشهر)':'')";
+const [missedPrefix, missedJoin] = inner(missedCode);
+const [monday, thursday, white, wOpen, wClose] = inner(fastCode);
+const alHtmlAt = lineOf('const alHTML=');
+const alHtml = literals(lines[alHtmlAt])[0];
+const evAt = lineOf('function evToday(){');
+const bellAt = lines.findIndex((l) => l.includes("else if(a==='bell'){"));
+if (bellAt < 0) throw new Error('bell line not found in v23');
+const toastAt = lineOf('function alertNow(');
+const slotAt = lineOf('function checkSlot(){');
+const evLits = inner(lines[evAt + 1]);
+const ownLits = inner(lines[evAt + 2]);
+const endAt = evAt + 3;
+const alertWords = {
+  missed_yesterday: text(alAt + 2, 1, [['prayers', missedCode]]),
+  missed_item: `${missedPrefix}{name}`,
+  list_join: missedJoin,
+  score_danger: text(alAt + 3, 1, [['score', 'im.score']]),
+  score_low: text(alAt + 3, 3, [['score', 'im.score']]),
+  trend_down: text(alAt + 4, 1, [['points', '-st.trend']]),
+  not_logged: text(alAt + 5, 11, [['name', 'FNAME[f]'], ['time', 'fmtT(T[k])']]),
+  friday_eve: text(alAt + 6, 1),
+  fasting_eve: text(alAt + 6, 3, [['day', fastCode]]),
+  fasting_monday: monday,
+  fasting_thursday: thursday,
+  fasting_white: white,
+  fasting_white_day: `${wOpen}{d}${wClose}`,
+  good: text(alAt + 7, 1, [['score', 'im.score']]),
+  log_now: between(alHtml.exprs[3], />([^<]+)<\/button>/),
+  title: inner(lines[bellAt])[1],
+  none: between(inner(lines[bellAt])[3], />([^<]+)<\/p>/),
+  adhan_title: `${evLits[2]}{name}`,
+  adhan_after: `${evLits[3]}{list}`,
+  count_mark: `${evLits[0]}{n}`,
+  adhan_default: evLits[5],
+  own_title: ownLits[2],
+  ends_title: text(endAt, 12, [['name', 'NAMES[k]']]),
+  ends_body: inner(lines[endAt])[13],
+  ok_button: between(literals(lines[toastAt])[1].t, />([^<]+)<\/button>/),
+  hour_title: between(literals(lines[slotAt])[2].t, /<small>([^<]+)<\/small>/),
+  hour_button: between(literals(lines[slotAt])[2].t, />([^<]+)<\/button>/),
+};
+if (evLits[4] !== missedJoin) throw new Error('v23: the adhan list join differs from the alerts join');
+
 const files = {
   'src/content/schedule.json': { note, periods: clean(out.P) },
   'src/content/library.json': { note, categories: clean(out.L) },
@@ -111,6 +205,10 @@ const files = {
     note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${imAt + 1} («const IMNOTE») and ${ilvAt + 1} («const ILV»). Do not edit by hand.`,
     score_note: IMNOTE,
     levels: { from80: levels[0], from60: levels[1], from40: levels[2], below40: levels[3] },
+  },
+  'src/content/alerts.json': {
+    note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${alAt + 1}-${alAt + 8} («function alerts»), ${alHtmlAt + 1}, ${bellAt + 1}, ${evAt + 1}-${endAt + 1} («function evToday»), ${toastAt + 1} and ${slotAt + 1}. Do not edit by hand.`,
+    words: alertWords,
   },
 };
 const check = process.argv.includes('--check');

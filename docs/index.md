@@ -1,6 +1,6 @@
 # Manhaji — one-page map
 
-**Current step:** S18, the new look on the tasbih counter, progress and the Home section icons, with a page turn. Its PR is open. Groups 1 to 7 (S00–S11) and S17 (the teal and amber look with the bottom tab bar) are merged. **Next:** group 8 (S12–S16).
+**Current step:** S12, alerts inside the app: the bell on Home, an alerts card, eve reminders and a pop-up at each adhan. Its PR is open. Groups 1 to 7 (S00–S11), S17 and S18 (the teal and amber look) are merged. **Next:** S13, the Android shell, after Mahdi's OK on its packages.
 
 | Need | File |
 |---|---|

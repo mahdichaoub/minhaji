@@ -105,3 +105,14 @@
 - **Tests:** new unit `tile-icons` (one amber detail per icon); new e2e `look2` at 3 phone sizes in light and night (knob moves, set fills at 33, dock taps 48, chips and arch bars, icons), with screen pictures.
 - **Findings for Mahdi:** the handoff's other motion moments are held by R17 (page turns and card flips only); the hero's second card and «اليوم» / «السنة» chips are held (D-S18-1). No new saved record, no new library.
 - **Rollback:** close the PR; S17's look stays.
+
+## S18 merged (15 Dec 2026)
+- PR 17 merged on Mahdi's "Merge and go on", green first.
+
+## S12 · Alerts inside the app (15 Dec 2026)
+- **What:** `src/core/alerts.ts` (the alerts, the day's messages, which one is due), `src/content/alerts.json` (texts from v23 by the extractor), `src/screens/alerts/**` (bell, list, card, pop-up), the bell and card on Home, the card on «تقدّمي» (its reading moved to `src/screens/progress/data.ts` so the alerts reuse it), the pop-up in `App.tsx`.
+- **Why:** must-keep alerts and eve reminders from v23 (MK2.1–MK2.5); the hour dhikr from D-S10-3.
+- **Tests:** 12 unit tests, 7 screen tests; new e2e `alerts` at 3 phone sizes in light and night, with screen pictures. The e2e specs that turned cards a fixed number of times now turn until their card shows.
+- **Findings for Mahdi:** on/off switches need new saved fields (D-S12-3); held. No new library.
+- **Rollback:** close the PR; no alerts, nothing saved changes.
+
