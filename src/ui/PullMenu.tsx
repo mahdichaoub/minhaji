@@ -19,13 +19,13 @@ export interface MenuItem {
   icon: IconName;
 }
 
-/** The pages of the app (docs/spec/screens.md). The first five are v23's main pages, on its bar and rail. */
+/** The pages of the app (docs/spec/screens.md). The first five are v23's main pages, on its bar and rail, with v23's own icons. */
 export const APP_PAGES: MenuItem[] = [
-  { id: 'home', label: 'الرئيسية', icon: 'home' },
-  { id: 'today', label: 'ورد اليوم', short: 'مهامي', icon: 'today' },
-  { id: 'library', label: 'المكتبة', icon: 'library' },
-  { id: 'progress', label: 'تقدّمي', icon: 'progress' },
-  { id: 'programme', label: 'برنامجي', icon: 'programme' },
+  { id: 'home', label: 'الرئيسية', icon: 'barHome' },
+  { id: 'today', label: 'ورد اليوم', short: 'مهامي', icon: 'barToday' },
+  { id: 'library', label: 'المكتبة', icon: 'barLibrary' },
+  { id: 'progress', label: 'تقدّمي', icon: 'barProgress' },
+  { id: 'programme', label: 'برنامجي', icon: 'tune' },
   { id: 'quran', label: 'المصحف', icon: 'quran' },
   { id: 'nawawi', label: 'الأربعون النووية', short: 'النووية', icon: 'nawawi' },
   { id: 'calendar', label: 'التقويم وأوقات الصلاة', short: 'التقويم', icon: 'calendar' },

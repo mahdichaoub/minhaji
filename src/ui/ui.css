@@ -73,8 +73,9 @@ h1, h2, h3, p { margin: 0; }
 .page-body { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
 /* v23's main-page header (.mhero, lines 185, 676-679, 842-844, 3195): big title and one line under it, no back arrow */
 .page-head.mhero { min-height: 86px; padding: 20px 20px 18px; align-items: center; }
+/* v23 centres the title block (.in has margin 0 auto inside a flex header), the words inside it start on the right */
 .page > .page-head.mhero { padding-top: calc(20px + env(safe-area-inset-top)); }
-.mhero-in { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.mhero-in { flex: 0 1 auto; min-width: 0; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; }
 .mhero .page-title { font-size: 26px; line-height: 1.15; }
 .mhero-sub { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--head-mute); }
 /* v23's full-screen top row (.ovh, lines 962-963; .tsx line 1101): back arrow, title in the middle, buttons */
