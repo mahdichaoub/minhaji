@@ -86,3 +86,47 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+  # The virtual-phone self-test (Mahdi's OK: 15 Dec 2026, "Set it up"). An Android emulator installs the test app
+  # built above and plays his moves (tests/phone/selftest.sh). It fails only when the app will not install,
+  # will not open or crashes; every other difference is a GAP line in phone/results.txt, read before each report.
+  phone:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: manhaji-test-app
+          path: apk
+      - name: Let the emulator use the runner's hardware speed-up
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Play Mahdi's moves on a virtual Android phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash tests/phone/selftest.sh apk/app-debug.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phone-selftest
+          path: phone/
+          if-no-files-found: ignore
+          retention-days: 30
+      # The same pictures, videos and results as text in the log (decoded with: base64 -d | tar -xz). Read-only.
+      - if: always()
+        name: Phone pictures as text (for Claude's report)
+        run: |
+          if [ -d phone ]; then
+            echo "PHONE-BEGIN"
+            tar -czf - phone | base64 -w 76
+            echo "PHONE-END"
+          fi
