@@ -68,3 +68,5 @@ function, effect and gesture, keeping only the contrast rule (R06) and the batte
 The rule-line changes that copying v23 needs in docs/audit-rules.md (R05 12 px menu words, R11 menu closes after 6 s,
 R15 up/down swipe on card decks, R17 v23's motion) wait for Mahdi to OK that exact text: the guard keeps that file
 for him. Motion added here is stopped by the reduced-motion setting, as R17 still requires.
+- Calendar as v23 (done): the date and the 7 days sit in one glass card; the next prayer reads «الصلاة القادمة: X · بعد», then a big gold «N س M د», then «الأذان HH:MM»; a city chip; the prayer rows are v23's rounded boxes with the sky picture, the time in large numbers and status badges; the sunrise row is faded; the head button reads «ضبط الأوقات»; the page opens as a circle growing from the tapped point (0.5 s), stopped by reduced motion.
+- Mahdi's answers (15 Dec 2026, 13:27, "0.6 s, 5 Rajab"): holding a task to reorder takes 0.6 s as v23 (step 3); the hijri date stays as built (5 Rajab today).
