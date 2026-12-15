@@ -51,10 +51,15 @@ test('v23 moves', async ({ page }) => {
   await shot(page, 'v23-4-menu');
   await page.waitForTimeout(6500);
   await shot(page, 'v23-5-menu-after-6s');
-  await tryDo(() => tab('dash'));
+  const rail = async (v: string) => {
+    await tryDo(() => page.locator('.navfab').first().click({ timeout: 4000 }));
+    await page.waitForTimeout(700);
+    await tryDo(() => tab(v));
+  };
+  await rail('dash');
   await page.waitForTimeout(1200);
   await shot(page, 'v23-6-progress');
-  await tryDo(() => tab('set'));
+  await rail('set');
   await page.waitForTimeout(1200);
   await shot(page, 'v23-7-programme');
   await home();
