@@ -1,17 +1,26 @@
-// Page frames. Home keeps its horizontal bottom bar and has no pull-out menu (MK1.1).
-// S19: page headers are v23's dark green with the star lattice; Home's bar is v23's floating pill.
-// Every other page (MK1.2) and every full-screen view, even one opened from Home (MK1.3), has the menu.
-import type { ReactNode } from 'react';
+// Page frames, copied from v23 (S21).
+// - Home keeps v23's floating bar of the five main pages, with the saffron marker under the current one (MK1.1;
+//   reference .nav lines 853-858, 900, 945). It has no pull-out menu. When Home gives way, its bar folds away to the
+//   left (line 1072) and the saffron edge tab of the next page appears.
+// - The four other main pages (my tasks, library, progress, programme) open under v23's big green header with a
+//   title and one line under it (.mhero, lines 676-679, 842-844, 185, 3195), and no back arrow: the menu moves
+//   between them.
+// - The full-screen pages (Quran, the Forty, calendar, tasbih) and full views have v23's top row: the back arrow, the
+//   title in the middle, and their own buttons on the other side (.ovh, lines 962-963, 1101).
+// Every page but Home has the pull-out menu (MK1.2), and so does a full view, even one opened from Home (MK1.3).
+import { useState, type ReactNode } from 'react';
 import { IconButton } from './Button';
 import { Icon } from './icons';
-import { useBackLayer } from './back';
-import { MenuHandle, PullMenu, usePullMenu, APP_PAGES } from './PullMenu';
+import { useBackLayer, useBackStack } from './back';
+import { MAIN_MENU, PullMenu, usePullMenu } from './PullMenu';
+import { MAIN_PAGES } from './Stage';
 
 export function PageShell({
   title,
   page,
   onNavigate,
   actions,
+  subtitle,
   children,
 }: {
   title: string;
@@ -19,35 +28,61 @@ export function PageShell({
   page: string;
   onNavigate?: (id: string) => void;
   actions?: ReactNode;
+  /** v23's line under the title of a main page */
+  subtitle?: string;
   children: ReactNode;
 }) {
   const menu = usePullMenu();
+  const stack = useBackStack();
+  const main = MAIN_PAGES.includes(page);
+  // the back arrow does what the phone's back button does: the top open layer closes first (R14)
+  const back = () => {
+    if (!stack?.handleBack()) onNavigate?.('home');
+  };
   return (
-    <div className="page" data-page={page}>
-      <header className="page-head green-head">
-        <h1 className="page-title">{title}</h1>
-        <div className="page-actions">
-          {actions}
-          <MenuHandle menu={menu} />
-        </div>
-      </header>
+    <div className={`page${main ? '' : ' page-view'}`} data-page={page}>
+      {main ? (
+        <header className="page-head green-head mhero">
+          <div className="mhero-in">
+            <h1 className="page-title">{title}</h1>
+            {subtitle && <p className="mhero-sub">{subtitle}</p>}
+          </div>
+          {actions && <div className="page-actions">{actions}</div>}
+        </header>
+      ) : (
+        <header className="page-head green-head ovh">
+          <IconButton icon="prev" label="رجوع" className="ovh-back" onClick={back} />
+          <h1 className="page-title">{title}</h1>
+          <div className="page-actions">{actions ?? <span className="ovh-gap" aria-hidden="true" />}</div>
+        </header>
+      )}
       <main className="page-body">{children}</main>
       <PullMenu menu={menu} current={page} onSelect={onNavigate} />
     </div>
   );
 }
 
-/** Home's frame: the horizontal bar at the bottom, no pull-out menu. */
+/** Home's frame: v23's floating bar at the bottom, with its sliding saffron marker; no pull-out menu. */
 export function HomeShell({ onNavigate, children }: { onNavigate?: (id: string) => void; children: ReactNode }) {
-  const bar = APP_PAGES.filter((p) => ['home', 'today', 'library', 'progress', 'programme'].includes(p.id));
+  const [at, setAt] = useState(0);
   return (
     <div className="page page-home" data-page="home">
       <main className="page-body">{children}</main>
       <nav className="home-bar" aria-label="الأقسام">
-        {bar.map((p) => (
-          <button key={p.id} type="button" aria-current={p.id === 'home' ? 'page' : undefined} onClick={() => onNavigate?.(p.id)}>
+        <span className="home-bar-mark" aria-hidden="true" style={{ transform: `translateX(${-100 * at}%)` }} />
+        {MAIN_MENU.map((p, i) => (
+          <button
+            key={p.id}
+            type="button"
+            aria-current={i === at ? 'page' : undefined}
+            onClick={() => {
+              // the marker slides to the tapped page first, as in v23 (moveInd, line 2106)
+              setAt(i);
+              if (p.id !== 'home') onNavigate?.(p.id);
+            }}
+          >
             <Icon name={p.icon} />
-            <span>{p.label}</span>
+            <span>{p.short ?? p.label}</span>
           </button>
         ))}
       </nav>
@@ -55,7 +90,7 @@ export function HomeShell({ onNavigate, children }: { onNavigate?: (id: string) 
   );
 }
 
-/** A view that covers the whole screen (a Quran page, a hadith…). Back or ✕ closes it; the menu stays reachable. */
+/** A view that covers the whole screen (what is left today, a gallery view…). The back arrow or back closes it. */
 export function FullView({
   open,
   title,
@@ -74,10 +109,10 @@ export function FullView({
   if (!open) return null;
   return (
     <div className="full-view" role="dialog" aria-modal="true" aria-label={title} data-testid="full-view">
-      <header className="page-head">
-        <IconButton icon="close" label="إغلاق" onClick={onClose} />
-        <h2 className="page-title small">{title}</h2>
-        <MenuHandle menu={menu} />
+      <header className="page-head green-head ovh">
+        <IconButton icon="prev" label="رجوع" className="ovh-back" onClick={onClose} />
+        <h2 className="page-title">{title}</h2>
+        <div className="page-actions"><span className="ovh-gap" aria-hidden="true" /></div>
       </header>
       <div className="page-body">{children}</div>
       <PullMenu

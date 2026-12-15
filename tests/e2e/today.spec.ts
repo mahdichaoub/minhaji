@@ -220,7 +220,7 @@ test('MK8 from Home: «ما لم أنجزه اليوم» opens the list; a row o
   await expect(view).toBeVisible();
   await expect(view.locator('.left-sec').first()).toHaveClass(/is-past/);
   await expect(view).toContainText('فات وقته · أتمّه إن استطعت');
-  await page.getByRole('button', { name: 'إغلاق' }).click();
+  await page.getByTestId('full-view').getByRole('button', { name: 'رجوع' }).click();
   await expect(page.getByTestId('home')).toBeVisible();
   await page.getByRole('button', { name: 'ما لم أنجزه اليوم' }).click();
   await view.locator('.left-sec.is-past .left-row').first().click();

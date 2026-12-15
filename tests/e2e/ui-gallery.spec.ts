@@ -114,13 +114,13 @@ test('R01: the 5 fonts load from the app itself', async ({ page }) => {
   expect(outside).toEqual([]);
 });
 
-test('R11: the menu stays open until closed, its handle covers no text, and it passes the checks', async ({ page }, info) => {
+test('R11 (S21, as v23): the edge tab covers no text, the menu closes after 6 s or on Escape, and it passes the checks', async ({ page }, info) => {
   await open(page);
-  const handle = page.getByRole('button', { name: 'القائمة' });
+  const tab = page.getByRole('button', { name: 'القائمة' });
   const title = await page.getByRole('heading', { level: 1 }).boundingBox();
-  const hb = await handle.boundingBox();
-  expect(hb && title && (hb.x + hb.width <= title.x + 1 || hb.x >= title.x + title.width - 1)).toBe(true);
-  await handle.click();
+  const tb = await tab.boundingBox();
+  expect(tb && title && (tb.x + tb.width <= title.x + 1 || tb.x >= title.x + title.width - 1)).toBe(true);
+  await tab.click();
   const menu = page.getByTestId('pull-menu');
   await expect(menu).toBeVisible();
   await page.waitForTimeout(3000);
@@ -130,7 +130,10 @@ test('R11: the menu stays open until closed, its handle covers no text, and it p
   expect(r.tiny).toEqual([]);
   expect(r.faint).toEqual([]);
   await shot(page, 'light-menu-open', info.project.name);
-  await menu.getByRole('button', { name: 'إغلاق القائمة' }).click();
+  await expect(menu).toBeHidden({ timeout: 6000 });
+  await tab.click();
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
 });
 

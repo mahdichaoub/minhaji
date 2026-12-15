@@ -71,6 +71,18 @@ h1, h2, h3, p { margin: 0; }
 .page-title.small { font-family: var(--font-ui); font-size: 18px; font-weight: 700; }
 .page-actions { display: flex; align-items: center; gap: 6px; }
 .page-body { min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+/* v23's main-page header (.mhero, lines 185, 676-679, 842-844, 3195): big title and one line under it, no back arrow */
+.page-head.mhero { min-height: 86px; padding: 20px 20px 18px; align-items: center; }
+.page > .page-head.mhero { padding-top: calc(20px + env(safe-area-inset-top)); }
+.mhero-in { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
+.mhero .page-title { font-size: 26px; line-height: 1.15; }
+.mhero-sub { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--head-mute); }
+/* v23's full-screen top row (.ovh, lines 962-963; .tsx line 1101): back arrow, title in the middle, buttons */
+.page-head.ovh { justify-content: space-between; gap: 10px; }
+.ovh .page-title { flex: 1; text-align: center; font-family: var(--font-ui); font-size: 17px; font-weight: 700; line-height: 1.35; }
+.ovh .ibtn { border-radius: 50%; }
+.ovh .page-actions { justify-content: flex-end; }
+.ovh-gap { display: block; width: var(--tap); height: var(--tap); }
 
 /* Home's bar: v23's floating pill with the saffron current item (reference .nav lines 853 and 900) */
 .home-bar {
@@ -102,10 +114,23 @@ h1, h2, h3, p { margin: 0; }
   transition: transform 0.15s var(--ease);
 }
 .home-bar button:active { transform: scale(0.94); }
-.home-bar button[aria-current='page'] {
-  color: var(--on-gold);
-  font-weight: 700;
+.home-bar { position: relative; }
+.home-bar button { position: relative; z-index: 1; }
+.home-bar button svg { transition: transform 0.35s var(--ease); }
+.home-bar button[aria-current='page'] { color: var(--on-gold); font-weight: 700; }
+.home-bar button[aria-current='page'] svg { transform: translateY(-1px) scale(1.08); }
+/* the saffron marker slides to the tapped page (v23 .nav .ind, lines 856 and 900) */
+.home-bar-mark {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  inset-inline-start: 6px;
+  width: calc((100% - 12px) / 5);
+  border-radius: 20px;
   background: linear-gradient(160deg, var(--gold-hi), var(--gold));
+  box-shadow: 0 8px 18px -8px var(--gold);
+  transition: transform 0.5s var(--ease-out);
+  pointer-events: none;
 }
 
 .full-view {
@@ -205,44 +230,77 @@ h1, h2, h3, p { margin: 0; }
 .deck-dots i.on { width: 22px; background: var(--gold); }
 .deck-count { font-family: var(--font-number); font-size: 16px; color: var(--mute); min-width: 64px; text-align: center; }
 
-/* ---------- pull-out menu: v23's side rail (reference lines 3211 to 3226) ---------- */
-/* The handle: v23's saffron round button, in the page header so it never covers text (R11). */
-.menu-handle.ibtn {
-  border-radius: 50%;
-  background: linear-gradient(160deg, var(--gold-hi), var(--gold));
-  color: var(--on-gold);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--head-ink) 14%, transparent);
+/* ---------- pull-out menu: v23's edge tab and side rail (S21; reference lines 1074-1080, 3211-3226, 3370-3379) ---------- */
+/* The handle: v23's thin saffron tab on the left edge, half way down (16 × 92). It sits in the page margin, so it
+   covers no text (R11). The button itself is an invisible 48 × 120 box round the tab, a full finger wide (R04), as
+   v23's own wider touch area (::after inset -14px -22px). */
+.menu-tab {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  z-index: 35;
+  width: 48px;
+  height: 120px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateY(-50%);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  animation: tab-in 0.4s var(--ease-out) both;
 }
-.page-head.green-head .menu-handle.ibtn { color: var(--on-gold); border-color: transparent; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); }
-.menu-layer { position: fixed; inset: 0; z-index: 40; color: var(--ink); }
+.menu-tab-bar {
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 16px;
+  height: 92px;
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold));
+  box-shadow: 4px 0 16px -6px color-mix(in srgb, var(--gold-lo) 80%, transparent);
+  opacity: 0.92;
+  display: grid;
+  place-items: center;
+  transition: width 0.25s;
+}
+.menu-tab-bar::before {
+  content: '';
+  width: 3px;
+  height: 34px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--on-gold) 55%, transparent);
+  box-shadow: 5px 0 0 color-mix(in srgb, var(--on-gold) 25%, transparent);
+}
+.menu-tab:active .menu-tab-bar { width: 24px; }
+.menu-tab[aria-expanded='true'] { visibility: hidden; }
+.menu-tab:focus-visible { outline: none; }
+.menu-tab:focus-visible .menu-tab-bar { outline: 3px solid var(--head); outline-offset: 3px; }
+@keyframes tab-in { from { opacity: 0; transform: translateY(-50%) scale(0.4); } to { opacity: 1; transform: translateY(-50%); } }
+.menu-layer { position: fixed; inset: 0; z-index: 40; color: var(--ink); pointer-events: none; }
 .scrim { position: absolute; inset: 0; background: var(--scrim); }
-.menu-layer .scrim { animation: menu-fade 0.25s var(--ease) both; }
 .menu-panel {
   position: absolute;
   left: 10px;
   top: 50%;
   transform: translateY(-50%);
-  width: 96px;
+  width: 80px;
   max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
-  padding: 6px;
+  padding: 8px 6px;
   border: 1px solid var(--line);
   border-radius: 26px;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.5);
   backdrop-filter: blur(18px) saturate(1.5);
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  animation: menu-in 0.42s var(--ease-out) both;
+  box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--head-lo) 60%, transparent);
+  pointer-events: auto;
+  touch-action: pan-y;
+  animation: menu-in 0.42s cubic-bezier(.22,1,.36,1) both;
 }
 .menu-panel::-webkit-scrollbar { display: none; }
 @keyframes menu-in { from { transform: translate(-140%, -50%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
-@keyframes menu-fade { from { opacity: 0; } to { opacity: 1; } }
-.menu-head { display: flex; justify-content: center; }
 .menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .menu-item {
   width: 100%;
@@ -255,20 +313,43 @@ h1, h2, h3, p { margin: 0; }
   border: 0;
   border-radius: 20px;
   background: none;
-  color: var(--ink);
+  color: var(--mute);
   font-size: 13px;
   line-height: 1.25;
   text-align: center;
   cursor: pointer;
   transition: transform 0.15s var(--ease);
+  animation: menu-drop 0.5s cubic-bezier(.22,1,.36,1) both;
 }
+.menu-item svg { width: 25px; height: 25px; }
+.menu-panel li:nth-child(2) .menu-item { animation-delay: 60ms; }
+.menu-panel li:nth-child(3) .menu-item { animation-delay: 120ms; }
+.menu-panel li:nth-child(4) .menu-item { animation-delay: 180ms; }
+.menu-panel li:nth-child(5) .menu-item { animation-delay: 240ms; }
+@keyframes menu-drop { from { opacity: 0; transform: translateY(-26px) scale(0.9); } to { opacity: 1; transform: none; } }
 .menu-item:active { transform: scale(0.94); }
 .menu-item[aria-current='page'] {
   background: linear-gradient(160deg, var(--gold-hi), var(--gold));
   color: var(--on-gold);
   font-weight: 700;
+  box-shadow: 0 8px 18px -8px var(--gold);
 }
-.edge-swipe { position: fixed; left: 0; top: 72px; bottom: 0; width: 18px; z-index: 20; touch-action: pan-y; }
+.menu-item[aria-current='page'] svg { stroke-width: 1.9; }
+.edge-swipe { position: fixed; left: 0; top: 0; bottom: 0; width: 18px; z-index: 34; touch-action: none; }
+
+/* ---------- page changes (S21; v23 .pager line 431, goView line 2111) ---------- */
+.stage { position: relative; }
+.stage.is-moving { height: 100dvh; overflow: hidden; perspective: 1200px; perspective-origin: 50% 50%; background: var(--head-lo); }
+.stage.is-moving > .pg-slot { position: absolute; inset: 0; backface-visibility: hidden; will-change: transform, opacity; background: var(--bg); }
+.stage.is-moving > .pg-slot.is-leaving { z-index: 1; }
+.stage.is-moving > .pg-slot:not(.is-leaving) { z-index: 2; }
+.stage.is-close > .pg-slot.is-leaving { z-index: 3; }
+/* leaving Home, the bar folds away to the left as the edge tab comes (reference line 1072) */
+.pg-slot.is-leaving .home-bar { transform: scale(0.12); transform-origin: left bottom; opacity: 0; visibility: hidden; transition: transform 0.4s var(--ease-out), opacity 0.25s, visibility 0s 0.4s; }
+
+/* ---------- the tap bounce (v23 .tapfx, lines 374-375) ---------- */
+.tapfx { animation: tapfx 0.32s cubic-bezier(.2,.8,.2,1); }
+@keyframes tapfx { 0% { transform: scale(1); } 40% { transform: scale(0.94); } 100% { transform: scale(1); } }
 
 /* ---------- sheet ---------- */
 .sheet-layer { position: fixed; inset: 0; z-index: 50; }

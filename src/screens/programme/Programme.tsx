@@ -285,7 +285,7 @@ export function Programme({
 
   const cards = tab === 'prog' ? [myCard, ...formCards, ...periodCards] : salatCards;
   return (
-    <PageShell title="برنامجي" page="programme" onNavigate={onNavigate}>
+    <PageShell title="برنامجي" page="programme" subtitle="اختر أذكارك وعددها ووقتها، وهدف ختمتك، والتنبيهات." onNavigate={onNavigate}>
       <div className="pg" data-testid="programme">
         <div className="pg-tabs" role="tablist" aria-label="أقسام برنامجي">
           {TABS.map(([k, n]) => (

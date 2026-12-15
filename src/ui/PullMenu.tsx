@@ -1,26 +1,28 @@
-// The left pull-out menu (must-keep since v16/v19): on every page except Home, and over full-screen views.
-// S19: it has v23's look, a narrow rail that slides in from the left edge with the current page in saffron
-// (reference lines 3211 to 3226). R17 allows this one slide; reduced motion stops it.
-// It stays open until closed (R11): by ✕, the dimmed area, back, or choosing a page. Its handle sits in the
-// page header, so it never covers text (R11). A swipe from the left edge also opens it, but the edge strip
-// is switched off while a sheet or view is open on top (v23 gap).
+// The left pull-out menu, copied from v23 (S21; reference navmin / navopen, lines 1072-1080, 2070-2102, 3211-3226,
+// 3370-3373). On every page except Home, and over full-screen pages:
+//  - a thin saffron tab on the left edge, half way down (16 × 92, it widens when pressed); tapping it opens the menu;
+//  - a drag to the right from the left edge also opens it, with a short buzz;
+//  - the menu is v23's floating rail of the five main pages; it slides in from the left in 0.42 s and its buttons drop
+//    in one after another (0.5 s, 60 ms apart); the current page is saffron;
+//  - it closes after 6 s by itself, by a drag back to the left, a tap anywhere else, a page scroll, Esc or back.
+// Reduced motion stops the slide and the drop.
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
-import { IconButton } from './Button';
 import { Icon, type IconName } from './icons';
-import { useBackLayer, useBackStack } from './back';
+import { useBackLayer } from './back';
+import { buzz } from './frame';
 
 export interface MenuItem {
   id: string;
   label: string;
-  /** the word under the icon on the narrow rail, when the full name is too long (it stays part of the name read aloud) */
+  /** the word on the bar and the rail, when it differs from the page title */
   short?: string;
   icon: IconName;
 }
 
-/** The pages of the app, in menu order (docs/spec/screens.md). */
+/** The pages of the app (docs/spec/screens.md). The first five are v23's main pages, on its bar and rail. */
 export const APP_PAGES: MenuItem[] = [
   { id: 'home', label: 'الرئيسية', icon: 'home' },
-  { id: 'today', label: 'ورد اليوم', icon: 'today' },
+  { id: 'today', label: 'ورد اليوم', short: 'مهامي', icon: 'today' },
   { id: 'library', label: 'المكتبة', icon: 'library' },
   { id: 'progress', label: 'تقدّمي', icon: 'progress' },
   { id: 'programme', label: 'برنامجي', icon: 'programme' },
@@ -29,6 +31,12 @@ export const APP_PAGES: MenuItem[] = [
   { id: 'calendar', label: 'التقويم وأوقات الصلاة', short: 'التقويم', icon: 'calendar' },
   { id: 'tasbih', label: 'عدّاد التسبيح', short: 'التسبيح', icon: 'tasbih' },
 ];
+
+/** v23's bar and rail: the five main pages. */
+export const MAIN_MENU: MenuItem[] = APP_PAGES.slice(0, 5);
+
+/** v23 closes the open rail after 6 s (navOpen, line 2101). */
+export const MENU_CLOSE_MS = 6000;
 
 export interface PullMenuState {
   open: boolean;
@@ -40,22 +48,9 @@ export function usePullMenu(): PullMenuState {
   return { open, setOpen };
 }
 
-/** The handle that opens the menu. Place it in a page or view header. */
-export function MenuHandle({ menu }: { menu: PullMenuState }) {
-  return (
-    <IconButton
-      icon="menu"
-      label="القائمة"
-      className="menu-handle"
-      aria-expanded={menu.open}
-      onClick={() => menu.setOpen(true)}
-    />
-  );
-}
-
 export function PullMenu({
   menu,
-  items = APP_PAGES,
+  items = MAIN_MENU,
   current,
   onSelect,
 }: {
@@ -64,64 +59,109 @@ export function PullMenu({
   current?: string;
   onSelect?: (id: string) => void;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  const close = () => menu.setOpen(false);
-  useBackLayer(menu.open, close);
+  const rail = useRef<HTMLElement>(null);
+  const tab = useRef<HTMLButtonElement>(null);
+  const { open, setOpen } = menu;
+  const close = () => setOpen(false);
+  useBackLayer(open, close);
 
   useEffect(() => {
-    if (menu.open) panel.current?.querySelector<HTMLElement>('[aria-current="page"], button')?.focus();
-  }, [menu.open]);
+    if (!open) return;
+    rail.current?.querySelector<HTMLElement>('[aria-current="page"], button')?.focus({ preventScroll: true });
+    // closes by itself after 6 s, once: one timer while the rail is open, none otherwise (R18)
+    const t = window.setTimeout(() => setOpen(false), MENU_CLOSE_MS);
+    const outside = (e: Event) => {
+      const el = e.target as Node | null;
+      if (el && (rail.current?.contains(el) || tab.current?.contains(el))) return;
+      setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const scrolled = (e: Event) => { if (!rail.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('click', outside, true);
+    document.addEventListener('keydown', key);
+    document.addEventListener('scroll', scrolled, true);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener('click', outside, true);
+      document.removeEventListener('keydown', key);
+      document.removeEventListener('scroll', scrolled, true);
+    };
+  }, [open, setOpen]);
+
+  // a drag back to the left on the rail closes it (more than 36 px, mostly sideways)
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const down = (e: PointerEvent) => { start.current = { x: e.clientX, y: e.clientY }; };
+  const move = (e: PointerEvent) => {
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dy) > Math.abs(dx) * 1.5 && Math.abs(dy) > 20) start.current = null;
+    else if (dx < -36) { start.current = null; close(); }
+  };
+  const up = () => { start.current = null; };
 
   return (
     <>
-      <EdgeSwipe onOpen={() => menu.setOpen(true)} disabled={menu.open} />
-      <div className={`menu-layer ${menu.open ? 'is-open' : ''}`} hidden={!menu.open} data-testid="pull-menu">
-        <div className="scrim" onClick={close} aria-hidden="true" />
-        <div className="menu-panel" role="dialog" aria-modal="true" aria-label="منهاجي" ref={panel}>
-          <div className="menu-head">
-            <IconButton icon="close" label="إغلاق القائمة" onClick={close} />
-          </div>
-          <nav aria-label="صفحات التطبيق">
-            <ul>
-              {items.map((it) => (
-                <li key={it.id}>
-                  <button
-                    type="button"
-                    className="menu-item"
-                    aria-label={it.short ? it.label : undefined}
-                    aria-current={it.id === current ? 'page' : undefined}
-                    onClick={() => {
-                      onSelect?.(it.id);
-                      close();
-                    }}
-                  >
-                    <Icon name={it.icon} />
-                    <span>{it.short ?? it.label}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+      <EdgeSwipe onOpen={() => { setOpen(true); buzz(12); }} disabled={open} />
+      <button
+        ref={tab}
+        type="button"
+        className="menu-tab"
+        aria-label="القائمة"
+        aria-expanded={open}
+        tabIndex={open ? -1 : 0}
+        onClick={() => setOpen(!open)}
+      >
+        <span className="menu-tab-bar" aria-hidden="true" />
+      </button>
+      <div className={`menu-layer${open ? ' is-open' : ''}`} hidden={!open} data-testid="pull-menu">
+        <nav
+          className="menu-panel"
+          aria-label="الأقسام"
+          ref={rail}
+          onPointerDown={down}
+          onPointerMove={move}
+          onPointerUp={up}
+          onPointerCancel={up}
+        >
+          <ul>
+            {items.map((it) => (
+              <li key={it.id}>
+                <button
+                  type="button"
+                  className="menu-item"
+                  aria-current={it.id === current ? 'page' : undefined}
+                  onClick={() => {
+                    close();
+                    if (it.id !== current) onSelect?.(it.id);
+                  }}
+                >
+                  <Icon name={it.icon} />
+                  <span>{it.short ?? it.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </>
   );
 }
 
-/** A thin strip on the left edge: drag right from it to open the menu. Off while anything else is open on top. */
+/** The left edge (24 px): drag right from it to open the menu. A sheet or a full view on top covers it. */
 function EdgeSwipe({ onOpen, disabled }: { onOpen: () => void; disabled: boolean }) {
-  const stack = useBackStack();
-  const start = useRef<number | null>(null);
-  if (disabled || (stack && stack.size() > 0)) return null;
+  const start = useRef<{ x: number; y: number } | null>(null);
+  if (disabled) return null;
   const down = (e: PointerEvent<HTMLDivElement>) => {
-    start.current = e.clientX;
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    start.current = { x: e.clientX, y: e.clientY };
+    try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* the finger already lifted */ }
   };
   const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (start.current !== null && e.clientX - start.current > 40) {
-      start.current = null;
-      onOpen();
-    }
+    const s = start.current;
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (Math.abs(dy) > Math.abs(dx) * 1.5 && Math.abs(dy) > 20) start.current = null;
+    else if (dx > 28) { start.current = null; onOpen(); }
   };
   const up = () => { start.current = null; };
   return <div className="edge-swipe" aria-hidden="true" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} />;

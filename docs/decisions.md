@@ -131,6 +131,9 @@
 | D-S20-1 | v23's pictures (book, lamp, the prayer skies, and the mosque, rug, drop and moon for S21) are kept as v23's own drawings with their colours moved to the tokens (`ART_COLOURS`); each copy gets its own ids. They decorate only and are hidden from screen readers. | Mahdi, 15 Dec: "Bring back the v23 look too"; rule 8. |
 | D-S20-2 | The calendar and tasbih pages take v23's dark green by turning the page's colour names to the header's green ones; sheets opened from them stay in their own colours. | Plan PDF «Manhaji plan v23 look and 9 gaps», "Build it". |
 | D-S20-3 | The tasbih counts with v23's big round press button under a ring of 33 beads (one bead turns per press); the ring itself is a picture, not a button. The mushaf page is v23's framed paper in both page looks. | Same plan; R04 and R12 hold. |
+| D-S21-1 | The pull-out menu, page changes and screen openings copy v23 exactly: the rail holds v23's 5 main pages and closes by itself after 6 s; pages change with v23's 0.6 s wheel; screens grow from the tapped box; every button gets v23's tap bounce. This goes past the wording of R11 ("stays open until closed") and R17 ("page turns and card flips only"). The rule text in `docs/audit-rules.md` is not changed here: it waits for Mahdi's OK on the new wording. | Mahdi, 15 Dec 2026, 13:18: "Keep the 2 rules" (copy v23, keep R06 and R18); 14:31: "The drop down menu the swipe and other effect do everything". |
+| D-S21-2 | The calendar, Nawawi and tasbih leave the rail (v23's rail has the 5 main pages); they open from their icons on Home, as in v23. D-S19-2's 9-page rail and header handle no longer hold. | Same. |
+| D-S21-3 | The rail's words stay 13 px, not v23's 12 px (R05). No sun button is added to the page tops: v23 has none (the look is automatic or set in «برنامجي»). | R05 holds; v23 copied. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
