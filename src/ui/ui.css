@@ -117,7 +117,14 @@ h1, h2, h3, p { margin: 0; }
 .home-bar { position: relative; }
 .home-bar button { position: relative; z-index: 1; }
 .home-bar button svg { transition: transform 0.35s var(--ease); }
-.home-bar button[aria-current='page'] { color: var(--on-gold); font-weight: 700; }
+.home-bar button[aria-current='page'] {
+  color: var(--on-gold);
+  font-weight: 700;
+  /* once the marker has arrived the button carries the same saffron itself, so its words always sit on saffron */
+  background: linear-gradient(160deg, var(--gold-hi), var(--gold));
+  animation: bar-on 0.5s both;
+}
+@keyframes bar-on { 0%, 99% { background: transparent; } }
 .home-bar button[aria-current='page'] svg { transform: translateY(-1px) scale(1.08); }
 /* the saffron marker slides to the tapped page (v23 .nav .ind, lines 856 and 900) */
 .home-bar-mark {
@@ -136,7 +143,7 @@ h1, h2, h3, p { margin: 0; }
 .full-view {
   position: fixed;
   inset: 0;
-  z-index: 30;
+  z-index: 36; /* above the page's own edge tab (35) */
   background: var(--bg);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -246,6 +253,7 @@ h1, h2, h3, p { margin: 0; }
   background: none;
   transform: translateY(-50%);
   cursor: pointer;
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   animation: tab-in 0.4s var(--ease-out) both;
 }

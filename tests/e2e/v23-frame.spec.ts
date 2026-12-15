@@ -43,7 +43,7 @@ test('the page wheel: a main page turns in like v23 (0.6 s, tilted 45°)', async
   expect(t).not.toBe('none');
   await shot(page, 'frame-wheel-mid', info.project.name);
   await finishAll(page);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('المكتبة');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('مكتبة الأذكار');
 });
 
 test('a screen opens from the box that was tapped, and closes back into it', async ({ page }, info) => {
