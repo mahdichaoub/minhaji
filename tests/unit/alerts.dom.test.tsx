@@ -66,6 +66,20 @@ describe('alerts on Home (S12)', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'سجّلها الآن' }).at(-1)!);
     expect(go).toHaveBeenCalledWith('today:dhuhr');
   });
+
+  it('marking the prayer that cleared the alert keeps the prayers card on show', () => {
+    const store = createStore(memoryBackend());
+    wrap(<Home store={store} now={plus(T.dhuhr, 5)} onNavigate={vi.fn()} />);
+    expect(screen.getByTestId('alert-card')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'البطاقة التالية' }));
+    fireEvent.click(screen.getByRole('button', { name: 'البطاقة التالية' }));
+    const current = () => document.querySelector('.deck-card.is-current')!;
+    expect(current().querySelector('[data-testid="card-prayers"]')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'صلاة الفجر، اضغط إذا صلّيتها' }));
+    expect(screen.queryByTestId('alert-card')).toBeNull();
+    expect(current().querySelector('[data-testid="card-prayers"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'صلاة الفجر، تمّت' }).getAttribute('aria-pressed')).toBe('true');
+  });
 });
 
 describe('alerts on «تقدّمي» (S12)', () => {

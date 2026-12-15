@@ -14,6 +14,7 @@ import { progressData } from './data';
 import { needsYou } from '../../core/alerts';
 import { AlertCard } from '../alerts/Alerts';
 import { alertsFromData } from '../alerts/read';
+import { useDeckIndexAround } from '../alerts/deck';
 import { Button, CountUp, Deck, PageShell, useBackLayer, useMinuteClock } from '../../ui';
 import './progress.css';
 
@@ -55,7 +56,6 @@ export function Progress({
   const { day, times } = dayAndPeriod(now, city, offsets);
   const todayKey = dayKey(day);
   const [range, setRange] = useState<7 | 30>(7);
-  const [shown, setShown] = useState(0);
 
   const data = useMemo(
     () => progressData(store, now, day, times, hijriOffset, schedule),
@@ -63,6 +63,11 @@ export function Progress({
     [store, todayKey, hijriOffset, schedule, now.getTime()],
   );
   const alerts = alertsFromData(data, now, day, times, hijriOffset);
+  const hasAlert = needsYou(alerts).length > 0;
+  const [shown, setShown] = useDeckIndexAround(hasAlert, 1);
+  /** Which of the page's own cards is on show (the alerts card, second when it shows, is not one of them). */
+  const own = hasAlert && shown >= 1 ? shown - 1 : shown;
+  const onAlert = hasAlert && shown === 1;
 
   const { score } = data;
   const level = progressWords.levels[levelOf(score.score)];
@@ -72,7 +77,7 @@ export function Progress({
   const average = valid.length ? Math.round(valid.reduce((s, x) => s + x.value!, 0) / valid.length) : 0;
   const tsb = range === 7 ? data.tasbih7 : data.tasbih30;
   const n = data.numbers;
-  const key = (i: number) => (shown === i ? `on-${i}` : `off-${i}`);
+  const key = (i: number) => (!onAlert && own === i ? `on-${i}` : `off-${i}`);
 
   const cards = [
     <section key="score" className="card pr-card pr-score" data-testid="pr-score" aria-labelledby="pr-score-h">
@@ -179,7 +184,7 @@ export function Progress({
   return (
     <PageShell title="تقدّمي" page="progress" onNavigate={onNavigate}>
       <div className="pr" data-testid="progress">
-        <Deck label="تقدّمي" cards={needsYou(alerts).length ? [cards[0]!, <AlertCard key="al" alerts={alerts} onGo={onNavigate} />, ...cards.slice(1)] : cards} index={shown} onIndexChange={setShown} />
+        <Deck label="تقدّمي" cards={hasAlert ? [cards[0]!, <AlertCard key="al" alerts={alerts} onGo={onNavigate} />, ...cards.slice(1)] : cards} index={shown} onIndexChange={setShown} />
       </div>
     </PageShell>
   );

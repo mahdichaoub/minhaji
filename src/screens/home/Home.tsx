@@ -22,6 +22,7 @@ import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './Da
 import { needsYou } from '../../core/alerts';
 import { AlertBell, AlertCard } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
+import { useDeckIndexAround } from '../alerts/deck';
 import './home.css';
 
 /** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
@@ -93,6 +94,7 @@ export function Home({
     [store, now.getTime(), marks, city, offsets, hijriOffset, schedule],
   );
   const urgent = needsYou(alerts);
+  const [shown, setShown] = useDeckIndexAround(urgent.length > 0, 1);
 
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
@@ -155,6 +157,8 @@ export function Home({
           <div className="home-deck">
             <Deck
               label="بطاقات اليوم"
+              index={shown}
+              onIndexChange={setShown}
               cards={[
                 <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
                 ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
