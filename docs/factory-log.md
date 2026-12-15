@@ -161,3 +161,10 @@
 - **What:** one step in the `android` job prints the test app as text in its log (D-S16-2).
 - **Why:** the artifact link showed Mahdi a 404 on his phone; Mahdi's "File in the chat".
 - **Rollback:** close the PR; the checks stay as they were.
+
+## S19 · Cinematic opening animation (15 Dec 2026)
+- **What:** `src/ui/Splash.tsx` and `splash.css` (emblem, name with light sweep, tagline, gold dust, pattern, halo, fade into Home), `SPLASH` and `SPLASH_TIME` tokens, `App` `splash` prop turned on in `main.tsx`, emerald first colour in `index.html`, Android opening screen and web view ground in the same emerald.
+- **Why:** Mahdi's request of 15 Dec; D-SPLASH-1, D-SPLASH-2.
+- **Tests:** `splash.dom.test.tsx` (11: order, tokens, contrast, timing, tap, back, reduced motion, launch only, index.html colour), Android opening test updated, `splash.spec.ts` at 3 sizes (12). Measured 59 FPS in Chromium, 55 FPS with the CPU slowed 4×.
+- **Rollback:** close the PR; the app opens straight on Home as before.
+

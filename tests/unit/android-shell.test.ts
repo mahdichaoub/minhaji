@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { PALETTES } from '../../src/ui/tokens';
+import { PALETTES, SPLASH } from '../../src/ui/tokens';
 
 // S13: the Android shell. These read the Capacitor and Android files as text, so they run without the Android SDK.
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -94,9 +94,15 @@ describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
       expect(x).toMatch(/<monochrome /);
     }
   });
-  it('the opening screen is the teal ground with the star, and the old pictures are gone', () => {
-    expect(read(`${RES}/values/styles.xml`)).toMatch(/windowSplashScreenAnimatedIcon">@drawable\/ic_launcher_foreground/);
-    expect(read(`${RES}/drawable/splash.xml`)).toMatch(/@drawable\/ic_launcher_foreground/);
+  it('the opening screen is the plain emerald ground of the opening animation, and the old pictures are gone', () => {
+    // D-SPLASH-1 (15 Dec 2026): was the teal ground with the star; now the animation's own ground, so no jump.
+    const styles = read(`${RES}/values/styles.xml`);
+    expect(styles).toMatch(/windowSplashScreenBackground">@color\/splash_background/);
+    expect(styles).toMatch(/windowSplashScreenAnimatedIcon">@drawable\/splash_blank/);
+    expect(read(`${RES}/drawable/splash_blank.xml`)).toContain('@android:color/transparent');
+    expect(read(`${RES}/drawable/splash.xml`)).toMatch(/@color\/splash_background/);
+    expect(read(`${RES}/values/splash_background.xml`).toUpperCase()).toContain(SPLASH.bg.toUpperCase());
+    expect(read('capacitor.config.ts').toUpperCase()).toContain(`BACKGROUNDCOLOR: '${SPLASH.bg.toUpperCase()}'`);
     for (const old of ['drawable/splash.png', 'mipmap-hdpi/ic_launcher.png', 'drawable-port-hdpi/splash.png', 'drawable/ic_launcher_background.xml']) {
       expect(existsSync(`${RES}/${old}`), old).toBe(false);
     }

@@ -1,0 +1,220 @@
+/* The opening animation (D-SPLASH-1). Colours only from the --sp-* variables set by Splash.tsx from SPLASH in
+   tokens.ts (rule 8). Only transform and opacity animate on the big layers, so the phone's GPU does the work.
+   Every element's own style is its LAST frame: with reduced motion (no animation at all) the still end shows.
+   Timeline (ms): 0 emerald ground · 200 pattern · 300 golden light · 500 dust · 700 emblem rises · 1900 name
+   (revealed right to left) · 2600 light sweep · 2500 rule · 2700 tagline · 3100 halo · 3900 fade into the app · 4500 gone. */
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  background: var(--sp-bg);
+  contain: strict;
+  --spring: cubic-bezier(.22, 1, .36, 1);
+  --soft: cubic-bezier(.4, 0, .2, 1);
+}
+
+/* the darkness at the edges */
+.splash-ground {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 85% at 50% 42%, transparent 0%, transparent 35%, var(--sp-deep) 100%);
+  animation: sp-fade 900ms var(--soft) both;
+}
+
+/* far layer: the geometric pattern, drifting slowly (depth) */
+.splash-far {
+  position: absolute;
+  inset: -8%;
+  opacity: 0.55;
+  animation: sp-pattern-in 1400ms var(--soft) 200ms both, sp-drift-far 4500ms linear both;
+  will-change: transform, opacity;
+}
+.splash-pattern { width: 100%; height: 100%; display: block; opacity: 0.16; }
+
+/* the soft golden light in the centre */
+.splash-light {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 150vmin;
+  height: 150vmin;
+  margin: -75vmin 0 0 -75vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sp-light) 0%, var(--sp-faint) 32%, transparent 62%);
+  opacity: 0.85;
+  animation: sp-light-in 1300ms var(--soft) 300ms both, sp-breathe 3200ms var(--soft) 1600ms both;
+  will-change: transform, opacity;
+}
+
+/* gold dust: three depths, the near ones larger, brighter and faster */
+.splash-dust { position: absolute; inset: 0; }
+.splash-speck {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--sp-gold-light);
+  box-shadow: 0 0 6px 1px var(--sp-glow);
+  animation-name: sp-speck-in, sp-float;
+  animation-timing-function: var(--soft), ease-in-out;
+  animation-fill-mode: both, both;
+  animation-iteration-count: 1, infinite;
+  animation-direction: normal, alternate;
+  will-change: transform, opacity;
+}
+.splash-speck.d0 { --sp-o: 0.35; --sp-dy: -26px; --sp-dx: 6px; opacity: 0.35; }
+.splash-speck.d1 { --sp-o: 0.6; --sp-dy: -44px; --sp-dx: -10px; opacity: 0.6; }
+.splash-speck.d2 { --sp-o: 0.85; --sp-dy: -70px; --sp-dx: 14px; opacity: 0.85; }
+
+/* near layer: the emblem, the name and the tagline */
+.splash-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px 8vh;
+  text-align: center;
+  animation: sp-drift-near 4500ms var(--soft) both;
+}
+
+.splash-emblem {
+  position: relative;
+  width: clamp(118px, 34vw, 152px);
+  aspect-ratio: 120 / 150;
+  margin-bottom: clamp(18px, 4vh, 30px);
+  perspective: 600px;
+  animation: sp-emblem 1700ms var(--spring) 700ms both;
+  will-change: transform, opacity;
+}
+.splash-emblem-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 14px var(--sp-glow)) drop-shadow(0 14px 16px var(--sp-shade));
+}
+.splash-emblem-shine { animation: sp-shine 1100ms var(--soft) 2300ms both; transform: translateX(200px); }
+
+/* the halo behind the emblem, glowing once more at the end */
+.splash-halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 230%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--sp-glow) 0%, var(--sp-faint) 38%, transparent 66%);
+  opacity: 0.75;
+  animation: sp-halo-in 1200ms var(--soft) 1000ms both, sp-halo-pulse 900ms var(--soft) 3100ms both;
+  will-change: transform, opacity;
+}
+
+/* the name: the focal point. Gold letters, revealed right to left, then a light sweep. */
+.splash-title {
+  position: relative;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: clamp(36px, 11vw, 50px);
+  line-height: 1.45;
+  white-space: nowrap;
+  color: transparent;
+  background: linear-gradient(180deg, var(--sp-gold-light) 8%, var(--sp-gold) 52%, var(--sp-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 0 12px var(--sp-glow)) drop-shadow(0 4px 6px var(--sp-shade));
+  clip-path: inset(-30% -6% -40% -6%);
+  animation: sp-title 1000ms var(--spring) 1900ms both;
+}
+.splash-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  background: linear-gradient(105deg, transparent 38%, var(--sp-gold-light) 50%, transparent 62%) no-repeat;
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: sp-sweep 1200ms var(--soft) 2600ms both;
+}
+
+.splash-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(62vw, 240px);
+  height: 12px;
+  margin: 6px 0 10px;
+  background: linear-gradient(90deg, transparent, var(--sp-gold) 30%, var(--sp-gold) 70%, transparent) center / 100% 1px no-repeat;
+  animation: sp-rule 700ms var(--spring) 2500ms both;
+}
+.splash-rule span {
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: var(--sp-gold-light);
+  box-shadow: 0 0 8px var(--sp-glow);
+}
+
+.splash-tagline {
+  font-family: var(--font-ui);
+  font-size: clamp(17px, 4.8vw, 20px);
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--sp-tagline);
+  word-spacing: 4px;
+  animation: sp-rise 900ms var(--spring) 2700ms both;
+}
+
+/* tap anywhere (or press back) to go straight to the app */
+.splash-skip {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  min-height: var(--tap);
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.splash-skip:focus-visible { outline-offset: -6px; }
+
+/* into the app: the opening fades away while the name comes slightly closer */
+.splash.is-leaving { animation: sp-out var(--sp-leave) var(--soft) forwards; pointer-events: none; }
+.splash.is-leaving .splash-stage { animation: sp-closer var(--sp-leave) var(--soft) forwards; }
+
+/* reduced motion: nothing moves; the still last frame shows (the global rule in ui.css does the same) */
+.splash.is-still, .splash.is-still * { animation: none !important; }
+
+@keyframes sp-fade { from { opacity: 0; } }
+@keyframes sp-pattern-in { from { opacity: 0; } }
+@keyframes sp-drift-far { from { transform: scale(1.1) translate3d(0, 10px, 0); } to { transform: scale(1) translate3d(0, 0, 0); } }
+@keyframes sp-drift-near { from { transform: translate3d(0, 8px, 0); } }
+@keyframes sp-light-in { from { opacity: 0; transform: scale(0.25); } }
+@keyframes sp-breathe { 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes sp-speck-in { from { opacity: 0; } to { opacity: var(--sp-o); } }
+@keyframes sp-float { to { transform: translate3d(var(--sp-dx), var(--sp-dy), 0); } }
+@keyframes sp-emblem {
+  0% { opacity: 0; transform: translate3d(0, 64px, 0) scale(0.7) rotateX(16deg); }
+  35% { opacity: 1; }
+  62% { transform: translate3d(0, -5px, 0) scale(1.045) rotateX(0deg); }
+  82% { transform: translate3d(0, 1px, 0) scale(0.992); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes sp-shine { from { transform: translateX(0); } }
+@keyframes sp-halo-in { from { opacity: 0; transform: scale(0.4); } }
+@keyframes sp-halo-pulse { 45% { opacity: 1; transform: scale(1.18); } }
+@keyframes sp-title {
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.97); clip-path: inset(-30% -6% -40% 106%); }
+}
+@keyframes sp-sweep { from { background-position: 0% 0; } }
+@keyframes sp-rule { from { opacity: 0; transform: scaleX(0); } }
+@keyframes sp-rise { from { opacity: 0; transform: translate3d(0, 10px, 0); } }
+@keyframes sp-out { to { opacity: 0; } }
+@keyframes sp-closer { to { transform: scale(1.05); opacity: 0.6; } }

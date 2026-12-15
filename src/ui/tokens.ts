@@ -133,3 +133,28 @@ export const MOTION = {
   /** the card flip when a card is done (must-keep, about 760 ms in all) */ flip: 380,
   ease: 'cubic-bezier(.2,.8,.2,1)',
 } as const;
+
+/**
+ * The opening animation (Mahdi's request of 15 Dec 2026, D-SPLASH-1): deep emerald and premium gold, the same in
+ * both looks. Also the Android opening ground (`splash_background`) and the first colour of index.html, so the
+ * phone's own opening screen, the page before the app runs and the animation are one colour: no flash.
+ */
+export const SPLASH = {
+  /** the emerald ground */ bg: '#063f35',
+  /** the darkness at the edges */ deep: '#021a16',
+  /** premium gold */ gold: '#d9b25f',
+  /** the bright gold of the light sweep and highlights */ goldLight: '#f7e3a8',
+  /** the darker gold at the bottom of the letters */ goldDeep: '#a87a2c',
+  /** the tagline (soft gold-cream, 4.5 : 1 or more on the ground) */ tagline: '#e9dcb8',
+  /** the central light and the halo */ light: 'rgba(247, 214, 140, 0.55)',
+  /** a faint version of it, for the geometric pattern and far particles */ faint: 'rgba(217, 178, 95, 0.10)',
+  /** the emblem's glow */ glow: 'rgba(247, 214, 140, 0.45)',
+  /** the shadow under the emblem */ shade: 'rgba(0, 0, 0, 0.45)',
+} as const;
+
+/** The opening's timeline, in ms. Tapping or back skips it; with reduced motion only the still last frame shows. */
+export const SPLASH_TIME = {
+  /** when the app starts fading in behind the opening */ leave: 3900,
+  /** when the opening is gone */ end: 4500,
+  /** how long the still frame stays with reduced motion */ still: 1200,
+} as const;

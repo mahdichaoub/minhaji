@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- the opening's emerald, from src/ui/tokens.ts (SPLASH.bg), so the phone's opening screen and the app's
+         opening animation are one colour (D-SPLASH-1) -->
+    <color name="splash_background">#063F35</color>
+</resources>

@@ -10,6 +10,8 @@ const config: CapacitorConfig = {
     // No mixed content, no debugging of the web view in a release build, no screenshots of a key typed.
     allowMixedContent: false,
     webContentsDebuggingEnabled: false,
+    // The web view's ground before the page draws: the opening's emerald (SPLASH.bg), so no white flash (D-SPLASH-1).
+    backgroundColor: '#063F35',
   },
   plugins: {
     // Edge to edge: the page already sets viewport-fit=cover and pads with env(safe-area-inset-*), so the
