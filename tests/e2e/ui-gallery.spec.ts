@@ -36,7 +36,8 @@ async function audit(page: Page) {
       return false;
     };
     const onScreen = (r: DOMRect) => r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < W && r.top < H;
-    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+    // a colour-mix() background is reported as color(srgb r g b) with 0–1 values: scale those to 0–255
+    const rgb = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return c.startsWith('color(') ? n.map((v, i) => (i < 3 ? v * 255 : v)) : n; };
     const lum = ([r = 0, g = 0, b = 0]: number[]) =>
       [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
         .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i]!, 0);
