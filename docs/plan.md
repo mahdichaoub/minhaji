@@ -19,10 +19,10 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S17 | New look: teal and amber, bottom tab bar, «المزيد», Home (D-S17-1, D-S17-2) | 7b. New look | | Merged |
 | S18 | New look on the tasbih counter and progress; hero's second card; two-colour icons; motion (D-S17-3, D-S18-1) | 7b | | Merged |
 | S12 | Alerts inside the app, eve reminders | 8. Android and your data | | Merged |
-| S13 | Android shell: offline fonts, back button | 8 | | PR open |
+| S13 | Android shell: offline fonts, back button | 8 | | Merged |
 | S14 | Phone reminders with the app closed | 8 | | |
 | S15 | Backup file and import of v23 data | 8 | | |
-| S16 | Test APK built on GitHub; final check against R01–R21 | 9. Test app | Try 3 (installed) | |
+| S16 | Test APK built on GitHub; final check against R01–R21 | 9. Test app | Try 3 (installed) | Part 1 (APK build) PR open |
 
 Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
 Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.

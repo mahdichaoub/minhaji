@@ -126,3 +126,11 @@
 - **Tests:** new `android-shell` unit tests (11). The web app is unchanged, so the e2e tests are the same.
 - **Findings for Mahdi:** the APK itself can only be built on GitHub (no Android SDK here); adding that build to the checks changes `.github/`, so it waits for his OK (S16). Capacitor 9 needs Node 24, so 8.7 (D-S13-1).
 - **Rollback:** close the PR; the web app is untouched.
+
+## S13 merged (15 Dec 2026)
+- PR 19 merged on Mahdi's "Merge and add", green first.
+
+## S16 part 1 · Test app built on GitHub (15 Dec 2026)
+- **What:** a second job, `android`, in `.github/workflows/check.yml`: build the web app, copy it into the Android project, `gradlew assembleDebug`, keep `app-debug.apk` 30 days.
+- **Why:** Mahdi's "Merge and add"; the first compile of the S13 Android code.
+- **Rollback:** close the PR; the checks stay as they were.
