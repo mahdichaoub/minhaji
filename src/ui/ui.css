@@ -237,7 +237,9 @@ h1, h2, h3, p { margin: 0; }
   padding: 0 var(--page-pad) env(safe-area-inset-bottom);
 }
 /* v23 deckNav: small dots, the current one a wide saffron pill with a glow; one 48 px tall strip to tap (R04) */
+/* v23 .dnav>span is direction:ltr, so the first card's dot is on the left (line 181) */
 .deck-dots {
+  direction: ltr;
   display: flex;
   align-items: center;
   justify-content: center;
