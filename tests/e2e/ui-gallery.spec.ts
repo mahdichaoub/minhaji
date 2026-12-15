@@ -114,27 +114,29 @@ test('R01: the 5 fonts load from the app itself', async ({ page }) => {
   expect(outside).toEqual([]);
 });
 
-test('R11: the menu stays open until closed, its handle covers no text, and it passes the checks', async ({ page }, info) => {
+test('D-S17-1: the tab bar sits under the page, covers no text, and passes the checks', async ({ page }, info) => {
   await open(page);
-  const handle = page.getByRole('button', { name: 'القائمة' });
-  const title = await page.getByRole('heading', { level: 1 }).boundingBox();
-  const hb = await handle.boundingBox();
-  expect(hb && title && (hb.x + hb.width <= title.x + 1 || hb.x >= title.x + title.width - 1)).toBe(true);
-  await handle.click();
-  const menu = page.getByTestId('pull-menu');
-  await expect(menu).toBeVisible();
-  await page.waitForTimeout(3000);
-  await expect(menu).toBeVisible();
+  const bar = page.getByRole('navigation', { name: 'الأقسام' });
+  await expect(bar).toBeVisible();
+  await expect(page.getByRole('button', { name: 'القائمة', exact: true })).toHaveCount(0);
+  const bb = (await bar.boundingBox())!;
+  const vp = page.viewportSize()!;
+  expect(Math.abs(bb.y + bb.height - vp.height)).toBeLessThanOrEqual(1);
+  const main = (await page.locator('main.page-body').boundingBox())!;
+  expect(main.y + main.height).toBeLessThanOrEqual(bb.y + 1);
+  for (const b of await bar.getByRole('button').all()) {
+    const r = (await b.boundingBox())!;
+    expect(r.width).toBeGreaterThanOrEqual(48);
+    expect(r.height).toBeGreaterThanOrEqual(48);
+  }
   const r = await audit(page);
   expect(r.small).toEqual([]);
   expect(r.tiny).toEqual([]);
   expect(r.faint).toEqual([]);
-  await shot(page, 'light-menu-open', info.project.name);
-  await menu.getByRole('button', { name: 'إغلاق القائمة' }).click();
-  await expect(menu).toBeHidden();
+  await shot(page, 'light-tab-bar', info.project.name);
 });
 
-test('R14: back closes the sheet first, then the menu, and stays in the app', async ({ page }, info) => {
+test('R14: back closes the sheet first, then the «الأقسام» sheet of a full view, and stays in the app', async ({ page }, info) => {
   await open(page);
   await toCard(page, 'card-buttons');
   await page.getByTestId('open-sheet').click();
@@ -147,10 +149,11 @@ test('R14: back closes the sheet first, then the menu, and stays in the app', as
   await page.getByTestId('open-view').click();
   const view = page.getByTestId('full-view');
   await expect(view).toBeVisible();
-  await view.getByRole('button', { name: 'القائمة' }).click();
-  await expect(view.getByTestId('pull-menu')).toBeVisible();
+  await view.getByRole('button', { name: 'الأقسام' }).click();
+  await expect(view.getByTestId('sheet')).toBeVisible();
+  await shot(page, 'light-sections-sheet', info.project.name);
   await page.evaluate(() => history.back());
-  await expect(view.getByTestId('pull-menu')).toBeHidden();
+  await expect(view.getByTestId('sheet')).toHaveCount(0);
   await expect(view).toBeVisible();
   await page.evaluate(() => history.back());
   await expect(page.getByTestId('full-view')).toHaveCount(0);

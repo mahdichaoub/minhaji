@@ -4,7 +4,7 @@ Mahdi complained each time one of these was lost. Tests: `docs/acceptance.md`.
 
 | Feature | Since |
 |---|---|
-| Left pull-out menu on every page except Home, also over full-screen views ("always fundamental"); Home keeps its bar | v16, v19 |
+| Left pull-out menu on every page except Home, also over full-screen views ("always fundamental"); Home keeps its bar. **Replaced on 14 Dec 2026 by Mahdi's choice** ("Yes, bottom tab bar", D-S17-1): one tab bar on every page, «المزيد» for the rest, «الأقسام» in full-screen views. | v16, v19 |
 | Alerts on Home; eve reminders (before Friday and each fasting day) | v15, v17 |
 | Vertical task list per prayer period | v13 |
 | Friday and fasting items only on their days (below) | v14 |
@@ -14,7 +14,7 @@ Mahdi complained each time one of these was lost. Tests: `docs/acceptance.md`.
 | Hour dhikr counter: 100 per hour slot, also a tasbih category | v23 |
 | «ما لم أنجزه اليوم» list: summary (ring %, left / total, how many past their time, ▶ ابدأ), sections by period (past in red «فات وقته», current, upcoming); a row tap opens the task | v23 |
 | Card flip when a card is done (done card turns 0 → −90°, next turns 90° → 0°, about 760 ms; none with reduced motion) | v23 |
-| Nour design, new icon family | v18 |
+| Nour design, new icon family (teal and amber look from S17, Mahdi's pick on 14 Dec, D-S17-2) | v18 |
 
 ## Day-specific items
 | Item | Period | When |

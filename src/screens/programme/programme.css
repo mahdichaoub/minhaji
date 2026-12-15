@@ -6,7 +6,7 @@
   min-height: var(--tap); border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
   color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
 }
-.pg-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pg-tabs button[aria-selected='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .pg-err { padding: 0 var(--page-pad); color: var(--danger); }
 .pg-card { display: flex; flex-direction: column; gap: 10px; }
 .pg-card .title small { font-size: 13px; font-weight: 400; }
@@ -48,7 +48,7 @@
 }
 .pg-n button { font-family: var(--font-number); font-size: 16px; }
 .pg-n .pg-num { width: 100%; }
-.pg-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pg-chips button[aria-pressed='true'] { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
 .pg-looks { grid-template-columns: 1fr; }
 .pg-text {
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-small);

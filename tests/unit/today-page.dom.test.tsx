@@ -36,13 +36,14 @@ const currentCard = () => document.querySelector('.deck-card.is-current article'
 const cardsView = (store: Store) => saveTodayOptions(store, { autoAdvance: true, view: 'cards' });
 
 describe('«ورد اليوم» (S05)', () => {
-  it('opens on the time now, with the header on one line: title, ▶ ابدأ, settings, menu (MK1.2)', () => {
+  it('opens on the time now, with the header on one line: title, ▶ ابدأ, settings; the tab bar under it (D-S17-1)', () => {
     show();
     expect(dayAndPeriod(TUE).period).toBe('dhuhr');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('ورد اليوم');
     expect(screen.getByRole('button', { name: 'ابدأ الإرشاد خطوة بخطوة' }).textContent).toContain('ابدأ');
     expect(screen.getByRole('button', { name: 'إعدادات الورد' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'القائمة' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
+    expect(within(screen.getByRole('navigation', { name: 'الأقسام' })).getByRole('button', { name: 'الورد' }).getAttribute('aria-current')).toBe('page');
     expect(tabs()).toHaveLength(6);
     const sel = tabs().find((t) => t.getAttribute('aria-selected') === 'true')!;
     expect(sel.getAttribute('aria-label')).toMatch(new RegExp(`^${P('dhuhr').tab}، باقي \\d+، الآن$`));

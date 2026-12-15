@@ -93,14 +93,19 @@ describe('Home (S04)', () => {
     expect(hadithOfDay([1, 2], NOON)).toBe(3);
   });
 
-  it('MK1.1: Home has the bottom bar and no pull-out menu; the icons and bar open pages', () => {
+  it('MK1.1 (D-S17-1): Home has the tab bar and no pull-out menu; the tiles and tabs open pages', () => {
     const { go } = show();
     const bar = screen.getByRole('navigation', { name: 'الأقسام' });
-    expect(within(bar).getAllByRole('button')).toHaveLength(5);
+    expect(within(bar).getAllByRole('button').map((b) => b.textContent)).toEqual(['الرئيسية', 'الورد', 'المسبحة', 'المزيد']);
+    expect(within(bar).getByRole('button', { name: 'الرئيسية' }).getAttribute('aria-current')).toBe('page');
     expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
-    fireEvent.click(within(bar).getByRole('button', { name: 'ورد اليوم' }));
-    fireEvent.click(screen.getByRole('button', { name: 'المصحف' }));
-    expect(go.mock.calls.map((c) => c[0])).toEqual(['today', 'quran']);
+    const tiles = screen.getByRole('navigation', { name: 'اختصارات' });
+    expect(within(tiles).getAllByRole('button').map((b) => b.textContent)).toEqual(['الورد', 'الأذكار', 'المصحف', 'المسبحة', 'الأربعون', 'التقويم']);
+    fireEvent.click(within(bar).getByRole('button', { name: 'الورد' }));
+    fireEvent.click(within(bar).getByRole('button', { name: 'المزيد' }));
+    fireEvent.click(within(tiles).getByRole('button', { name: 'المصحف' }));
+    fireEvent.click(within(tiles).getByRole('button', { name: 'الأذكار' }));
+    expect(go.mock.calls.map((c) => c[0])).toEqual(['today', 'more', 'quran', 'library']);
   });
 
   it('S07: the Quran card shows the last reading, the khatma and today’s pages, and opens the reader', () => {

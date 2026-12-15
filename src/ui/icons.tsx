@@ -70,7 +70,14 @@ const PATHS = {
       <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4" />
     </>
   ),
-  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h9" />,
+  more: (
+    <>
+      <rect x="4" y="4" width="6.5" height="6.5" rx="1.8" {...soft} />
+      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8" />
+      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8" />
+      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8" {...soft} />
+    </>
+  ),
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
   /** points to the next card in a right-to-left page */
   next: <path d="M15 5l-7 7 7 7" />,

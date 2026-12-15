@@ -12,7 +12,7 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
   // Home has the bar at the bottom, not the menu (MK1.1).
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المكتبة' }).click();
+  await page.getByRole('navigation', { name: 'اختصارات' }).getByRole('button', { name: 'الأذكار' }).click();
   await expect(page.getByTestId('library')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
 }
@@ -144,7 +144,7 @@ test('a library dhikr added to the dawn time shows in «ورد اليوم» ther
   const name = (await shown(page).locator('h2').textContent())!.trim();
   await shown(page).getByRole('button', { name: 'أضف إلى برنامجي' }).click();
   await shown(page).locator('.lib-chips button').first().click();
-  await page.getByRole('button', { name: 'القائمة' }).click();
-  await page.getByRole('button', { name: 'برنامجي' }).click();
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المزيد' }).click();
+  await page.getByTestId('more').getByRole('button', { name: 'برنامجي' }).click();
   await expect(page.getByTestId('pg-period-fajr').last()).toContainText(name);
 });
