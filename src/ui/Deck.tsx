@@ -216,8 +216,8 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
               <span key={j} data-j={j} className={`deck-dot${j === current ? ' on' : ''}${small ? ' sm' : ''}`}><i /></span>
             ))}
           </div>
-          {menuTo != null && (
-            <button type="button" className="deck-menu" aria-label="العودة إلى قائمة المهام" disabled={current <= menuTo} onClick={() => go(menuTo)}>
+          {menuTo != null && current > menuTo && (
+            <button type="button" className="deck-menu" aria-label="العودة إلى قائمة المهام" onClick={() => go(menuTo)}>
               <Icon name="menu" size={18} /><span>القائمة</span>
             </button>
           )}
