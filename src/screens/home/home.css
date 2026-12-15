@@ -243,7 +243,7 @@
 .rmr.fd span { color: var(--gold-ink); font-weight: 700; }
 .rmr span { flex: 1; line-height: 1.4; }
 .rmr small { flex: none; color: var(--mute); font-size: 13px; }
-.rmm { width: 100%; min-height: 40px; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 14px; text-align: start; padding: 0 6px; }
+.rmm { width: 100%; min-height: 36px; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 14px; text-align: start; padding: 0 6px; }
 
 /* «أوقات الصلاة» (S24, v23 ppHTML and its CSS, reference 2972–2981 and 3273–3292): a row for each prayer with its
    sky, name, time, the ✓ and the adhan bell. The ✓ and the bell keep v23's 38 px circles inside a 48 px touch box (R04). */
