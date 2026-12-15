@@ -102,6 +102,13 @@
 | D-S12-3 | No on/off switches yet: every alert is on and the chime plays. v23's switches (adhan alerts, one per prayer, the sound) need new fields in `settings.v1`. | Rule 11: a change to the shape of saved data needs Mahdi's OK. |
 | D-S12-4 | The hour's dhikr pop-up is in S12 (from D-S10-3), with «ذكرت الله» counting it as the counter does. | Planned in D-S10-3. |
 | D-S12-5 | The pop-up appears and hides without sliding. | R17: page turns and card flips only. |
+| D-S13-1 | Capacitor 8.7 (local notifications 8.3), not 9: Capacitor 9's build tool needs Node 24 and the checks run on Node 22. | Same packages Mahdi approved; no change to the GitHub checks. |
+| D-S13-2 | Android 8.0 and up (minSdk 26, as decided 12 Dec); target API 36, Capacitor 8's default. | Play asks for a recent target level. |
+| D-S13-3 | Our own icon and opening screen: the amber star with a teal centre on the teal header colour (tokens `gold`, `head`), as vector drawings, with a one-colour version for themed icons. Capacitor's sample pictures are removed. | No logo of anyone else; colours from tokens. |
+| D-S13-4 | The phone back button goes back inside the app first (native code in `MainActivity.java`), and leaves only from Home with nothing open. No extra package. | R14; no new library. |
+| D-S13-5 | The internet permission stays: the Android web view loads the app's own files through it. No outside address is called (R01, checked by the e2e smoke test). | R01. |
+| D-S13-6 | The app draws edge to edge; Capacitor's SystemBars setting passes the phone bars' sizes to the page, which already pads with the safe-area values. | Android 15 and up draws edge to edge by default. |
+| D-S13-7 | Android's own backup of app data is left as Capacitor sets it (on). The app's own backup and the v23 import are S15. | Shape of saved data is S15, with Mahdi. |
 
 ## Libraries (each needs a reason and Mahdi's OK)
 | Library | Why | Approved |
@@ -110,4 +117,4 @@
 | @vitejs/plugin-react | Lets Vite build React | 14 Dec, with pick 2 |
 | @testing-library/react, jsdom | React's test tools: screen tests without a phone | 14 Dec, with pick 2 |
 | typescript, vite, vitest, @playwright/test | Language, build, unit tests, phone-size browser tests | 12 Dec (kept) |
-| @capacitor/* (core, cli, android, local-notifications) | Android app and phone reminders | Settled 12 Dec; packages shown to Mahdi before S13 |
+| @capacitor/* (core, cli, android, local-notifications) | Android app and phone reminders (core, android, local-notifications MIT; cli MIT, build only); versions 8.7.1 and 8.3.1 (D-S13-1) | Settled 12 Dec; packages OK'd 15 Dec ("Merge and add") |

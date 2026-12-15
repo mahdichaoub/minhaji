@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">منهاجي</string>
+    <string name="title_activity_main">منهاجي</string>
+    <string name="package_name">com.mahdicorp.manhaji</string>
+    <string name="custom_url_scheme">com.mahdicorp.manhaji</string>
+</resources>
