@@ -2,7 +2,7 @@
 // the special days, the next prayer and the prayer times of today or of another day.
 // Kept from v23 (reference/v23/index.html 1148–1152, 2407–2420, 2569–2594). The special-day lines come only from
 // src/content/special-days.json. Every count goes through core/counts (R07). Nothing is saved here.
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { chooseDay, dayAt, hasDot, moveWeek, nextPrayer, rowState, specialRules, stripOffsets, TODAY, type CalendarPlace, type RowState } from '../../core/calendar';
 import { countByPeriod } from '../../core/counts';
 import { dayAndPeriod, type PeriodId } from '../../core/day';
@@ -26,33 +26,6 @@ const FARD: Partial<Record<PeriodId, string>> = { fajr: FARD_IDS[0], dhuhr: FARD
 const longDate = (d: Date) =>
   d.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' });
 const dayLabel = (d: Date) => d.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
-
-/** Where the last finger or click came down: v23 openPT grows the page out of the box that was tapped. */
-let lastTap: { x: number; y: number } | null = null;
-if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', (e) => { lastTap = { x: e.clientX, y: e.clientY }; }, { capture: true, passive: true });
-}
-
-/**
- * v23 openPT (reference 2421, CSS 964–967): the calendar opens as a growing shape from the tapped point (0.5 s),
- * and its content rises in (0.45 s). The reduced-motion setting stops both (ui.css).
- */
-function useReveal() {
-  return useCallback((el: HTMLElement | null) => {
-    const page = el?.closest<HTMLElement>('.page');
-    if (!page) return;
-    const at = lastTap ?? { x: innerWidth / 2, y: 0 };
-    page.style.setProperty('--cx', `${Math.round(at.x)}px`);
-    page.style.setProperty('--cy', `${Math.round(at.y)}px`);
-    page.setAttribute('data-reveal', '');
-    const done = (e: AnimationEvent) => {
-      if (e.target !== page) return;
-      page.removeAttribute('data-reveal');
-      page.removeEventListener('animationend', done);
-    };
-    page.addEventListener('animationend', done);
-  }, []);
-}
 
 type Row = { key: PrayerKey | 'nawm'; name: string; time: Date | null; sub?: string; state?: RowState; period?: PeriodId };
 
@@ -79,7 +52,6 @@ export function Calendar({
   now?: Date;
 }) {
   useBackLayer(true, onBack);
-  const reveal = useReveal();
   const clock = useMinuteClock();
   const now = fixedNow ?? clock;
   const { day, period, times } = dayAndPeriod(now, city, offsets);
@@ -205,7 +177,7 @@ export function Calendar({
       onNavigate={onNavigate}
       actions={<IconButton icon="tune" label="ضبط الأوقات" onClick={() => onNavigate('programme:salat')} />}
     >
-      <div className="cal" data-testid="calendar" ref={reveal}>
+      <div className="cal" data-testid="calendar">
         <div className="cal-top">
           <div className="cal-head">
             <IconButton icon="prev" label="الأسبوع السابق" onClick={() => setPlace(moveWeek(place, -1))} />

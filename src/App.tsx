@@ -18,7 +18,7 @@ import { hmToMinutes } from './core/time';
 import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
-import { APP_PAGES, applyLook, BackProvider, lookFor, PageShell, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
+import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
 import { AlertToast } from './screens/alerts/AlertToast';
@@ -108,34 +108,43 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page);
   const go = (id: string) => setPage(id);
-  const { id: pageId, start, at, hadith } = parsePage(page);
+  // v23's tap bounce and the tapped box that screens open from (S21)
+  useEffect(installTapEffects, []);
+
+  const renderPage = (page: string) => {
+    const { id: pageId, start, at, hadith } = parsePage(page);
+    const home = () => setPage('home');
+    return pageId === 'home' ? (
+      <Home store={store} onNavigate={go} {...place} schedule={schedule} />
+    ) : pageId === 'today' ? (
+      <Today key={page} store={store} start={start} {...place} schedule={schedule} onNavigate={go} onBack={home} />
+    ) : pageId === 'tasbih' ? (
+      <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} city={city} offsets={off} onNavigate={go} onBack={home} />
+    ) : pageId === 'quran' ? (
+      <Quran key={page} store={store} {...(at ? { start: at } : {})} onNavigate={go} onBack={home} />
+    ) : pageId === 'nawawi' ? (
+      <Nawawi key={page} store={store} {...(hadith ? { start: hadith } : {})} onNavigate={go} onBack={home} />
+    ) : pageId === 'calendar' ? (
+      <Calendar key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
+    ) : pageId === 'library' ? (
+      <Library key={page} store={store} onNavigate={go} onBack={home} />
+    ) : pageId === 'programme' ? (
+      <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
+        tab={page === 'programme:salat' ? 'salat' : 'prog'} onNavigate={go} onBack={home} />
+    ) : pageId === 'progress' ? (
+      <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
+    ) : (
+      <LaterPage key={page} page={pageId} onNavigate={go} onBack={home} />
+    );
+  };
 
   return (
     <BackProvider>
       <div className="app" data-testid="app" data-look={look}>
         {hash === '#gallery' ? (
           <Gallery look={look} onToggleLook={() => setGalleryLook(look === 'night' ? 'light' : 'night')} />
-        ) : pageId === 'home' ? (
-          <Home store={store} onNavigate={go} {...place} schedule={schedule} />
-        ) : pageId === 'today' ? (
-          <Today key={page} store={store} start={start} {...place} schedule={schedule} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'tasbih' ? (
-          <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} city={city} offsets={off} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'quran' ? (
-          <Quran key={page} store={store} {...(at ? { start: at } : {})} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'nawawi' ? (
-          <Nawawi key={page} store={store} {...(hadith ? { start: hadith } : {})} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'calendar' ? (
-          <Calendar key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'library' ? (
-          <Library key={page} store={store} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'programme' ? (
-          <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
-            tab={page === 'programme:salat' ? 'salat' : 'prog'} onNavigate={go} onBack={() => setPage('home')} />
-        ) : pageId === 'progress' ? (
-          <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={() => setPage('home')} />
         ) : (
-          <LaterPage key={page} page={pageId} onNavigate={go} onBack={() => setPage('home')} />
+          <Stage page={page} render={renderPage} />
         )}
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} />}
         {splash && hash !== '#gallery' && <Splash />}

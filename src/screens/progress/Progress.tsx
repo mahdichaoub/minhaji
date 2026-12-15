@@ -182,7 +182,7 @@ export function Progress({
   ];
 
   return (
-    <PageShell title="تقدّمي" page="progress" onNavigate={onNavigate}>
+    <PageShell title="تقدّمي" page="progress" subtitle="مقياس الإيمان وثباتك في البرنامج يوماً بعد يوم." onNavigate={onNavigate}>
       <div className="pr" data-testid="progress">
         <Deck label="تقدّمي" cards={hasAlert ? [cards[0]!, <AlertCard key="al" alerts={alerts} onGo={onNavigate} />, ...cards.slice(1)] : cards} index={shown} onIndexChange={setShown} />
       </div>

@@ -17,3 +17,5 @@ export * from './Art';
 export * from './Shell';
 export * from './back';
 export * from './clock';
+export * from './frame';
+export * from './Stage';

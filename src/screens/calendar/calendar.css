@@ -105,7 +105,3 @@ button.cal-row { cursor: pointer; }
   .cal-sky { width: 32px; height: 32px; border-radius: 10px; }
   .cal-time { font-size: 20px; }
 }
-.page[data-page='calendar'][data-reveal] { animation: cal-open .5s var(--ease-out) both; }
-.page[data-page='calendar'][data-reveal] .page-body { animation: cal-rise .45s .1s var(--ease-out) both; }
-@keyframes cal-open { from { clip-path: circle(0 at var(--cx) var(--cy)); } to { clip-path: circle(150vmax at var(--cx) var(--cy)); } }
-@keyframes cal-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { useState } from 'react';
 import {
   BackProvider, Button, Counter, CountUp, createBackStack, Deck, FullView, HomeShell, IconButton, PageShell, Sheet,
-  useBackStack, type BackStack,
+  Stage, useBackStack, type BackStack,
 } from '../../src/ui';
 
 afterEach(cleanup);
@@ -152,33 +152,77 @@ describe('R14: back closes the top view first and never quits by surprise', () =
   });
 });
 
-describe('R11 and MK1: the left pull-out menu', () => {
-  it('MK1.2: a page has the menu; it stays open until closed', () => {
+describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
+  const page = (go?: (id: string) => void) =>
+    render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today" onNavigate={go}><p>نص</p></PageShell></BackProvider>);
+  it('MK1.2: a page has the saffron edge tab; the rail shows the five main pages with this one current', () => {
+    page();
+    const tab = screen.getByRole('button', { name: 'القائمة' });
+    expect(tab.className).toContain('menu-tab');
+    expect(tab.closest('header')).toBeNull();
+    fireEvent.click(tab);
+    const menu = screen.getByTestId('pull-menu');
+    expect(menu.hidden).toBe(false);
+    expect(tab.getAttribute('aria-expanded')).toBe('true');
+    const items = within(menu).getAllByRole('button');
+    expect(items.map((b) => b.textContent)).toEqual(['الرئيسية', 'مهامي', 'المكتبة', 'تقدّمي', 'برنامجي']);
+    expect(within(menu).getByRole('button', { name: 'مهامي' }).getAttribute('aria-current')).toBe('page');
+  });
+  it('v23: the open rail closes by itself after 6 s, not before', () => {
     vi.useFakeTimers();
     try {
-      render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today"><p>نص</p></PageShell></BackProvider>);
+      page();
       fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
-      act(() => { vi.advanceTimersByTime(60_000); });
       const menu = screen.getByTestId('pull-menu');
+      act(() => { vi.advanceTimersByTime(5_900); });
       expect(menu.hidden).toBe(false);
-      expect(within(menu).getByRole('button', { name: 'ورد اليوم' }).getAttribute('aria-current')).toBe('page');
-      fireEvent.click(within(menu).getByRole('button', { name: 'إغلاق القائمة' }));
+      act(() => { vi.advanceTimersByTime(200); });
       expect(menu.hidden).toBe(true);
     } finally {
       vi.useRealTimers();
     }
   });
+  it('v23: a tap anywhere else, Esc or a drag back to the left closes it', () => {
+    page();
+    const tab = screen.getByRole('button', { name: 'القائمة' });
+    const menu = screen.getByTestId('pull-menu');
+    fireEvent.click(tab);
+    fireEvent.click(screen.getByText('نص'));
+    expect(menu.hidden).toBe(true);
+    fireEvent.click(tab);
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(menu.hidden).toBe(true);
+    fireEvent.click(tab);
+    const rail = menu.querySelector('.menu-panel')!;
+    fireEvent.pointerDown(rail, { clientX: 70, clientY: 300 });
+    fireEvent.pointerMove(rail, { clientX: 20, clientY: 302 });
+    expect(menu.hidden).toBe(true);
+  });
+  it('v23: a drag to the right from the left edge opens it', () => {
+    page();
+    const edge = document.querySelector('.edge-swipe')!;
+    fireEvent.pointerDown(edge, { clientX: 4, clientY: 300 });
+    fireEvent.pointerMove(edge, { clientX: 40, clientY: 302 });
+    expect(screen.getByTestId('pull-menu').hidden).toBe(false);
+  });
   it('choosing a page goes there and closes the menu', () => {
     const go = vi.fn();
-    render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today" onNavigate={go}><p>نص</p></PageShell></BackProvider>);
+    page(go);
     fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
-    fireEvent.click(within(screen.getByTestId('pull-menu')).getByRole('button', { name: 'المصحف' }));
-    expect(go).toHaveBeenCalledWith('quran');
+    fireEvent.click(within(screen.getByTestId('pull-menu')).getByRole('button', { name: 'المكتبة' }));
+    expect(go).toHaveBeenCalledWith('library');
     expect(screen.getByTestId('pull-menu').hidden).toBe(true);
   });
-  it('the menu handle is in the page header, not over the page text', () => {
-    render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today"><p>نص</p></PageShell></BackProvider>);
-    expect(screen.getByRole('button', { name: 'القائمة' }).closest('header')).not.toBeNull();
+  it('v23 page tops: a main page has the big title and no back arrow; a full-screen page has the back arrow', () => {
+    page();
+    expect(screen.getByRole('heading', { level: 1 }).closest('header')!.className).toContain('mhero');
+    expect(screen.queryByRole('button', { name: 'رجوع' })).toBeNull();
+    cleanup();
+    const go = vi.fn();
+    render(<BackProvider browserHistory={false}><PageShell title="المصحف" page="quran" onNavigate={go}><p>نص</p></PageShell></BackProvider>);
+    expect(screen.getByRole('heading', { level: 1 }).closest('header')!.className).toContain('ovh');
+    fireEvent.click(screen.getByRole('button', { name: 'رجوع' }));
+    expect(go).toHaveBeenCalledWith('home');
   });
   it('MK1.1: Home keeps its bottom bar and has no pull-out menu', () => {
     render(<BackProvider browserHistory={false}><HomeShell><p>الرئيسية</p></HomeShell></BackProvider>);
@@ -193,5 +237,41 @@ describe('R11 and MK1: the left pull-out menu', () => {
     );
     const view = screen.getByTestId('full-view');
     expect(within(view).getByRole('button', { name: 'القائمة' })).toBeTruthy();
+  });
+});
+
+describe('S21: v23 page changes', () => {
+  const pages = (p: string) => <p>صفحة {p}</p>;
+  it('without animation (tests, reduced motion) the next page shows at once', () => {
+    const { rerender } = render(<Stage page="home" render={pages} />);
+    rerender(<Stage page="library" render={pages} />);
+    expect(document.querySelectorAll('.pg-slot')).toHaveLength(1);
+    expect(screen.getByText('صفحة library')).toBeTruthy();
+  });
+  it('between main pages the old page rolls away on the wheel (0.6 s), then leaves', () => {
+    const runs: { kf: Keyframe[]; o: KeyframeAnimationOptions; a: { onfinish: (() => void) | null } }[] = [];
+    const proto = HTMLElement.prototype as unknown as { animate?: unknown };
+    const old = proto.animate;
+    proto.animate = function (kf: Keyframe[], o: KeyframeAnimationOptions) {
+      const a = { onfinish: null as (() => void) | null, oncancel: null, cancel() {} };
+      runs.push({ kf, o, a });
+      return a;
+    };
+    try {
+      const { rerender } = render(<Stage page="home" render={pages} />);
+      rerender(<Stage page="library" render={pages} />);
+      expect(document.querySelector('.stage')!.className).toContain('is-wheel');
+      expect(document.querySelectorAll('.pg-slot')).toHaveLength(2);
+      expect(runs.map((r) => r.o.duration)).toEqual([600, 600]);
+      expect(String(runs[0]!.kf[1]!.transform)).toContain('rotateX(45deg)');
+      act(() => { runs[1]!.a.onfinish!(); });
+      expect(document.querySelectorAll('.pg-slot')).toHaveLength(1);
+      // a full-screen page opens with no tapped box: it slides up (0.45 s)
+      rerender(<Stage page="quran" render={pages} />);
+      expect(document.querySelector('.stage')!.className).toContain('is-open');
+      expect(runs.at(-1)!.o.duration).toBe(450);
+    } finally {
+      proto.animate = old;
+    }
   });
 });

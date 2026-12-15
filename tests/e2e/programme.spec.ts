@@ -146,8 +146,10 @@ test('the hijri correction set in «الصلاة والتنبيهات» moves th
   await open(page);
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
   await shown(page).getByRole('button', { name: 'يوم بعد' }).click();
+  // as v23, the calendar opens from Home (the side rail holds the five main pages only)
   await page.getByRole('button', { name: 'القائمة' }).click();
-  await page.getByRole('button', { name: 'التقويم وأوقات الصلاة' }).click();
+  await page.getByTestId('pull-menu').getByRole('button', { name: 'الرئيسية' }).click();
+  await page.getByRole('button', { name: 'التقويم', exact: true }).click();
   await expect(page.getByTestId('cal-hijri')).toContainText('6 رجب');
 });
 

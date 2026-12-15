@@ -215,7 +215,7 @@ describe('«ورد اليوم» (S05)', () => {
   it('opened from Home: the list closes back to Home, and «افتح العدّاد» lands on the act', () => {
     const a = show({ start: { left: true } });
     expect(screen.getByTestId('left-today')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'إغلاق' }));
+    fireEvent.click(within(screen.getByTestId('full-view')).getByRole('button', { name: 'رجوع' }));
     expect(a.back).toHaveBeenCalled();
     cleanup();
     const store = createStore(memoryBackend());

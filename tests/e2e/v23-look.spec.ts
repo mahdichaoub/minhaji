@@ -130,13 +130,14 @@ for (const look of ['light', 'night'] as const) {
     expect(box.width).toBeLessThan(120);
     expect(box.x).toBeLessThan(20);
     await expect(menu.getByRole('button', { name: 'المكتبة' })).toHaveAttribute('aria-current', 'page');
-    await expect(menu.getByRole('button', { name: 'التقويم وأوقات الصلاة' })).toBeVisible();
+    // v23's rail: the five main pages, the same as the Home bar
+    await expect(menu.getByRole('button')).toHaveCount(5);
+    for (const name of ['الرئيسية', 'مهامي', 'المكتبة', 'تقدّمي', 'برنامجي'])
+      await expect(menu.getByRole('button', { name })).toBeVisible();
     expectClean(await audit(page), `menu ${look}`);
     await shot(page, `v23-${look}-menu`, info.project.name);
-    // R11: it stays open until closed
-    await page.waitForTimeout(800);
-    await expect(menu).toBeVisible();
-    await menu.getByRole('button', { name: 'إغلاق القائمة' }).click();
+    // as v23: a tap anywhere else closes it
+    await page.locator('.page-head .page-title').first().click();
     await expect(menu).toBeHidden();
   });
 }
@@ -144,6 +145,7 @@ for (const look of ['light', 'night'] as const) {
 test('the menu slides in from the left edge with motion on, and opens from an edge swipe', async ({ page }) => {
   await open(page, 'light', 'no-preference');
   await bar(page).getByRole('button', { name: 'برنامجي' }).click();
+  await expect(page.locator('.pg-slot')).toHaveCount(1);
   await page.mouse.move(4, 300);
   await page.mouse.down();
   await page.mouse.move(40, 300, { steps: 4 });

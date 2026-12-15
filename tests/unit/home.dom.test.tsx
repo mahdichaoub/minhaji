@@ -98,7 +98,7 @@ describe('Home (S04)', () => {
     const bar = screen.getByRole('navigation', { name: 'الأقسام' });
     expect(within(bar).getAllByRole('button')).toHaveLength(5);
     expect(screen.queryByRole('button', { name: 'القائمة' })).toBeNull();
-    fireEvent.click(within(bar).getByRole('button', { name: 'ورد اليوم' }));
+    fireEvent.click(within(bar).getByRole('button', { name: 'مهامي' }));
     fireEvent.click(screen.getByRole('button', { name: 'المصحف' }));
     expect(go.mock.calls.map((c) => c[0])).toEqual(['today', 'quran']);
   });
