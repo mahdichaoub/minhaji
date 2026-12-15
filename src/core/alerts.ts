@@ -103,11 +103,16 @@ const withCount = (t: string, n: number) => t + (n > 1 ? fill(W.count_mark, { n 
 
 /**
  * Today's messages: at each adhan (with your own dhikr still left after that prayer), at each of your own dhikr's
- * hour, and half an hour before Fajr, Dhuhr, Asr and Maghrib end when that prayer is not logged.
+ * hour, and half an hour before Fajr, Dhuhr, Asr and Maghrib end when that prayer is not logged. `adhan` says which
+ * prayers' adhan rings (v23 `evToday` skips a prayer whose bell is off, S24); by default all of them.
  */
-export function messagesOn(day: Date, times: PrayerTimes, units: readonly Unit[], marks: DayMarks, own: readonly TimedDhikr[]): TimedMessage[] {
+export function messagesOn(
+  day: Date, times: PrayerTimes, units: readonly Unit[], marks: DayMarks, own: readonly TimedDhikr[],
+  adhan: (p: PrayerName) => boolean = () => true,
+): TimedMessage[] {
   const out: TimedMessage[] = [];
   for (const p of PRAYERS) {
+    if (!adhan(p)) continue;
     const left = units
       .filter((u) => u.period === p && u.id.startsWith('u_') && doneCount(u, marks) < u.target)
       .map((u) => withCount(u.title, u.target));

@@ -160,6 +160,8 @@ export function fromV23(S: Record<string, unknown>): Records {
     hoff: num(cfg.hoff) ?? undefined,
     off: isObj(cfg.off) ? cfg.off : {},
     look: LOOK[String(cfg.look)] ?? 'auto',
+    // v23 «rem»: adhan on/off, each prayer's bell and the sound (S24); the hour dhikr part stays in the rest below.
+    rem: isObj(cfg.rem) ? { adhan: cfg.rem.adhan, ap: cfg.rem.ap, sound: cfg.rem.sound } : undefined,
   };
 
   // Kept for the screens to come: time plan, targets and labels, reminders, qada, coach, own order, saved percents.

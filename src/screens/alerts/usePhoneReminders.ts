@@ -1,8 +1,9 @@
 // Keeps the phone's reminders up to date (S14): plans the next days again when the app opens, when it comes back
-// to the front, and after each page change (a prayer marked on «الورد» drops its "time ends" reminder). Does
-// nothing in a browser.
+// to the front, after each page change (a prayer marked on «الورد» drops its "time ends" reminder) and after an
+// adhan bell changes (S24: a prayer whose bell is off has no adhan reminder). Does nothing in a browser.
 import { useEffect } from 'react';
 import type { Period } from '../../content';
+import { adhanOn, DEFAULT_ADHAN, type AdhanSetting } from '../../core/adhan';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { planReminders } from '../../core/reminders';
 import { unitsOn } from '../../core/today';
@@ -13,10 +14,12 @@ import type { Store } from '../../storage/store';
 
 export function remindersNow(
   store: Store, now: Date, city: CityId, offsets: PrayerOffsets, hijriOffset: number, schedule: readonly Period[],
+  rem: AdhanSetting = DEFAULT_ADHAN,
 ) {
   const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at }));
   return planReminders({
     now, city, offsets, hijriOffset, own,
+    adhan: (p) => adhanOn(rem, p),
     unitsOn: (day) => unitsOn(day, hijriOffset, schedule),
     marksOn: (day) => loadMarks(store, day),
   });
@@ -24,6 +27,7 @@ export function remindersNow(
 
 export function usePhoneReminders(
   store: Store, city: CityId, offsets: PrayerOffsets, hijriOffset: number, schedule: readonly Period[], page: string,
+  rem: AdhanSetting = DEFAULT_ADHAN,
 ) {
   useEffect(() => {
     if (!isPhoneApp()) return;
@@ -31,12 +35,12 @@ export function usePhoneReminders(
     const sync = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        syncReminders(remindersNow(store, new Date(), city, offsets, hijriOffset, schedule)).catch(() => { /* try again next time */ });
+        syncReminders(remindersNow(store, new Date(), city, offsets, hijriOffset, schedule, rem)).catch(() => { /* try again next time */ });
       }, 1500);
     };
     const onShow = () => { if (document.visibilityState === 'visible') sync(); };
     sync();
     document.addEventListener('visibilitychange', onShow);
     return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onShow); };
-  }, [store, city, offsets, hijriOffset, schedule, page]);
+  }, [store, city, offsets, hijriOffset, schedule, page, rem]);
 }
