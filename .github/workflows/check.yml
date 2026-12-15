@@ -73,6 +73,13 @@ jobs:
           f=android/app/build/outputs/apk/debug/app-debug.apk
           ls -l "$f"
           sha256sum "$f"
+      # The same test app as text in the log, so Claude can hand Mahdi the file in the chat
+      # (his OK: 15 Dec 2026, "File in the chat"; decoded with: base64 -d). Read-only, uploads nothing.
+      - name: Test app as text (for the file in the chat)
+        run: |
+          echo "APK-BEGIN"
+          base64 -w 76 android/app/build/outputs/apk/debug/app-debug.apk
+          echo "APK-END"
       - uses: actions/upload-artifact@v4
         with:
           name: manhaji-test-app

@@ -111,6 +111,7 @@
 | D-S13-7 | Android's own backup of app data is left as Capacitor sets it (on). The app's own backup and the v23 import are S15. | Shape of saved data is S15, with Mahdi. |
 
 | D-S16-1 | Every GitHub check also builds a debug APK (job `android`, Java 21) and keeps it 30 days as `manhaji-test-app`. Debug key only; no secret. | Mahdi, 15 Dec 2026: "Merge and add". |
+| D-S16-2 | The `android` job also prints the test app as text in its log (base64, between APK-BEGIN and APK-END), so Claude can put the file itself in the chat. Read-only, uploads nothing; the fingerprint line above checks it. | Mahdi, 15 Dec 2026: "File in the chat" (the GitHub link shows a 404 when not signed in; the workspace cannot download artifacts). |
 
 | D-S14-1 | The phone reminders are the S12 messages (adhan, your own dhikr at its hour, 30 minutes before a prayer ends when not logged) plus the eve reminders. The hour dhikr stays in the app only, as in v23 (`checkSlot` ran only with the app on screen). | About 15 hour reminders a day would be too many without on/off switches (D-S12-3). |
 | D-S14-2 | The current worship day and the 7 after it are planned, again at each open, return to the front and page change. If the app is not opened for 8 days, reminders stop until it is. | Android keeps at most 500 alarms per app; about 80 are used. |

@@ -153,3 +153,11 @@
 - **Why:** plan row S15; pick 8; Mahdi's "Build it" on the plan of 15 Dec.
 - **Tests:** 18 new unit tests (file, restore, undo, full phone, v23 import into every loader, card, share menu) and 2 more Android checks; the e2e settings walk now has 5 cards, plus a download and v23 restore test.
 - **Rollback:** close the PR; nothing saved changes.
+
+## S15 merged (15 Dec 2026)
+- PR 22 merged on Mahdi's "Merge 22", green first. A test app from main was built on GitHub.
+
+## S16 part 2 · The test app as a file in the chat (15 Dec 2026)
+- **What:** one step in the `android` job prints the test app as text in its log (D-S16-2).
+- **Why:** the artifact link showed Mahdi a 404 on his phone; Mahdi's "File in the chat".
+- **Rollback:** close the PR; the checks stay as they were.
