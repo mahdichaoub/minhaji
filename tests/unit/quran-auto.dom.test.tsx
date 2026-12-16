@@ -41,7 +41,6 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
   it('page by page stays as it is until the play button is pressed', async () => {
     await show();
     expect(lit()).toEqual([]);
-    expect(screen.getByTestId('quran-auto-state').textContent).toBe('');
     expect(screen.getByRole('button', { name: 'قراءة تلقائية' }).getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -73,7 +72,6 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: 'قراءة تلقائية' }));
     tap();
-    expect(screen.getByTestId('quran-auto-state').textContent).toContain('متوقفة');
     expect(screen.getByRole('button', { name: 'متابعة القراءة' }).getAttribute('aria-pressed')).toBe('false');
     act(() => { vi.advanceTimersByTime(60000); });
     expect(lit()).toEqual(['1:1']);

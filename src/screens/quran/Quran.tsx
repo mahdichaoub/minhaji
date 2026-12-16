@@ -297,8 +297,7 @@ export function Quran({
                 />
               )}
             </QuranPager>
-            {/* Only the play button in the header while reading (Mahdi, 22:50: the bar was too much); the speed is on the index. */}
-            <span className="qr-sr" role="status" data-testid="quran-auto-state">{running ? 'تقرأ تلقائياً' : auto.on ? 'القراءة التلقائية متوقفة · المس الصفحة للمتابعة' : ''}</span>
+            {/* Only the play button in the header while reading (Mahdi, 22:50: the bar was too much); its name says the state. The speed is on the index. */}
             <nav className="qr-bar" aria-label="صفحات المصحف">
               <IconButton icon="prev" label="الصفحة السابقة" disabled={page <= 1} onClick={() => step(-1)} />
               <button type="button" className="qr-info" onClick={() => setView('index')} aria-label={`صفحة ${page}، الجزء ${juzOfPage(q, page)}، الختمة ${khatmaPercent(k)}%. افتح الفهرس`}>
