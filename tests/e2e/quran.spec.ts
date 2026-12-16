@@ -203,22 +203,29 @@ test('S25: the bookmark button hangs v23\'s saffron ribbon on the page', async (
 });
 
 for (const look of ['light', 'night'] as const) {
-  test(`D-AUTO-1: automatic reading lights the ayah, pauses on a tap, and passes R04–R10 (${look})`, async ({ page }, info) => {
+  test(`D-AUTO-1: speed on the Quran main page, only the play button while reading, R04–R10 (${look})`, async ({ page }, info) => {
     await open(page, look);
+    const speed = page.getByTestId('quran-auto-speed');
+    await expect(speed).toBeVisible();
+    await expect(speed.getByRole('button', { name: 'متوسط' })).toHaveAttribute('aria-pressed', 'true');
+    await speed.getByRole('button', { name: 'سريع' }).click();
+    await expect(speed.getByRole('button', { name: 'سريع' })).toHaveAttribute('aria-pressed', 'true');
+    await speed.scrollIntoViewIfNeeded();
+    expectClean(await audit(page), 'index with the speed');
+    await shot(page, `quran-${look}-auto-speed`, info.project.name);
+
     await surah(page, /البقرة/).click();
     await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
     await page.getByRole('button', { name: 'قراءة تلقائية' }).click();
-    await expect(page.getByTestId('quran-auto-bar')).toBeVisible();
     await expect(page.locator('[data-testid="quran-page"] .qp-ay.is-reading')).toHaveCount(1);
-    await expect(page.getByRole('button', { name: 'متوسط' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'إيقاف مؤقت' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: /سرعة/ })).toHaveCount(0);
     expectClean(await audit(page), 'auto reading');
     await shot(page, `quran-${look}-auto-reading`, info.project.name);
 
-    await page.getByRole('button', { name: 'بطيء' }).click();
     await page.getByRole('button', { name: 'إيقاف مؤقت' }).click();
-    await expect(page.getByTestId('quran-auto-bar')).toContainText('متوقفة');
+    await expect(page.getByRole('button', { name: 'متابعة القراءة' })).toBeVisible();
     expectClean(await audit(page), 'auto paused');
-    await shot(page, `quran-${look}-auto-paused`, info.project.name);
   });
 }
 
@@ -231,7 +238,6 @@ test('D-AUTO-1: in a real browser the reading moves on by itself', async ({ page
   await page.getByRole('button', { name: 'قراءة تلقائية' }).click();
   const lit = () => page.locator('[data-testid="quran-page"] .qp-ay.is-reading').evaluateAll((els) => els.map((e) => `${(e as HTMLElement).dataset.s}:${(e as HTMLElement).dataset.a}`));
   await expect.poll(lit).toEqual(['2:1']);
-  await page.getByRole('button', { name: 'سريع' }).click();
   await expect.poll(lit, { timeout: 8000 }).toEqual(['2:2']);
   await expect.poll(lit, { timeout: 15000 }).toEqual(['2:3']);
 });

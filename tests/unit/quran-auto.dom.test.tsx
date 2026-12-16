@@ -41,7 +41,7 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
   it('page by page stays as it is until the play button is pressed', async () => {
     await show();
     expect(lit()).toEqual([]);
-    expect(screen.queryByTestId('quran-auto-bar')).toBeNull();
+    expect(screen.getByTestId('quran-auto-state').textContent).toBe('');
     expect(screen.getByRole('button', { name: 'قراءة تلقائية' }).getAttribute('aria-pressed')).toBe('false');
   });
 
@@ -73,7 +73,8 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: 'قراءة تلقائية' }));
     tap();
-    expect(screen.getByTestId('quran-auto-bar').textContent).toContain('متوقفة');
+    expect(screen.getByTestId('quran-auto-state').textContent).toContain('متوقفة');
+    expect(screen.getByRole('button', { name: 'متابعة القراءة' }).getAttribute('aria-pressed')).toBe('false');
     act(() => { vi.advanceTimersByTime(60000); });
     expect(lit()).toEqual(['1:1']);
     tap();
@@ -81,19 +82,37 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
     expect(lit()).toEqual(['1:2']);
   });
 
-  it('three speeds: the choice is kept and changes the pace', async () => {
-    const store = await show();
+  it('only the play button shows while reading: it pauses and goes on (Mahdi, 22:50)', async () => {
+    await show();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole('button', { name: 'قراءة تلقائية' }));
-    const speeds = screen.getByRole('group', { name: 'سرعة القراءة' });
-    expect([...speeds.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['بطيء', 'متوسط', 'سريع']);
-    fireEvent.click(screen.getByRole('button', { name: 'سريع' }));
-    expect(loadQuranOptions(store).speed).toBe('fast');
-    act(() => { vi.advanceTimersByTime(ayahMs(P1[0]!.text, 'fast')); });
+    expect(screen.queryByRole('group', { name: /سرعة/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'إيقاف مؤقت', pressed: true }));
+    act(() => { vi.advanceTimersByTime(60000); });
+    expect(lit()).toEqual(['1:1']);
+    fireEvent.click(screen.getByRole('button', { name: 'متابعة القراءة' }));
+    act(() => { vi.advanceTimersByTime(ayahMs(P1[0]!.text, 'medium')); });
     expect(lit()).toEqual(['1:2']);
   });
 
-  it('keeps the screen on while it reads and lets it sleep when stopped', async () => {
+  it('three speeds on the Quran main page: the choice is kept and changes the pace', async () => {
+    const store = await show();
+    fireEvent.click(screen.getByRole('button', { name: /افتح الفهرس/ }));
+    const speeds = screen.getByRole('group', { name: 'سرعة القراءة التلقائية' });
+    expect([...speeds.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['بطيء', 'متوسط', 'سريع']);
+    fireEvent.click(screen.getByRole('button', { name: 'سريع' }));
+    expect(loadQuranOptions(store).speed).toBe('fast');
+    fireEvent.click(screen.getByRole('button', { name: /آخر قراءة/ }));
+    await screen.findByTestId('quran-page');
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'قراءة تلقائية' }));
+    const at = lit()[0]!;
+    const first = P1.find((a) => `${a.s}:${a.a}` === at)!;
+    act(() => { vi.advanceTimersByTime(ayahMs(first.text, 'fast')); });
+    expect(lit()).not.toEqual([at]);
+  });
+
+  it('keeps the screen on while it reads and lets it sleep when paused', async () => {
     const release = vi.fn(() => Promise.resolve());
     const request = vi.fn(() => Promise.resolve({ release }));
     Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
@@ -101,10 +120,8 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
     fireEvent.click(screen.getByRole('button', { name: 'قراءة تلقائية' }));
     expect(request).toHaveBeenCalledWith('screen');
     await act(async () => { await Promise.resolve(); });
-    fireEvent.click(screen.getByRole('button', { name: 'إيقاف القراءة التلقائية', pressed: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'إيقاف مؤقت', pressed: true }));
     expect(release).toHaveBeenCalled();
-    expect(lit()).toEqual([]);
-    expect(screen.queryByTestId('quran-auto-bar')).toBeNull();
   });
 
   it('stops when the reader goes back to the index', async () => {

@@ -251,12 +251,12 @@ export function Quran({
   const sizeButtons = (
     <>
       <IconButton
-        icon="play"
+        icon={running ? 'pause' : 'play'}
         className={auto.on ? 'is-on' : ''}
-        label={auto.on ? 'إيقاف القراءة التلقائية' : 'قراءة تلقائية'}
-        aria-pressed={auto.on}
+        label={running ? 'إيقاف مؤقت' : auto.on ? 'متابعة القراءة' : 'قراءة تلقائية'}
+        aria-pressed={running}
         data-testid="quran-auto"
-        onClick={() => (auto.on ? setAuto(AUTO_OFF) : startAuto())}
+        onClick={() => (auto.on ? togglePause() : startAuto())}
       />
       <IconButton icon="minus" label="تصغير الخط" disabled={opts.size <= SIZE_MIN} onClick={() => setOption({ size: Math.max(SIZE_MIN, opts.size - 2) })} />
       <IconButton icon="plus" label="تكبير الخط" disabled={opts.size >= SIZE_MAX} onClick={() => setOption({ size: Math.min(SIZE_MAX, opts.size + 2) })} />
@@ -297,24 +297,8 @@ export function Quran({
                 />
               )}
             </QuranPager>
-            {auto.on && (
-              <div className={`qr-auto${auto.paused ? ' is-paused' : ''}`} role="group" aria-label="القراءة التلقائية" data-testid="quran-auto-bar">
-                <IconButton
-                  icon={auto.paused ? 'play' : 'pause'}
-                  label={auto.paused ? 'متابعة القراءة' : 'إيقاف مؤقت'}
-                  onClick={togglePause}
-                />
-                <span className="qr-auto-state" role="status">{auto.paused ? 'متوقفة · المس الصفحة للمتابعة' : 'تقرأ تلقائياً'}</span>
-                <IconButton icon="close" label="إيقاف القراءة التلقائية" onClick={() => setAuto(AUTO_OFF)} />
-                <div className="qr-speed" role="group" aria-label="سرعة القراءة">
-                  {AUTO_SPEEDS.map((sp) => (
-                    <button key={sp} type="button" aria-pressed={opts.speed === sp} onClick={() => setOption({ speed: sp })}>
-                      {SPEED_NAMES[sp]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            {/* Only the play button in the header while reading (Mahdi, 22:50: the bar was too much); the speed is on the index. */}
+            <span className="qr-sr" role="status" data-testid="quran-auto-state">{running ? 'تقرأ تلقائياً' : auto.on ? 'القراءة التلقائية متوقفة · المس الصفحة للمتابعة' : ''}</span>
             <nav className="qr-bar" aria-label="صفحات المصحف">
               <IconButton icon="prev" label="الصفحة السابقة" disabled={page <= 1} onClick={() => step(-1)} />
               <button type="button" className="qr-info" onClick={() => setView('index')} aria-label={`صفحة ${page}، الجزء ${juzOfPage(q, page)}، الختمة ${khatmaPercent(k)}%. افتح الفهرس`}>
@@ -374,6 +358,17 @@ export function Quran({
                 <span>لفظ الجلالة بالأحمر</span>
                 <i aria-hidden="true" />
               </button>
+            </div>
+
+            <div className="qr-autospeed" role="group" aria-labelledby="qa-h" data-testid="quran-auto-speed">
+              <span id="qa-h">سرعة القراءة التلقائية</span>
+              <div className="qr-chips">
+                {AUTO_SPEEDS.map((sp) => (
+                  <button key={sp} type="button" aria-pressed={opts.speed === sp} onClick={() => setOption({ speed: sp })}>
+                    {SPEED_NAMES[sp]}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="qr-cards">

@@ -266,33 +266,7 @@
 /* Automatic reading (D-AUTO-1): the ayah being read sits on a soft gold band that moves on; nothing else moves. */
 .qp-ay.is-reading { background: color-mix(in srgb, var(--gold) 18%, transparent); border-radius: 8px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 30%, transparent); }
 .qp-ay { transition: background-color .45s var(--ease-out), box-shadow .45s var(--ease-out); }
-.qr-auto {
-  flex: none;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 6px;
-  margin: 0 var(--page-pad);
-  padding: 6px 8px;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, var(--line));
-  border-radius: 22px;
-  background: var(--surface);
-  color: var(--ink);
-}
-.qr-auto-state { min-width: 0; font-size: 14px; color: var(--mute); }
-.qr-auto.is-paused .qr-auto-state { color: var(--ink); font-weight: 600; }
-.qr-speed { grid-column: 1 / -1; display: flex; gap: 6px; }
-.qr-speed button {
-  flex: 1;
-  min-height: var(--tap);
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--ink);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-.qr-speed button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.qr-autospeed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.qr-autospeed > span { font-size: 14px; color: var(--mute); }
+.qr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .qp-ay { transition: none; } }
