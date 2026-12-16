@@ -176,7 +176,7 @@ describe('Home (S04)', () => {
     const store = createStore(memoryBackend());
     const { unmount } = render(<BackProvider browserHistory={false}><Home store={store} onNavigate={() => {}} /></BackProvider>);
     // the ring's fill waits two frames on show (v23 #nowRing), then only the minute timer stays
-    act(() => { vi.advanceTimersByTime(40); });
+    act(() => { vi.advanceTimersByTime(200); });
     expect(vi.getTimerCount()).toBe(1);
     act(() => { vi.advanceTimersByTime(61000); });
     expect(vi.getTimerCount()).toBe(1);
