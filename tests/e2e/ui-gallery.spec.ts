@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 3: the design file «Nour» (#gallery) checked at each of the 3 phone sizes (one project per size),
 // and the screen pictures for Mahdi, saved in screens/ (uploaded by GitHub Actions as "screen-pictures").
@@ -9,6 +10,7 @@ const CARDS = ['card-colours', 'card-fonts', 'card-icons', 'card-buttons', 'card
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(new Date(2026, 11, 14, 11, 0)); // a Monday late morning: the day look
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/#gallery');
   await expect(page.locator('.deck-card.is-current [data-testid="card-colours"]')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

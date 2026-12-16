@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { CDPSession } from '@playwright/test';
+import { nightByChoice } from './look';
 
 // S19: v23's look part 1. The dark green patterned headers, the saffron «الآن» card, v23's floating bar on Home,
 // the side rail menu that slides in from the left, and a finger swipe on a card deck (Mahdi, 15 Dec 2026:
@@ -8,6 +9,7 @@ import type { CDPSession } from '@playwright/test';
 async function open(page: Page, look: 'light' | 'night' = 'light', motion: 'reduce' | 'no-preference' = 'reduce') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 30)); // Tuesday, the Dhuhr period, day look
   await page.emulateMedia({ reducedMotion: motion, colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
