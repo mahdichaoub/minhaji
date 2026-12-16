@@ -67,7 +67,7 @@
 .pg-flat { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--page-pad) 24px; display: flex; flex-direction: column; gap: 12px; }
 /* v23 .fs (754–756): each part is its own card as tall as what it holds, in a page that scrolls (not a deck card) */
 .pg-fs { flex: none; height: auto; overflow: visible; gap: 0; padding: 16px; border: 0; border-radius: 20px; box-shadow: 0 1px 0 var(--line); }
-.pg-fs > .title { margin: 0 0 4px; font-size: 19px; }
+.pg-fs > .title { margin: 0 0 4px; font-family: var(--font-title); font-size: 19px; font-weight: 600; } /* v23 h3 (25, 755) */
 .pg-fs > .note { margin: 0 0 12px; color: var(--mute); font-size: 14px; }
 /* v23 .fr (757–760): rows with a line under each, a plain-weight name and a natural-width time box */
 .pg-fs > .pg-field, .pg-fs > .pg-row { gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
