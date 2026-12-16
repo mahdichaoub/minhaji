@@ -10,7 +10,7 @@
 import { PERIODS, type PeriodId } from '../core/day';
 import { cleanAdhan, DEFAULT_ADHAN, type AdhanSetting } from '../core/adhan';
 import { DEFAULT_HIJRI_OFFSET } from '../core/hijri';
-import { CITIES, type CityId, type PrayerKey, type PrayerOffsets } from '../core/prayer-times';
+import { cleanPlace, type CityId, type PrayerKey, type PrayerOffsets } from '../core/prayer-times';
 import { EMPTY_PROGRAMME, LIBRARY, PRAYER_KEYS, type MyDhikr, type MyWhen, type Programme } from '../core/programme';
 import type { SaveResult, Store } from './store';
 
@@ -46,23 +46,35 @@ export function loadProgramme(store: Store): Programme {
 }
 export const saveProgramme = (store: Store, p: Programme): SaveResult => store.set(PROGRAMME_KEY, p);
 
+/**
+ * Where the prayer times come from (D-LOC-1): `ask` the user once, `auto` by the phone's location (city then holds the
+ * last place found, `geo:<lat>,<lng>`), or `city` from the list.
+ */
+export type WhereSetting = 'ask' | 'auto' | 'city';
 /** `rem`: the adhan alerts (S24, v23 `S.cfg.rem`): on or off, each prayer's bell, and the alert sound. */
-export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting; rem: AdhanSetting }
-export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto', rem: DEFAULT_ADHAN };
+export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting; rem: AdhanSetting; where: WhereSetting }
+export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto', rem: DEFAULT_ADHAN, where: 'city' };
+const WHERES: readonly WhereSetting[] = ['ask', 'auto', 'city'];
 const OFF_KEYS: readonly PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const LOOKS: readonly LookSetting[] = ['auto', 'light', 'night'];
 
-export function loadSettings(store: Store): Settings {
+/** `askFirst`: on the phone app, someone who has not chosen yet is asked once whether to use their location (D-LOC-1). */
+export function loadSettings(store: Store, askFirst = false): Settings {
   const v = store.get<unknown>(SETTINGS_KEY);
-  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {}, rem: cleanAdhan(undefined) };
+  const firstWhere: WhereSetting = askFirst ? 'ask' : 'city';
+  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {}, rem: cleanAdhan(undefined), where: firstWhere };
+  const city = cleanPlace(v.city) ?? DEFAULT_SETTINGS.city;
+  // A saved choice stands; only someone who never chose is asked, and only on the phone app.
+  const where: WhereSetting = WHERES.includes(v.where as WhereSetting) ? (v.where as WhereSetting) : firstWhere;
   const off: PrayerOffsets = {};
   if (isObj(v.off)) for (const k of OFF_KEYS) { const x = v.off[k]; if (typeof x === 'number' && Number.isInteger(x) && x !== 0 && Math.abs(x) <= 60) off[k] = x; }
   return {
-    city: typeof v.city === 'string' && v.city in CITIES ? (v.city as CityId) : DEFAULT_SETTINGS.city,
+    city,
     hoff: typeof v.hoff === 'number' && Number.isInteger(v.hoff) && Math.abs(v.hoff) <= 2 ? v.hoff : DEFAULT_SETTINGS.hoff,
     off,
     look: LOOKS.includes(v.look as LookSetting) ? (v.look as LookSetting) : DEFAULT_SETTINGS.look,
     rem: cleanAdhan(v.rem),
+    where,
   };
 }
 export const saveSettings = (store: Store, s: Settings): SaveResult => store.set(SETTINGS_KEY, s);

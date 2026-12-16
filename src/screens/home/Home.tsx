@@ -5,7 +5,7 @@
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { nextPrayer } from '../../core/calendar';
-import { CITIES, type CityId, type PrayerOffsets } from '../../core/prayer-times';
+import { placeName, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
 import { nextPrayerWords, type PrayerName } from '../../core/time-words';
@@ -67,6 +67,7 @@ export function Home({
   schedule = periods,
   rem = DEFAULT_ADHAN,
   onRem,
+  byLocation = false,
   now: fixedNow,
 }: {
   store: Store;
@@ -80,6 +81,8 @@ export function Home({
   /** The adhan bells (S24, v23 «rem»): a tap on a prayer's bell changes them through onRem. */
   rem?: AdhanSetting;
   onRem?: (rem: AdhanSetting) => void;
+  /** The times follow where the phone is (D-LOC-1): the pin lights up and the header says so. */
+  byLocation?: boolean;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
@@ -148,10 +151,10 @@ export function Home({
       <div className="home" data-testid="home">
         <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
-            <span className="home-pin" aria-hidden="true"><Icon name="pin" /></span>
+            <span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" /></span>
             <div className="home-where">
               <p className="home-salam">السلام عليكم ورحمة الله</p>
-              <h1 className="home-city">{CITIES[city][0]}</h1>
+              <h1 className="home-city">{placeName(city)}{byLocation && <small className="home-byloc" data-testid="home-byloc"> · حسب موقعك</small>}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
             <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} /></span>

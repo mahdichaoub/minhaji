@@ -1,6 +1,6 @@
 // The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat» opens «الصلاة والتنبيهات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu; «تقدّمي» (S11) reads the saved days. A page id with no page yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
 import { Home } from './screens/home/Home';
 import { Today, type TodayStart } from './screens/today/Today';
@@ -25,6 +25,8 @@ import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
 import { AlertToast } from './screens/alerts/AlertToast';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
+import { PlaceAsk, PlaceToast, usePlace } from './screens/place/usePlace';
+import { isPhoneApp } from './native/reminders';
 
 function useHash(): string {
   const [hash, setHash] = useState(() => (typeof location !== 'undefined' ? location.hash : ''));
@@ -115,13 +117,17 @@ function useLookSwitch(now: Date, fajr: Date, maghrib: Date, city: Settings['cit
 /** `splash`: play the opening animation over the app (main.tsx turns it on at launch; tests leave it off). */
 export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
   const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
-  const [settings, setSettings] = useState<Settings>(() => loadSettings(store));
+  // On the phone app, someone who has not chosen is asked once whether the times follow their location (D-LOC-1).
+  const [settings, setSettings] = useState<Settings>(() => loadSettings(store, isPhoneApp()));
+  const latest = useRef(settings);
   /** The gallery's own night/light switch, for its screen pictures only (never saved). */
   const [galleryLook, setGalleryLook] = useState<LookSetting | null>(null);
   const changeSettings = (s: Settings) => {
+    latest.current = s;
     setSettings(s);
     saveSettings(store, s);
   };
+  const where = usePlace(settings, (fn) => changeSettings(fn(latest.current)));
   const { city, hoff, off } = settings;
   const now = new Date();
   const t = prayerTimes(now, city, off);
@@ -154,7 +160,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     const { id: pageId, start, at, pg, hadith } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
-      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} />
+      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} />
     ) : pageId === 'today' ? (
       <Today key={page} store={store} start={start} {...place} schedule={schedule} plan={plan} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (
@@ -169,6 +175,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
       <Library key={page} store={store} onNavigate={go} onBack={home} />
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
+        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}
         tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={home} />
     ) : pageId === 'progress' ? (
       <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
@@ -186,6 +193,11 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
           <Stage page={page} render={renderPage} />
         )}
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} />}
+        {hash !== '#gallery' && (
+          <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
+            onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
+        )}
+        {hash !== '#gallery' && <PlaceToast text={where.toast} />}
         {splash && hash !== '#gallery' && <Splash />}
       </div>
     </BackProvider>
