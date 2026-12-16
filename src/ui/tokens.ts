@@ -353,10 +353,23 @@ export const TYPE = {
   tiny: 13,
 } as const;
 
+/**
+ * The one motion system (premium look, D-PREM-2): every length the app moves with, in ms, inside the brief's ranges.
+ * Only movement (transform) and fading (opacity) are animated; nothing moves with reduced motion (R17).
+ */
 export const MOTION = {
-  /** page and card turns */ turn: 320,
-  /** the card flip when a card is done (must-keep, about 760 ms in all) */ flip: 380,
+  /** a press, a tick, a switch: 120–180 */ micro: 160,
+  /** a card opening or turning: 250–380 */ card: 340,
+  /** moving between screens (the card flip of every page change): 350–500 */ page: 460,
+  /** bottom sheets, the side menu, toasts: 300–400 */ panel: 360,
+  /** the first entrance of Home's cards, once: 650–850 */ enter: 760,
+  /** the gap between two cards of one entrance */ stagger: 70,
+  /** Quran page turns and filling bars (card range) */ turn: 320,
+  /** each half of the done card's flip (card range; about 760 ms in all) */ flip: 380,
   ease: 'cubic-bezier(.2,.8,.2,1)',
+  easeOut: 'cubic-bezier(.22,1,.36,1)',
+  /** the turn away of a card flip */ flipOut: 'cubic-bezier(.5,0,.75,.3)',
+  /** the turn in of a card flip */ flipIn: 'cubic-bezier(.2,.75,.25,1)',
 } as const;
 
 /**

@@ -6,9 +6,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { IconButton } from './Button';
 import { useBackLayer } from './back';
 import { motionOff } from './frame';
+import { MOTION } from './tokens';
 
 /** v23 closeSheet: the sheet stays 320 ms after closing, sliding down. */
-export const SHEET_LEAVE_MS = 320;
+export const SHEET_LEAVE_MS = MOTION.panel;
 /** v23: a pull down past this closes the sheet. */
 export const SHEET_PULL_PX = 90;
 

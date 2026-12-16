@@ -38,7 +38,12 @@ export function cssVars(look: Look): Record<string, string> {
   v['--turn'] = MOTION.turn + 'ms';
   v['--flip'] = MOTION.flip + 'ms';
   v['--ease'] = MOTION.ease;
-  v['--ease-out'] = 'cubic-bezier(.22,1,.36,1)';
+  v['--ease-out'] = MOTION.easeOut;
+  v['--t-micro'] = MOTION.micro + 'ms';
+  v['--t-card'] = MOTION.card + 'ms';
+  v['--t-page'] = MOTION.page + 'ms';
+  v['--t-panel'] = MOTION.panel + 'ms';
+  v['--t-enter'] = MOTION.enter + 'ms';
   v['--wall'] = wallPattern(p.headInk);
   v['--wall-faint'] = wallPattern(p.headInk, 0.06);
   v['--wall-gold'] = wallPattern(p.headGold);

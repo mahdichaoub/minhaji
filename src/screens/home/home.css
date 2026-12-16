@@ -216,7 +216,7 @@
     0 12px 22px -12px color-mix(in srgb, var(--c2) 85%, var(--ink)),
     inset 0 1px 0 color-mix(in srgb, var(--head-ink) 35%, transparent),
     inset 0 -6px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
-  transition: transform 0.12s var(--ease);
+  transition: transform var(--t-micro) var(--ease);
 }
 .home-orb svg { width: 60%; height: 60%; overflow: visible; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent)); }
 .home-icons button:active .home-orb { transform: scale(0.94); }
