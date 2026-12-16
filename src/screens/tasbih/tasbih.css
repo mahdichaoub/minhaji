@@ -125,7 +125,7 @@
 .tb-press:active { transform: scale(0.93); }
 /* v23's glow ring on each press (reference .tsorb.pulse, lines 1117–1118). */
 .tb-press.is-pulse { animation: tb-pulse .5s var(--ease-out); }
-@keyframes tb-pulse { 0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold); } 100% { box-shadow: var(--shadow), 0 0 0 30px transparent; } }
+@keyframes tb-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 70%, transparent); } 100% { box-shadow: 0 0 0 30px color-mix(in srgb, var(--gold) 0%, transparent); } }
 
 .tb-goal { margin: 0; font-size: 14px; color: var(--ink); }
 .tb-goal b { font-family: var(--font-number); font-weight: 500; font-size: 16px; color: var(--gold); }

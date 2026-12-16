@@ -25,6 +25,9 @@ Mahdi, 16 Dec 2026 04:19: "The transition the effect the smoothness … work on 
 | Deck at its end | `deckFlip` (2653): asked past the last card, the card nudges up 8 px and back in 0.28 s | Same (before: nothing happened) | `Deck.tsx` |
 | Home ring | `#nowRing` (485): fills from empty in 0.8 s | Same (before: drawn full at once) | `Home.tsx`, `home.css` |
 | A time finished | (2128, 1771): «أتممت مهام … كاملاً، تقبّل الله منك 🤍», then 1.3 s later «ننتقل إلى مهام …» and the next time opens | Same, with v23's 🤍 on the other finished messages too | `Today.tsx` |
+| Opened ayah | `.ay.fl` (1030–1031): lights saffron, holds, fades out in 1.6 s | Same (before: a soft band with a gold line) | `quran.css` |
+| Tasbih press glow | `.tsorb.pulse` (1117–1118): a saffron ring spreads 30 px in 0.5 s | Same colours and size | `tasbih.css` |
+| Buzz on a tap | `tick` / `inc` / `hz` (2160–2168): 25 ms when an act becomes done, 10 ms otherwise, 30-40-30 when a counter ends, 60-80-60 when the hour's count is reached | Same (before: no buzz on Today) | `Today.tsx` |
 
 ## Notes
 

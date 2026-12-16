@@ -74,6 +74,22 @@ describe('«ورد اليوم» (S05)', () => {
     expect(document.querySelector('.tk-row.is-focus')!.getAttribute('data-row')).toBe(next.id);
   });
 
+  it('v23 tick and inc: 25 ms when an act becomes done, 10 ms when it is undone or counted, 30-40-30 when a count ends (S31)', () => {
+    const vib = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vib, configurable: true });
+    show();
+    const zf = screen.getByRole('checkbox', { name: P('dhuhr').items.find((i) => i.id === 'zf')!.t });
+    fireEvent.click(zf);
+    fireEvent.click(zf);
+    const head = document.querySelector('[data-row="ba_dhuhr"]')!;
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { expanded: false }));
+    const counted = unitsIn(unitsOn(TUE), 'dhuhr').find((u) => u.parentId === 'ba_dhuhr' && u.target > 1)!;
+    const name = (k: number) => `${counted.title}: اضغط مع كل ذكر، ${k} من ${counted.target}`;
+    for (let k = 0; k < counted.target; k++) fireEvent.click(within(head as HTMLElement).getByRole('button', { name: name(k) }));
+    expect(vib.mock.calls.map((c) => c[0])).toEqual([25, 10, ...Array(counted.target - 1).fill(10), [30, 40, 30]]);
+    delete (navigator as { vibrate?: unknown }).vibrate;
+  });
+
   it('a list of adhkar opens, its entries count one by one, and its check marks the whole list', () => {
     const { store } = show();
     const head = document.querySelector('[data-row="ba_dhuhr"]')!;

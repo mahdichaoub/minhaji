@@ -28,6 +28,7 @@ import { loadOrder, markOrderHintSeen, orderHintSeen, saveOrder } from '../../st
 import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
 import { sparkle } from '../../ui/sparkle';
+import { buzz } from '../../ui/frame';
 import './today.css';
 
 /** Where the page opens: a time and an act (from Home), the «ما لم أنجزه» list, or guided mode. */
@@ -167,6 +168,8 @@ export function Today({
     hzRef.current = r.day;
     setHz(r.day);
     setSaveFailed(!saveTasbihDay(store, day, r.day).ok);
+    // v23 hz (2168): a buzz on each tap, a longer one when the hour's count is reached
+    buzz(r.reached ? [60, 80, 60] : 12);
     if (r.reached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
   };
   const setOption = (o: Partial<TodayOptions>) => {
@@ -260,7 +263,10 @@ export function Today({
     const was = unitDone(u, m);
     const next = u.target > 1 ? addOne(m, u) : was ? clearUnit(m, u, units) : markDone(m, u);
     save(next);
-    if (!was && unitDone(u, next)) {
+    // v23 tick and inc (2160–2161): 25 ms when an act becomes done, 30-40-30 when a counter finishes, else 10 ms
+    const done = unitDone(u, next);
+    buzz(u.target > 1 ? (!was && done ? [30, 40, 30] : 10) : done ? 25 : 10);
+    if (!was && done) {
       // v23 patchToday: sparks burst from the card's done button (green ones too) when an act becomes done.
       if (fromCard) sparkle(doneButton(cardOf(u.id)), true);
       afterDone(u, next, fromCard);

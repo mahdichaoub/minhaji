@@ -64,8 +64,9 @@
 /* v23 #qBody .ay.bm (3230–3231): the saved ayah glows gold in a thin ring, with a small ribbon before it */
 .qp-ay.is-mark { background: var(--mark-ayah); box-shadow: 0 0 0 2px var(--mark-ring); border-radius: 8px; }
 .qp-ay.is-mark::before { content: ""; display: inline-block; width: .45em; height: .75em; margin-inline-end: .25em; vertical-align: .05em; background: linear-gradient(var(--gold-hi), var(--mark-ribbon)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
-.qp-ay.is-flash { animation: qp-flash 1.6s var(--ease); }
-@keyframes qp-flash { 0%, 60% { background: var(--soft); box-shadow: inset 0 -2px 0 var(--gold); } }
+/* v23 .ay.fl (1030–1031): the opened ayah lights saffron, holds, then fades in 1.6 s */
+.qp-ay.is-flash { animation: qp-flash 1.6s var(--ease-out); }
+@keyframes qp-flash { 0%, 40% { background: color-mix(in srgb, var(--gold) 45%, transparent); } 100% { background: transparent; } }
 .qp-num {
   display: inline-grid;
   place-items: center;
