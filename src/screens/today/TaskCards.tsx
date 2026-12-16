@@ -17,7 +17,7 @@ function fit(el: HTMLElement | null, max = 26, min = 16) {
 }
 
 export function TaskCards({
-  units, marks, periodName, quote, missedPrayer, index, instant, onIndex, flip, glow,
+  units, marks, periodName, quote, missedPrayer, index, instant, onIndex, turn, glow,
   onTap, onMinus, onReset, onSkip, onOpen, onQuran, plan = null,
 }: {
   units: readonly Unit[];
@@ -28,7 +28,8 @@ export function TaskCards({
   index: number;
   instant: boolean;
   onIndex: (i: number) => void;
-  flip: { phase: 'out' | 'in'; idx: number } | null;
+  /** the done turn is running (v23 `deckFlip(d,to,true)`) */
+  turn: boolean;
   glow: string | null;
   onTap: (u: Unit) => void;
   onMinus: (u: Unit) => void;
@@ -48,8 +49,7 @@ export function TaskCards({
   const firstOpen = left[0];
   const someDone = left.length < units.length;
   const wrap = (i: number, node: React.ReactNode, extra = '') => {
-    const f = flip && flip.idx === i ? ` flip-${flip.phase}` : '';
-    return <div className={`tc-face${f}${extra}`}>{node}</div>;
+    return <div className={`tc-face${extra}`} data-i={i}>{node}</div>;
   };
 
   const overview = wrap(0, (
@@ -121,7 +121,7 @@ export function TaskCards({
 
   return (
     <div className="tc-wrap" ref={box} data-testid="task-cards">
-      <Deck label={`بطاقات ${periodName}`} cards={cards} index={index} onIndexChange={onIndex} instant={instant} flip menuTo={0} />
+      <Deck label={`بطاقات ${periodName}`} cards={cards} index={index} onIndexChange={onIndex} instant={instant} flip turn={turn} menuTo={0} />
     </div>
   );
 }

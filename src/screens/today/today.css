@@ -73,7 +73,9 @@
 .tk-row.is-fard { border-inline-start: 4px solid var(--accent); }
 .tk-row.is-done { background: var(--soft); }
 .tk-row.is-done .tk-title { color: var(--mute); }
-.tk-row.is-focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+/* v23 .vlist .it.hl (3350–3351): the task jumped to glows saffron, then fades over 2.4 s */
+.tk-row.is-focus { animation: tk-hl 2.4s ease-out; }
+@keyframes tk-hl { 0%, 35% { background: color-mix(in srgb, var(--gold) 30%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); } 100% { background: transparent; box-shadow: 0 0 0 0 transparent; } }
 .tk-group { flex-direction: column; align-items: stretch; }
 .tk-group-head { display: flex; align-items: center; gap: 10px; }
 .tk-sub-rows { padding: 4px 0 2px; }
@@ -94,7 +96,19 @@
   touch-action: manipulation;
 }
 .tk-check.is-done, .tk-count.is-done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.tk-check[aria-checked='mixed'] { border-color: var(--gold); }
+/* v23 .ck (581–584, 617): the done check is v23's eight-point star, drawn in a line; once done it fills green,
+   turns 22.5° and shows its tick (fill, line and turn 0.25 s, tick 0.2 s). Two star layers make the line. */
+.tk-check { position: relative; border: 0; border-radius: 0; background: transparent; isolation: isolate; transition: color .2s; }
+.tk-check::before, .tk-check::after {
+  content: ''; position: absolute; inset: 2px; z-index: -1;
+  clip-path: polygon(50% 6.25%, 62.5% 23.96%, 84.17% 20%, 80.21% 41.67%, 93.75% 50%, 80.21% 58.33%, 84.17% 80%, 62.5% 76.04%, 50% 93.75%, 37.5% 76.04%, 15.83% 80%, 19.79% 58.33%, 6.25% 50%, 19.79% 41.67%, 15.83% 20%, 37.5% 23.96%);
+  transition: background .25s, transform .25s;
+}
+.tk-check::before { background: var(--line); }
+.tk-check::after { inset: 4.6px; background: var(--surface); }
+.tk-check.is-done { background: transparent; }
+.tk-check.is-done::before, .tk-check.is-done::after { background: var(--accent); transform: rotate(22.5deg); }
+.tk-check[aria-checked='mixed']::before { background: var(--gold); }
 .tk-count { color: var(--ink); border-color: var(--gold); }
 .tk-count b { display: grid; justify-items: center; font-size: 15px; line-height: 1.05; }
 .tk-count small { font-size: 13px; color: var(--mute); }
@@ -158,20 +172,7 @@
 .tc-do { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .tc-do > .btn-primary, .tc-do > .btn-gold { flex: 1 1 160px; }
 
-/* the done turn, v23's deckFlip «turn» (reference 2690-2700): the done card brightens a moment and turns away
-   (0.38 s), the next one turns in from the side, swings a little past and settles (0.76 s) */
-.tc-face.flip-out > .card { animation: tc-out 380ms cubic-bezier(.5,0,.75,.3) forwards; transform-origin: center; backface-visibility: hidden; }
-.tc-face.flip-in > .card { animation: tc-in 760ms cubic-bezier(.2,.75,.25,1) both; transform-origin: center; backface-visibility: hidden; }
-@keyframes tc-out {
-  0% { transform: perspective(1200px) rotateY(0deg) scale(1); filter: brightness(1); }
-  18% { transform: perspective(1200px) rotateY(0deg) scale(1.03); filter: brightness(1.06); }
-  100% { transform: perspective(1200px) rotateY(-90deg) scale(.95); filter: brightness(.8); }
-}
-@keyframes tc-in {
-  0%, 50% { transform: perspective(1200px) rotateY(90deg) scale(.95); }
-  86% { transform: perspective(1200px) rotateY(-6deg) scale(1.01); }
-  100% { transform: perspective(1200px) rotateY(0deg) scale(1); }
-}
+/* the done turn itself (v23 deckFlip «turn», both cards at once, 0.76 s) is run by Deck.tsx `turnSide` */
 /* v23 doneGlow: a gold ring and glow round the card (0.52 s) and the done button pops (0.42 s) */
 .tc-face.is-glow > .card { animation: tc-glow 520ms ease-out; border-color: var(--gold); }
 @keyframes tc-glow {
@@ -179,7 +180,7 @@
   40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 38px 6px color-mix(in srgb, var(--gold) 45%, transparent); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
-.tc-face.is-glow .tc-do > .btn { animation: tc-pop 420ms cubic-bezier(.2,.8,.2,1); }
+.tc-face.is-glow .tc-do > .btn, .tc-face.is-glow .tc-do .counter-orb { animation: tc-pop 420ms cubic-bezier(.2,.8,.2,1); }
 @keyframes tc-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(.97); } 100% { transform: scale(1); } }
 
 /* guided mode */
@@ -188,23 +189,6 @@
 .guide-mid b { font-size: 16px; font-weight: 700; line-height: 1.4; }
 .guide-mid .bar > i { display: block; height: 100%; background: var(--gold); }
 
-/* a short message at the bottom */
-.today-toast {
-  position: fixed;
-  inset-inline: var(--page-pad);
-  bottom: calc(72px + env(safe-area-inset-bottom));
-  z-index: 35;
-  margin: 0 auto;
-  max-width: 480px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 1.5;
-  text-align: center;
-  box-shadow: var(--shadow);
-}
 
 /* settings */
 .tk-switch {
@@ -231,7 +215,9 @@
 .left-today { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 4px var(--page-pad) 20px; display: flex; flex-direction: column; gap: 12px; }
 .left-today > * { flex: none; }
 .left-today > .btn { align-self: flex-start; }
-.left-sum { height: auto; flex-direction: row; align-items: center; gap: 14px; padding: 14px; overflow: visible; }
+.left-sum { height: auto; flex-direction: row; align-items: center; gap: 14px; padding: 14px; overflow: visible; animation: ml-up .5s cubic-bezier(.2,.8,.2,1) both; }
+/* v23 .mlsum, .mlr (3533, 3547-3548): the summary and each row rise 14 px into place, rows 45 ms apart; a row presses to 98 % */
+@keyframes ml-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .left-ring {
   width: 72px;
   height: 72px;
@@ -265,7 +251,10 @@
   padding: 6px 12px;
   text-align: start;
   cursor: pointer;
+  animation: ml-up .45s calc(var(--i, 0) * 45ms) cubic-bezier(.2,.8,.2,1) both;
+  transition: transform .15s;
 }
+.left-row:active { transform: scale(.98); }
 .left-sec.is-past .left-row { border-inline-start: 4px solid var(--danger); }
 .left-row.is-fard { font-weight: 700; }
 .left-row svg { flex: none; color: var(--mute); }
@@ -336,3 +325,11 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 
 /* «برنامج الوقت» at the end of the cards view's overview card (S30): the card scrolls to show it. */
 .tc-over { overflow-y: auto; overscroll-behavior: contain; }
+/* v23 group open (.subs, .chev, reference lines 637–642): the entries grow open in 0.35 s; the round chevron
+   button turns over in 0.3 s. */
+.tk-subs { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s cubic-bezier(.2,.8,.2,1); }
+.tk-subs.is-on { grid-template-rows: 1fr; }
+.tk-subs > div { overflow: hidden; min-height: 0; }
+.tk-group .tk-chev { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--accent); }
+.tk-group .tk-chev svg { width: 22px; height: 22px; transition: transform .3s; }
+.tk-group.is-open .tk-chev svg { transform: rotate(180deg); }

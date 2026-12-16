@@ -28,7 +28,7 @@ export function RemainingCard({ units, marks, period, onOpen }: { units: Unit[];
         <span className="day-num num" aria-label={`باقي ${all.left} من ${all.total}`}>{all.left}</span>
       </div>
       {all.left === 0 ? (
-        <p className="day-done">أتممت كل مهام اليوم، تقبّل الله منك</p>
+        <p className="day-done">أتممت كل مهام اليوم، تقبّل الله منك 🤍</p>
       ) : (
         <ul className="rem-list">
           {order.map((p) => (

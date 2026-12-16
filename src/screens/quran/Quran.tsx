@@ -16,8 +16,9 @@ import {
   loadKhatma, loadLast, loadMark, loadQuranDay, loadQuranOptions, saveKhatma, saveLast, saveMark, saveQuranDay, saveQuranOptions,
   type QuranMark, type QuranOptions,
 } from '../../storage/quran';
-import { Button, cssVars, IconButton, PageShell, PALETTES, useBackLayer } from '../../ui';
+import { Button, cssVars, IconButton, PageShell, PALETTES, useBackLayer, useCelebrate } from '../../ui';
 import { QuranPage } from './QuranPage';
+import { QuranPager } from './QuranPager';
 import './quran.css';
 
 export const TOAST_MS = 3500;
@@ -73,32 +74,25 @@ export function Quran({
   const [view, setView] = useState<'index' | 'read'>('index');
   const [page, setPage] = useState(1);
   const [flash, setFlash] = useState<Place | null>(null);
-  const [turn, setTurn] = useState<'next' | 'prev' | null>(null);
   const [tab, setTab] = useState<'s' | 'j'>('s');
   const [query, setQuery] = useState('');
   const [goTo, setGoTo] = useState('');
   const [confirmNew, setConfirmNew] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
+  const [note, say] = useCelebrate();
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => { clearTimeout(toastTimer.current); clearTimeout(confirmTimer.current); }, []);
-  const say = (s: string) => {
-    setToast(s);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
-  };
+  useEffect(() => () => { clearTimeout(confirmTimer.current); }, []);
   const saved = (r: { ok: boolean }) => { if (!r.ok) setSaveFailed(true); };
 
   // Back from a page goes to the index first (R14), then Home.
   useBackLayer(view === 'read', () => setView('index'));
 
   /** Opens a page; `at` = the ayah to bring into view. Saves it as the last reading. */
-  const open = (data: QuranData, n: number, at: Place | null, how: 'next' | 'prev' | null = null) => {
+  const open = (data: QuranData, n: number, at: Place | null) => {
     const pg = clampPage(n);
     setPage(pg);
     setFlash(at);
-    setTurn(how);
     setView('read');
     const p = at ?? firstOfPage(data, pg);
     saved(saveLast(store, { pg, s: p.s, a: p.a, n: data.s[p.s - 1]!.n, t: Date.now() }));
@@ -171,7 +165,7 @@ export function Quran({
     if (!q) return;
     const n = page + d;
     if (n < 1 || n > PAGES) return;
-    open(q, n, null, d > 0 ? 'next' : 'prev');
+    open(q, n, null);
   };
 
   const target = khatmaTarget(k, day, todayKey, opts.days);
@@ -212,22 +206,27 @@ export function Quran({
           <p className="qr-loading" role="status">جارٍ فتح المصحف…</p>
         ) : view === 'read' ? (
           <div className="qr-read" style={PAGE_COLOURS[opts.theme === 'night' ? 1 : 0]} data-theme={opts.theme}>
-            <QuranPage
-              key={page}
-              q={q}
-              page={page}
-              size={opts.size}
-              red={opts.red}
-              mark={mark}
-              flash={flash}
-              turn={turn}
-              onHold={(p) => {
-                setBookmark(q, p, pageOf(q, p.s, p.a));
-                say(`وُضعت العلامة: سورة ${q.s[p.s - 1]!.n}، الآية ${p.a}`);
-              }}
-              onSwipe={step}
-              onPlace={(p) => saved(saveLast(store, { pg: page, s: p.s, a: p.a, n: q.s[p.s - 1]!.n, t: Date.now() }))}
-            />
+            <QuranPager page={page} pages={PAGES} onPage={(n) => open(q, n, null)}>
+              {(n, current) => (
+                <QuranPage
+                  q={q}
+                  page={n}
+                  current={current}
+                  size={opts.size}
+                  red={opts.red}
+                  mark={mark}
+                  flash={current ? flash : null}
+                  turn={null}
+                  onHold={(p) => {
+                    setBookmark(q, p, pageOf(q, p.s, p.a));
+                    buzz([40, 60, 40]);
+                    say(`حُفظ موضعك: سورة ${q.s[p.s - 1]!.n}، الآية ${p.a}. ستفتح هنا في المرة القادمة`);
+                  }}
+                  onSwipe={step}
+                  onPlace={(p) => saved(saveLast(store, { pg: n, s: p.s, a: p.a, n: q.s[p.s - 1]!.n, t: Date.now() }))}
+                />
+              )}
+            </QuranPager>
             <nav className="qr-bar" aria-label="صفحات المصحف">
               <IconButton icon="prev" label="الصفحة السابقة" disabled={page <= 1} onClick={() => step(-1)} />
               <button type="button" className="qr-info" onClick={() => setView('index')} aria-label={`صفحة ${page}، الجزء ${juzOfPage(q, page)}، الختمة ${khatmaPercent(k)}%. افتح الفهرس`}>
@@ -386,7 +385,7 @@ export function Quran({
             )}
           </div>
         )}
-        {toast && <p className="qr-toast" role="status">{toast}</p>}
+        {note}
       </div>
     </PageShell>
   );

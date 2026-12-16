@@ -10,7 +10,7 @@ import { dayKey } from '../../core/time';
 import { loadNawawi, type Hadith } from '../../content';
 import type { Store } from '../../storage/store';
 import { loadNawawiDay, loadRead, saveNawawiDay, saveNawawiLast, saveRead } from '../../storage/nawawi';
-import { PageShell, useBackLayer } from '../../ui';
+import { PageShell, useBackLayer, useCelebrate } from '../../ui';
 import { HadithCards } from './HadithCards';
 import './nawawi.css';
 
@@ -53,9 +53,8 @@ export function Nawawi({
   const [view, setView] = useState<'index' | 'read'>(() => (start ? 'read' : 'index'));
   const [n, setN] = useState(() => (start && start >= 1 && start <= HADITHS ? start : 1));
   const [saveFailed, setSaveFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
+  const [note, celebrate] = useCelebrate();
   const saved = (r: { ok: boolean }) => { if (!r.ok) setSaveFailed(true); };
 
   // Back from a hadith goes to the index first (R14), then Home.
@@ -94,9 +93,7 @@ export function Nawawi({
     if (!dayN && x === today) { setDayN(x); saved(saveNawawiDay(store, todayKey, x)); }
     if (r.event === 'all') {
       buzz([30, 60, 30]);
-      setToast('أتممت الأربعين النووية كاملة، بارك الله فيك');
-      clearTimeout(toastTimer.current);
-      toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
+      celebrate('أتممت الأربعين النووية كاملة، بارك الله فيك');
     } else buzz(25);
   };
 
@@ -159,7 +156,7 @@ export function Nawawi({
           </div>
         )}
 
-        {toast && <p className="nw-toast" role="status">{toast}</p>}
+        {note}
       </div>
     </PageShell>
   );

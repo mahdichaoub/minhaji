@@ -94,11 +94,22 @@ describe('«المصحف» (S07)', () => {
     fireEvent.pointerUp(ayah(1, 3), { clientX: 100, clientY: 100 });
     expect(loadMark(store)).toBeNull();
     fireEvent.pointerDown(ayah(1, 4), { button: 0, clientX: 100, clientY: 100 });
-    expect(screen.getByRole('status').textContent).toContain('استمرّ بالضغط');
+    // v23's hold ring (2085–2096): a status above the finger, 58 px up
+    const ring = screen.getByTestId('hold-ring');
+    expect(ring.getAttribute('role')).toBe('status');
+    expect(ring.getAttribute('aria-label')).toContain('استمرّ بالضغط');
+    expect(ring.style.top).toBe('42px');
+    expect(ring.textContent).toBe('🔖');
     act(() => { vi.advanceTimersByTime(HOLD_MS); });
     expect(loadMark(store)).toMatchObject({ s: 1, a: 4, pg: 1 });
     expect(ayah(1, 4).className).toContain('is-mark');
-    expect(screen.getByRole('status').textContent).toContain('وُضعت العلامة: سورة الفاتحة، الآية 4');
+    // the ring swells and fades (0.7 s), then goes
+    expect(screen.getByTestId('hold-ring').className).toContain('ok');
+    fireEvent.pointerUp(ayah(1, 4), { clientX: 100, clientY: 100 });
+    expect(screen.getByTestId('hold-ring').className).toContain('ok');
+    act(() => { vi.advanceTimersByTime(700); });
+    expect(screen.queryByTestId('hold-ring')).toBeNull();
+    expect(screen.getByTestId('celebrate').textContent).toContain('حُفظ موضعك: سورة الفاتحة، الآية 4. ستفتح هنا في المرة القادمة');
   });
 
   it('a hold that moves (a swipe) sets no bookmark and turns the page', async () => {

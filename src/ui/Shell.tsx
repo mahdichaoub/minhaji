@@ -8,7 +8,8 @@
 // - The full-screen pages (Quran, the Forty, calendar, tasbih) and full views have v23's top row: the back arrow, the
 //   title in the middle, and their own buttons on the other side (.ovh, lines 962-963, 1101).
 // Every page but Home has the pull-out menu (MK1.2), and so does a full view, even one opened from Home (MK1.3).
-import { useState, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { usePullable } from './pullable';
 import { IconButton } from './Button';
 import { Icon } from './icons';
 import { useBackLayer, useBackStack } from './back';
@@ -35,12 +36,16 @@ export function PageShell({
   const menu = usePullMenu();
   const stack = useBackStack();
   const main = MAIN_PAGES.includes(page);
+  const root = useRef<HTMLDivElement>(null);
+  const pull = usePagePull(page, onNavigate);
+  // v23 pullable: every page stretches at its edges; a main page's deck pulls on to the next main page
+  usePullable(root, main ? pull.next : null, main ? pull.go : null);
   // the back arrow does what the phone's back button does: the top open layer closes first (R14)
   const back = () => {
     if (!stack?.handleBack()) onNavigate?.('home');
   };
   return (
-    <div className={`page${main ? '' : ' page-view'}`} data-page={page}>
+    <div ref={root} className={`page${main ? '' : ' page-view'}`} data-page={page}>
       {main ? (
         <header className="page-head green-head mhero">
           <div className="mhero-in">
@@ -65,8 +70,11 @@ export function PageShell({
 /** Home's frame: v23's floating bar at the bottom, with its sliding saffron marker; no pull-out menu. */
 export function HomeShell({ onNavigate, children }: { onNavigate?: (id: string) => void; children: ReactNode }) {
   const [at, setAt] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const pull = usePagePull('home', onNavigate);
+  usePullable(root, pull.next, pull.go);
   return (
-    <div className="page page-home" data-page="home">
+    <div ref={root} className="page page-home" data-page="home">
       <main className="page-body">{children}</main>
       <nav className="home-bar" aria-label="الأقسام">
         <span className="home-bar-mark" aria-hidden="true" style={{ transform: `translateX(${-100 * at}%)` }} />
@@ -124,4 +132,18 @@ export function FullView({
       />
     </div>
   );
+}
+
+/** v23 VORD order (index.html 2105): a pull to the right (dir 1) leads to the next main page, to the left the one
+ * before; the names are v23's NAMEV (line 2713). */
+function usePagePull(page: string, onNavigate?: (id: string) => void) {
+  const at = MAIN_PAGES.indexOf(page);
+  const target = (dir: 1 | -1) => (at < 0 ? undefined : MAIN_MENU.find((p) => p.id === MAIN_PAGES[at + dir]));
+  const next = useCallback((dir: 1 | -1) => { const t = target(dir); return t ? t.short ?? t.label : null; },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [at]);
+  const go = useCallback((dir: 1 | -1) => { const t = target(dir); if (t) onNavigate?.(t.id); },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [at, onNavigate]);
+  return { next, go };
 }

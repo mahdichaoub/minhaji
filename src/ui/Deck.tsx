@@ -9,12 +9,36 @@
 //    it can carry v23's saffron «القائمة» pill that goes back to the first card.
 // Only decks move sideways; a card's own list scrolls down (R15). Nothing moves with reduced motion (R17).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { motionOff } from './frame';
+import { canAnimate, motionOff } from './frame';
 import { Icon } from './icons';
 
 export const MAX_DOTS = 7;
 /** v23 deckFlip: 0.55 s with cubic-bezier(0.22,1,0.36,1). */
 export const DECK_FLIP_MS = 550;
+/** v23 done turn: 0.76 s in all, the old card turning away in the first half (index.html 2659–2662). */
+export const DECK_TURN_MS = 760;
+
+/** v23 deckSwap: when a deck's content is swapped (another time, another settings tab, another library shelf) the
+ * cards rise 10 px and grow from 97 % as they fade in, 0.38 s (index.html 2636). */
+/** v23's nudge when a flip deck is asked past its end (2653). */
+export const DECK_END_MS = 280;
+export const DECK_SWAP_MS = 380;
+export function deckSwap(el: Element | null | undefined): void {
+  const t = (el?.matches('.deck-track') ? el : el?.querySelector('.deck-track')) as HTMLElement | null | undefined;
+  if (!t || motionOff() || typeof t.animate !== 'function') return;
+  t.animate([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+    { duration: DECK_SWAP_MS, easing: 'cubic-bezier(.16,1,.3,1)' });
+}
+/** Plays deckSwap on the deck found by `get` each time `key` changes while `on` (never on the first show). */
+export function useDeckSwap(get: () => Element | null | undefined, key: string, on = true): void {
+  const last = useRef(key);
+  useLayoutEffect(() => {
+    if (last.current === key) return;
+    last.current = key;
+    if (on) deckSwap(get());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+}
 
 export interface DeckProps {
   /** what the deck holds, said by screen readers, e.g. «ورد اليوم» */
@@ -29,6 +53,9 @@ export interface DeckProps {
   instant?: boolean;
   /** v23's task deck: no sliding; swipes and dots turn the card in 3D */
   flip?: boolean;
+  /** v23 done turn (`deckFlip(d,to,true)`): the next change turns the card round its side, the old one away in
+   * 0.38 s while the new one waits edge-on, then turns in, 0.76 s in all */
+  turn?: boolean;
   /** v23's «القائمة» pill: goes back to this card; hidden on it */
   menuTo?: number;
 }
@@ -42,7 +69,7 @@ export function dotWindow(n: number, i: number): { j: number; small: boolean }[]
   return out;
 }
 
-export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, instant = false, flip = false, menuTo }: DeckProps) {
+export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, instant = false, flip = false, turn = false, menuTo }: DeckProps) {
   const n = cards.length;
   const [own, setOwn] = useState(() => clamp(initialIndex, n));
   const current = clamp(index ?? own, n);
@@ -58,10 +85,16 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
   const go = useCallback(
     (i: number) => {
       const next = clamp(i, n);
+      // v23 deckFlip (2653): asked past the first or last card, the card nudges up 8 px and back in 0.28 s.
+      if (flip && next === current && Math.round(i) !== current) {
+        const el = track.current?.children[current];
+        if (canAnimate(el)) el.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: DECK_END_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        return;
+      }
       setOwn(next);
       onIndexChange?.(next);
     },
-    [n, onIndexChange],
+    [n, onIndexChange, flip, current],
   );
 
   // v23 deckFx: side cards shrink and fade by their distance from the middle.
@@ -96,7 +129,8 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
     const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
     const left = r.left + r.width / 2 - (b.left + b.width / 2);
     if (flip && from !== current && !still && typeof el.animate === 'function') {
-      turn3d(box, from, current);
+      if (turn) turnSide(box, from, current);
+      else turn3d(box, from, current);
       return;
     }
     if (Math.abs(left) > 1 && typeof box.scrollTo === 'function') {
@@ -181,7 +215,7 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
   };
 
   return (
-    <section className={`deck${flip ? ' is-flip' : ''}`} aria-roledescription="مجموعة بطاقات" aria-label={label}>
+    <section className={`deck${flip ? ' is-flip' : ''}${turn ? ' is-turning' : ''}`} aria-roledescription="مجموعة بطاقات" aria-label={label}>
       <div className="deck-track" ref={track} onScroll={onScroll} {...flipHandlers}>
         {cards.map((card, i) => (
           <div
@@ -235,17 +269,7 @@ function turn3d(box: HTMLElement, from: number, to: number) {
   const oc = box.children[from] as HTMLElement | undefined;
   const nc = box.children[to] as HTMLElement | undefined;
   if (!oc || !nc) return;
-  const dr = box.getBoundingClientRect(), r = oc.getBoundingClientRect();
-  const ghost = document.createElement('div');
-  ghost.className = 'deck-ghost';
-  ghost.setAttribute('aria-hidden', 'true');
-  Object.assign(ghost.style, { left: `${dr.left}px`, top: `${dr.top}px`, width: `${dr.width}px`, height: `${dr.height}px` });
-  const g = oc.cloneNode(true) as HTMLElement;
-  g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
-  g.removeAttribute('inert');
-  Object.assign(g.style, { position: 'absolute', left: `${r.left - dr.left}px`, top: `${r.top - dr.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', transform: 'none', opacity: '1' });
-  ghost.appendChild(g);
-  document.body.appendChild(ghost);
+  const { g, ghost, dr } = ghostOf(box, oc);
   // jump to the new card at once
   const nr = nc.getBoundingClientRect();
   box.scrollLeft += nr.left + nr.width / 2 - (dr.left + dr.width / 2);
@@ -267,6 +291,59 @@ function turn3d(box: HTMLElement, from: number, to: number) {
   an.onfinish = end;
   an.oncancel = end;
   setTimeout(end, DECK_FLIP_MS + 250);
+}
+
+/** A copy of the old card in a box over the deck, as v23 `.dflip` (the real old card has already moved away). */
+function ghostOf(box: HTMLElement, oc: HTMLElement): { ghost: HTMLElement; g: HTMLElement; dr: DOMRect } {
+  const dr = box.getBoundingClientRect(), r = oc.getBoundingClientRect();
+  const ghost = document.createElement('div');
+  ghost.className = 'deck-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  Object.assign(ghost.style, { left: `${dr.left}px`, top: `${dr.top}px`, width: `${dr.width}px`, height: `${dr.height}px` });
+  const g = oc.cloneNode(true) as HTMLElement;
+  g.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+  g.removeAttribute('inert');
+  Object.assign(g.style, { position: 'absolute', left: `${r.left - dr.left}px`, top: `${r.top - dr.top}px`, width: `${r.width}px`, height: `${r.height}px`, margin: '0', transform: 'none', opacity: '1' });
+  ghost.appendChild(g);
+  document.body.appendChild(ghost);
+  return { ghost, g, dr };
+}
+
+/**
+ * v23 done turn (`deckFlip(d,to,true)`, index.html 2659–2662): the old card swells a little, then turns edge-on
+ * and darkens (0.38 s); the new card, already in place, waits edge-on for that half, turns in past flat and
+ * settles (0.76 s in all). Both start together.
+ */
+function turnSide(box: HTMLElement, from: number, to: number) {
+  const oc = box.children[from] as HTMLElement | undefined;
+  const nc = box.children[to] as HTMLElement | undefined;
+  if (!oc || !nc) return;
+  const { ghost, g, dr } = ghostOf(box, oc);
+  ghost.classList.add('is-turn');
+  const nr = nc.getBoundingClientRect();
+  box.scrollLeft += nr.left + nr.width / 2 - (dr.left + dr.width / 2);
+  nc.style.transform = '';
+  nc.style.opacity = '';
+  const Q = 'perspective(1300px) ', T = DECK_TURN_MS;
+  g.style.transformOrigin = '50% 50%';
+  nc.style.transformOrigin = '50% 50%';
+  g.style.backfaceVisibility = 'hidden';
+  g.animate([
+    { transform: `${Q}rotateY(0deg) scale(1)`, filter: 'brightness(1)' },
+    { transform: `${Q}rotateY(0deg) scale(1.03)`, filter: 'brightness(1.06)', offset: 0.18 },
+    { transform: `${Q}rotateY(-90deg) scale(.95)`, filter: 'brightness(.8)' },
+  ], { duration: Math.round(T * 0.5), easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'forwards' });
+  const an = nc.animate([
+    { transform: `${Q}rotateY(90deg) scale(.95)`, filter: 'brightness(.8)' },
+    { transform: `${Q}rotateY(90deg) scale(.95)`, filter: 'brightness(.8)', offset: 0.5 },
+    { transform: `${Q}rotateY(-6deg) scale(1.01)`, filter: 'brightness(1.04)', offset: 0.86 },
+    { transform: `${Q}rotateY(0deg) scale(1)`, filter: 'brightness(1)' },
+  ], { duration: T, easing: 'cubic-bezier(.2,.75,.25,1)' });
+  let done = false;
+  const end = () => { if (done) return; done = true; ghost.remove(); nc.style.transformOrigin = ''; };
+  an.onfinish = end;
+  an.oncancel = end;
+  setTimeout(end, T + 300);
 }
 
 function clamp(i: number, n: number): number {

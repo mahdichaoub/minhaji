@@ -125,7 +125,7 @@
 .tb-press:active { transform: scale(0.93); }
 /* v23's glow ring on each press (reference .tsorb.pulse, lines 1117–1118). */
 .tb-press.is-pulse { animation: tb-pulse .5s var(--ease-out); }
-@keyframes tb-pulse { 0% { box-shadow: var(--shadow), 0 0 0 0 var(--gold); } 100% { box-shadow: var(--shadow), 0 0 0 30px transparent; } }
+@keyframes tb-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 70%, transparent); } 100% { box-shadow: 0 0 0 30px color-mix(in srgb, var(--gold) 0%, transparent); } }
 
 .tb-goal { margin: 0; font-size: 14px; color: var(--ink); }
 .tb-goal b { font-family: var(--font-number); font-weight: 500; font-size: 16px; color: var(--gold); }
@@ -157,20 +157,6 @@
 .tb-bar .ibtn { width: 52px; border: 0; background: transparent; border-radius: 18px; color: var(--ink); }
 .tb-bar .ibtn[aria-pressed='false'] { opacity: .45; }
 
-.tb-toast {
-  position: fixed;
-  inset-inline: var(--page-pad);
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 35;
-  margin: 0 auto;
-  max-width: 480px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}
 
 /* Short phones (360×560 and the like): the same parts, closer together, so the dial keeps its room (R12). */
 @media (max-height: 720px) {
