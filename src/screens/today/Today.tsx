@@ -27,6 +27,8 @@ import { orderUnits, withOrder, type Order } from '../../core/order';
 import { loadOrder, markOrderHintSeen, orderHintSeen, saveOrder } from '../../storage/order';
 import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
+import { TaskSheetBody } from './TaskSheet';
+import { wirdQuran } from './quranWird';
 import './today.css';
 
 /** Where the page opens: a time and an act (from Home), the «ما لم أنجزه» list, or guided mode. */
@@ -44,6 +46,12 @@ export const FLIP_IN_MS = 760;
 export const GLOW_MS = 430;
 /** The wait before moving to the next time (v23 1100–1300 ms). */
 export const NEXT_TIME_MS = 1100;
+/** v23: «تمّ بحمد الله» closes the sheet 450 ms after the tap (line 2160). */
+export const SHEET_CLOSE_MS = 450;
+/** v23 autoAdvL (line 1780): the next act is shown 520 ms after a tap in the sheet… */
+export const SHEET_NEXT_MS = 520;
+/** …and its own sheet opens 450 ms after that. */
+export const SHEET_OPEN_MS = 450;
 export const TOAST_MS = 3500;
 
 const TAB = Object.fromEntries(periods.map((p) => [p.id, p.tab])) as Record<PeriodId, string>;
@@ -116,6 +124,10 @@ export function Today({
   marksRef.current = marks;
   useEffect(() => setMarks(loadMarks(store, day)), [dayId, store]);
   const [saveFailed, setSaveFailed] = useState(false);
+  // S25: today's Quran pages and the last page read, for the Quran wird (v23 qpg, qkTarget, qlast)
+  const quran = useMemo(() => wirdQuran(store, day), [store, dayId]);
+  const openQuranLink = (href: string) => { const p = placeOfLink(href); onNavigate(p ? `quran:${p.s}:${p.a}` : 'quran'); };
+  const openQuranPage = (pg: number) => onNavigate(`quran:page:${pg}`);
   const [opts, setOpts] = useState<TodayOptions>(() => loadTodayOptions(store));
   // The hour dhikr (S06): kept in the tasbih day record, so the counter page shows the same count.
   const slot = hourSlot(now, times);
@@ -230,14 +242,25 @@ export function Today({
   };
 
   /** After an act is done: glow, then the next open act (MK5.2), or the next time. */
-  const afterDone = (u: Unit, m: DayMarks, fromCard: boolean) => {
+  const afterDone = (u: Unit, m: DayMarks, fromCard: boolean, fromSheet = false) => {
     const move = guided || opts.autoAdvance;
     if (!move) return;
     if (view === 'list') {
       if (u.parentId && !here.filter((x) => x.parentId === u.parentId).every((x) => unitDone(x, m))) return;
       const nx = nextOpen(units, sel, m, u.parentId ?? u.id);
-      if (nx) showAct(sel, nx);
-      else timeDone(m, false);
+      if (!nx) timeDone(m, false);
+      else if (!fromSheet) showAct(sel, nx);
+      else {
+        // v23 autoAdvL with wasSheet (line 1780): 520 ms later the next act flashes in the list, and 450 ms after
+        // that its own sheet opens, unless it sits in a list of adhkar (that list opens in the list instead).
+        // The same timing with reduced motion: v23 keeps these waits (only its scroll stops gliding).
+        later(SHEET_NEXT_MS, () => {
+          clearTimeout(closeTimer.current);
+          setSheet(null);
+          showAct(sel, nx);
+          if (!nx.parentId) later(SHEET_OPEN_MS, () => setSheet(nx));
+        });
+      }
       return;
     }
     if (!fromCard) return;
@@ -252,13 +275,20 @@ export function Today({
     });
   };
 
-  const tap = (u: Unit, fromCard = false) => {
+  const tap = (u: Unit, fromCard = false, fromSheet = false) => {
     const m = marksRef.current;
     const was = unitDone(u, m);
     const next = u.target > 1 ? addOne(m, u) : was ? clearUnit(m, u, units) : markDone(m, u);
     save(next);
-    if (!was && unitDone(u, next)) afterDone(u, next, fromCard);
+    if (!was && unitDone(u, next)) afterDone(u, next, fromCard, fromSheet);
   };
+  /** v23 `data-close` (line 2160): the sheet closes 450 ms after «تمّ بحمد الله» marked its act. */
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const closeSheetSoon = () => {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setSheet(null), SHEET_CLOSE_MS);
+  };
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   const minus = (u: Unit) => save(minusOne(marksRef.current, u, units));
   const reset = (u: Unit) => save(clearUnit(marksRef.current, u, units));
   /** The check of a whole list (adhkar after the prayer…): all its entries done, or none. */
@@ -400,6 +430,7 @@ export function Today({
             onTap={(u) => tap(u)}
             onTapGroup={tapGroup}
             onOpen={setSheet}
+            quran={quran}
             orderKey={sel}
             onReorder={reorder}
             hint={!hintSeen}
@@ -422,19 +453,28 @@ export function Today({
             onReset={reset}
             onSkip={skip}
             onOpen={setSheet}
-            onQuran={(href) => { const p = placeOfLink(href); onNavigate(p ? `quran:${p.s}:${p.a}` : 'quran'); }}
+            onQuran={openQuranLink}
+            quran={quran}
+            onQuranPage={openQuranPage}
           />
         )}
         {toast && <p className="today-toast" role="status">{toast}</p>}
       </div>
 
       <Sheet open={!!sheet} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>
-        {sheet?.parentTitle && <p className="note">{sheet.parentTitle}</p>}
-        {sheet?.text && <p className="text tk-sheet-text">{sheet.text}</p>}
-        {sheet?.virtue && (
-          <p className="tk-fadl-full"><b>الفضل:</b> {sheet.virtue}{sheet.source ? <small> ({sheet.source})</small> : null}</p>
+        {sheet && (
+          <TaskSheetBody
+            u={sheet}
+            marks={marks}
+            quran={quran}
+            onTap={(u, fromSheet) => tap(u, false, fromSheet)}
+            onMinus={minus}
+            onReset={reset}
+            onDone={closeSheetSoon}
+            onQuran={openQuranLink}
+            onQuranPage={openQuranPage}
+          />
         )}
-        {sheet && !sheet.text && !sheet.virtue && sheet.sub && <p>{sheet.sub}</p>}
       </Sheet>
 
       <Sheet open={settings} title="إعدادات الورد" onClose={() => setSettings(false)}>

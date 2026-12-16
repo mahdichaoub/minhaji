@@ -149,6 +149,30 @@ describe('«المصحف» (S07)', () => {
     expect(screen.getByTestId('quran-index')).toBeTruthy();
   });
 
+  it('S25: the bookmark hangs v23\'s saffron ribbon on its page, and only there', async () => {
+    show({ start: { s: 1, a: 1 } });
+    await screen.findByTestId('quran-page');
+    expect(page().className).not.toContain('is-mk');
+    fireEvent.click(screen.getByRole('button', { name: 'ضع علامة على هذه الصفحة' }));
+    expect(page().className).toContain('is-mk');
+    expect(page().dataset.marked).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'الصفحة التالية' }));
+    expect(page().className).not.toContain('is-mk');
+    fireEvent.click(screen.getByRole('button', { name: 'الصفحة السابقة' }));
+    expect(page().className).toContain('is-mk');
+  });
+
+  it('S25: «quran:page:<n>» opens that page at its top (v23 «أكمل من صفحة N»)', async () => {
+    const go = vi.fn();
+    render(
+      <BackProvider browserHistory={false}>
+        <Quran store={createStore(memoryBackend())} now={TUE} startPage={77} onNavigate={go} onBack={vi.fn()} />
+      </BackProvider>,
+    );
+    await screen.findByTestId('quran-page');
+    expect(page().dataset.page).toBe('77');
+  });
+
   it('the page look, «الله» in red and the text size are kept (R03)', async () => {
     const { store } = show({ start: { s: 1, a: 1 } });
     await screen.findByTestId('quran-page');
