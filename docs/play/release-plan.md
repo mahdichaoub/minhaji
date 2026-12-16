@@ -7,7 +7,7 @@ Mahdi's picks (16 Dec 2026, 15:27, "Ok 25 I will pay later"): a personal develop
 | # | Who | Step | Ready? |
 |---|---|---|---|
 | 1 | Team | Test apps keep one test key, so new ones install over old ones (PR 51) | Merged |
-| 2 | Team | Privacy page in Arabic, English and French (docs/play/privacy.html) | Ready, needs the contact email |
+| 2 | Team | Privacy page in Arabic, English and French (docs/play/privacy.html) | Ready |
 | 3 | Mahdi | Put the privacy page online on his site and keep its address | After step 2 |
 | 4 | Mahdi | Create the personal Play developer account, pay USD 25, verify his identity and his Android phone in the Play Console app | When he is ready |
 | 5 | Team, with Mahdi's OK | Release build: an Android App Bundle (.aab) signed with an upload key that Mahdi keeps; Google keeps the app's real key (Play App Signing) | Plan ready, needs his OK on where the upload key is kept |

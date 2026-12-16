@@ -84,5 +84,6 @@ The app is in Arabic.
 | Data safety: users can ask to delete data | Removing the app deletes everything |
 | Content rating | Answer "No" to violence, sexual content, language, drugs, gambling; expected result: Everyone / PEGI 3 |
 | Target age | 13 and over (avoids the Families programme rules; the app is still fine for children with a parent) |
+| Contact email (shown on the store) | mahdichaoub1@gmail.com |
 | Privacy policy link | The web address of docs/play/privacy.html once it is put online |
 | Store graphics | Icon 512 px: docs/store/icon-512.png. Feature graphic 1024x500 and 2 to 8 phone screenshots still to make |

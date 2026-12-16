@@ -45,6 +45,13 @@ describe('D-PLAY-1: privacy page', () => {
     expect(privacy).toContain('16 December 2026');
   });
 
+  it('shows a real contact email in every language, with no placeholder left', () => {
+    const contacts = [...privacy.matchAll(/<span data-contact>(.*?)<\/span>/g)].map((m) => m[1] ?? '');
+    expect(contacts).toHaveLength(3);
+    for (const c of contacts) expect(c).toMatch(/mailto:[a-z0-9.]+@[a-z0-9.]+\.[a-z]+/);
+    expect(privacy).not.toMatch(/\[(contact email|e-mail de contact|البريد الإلكتروني للتواصل)\]/);
+  });
+
   it('matches the code: the app makes no network call and keeps the place to about 100 m', () => {
     const code = files('src').filter((f) => /\.(ts|tsx)$/.test(f)).map(read).join('\n');
     expect(code).not.toMatch(/\bfetch\(|XMLHttpRequest|navigator\.sendBeacon|new WebSocket/);
