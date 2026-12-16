@@ -10,13 +10,14 @@
 // Only decks move sideways; a card's own list scrolls down (R15). Nothing moves with reduced motion (R17).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { canAnimate, motionOff } from './frame';
+import { FLIP_MS, flipFaces } from './flip';
 import { Icon } from './icons';
 
 export const MAX_DOTS = 7;
 /** v23 deckFlip: 0.55 s with cubic-bezier(0.22,1,0.36,1). */
 export const DECK_FLIP_MS = 550;
 /** v23 done turn: 0.76 s in all, the old card turning away in the first half (index.html 2659–2662). */
-export const DECK_TURN_MS = 760;
+export const DECK_TURN_MS = FLIP_MS;
 
 /** v23 deckSwap: when a deck's content is swapped (another time, another settings tab, another library shelf) the
  * cards rise 10 px and grow from 97 % as they fade in, 0.38 s (index.html 2636). */
@@ -324,26 +325,12 @@ function turnSide(box: HTMLElement, from: number, to: number) {
   box.scrollLeft += nr.left + nr.width / 2 - (dr.left + dr.width / 2);
   nc.style.transform = '';
   nc.style.opacity = '';
-  const Q = 'perspective(1300px) ', T = DECK_TURN_MS;
-  g.style.transformOrigin = '50% 50%';
-  nc.style.transformOrigin = '50% 50%';
-  g.style.backfaceVisibility = 'hidden';
-  g.animate([
-    { transform: `${Q}rotateY(0deg) scale(1)`, filter: 'brightness(1)' },
-    { transform: `${Q}rotateY(0deg) scale(1.03)`, filter: 'brightness(1.06)', offset: 0.18 },
-    { transform: `${Q}rotateY(-90deg) scale(.95)`, filter: 'brightness(.8)' },
-  ], { duration: Math.round(T * 0.5), easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'forwards' });
-  const an = nc.animate([
-    { transform: `${Q}rotateY(90deg) scale(.95)`, filter: 'brightness(.8)' },
-    { transform: `${Q}rotateY(90deg) scale(.95)`, filter: 'brightness(.8)', offset: 0.5 },
-    { transform: `${Q}rotateY(-6deg) scale(1.01)`, filter: 'brightness(1.04)', offset: 0.86 },
-    { transform: `${Q}rotateY(0deg) scale(1)`, filter: 'brightness(1)' },
-  ], { duration: T, easing: 'cubic-bezier(.2,.75,.25,1)' });
+  const an = flipFaces(g, nc, false, DECK_TURN_MS);
   let done = false;
   const end = () => { if (done) return; done = true; ghost.remove(); nc.style.transformOrigin = ''; };
   an.onfinish = end;
   an.oncancel = end;
-  setTimeout(end, T + 300);
+  setTimeout(end, DECK_TURN_MS + 300);
 }
 
 function clamp(i: number, n: number): number {

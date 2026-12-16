@@ -353,28 +353,72 @@ describe('S21: v23 page changes', () => {
     expect(document.querySelectorAll('.pg-slot')).toHaveLength(1);
     expect(screen.getByText('صفحة library')).toBeTruthy();
   });
-  it('between main pages the old page rolls away on the wheel (0.6 s), then leaves', () => {
-    const runs: { kf: Keyframe[]; o: KeyframeAnimationOptions; a: { onfinish: (() => void) | null } }[] = [];
+  it('every page change turns like the Home cards (Mahdi, 16 Dec 2026: "Card flip everywhere")', () => {
+    const runs: { el: Element; kf: Keyframe[]; o: KeyframeAnimationOptions; a: { onfinish: (() => void) | null } }[] = [];
     const proto = HTMLElement.prototype as unknown as { animate?: unknown };
     const old = proto.animate;
-    proto.animate = function (kf: Keyframe[], o: KeyframeAnimationOptions) {
+    proto.animate = function (this: Element, kf: Keyframe[], o: KeyframeAnimationOptions) {
       const a = { onfinish: null as (() => void) | null, oncancel: null, cancel() {} };
-      runs.push({ kf, o, a });
+      runs.push({ el: this, kf, o, a });
+      return a;
+    };
+    const turn = (i: number) => String(runs[i]!.kf.at(-1)!.transform);
+    const from = (i: number) => String(runs[i]!.kf[0]!.transform);
+    try {
+      // on to a later main page: the old page turns to -90°, the new one turns in from 90°, past flat, and settles
+      const { rerender } = render(<Stage page="home" render={pages} />);
+      rerender(<Stage page="library" render={pages} />);
+      const stage = () => document.querySelector('.stage')!.className;
+      expect(stage()).toContain('is-flip');
+      expect(stage()).toContain('is-fwd');
+      expect(document.querySelectorAll('.pg-slot')).toHaveLength(2);
+      expect(runs.map((r) => r.o.duration)).toEqual([380, 760]);
+      expect((runs[0]!.el as HTMLElement).classList.contains('is-leaving')).toBe(true);
+      expect(turn(0)).toContain('rotateY(-90deg)');
+      expect(from(1)).toContain('rotateY(90deg)');
+      expect(runs[1]!.kf.map((k) => String(k.transform)).join()).toContain('rotateY(-6deg)');
+      expect(turn(1)).toContain('rotateY(0deg)');
+      expect(runs.map((r) => String(r.kf[0]!.transform)).join()).not.toContain('rotateX');
+      act(() => { runs[1]!.a.onfinish!(); });
+      expect(document.querySelectorAll('.pg-slot')).toHaveLength(1);
+      // a full-screen page opens with the same turn
+      rerender(<Stage page="quran" render={pages} />);
+      expect(stage()).toContain('is-fwd');
+      expect(runs.at(-1)!.o.duration).toBe(760);
+      expect(from(runs.length - 1)).toContain('rotateY(90deg)');
+      act(() => { runs.at(-1)!.a.onfinish!(); });
+      // and going back turns the other way
+      rerender(<Stage page="home" render={pages} />);
+      expect(stage()).toContain('is-back');
+      expect(turn(runs.length - 2)).toContain('rotateY(90deg)');
+      expect(from(runs.length - 1)).toContain('rotateY(-90deg)');
+      act(() => { runs.at(-1)!.a.onfinish!(); });
+      // the calendar no longer grows as a window: it turns too
+      rerender(<Stage page="calendar" render={pages} />);
+      expect(runs.at(-1)!.kf.some((k) => 'clipPath' in k)).toBe(false);
+      expect(from(runs.length - 1)).toContain('rotateY(90deg)');
+    } finally {
+      proto.animate = old;
+    }
+  });
+  it('a full-screen view turns in, and turns out before it closes', () => {
+    const runs: { kf: Keyframe[]; a: { onfinish: (() => void) | null } }[] = [];
+    const proto = HTMLElement.prototype as unknown as { animate?: unknown };
+    const old = proto.animate;
+    proto.animate = function (kf: Keyframe[]) {
+      const a = { onfinish: null as (() => void) | null, oncancel: null, cancel() {} };
+      runs.push({ kf, a });
       return a;
     };
     try {
-      const { rerender } = render(<Stage page="home" render={pages} />);
-      rerender(<Stage page="library" render={pages} />);
-      expect(document.querySelector('.stage')!.className).toContain('is-wheel');
-      expect(document.querySelectorAll('.pg-slot')).toHaveLength(2);
-      expect(runs.map((r) => r.o.duration)).toEqual([600, 600]);
-      expect(String(runs[0]!.kf[1]!.transform)).toContain('rotateX(45deg)');
+      const closed = vi.fn();
+      render(<BackProvider browserHistory={false}><FullView open title="حديث" onClose={closed}><p>نص</p></FullView></BackProvider>);
+      expect(String(runs[0]!.kf[0]!.transform)).toContain('rotateY(90deg)');
+      fireEvent.click(within(screen.getByTestId('full-view')).getByRole('button', { name: 'رجوع' }));
+      expect(closed).not.toHaveBeenCalled();
+      expect(String(runs[1]!.kf.at(-1)!.transform)).toContain('rotateY(90deg)');
       act(() => { runs[1]!.a.onfinish!(); });
-      expect(document.querySelectorAll('.pg-slot')).toHaveLength(1);
-      // a full-screen page opens with no tapped box: it slides up (0.45 s)
-      rerender(<Stage page="quran" render={pages} />);
-      expect(document.querySelector('.stage')!.className).toContain('is-open');
-      expect(runs.at(-1)!.o.duration).toBe(450);
+      expect(closed).toHaveBeenCalledTimes(1);
     } finally {
       proto.animate = old;
     }

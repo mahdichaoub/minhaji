@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // S21: v23's frame and motion, copied exactly (Mahdi, 15 Dec 2026: "The drop down menu the swipe and other effect
-// do everything"). The page-change wheel, screens opening from the tapped box, the calendar's reveal, the tap
-// bounce, and the left edge tab that covers no text on any page. Pictures are taken half way through each move,
-// to set beside v23's.
+// do everything"). Every page change turns like the Home cards (Mahdi, 16 Dec 2026: "Card flip everywhere", in
+// place of v23's wheel, tapped-box opening and calendar window), the tap bounce, and the left edge tab that covers
+// no text on any page. Pictures are taken during each move.
 
 async function open(page: Page, motion: 'reduce' | 'no-preference' = 'no-preference') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 30)); // Tuesday, the Dhuhr period, day look
@@ -33,45 +33,65 @@ async function finishAll(page: Page) {
   await expect(page.locator('.pg-slot')).toHaveCount(1);
 }
 
-test('the page wheel: a main page turns in like v23 (0.6 s, tilted 45°)', async ({ page }, info) => {
+/** The turn about the upright axis of a slot, in degrees, read from its computed 3D matrix. */
+async function turnOf(page: Page, sel: string) {
+  return page.locator(sel).evaluate((e) => {
+    const m = new DOMMatrix(getComputedStyle(e).transform);
+    return Math.round((Math.atan2(-m.m13, m.m11) * 180) / Math.PI);
+  });
+}
+
+test('card flip: a main page turns in like the Home cards (D-FLIP-1)', async ({ page }, info) => {
   await open(page);
   await bar(page).getByRole('button', { name: 'المكتبة' }).click();
-  await expect(page.locator('.stage.is-wheel')).toBeAttached();
+  await expect(page.locator('.stage.is-flip.is-fwd')).toBeAttached();
   await expect(page.locator('.pg-slot')).toHaveCount(2);
-  expect(await holdAt(page, 300)).toBeGreaterThanOrEqual(2);
-  const t = await page.locator('.pg-slot.is-leaving').evaluate((e) => getComputedStyle(e).transform);
-  expect(t).not.toBe('none');
-  await shot(page, 'frame-wheel-mid', info.project.name);
+  expect(await holdAt(page, 320)).toBeGreaterThanOrEqual(2);
+  // the old page is half turned away, on top; the new one is already settling behind it
+  expect(await turnOf(page, '.pg-slot.is-leaving')).toBeLessThan(-20);
+  expect(Math.abs(await turnOf(page, '.pg-slot:not(.is-leaving)'))).toBeLessThan(20);
+  await shot(page, 'flip-tab-mid', info.project.name);
   await finishAll(page);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('مكتبة الأذكار');
 });
 
-test('a screen opens from the box that was tapped, and closes back into it', async ({ page }, info) => {
+test('card flip: a screen turns in when opened, and turns back out when closed', async ({ page }, info) => {
   await open(page);
   await page.getByRole('button', { name: 'التسبيح', exact: true }).click();
-  await expect(page.locator('.stage.is-open')).toBeAttached();
-  await holdAt(page, 220);
-  const t = await page.locator('.pg-slot:not(.is-leaving)').evaluate((e) => getComputedStyle(e).transform);
-  expect(t).toMatch(/matrix/);
-  await shot(page, 'frame-open-mid', info.project.name);
+  await expect(page.locator('.stage.is-flip.is-fwd')).toBeAttached();
+  await holdAt(page, 320);
+  expect(await turnOf(page, '.pg-slot.is-leaving')).toBeLessThan(-20);
+  await shot(page, 'flip-open-mid', info.project.name);
   await finishAll(page);
   await expect(page.getByTestId('tasbih')).toBeVisible();
   await page.getByRole('button', { name: 'رجوع' }).first().click();
-  await expect(page.locator('.stage.is-close')).toBeAttached();
+  await expect(page.locator('.stage.is-flip.is-back')).toBeAttached();
+  await holdAt(page, 320);
+  expect(await turnOf(page, '.pg-slot.is-leaving')).toBeGreaterThan(20);
+  await shot(page, 'flip-close-mid', info.project.name);
   await finishAll(page);
   await expect(page.getByTestId('home')).toBeVisible();
 });
 
-test('the calendar opens as a widening window from its icon (v23 clip reveal)', async ({ page }, info) => {
+test('card flip: the calendar turns in too, with no window reveal', async ({ page }, info) => {
   await open(page);
   await page.getByRole('button', { name: 'التقويم', exact: true }).click();
-  await expect(page.locator('.stage.is-open')).toBeAttached();
-  await holdAt(page, 250);
-  const clip = await page.locator('.pg-slot:not(.is-leaving)').evaluate((e) => getComputedStyle(e).clipPath);
-  expect(clip).toContain('inset');
-  await shot(page, 'frame-calendar-mid', info.project.name);
+  await expect(page.locator('.stage.is-flip')).toBeAttached();
+  await holdAt(page, 320);
+  expect(await turnOf(page, '.pg-slot.is-leaving')).toBeLessThan(-20);
+  const slot = page.locator('.pg-slot:not(.is-leaving)');
+  expect(await slot.evaluate((e) => getComputedStyle(e).clipPath)).toBe('none');
+  expect(await slot.evaluate((e) => getComputedStyle(e).transform)).toMatch(/matrix3d/);
+  await shot(page, 'flip-calendar-mid', info.project.name);
   await finishAll(page);
   await expect(page.getByTestId('calendar')).toBeVisible();
+});
+
+test('card flip: nothing turns with reduced motion', async ({ page }) => {
+  await open(page, 'reduce');
+  await bar(page).getByRole('button', { name: 'المكتبة' }).click();
+  await expect(page.locator('.pg-slot')).toHaveCount(1);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('مكتبة الأذكار');
 });
 
 test('a pressed button gives v23 tap bounce', async ({ page }) => {
