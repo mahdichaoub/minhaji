@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 10: «برنامجي» — your own dhikr in two cards, each prayer time's acts with switches and counts, and
 // «الصلاة والتنبيهات» (city, hijri correction, minutes, colours, and the backup file of step 15).
@@ -10,6 +11,7 @@ const TUE = new Date(2026, 11, 15, 14, 30); // Tuesday (Marrakech), 5 Rajab 1448
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(TUE);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

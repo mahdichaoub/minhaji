@@ -133,7 +133,8 @@ export function Home({
   // v23 #nowRing (485): the ring starts empty and fills to the time's share in 0.8 s.
   const ringIn = useGrown(period);
   const next = nextPrayer(now, city, offsets);
-  const night = now >= times.maghrib || now < times.sunrise;
+  // the moon and the night sky from Maghrib until Fajr, the same moment the night look starts and ends
+  const night = now >= times.maghrib || now < times.fajr;
   const dateLabel = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
 
   const mainButton = !n.first
