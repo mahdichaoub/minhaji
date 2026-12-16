@@ -339,6 +339,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 @media (prefers-reduced-motion: reduce) { .tk-list > .tk-rows > li { animation: none; } }
 :root[data-motion='reduce'] .tk-list > .tk-rows > li { animation: none; }
 
+/* «برنامج الوقت» at the end of the cards view's overview card (S30): the card scrolls to show it. */
+.tc-over { overflow-y: auto; overscroll-behavior: contain; }
 /* The act's sheet (S25, v23 sheetHTML): the count line, and the act at the bottom (v23 .shdone, .shact). */
 .tk-sheet { display: flex; flex-direction: column; gap: 12px; }
 .tk-cn { margin: 0; font-size: 15px; line-height: 1.7; color: var(--mute); }

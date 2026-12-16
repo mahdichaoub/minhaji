@@ -164,6 +164,11 @@ export function fromV23(S: Record<string, unknown>): Records {
     rem: isObj(cfg.rem) ? { adhan: cfg.rem.adhan, ap: cfg.rem.ap, sound: cfg.rem.sound } : undefined,
   };
 
+  // «وقتي» (S30): bedtime, work, the parts' minutes and names, and your pieces; checked when read (storage/plan).
+  const plan: Record<string, unknown> = {};
+  for (const k of ['sleep', 'work', 'tgt', 'lbl', 'pcs'] as const) if (cfg[k] !== undefined) plan[k] = cfg[k];
+  if (Object.keys(plan).length) out['plan.v1'] = plan;
+
   // Kept for the screens to come: time plan, targets and labels, reminders, qada, coach, own order, saved percents.
   const rest: Record<string, unknown> = {};
   for (const k of ['sleep', 'work', 'tgt', 'lbl', 'pcs', 'rem', 'qa', 'nw'] as const) if (cfg[k] !== undefined) rest[`cfg.${k}`] = cfg[k];

@@ -16,8 +16,18 @@ export interface HoldReorderOptions {
   rows: string;
   /** Called when a row lifts (for example to close an open list). */
   onLift?: (row: HTMLElement) => void;
-  /** Called on letting go, with the row's list and the new order of its rows' keys. */
-  onDrop: (list: HTMLElement, keys: string[]) => void;
+  /**
+   * Called on letting go, with the row's list, the new order of its rows' keys and the list's children in their new
+   * order (for a list with headers, such as the zones of the day plan).
+   */
+  onDrop: (list: HTMLElement, keys: string[], children: Element[]) => void;
+  /**
+   * Which neighbour the lifted row may pass (v23 `canPass`); by default only other rows. The day plan's rows also pass
+   * the zone headers, never the bedtime line nor above the first header.
+   */
+  canPass?: (sib: HTMLElement, down: boolean, list: HTMLElement) => boolean;
+  /** A handle inside the row (v23 `.plg` ⠿): pressing it lifts the row at once, with no hold. */
+  grip?: string;
 }
 
 interface Hold { el: HTMLElement; x: number; y: number; tm: number }
@@ -45,6 +55,8 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
     return el && root.contains(el) ? el : null;
   };
   const isRow = (n: Element | null): n is HTMLElement => !!n && n instanceof HTMLElement && n.matches(o.rows);
+  const passes = (n: Element | null, down: boolean, list: HTMLElement): n is HTMLElement =>
+    !!n && n instanceof HTMLElement && (o.canPass ? o.canPass(n, down, list) : isRow(n));
 
   const cancelHold = () => {
     if (!H) return;
@@ -80,11 +92,11 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
     for (let k = 0; k < 20; k++) {
       const nx = g.el.nextElementSibling;
       const pv = g.el.previousElementSibling;
-      if (isRow(nx)) {
+      if (passes(nx, true, g.list)) {
         const q = nx.getBoundingClientRect();
         if (g.py > q.top + q.height / 2) { flip(nx, () => g.list.insertBefore(nx, g.el)); fixTy(); continue; }
       }
-      if (isRow(pv)) {
+      if (passes(pv, false, g.list)) {
         const q = pv.getBoundingClientRect();
         if (g.py < q.top + q.height / 2) { flip(pv, () => g.list.insertBefore(g.el, pv)); fixTy(); continue; }
       }
@@ -133,11 +145,12 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
     cancelAnimationFrame(raf);
     G = null;
     quietUntil = Date.now() + 450;
-    const keys = [...g.list.children].filter(isRow).map((c) => c.dataset['row'] ?? '').filter(Boolean);
-    const moved = keys.join('\n') !== g.start.filter(isRow).map((c) => c.dataset['row']).join('\n');
+    const children = [...g.list.children];
+    const keys = children.filter(isRow).map((c) => c.dataset['row'] ?? '').filter(Boolean);
+    const moved = children.some((c, i) => c !== g.start[i]);
     // Put the rows back as the screen drew them, then let the screen draw the new order.
     for (const c of g.start) g.list.appendChild(c);
-    if (moved) o.onDrop(g.list, keys);
+    if (moved) o.onDrop(g.list, keys, children);
     const el = g.el;
     fixTyAfter(el, g);
     setTimeout(() => {
@@ -165,6 +178,12 @@ export function installHoldReorder(root: HTMLElement, o: HoldReorderOptions): ()
     const el = rowOf(t);
     if (!el || (t instanceof Element && t.closest('input,select,textarea'))) return;
     cancelHold();
+    if (o.grip && t instanceof Element && t.closest(o.grip)) {
+      e.preventDefault();
+      H = { el, x: e.clientX, y: e.clientY, tm: 0 };
+      lift();
+      return;
+    }
     el.classList.add('is-holding');
     H = { el, x: e.clientX, y: e.clientY, tm: window.setTimeout(lift, HOLD_MS) };
   };

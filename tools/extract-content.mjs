@@ -179,6 +179,38 @@ const alertWords = {
 };
 if (evLits[4] !== missedJoin) throw new Error('v23: the adhan list join differs from the alerts join');
 
+// «وقتي» (S30): the day plan's parts («const CATS=[...]», without their colours, which live in the ui tokens),
+// the prayer blocks' minutes («const PDUR»), the time zones («const ZN», «const ZNM») and the two virtues the plan
+// shows on its rows (inside «function placePieces», v23's final plan).
+const catsAt = lineOf('const CATS=[');
+const catsEnd = lines.findIndex((l, i) => i > catsAt && l.trimEnd().endsWith('];'));
+const CATS = vm.runInContext(`${lines.slice(catsAt, catsEnd + 1).join('\n')}\n;CATS`, vm.createContext({}));
+const pdurAt = lineOf('const PDUR=');
+const PDUR = vm.runInContext(`${lines[pdurAt]}\n;PDUR`, vm.createContext({}));
+const znAt = lineOf("const ZN=[");
+const znmAt = lineOf('const ZNM=');
+const ZN = vm.runInContext(`${lines[znAt]}\n;ZN`, vm.createContext({}));
+const ZNM = vm.runInContext(`${lines[znmAt]}\n;ZNM`, vm.createContext({}));
+const ppAt = lineOf('function placePieces(');
+const virtueOf = (start) => {
+  const at = lines.findIndex((l, i) => i > ppAt && l.trimStart().startsWith(start));
+  if (at < 0) throw new Error(`v23: «${start}» not found in placePieces`);
+  const m = lines[at].match(/Object\.assign\(b,(\{.*\})\);?\s*\}?\s*$/);
+  if (!m) throw new Error(`v23 line ${at + 1}: virtue not found`);
+  const o = vm.runInContext(`(${m[1]})`, vm.createContext({}));
+  return { f: o.f, source: o.src ?? null, grade: null };
+};
+const planData = {
+  cats: CATS.map((c) => ({ id: c.id, nm: c.nm, pref: [...c.pref] })),
+  pdur: { ...PDUR },
+  zones: [...ZN],
+  zone_names: { ...ZNM },
+  virtues: {
+    din_fajr: virtueOf("if(b.cat==='din'&&b.z==='fajr')"),
+    ahl: virtueOf("if(b.cat==='ahl')"),
+  },
+};
+
 const files = {
   'src/content/schedule.json': { note, periods: clean(out.P) },
   'src/content/library.json': { note, categories: clean(out.L) },
@@ -205,6 +237,10 @@ const files = {
     note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${imAt + 1} («const IMNOTE») and ${ilvAt + 1} («const ILV»). Do not edit by hand.`,
     score_note: IMNOTE,
     levels: { from80: levels[0], from60: levels[1], from40: levels[2], below40: levels[3] },
+  },
+  'src/content/plan.json': {
+    note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${catsAt + 1}-${catsEnd + 1} («const CATS», colours left out), ${pdurAt + 1} («const PDUR»), ${znAt + 1}-${znmAt + 1} («const ZN», «const ZNM») and the two virtues in «function placePieces» (line ${ppAt + 1}). Do not edit by hand.`,
+    ...planData,
   },
   'src/content/alerts.json': {
     note: `Copied by tools/extract-content.mjs from reference/v23/index.html lines ${alAt + 1}-${alAt + 8} («function alerts»), ${alHtmlAt + 1}, ${bellAt + 1}, ${evAt + 1}-${endAt + 1} («function evToday»), ${toastAt + 1} and ${slotAt + 1}. Do not edit by hand.`,
