@@ -539,3 +539,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .cel-toast.on { transform: none; opacity: 1; visibility: visible; }
 .cel-toast p { margin: 0; font-family: var(--font-ui); font-size: 19px; font-weight: 600; line-height: 1.5; }
+
+/* v23 `.spk` (reference lines 235–239): the burst of sparks when an act is done. */
+.spk { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 60; }
+.spk i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: var(--gold); clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+.spk i.c { background: var(--spark-core); border-radius: 50%; clip-path: none; width: 8px; height: 8px; left: -4px; top: -4px; }
+.spk i.g { background: var(--spark-green); }

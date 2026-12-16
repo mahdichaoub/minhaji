@@ -21,6 +21,8 @@ export interface Palette {
   /** dimmed layer behind sheets and the menu */ scrim: string;
   /** v23 `.shbg`: the dim behind a sheet, the same in both looks */ sheetScrim: string;
   /** v23 `.sheet` shadow above a sheet */ sheetShade: string;
+  /** v23 `.spk i.c`: the round sparks of a done burst */ sparkCore: string;
+  /** v23 `.spk i.g`: the green sparks of a done burst */ sparkGreen: string;
   /** card shadow */ shadow: string;
   /** v23 dark green header (--deep) */ head: string;
   /** lighter corner of the header glow */ headHi: string;
@@ -70,6 +72,8 @@ export const PALETTES: Record<Look, Palette> = {
     scrim: 'rgba(20, 30, 25, 0.45)',
     sheetScrim: 'rgba(6, 20, 16, 0.45)',
     sheetShade: 'rgba(0, 0, 0, 0.2)',
+    sparkCore: '#ffd98d',
+    sparkGreen: '#2fbf8f',
     shadow: '0 1px 2px rgba(60,45,10,.05), 0 16px 36px -18px rgba(60,45,10,.22)',
     head: '#1d4a42',
     headHi: '#2c625c',
@@ -117,6 +121,8 @@ export const PALETTES: Record<Look, Palette> = {
     scrim: 'rgba(0, 0, 0, 0.6)',
     sheetScrim: 'rgba(6, 20, 16, 0.45)',
     sheetShade: 'rgba(0, 0, 0, 0.2)',
+    sparkCore: '#ffd98d',
+    sparkGreen: '#2fbf8f',
     shadow: '0 1px 2px rgba(0,0,0,.3), 0 16px 36px -18px rgba(0,0,0,.6)',
     head: '#1d4a42',
     headHi: '#2c625c',

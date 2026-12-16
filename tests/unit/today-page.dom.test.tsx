@@ -13,7 +13,7 @@ import { adhkarLists, periods } from '../../src/content';
 import { loadTasbihDay } from '../../src/storage/tasbih';
 import { hourDhikrOf } from '../../src/core/tasbih';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); document.querySelectorAll('.spk').forEach((e) => e.remove()); });
 
 // Tuesday 15 Dec 2026, 14:30 in Marrakech: the Dhuhr time. Friday 18 Dec 2026 for the Friday acts.
 const TUE = new Date(2026, 11, 15, 14, 30);
@@ -115,6 +115,9 @@ describe('«ورد اليوم» (S05)', () => {
     expect(currentCard().getAttribute('data-unit')).toBe(here[0]!.id);
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
     expect(document.querySelector('.tc-face.is-glow')).toBeTruthy();
+    // v23 patchToday: sparkle(btn, true), 26 sparks from the done button, with green ones
+    expect(document.querySelectorAll('.spk i')).toHaveLength(26);
+    expect(document.querySelectorAll('.spk i.g').length).toBeGreaterThan(0);
     act(() => { vi.advanceTimersByTime(GLOW_MS); });
     // v23 deckFlip(d,to,true): the deck is already on the next card; the old one turns away over it
     expect(currentCard().getAttribute('data-unit')).toBe(here[1]!.id);
@@ -135,6 +138,7 @@ describe('«ورد اليوم» (S05)', () => {
       cardsView(store);
       show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
       fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
+      expect(document.querySelector('.spk')).toBeNull();
       act(() => { vi.advanceTimersByTime(0); });
       expect(document.querySelector('.is-glow, .deck.is-turning')).toBeNull();
       expect(currentCard().getAttribute('data-unit')).not.toBe('adh_z');

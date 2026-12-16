@@ -27,6 +27,7 @@ import { orderUnits, withOrder, type Order } from '../../core/order';
 import { loadOrder, markOrderHintSeen, orderHintSeen, saveOrder } from '../../storage/order';
 import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
+import { sparkle } from '../../ui/sparkle';
 import './today.css';
 
 /** Where the page opens: a time and an act (from Home), the «ما لم أنجزه» list, or guided mode. */
@@ -250,12 +251,19 @@ export function Today({
     });
   };
 
+  /** The done button (or counter) of card `i`, not the leaving copy of a turn. */
+  const doneButton = (i: number): Element | null =>
+    [...document.querySelectorAll(`[data-testid="task-cards"] .tc-face[data-i="${i}"] .tc-do button`)].find((b) => !b.closest('.deck-ghost')) ?? null;
   const tap = (u: Unit, fromCard = false) => {
     const m = marksRef.current;
     const was = unitDone(u, m);
     const next = u.target > 1 ? addOne(m, u) : was ? clearUnit(m, u, units) : markDone(m, u);
     save(next);
-    if (!was && unitDone(u, next)) afterDone(u, next, fromCard);
+    if (!was && unitDone(u, next)) {
+      // v23 patchToday: sparks burst from the card's done button (green ones too) when an act becomes done.
+      if (fromCard) sparkle(doneButton(cardOf(u.id)), true);
+      afterDone(u, next, fromCard);
+    }
   };
   const minus = (u: Unit) => save(minusOne(marksRef.current, u, units));
   const reset = (u: Unit) => save(clearUnit(marksRef.current, u, units));
