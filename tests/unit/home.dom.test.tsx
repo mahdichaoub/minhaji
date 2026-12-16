@@ -199,6 +199,20 @@ describe('Home as v23 (S27)', () => {
     expect(document.querySelector('.home-hero')!.classList.contains('is-night')).toBe(true);
   });
 
+  it("Mahdi's pick «Glowing sun and moon» (D-SKY-1): a sun with 12 rays and a shine by day, a crescent and two stars at night", () => {
+    show(new Date(2026, 11, 15, 12, 30));
+    const sun = screen.getByTestId('home-sky').querySelector('svg')!;
+    expect(sun.querySelector('.lsky-ray')!.getAttribute('d')!.match(/M/g)).toHaveLength(12);
+    expect(sun.querySelector('.lsky-gold')).not.toBeNull();
+    expect(sun.querySelector('.lsky-shine')).not.toBeNull();
+    cleanup();
+    show(new Date(2026, 11, 15, 21, 15));
+    const moon = screen.getByTestId('home-sky').querySelector('svg')!;
+    expect(moon.querySelector('.lsky-moon')).not.toBeNull();
+    expect(moon.querySelectorAll('.lsky-tw')).toHaveLength(2);
+    expect(screen.getByTestId('home-sky').getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('v23 #nowRing and .nxln: the ring has no number, and the next prayer line ends with its adhan time', () => {
     show();
     const card = screen.getByTestId('now-card');
