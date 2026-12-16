@@ -8,6 +8,7 @@ import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { planReminders } from '../../core/reminders';
 import { unitsOn } from '../../core/today';
 import { isPhoneApp, syncReminders } from '../../native/reminders';
+import { splitAdhan, syncAdhan } from '../../native/adhan';
 import { loadMarks } from '../../storage/day-marks';
 import { loadProgramme } from '../../storage/programme';
 import type { Store } from '../../storage/store';
@@ -35,7 +36,13 @@ export function usePhoneReminders(
     const sync = () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
-        syncReminders(remindersNow(store, new Date(), city, offsets, hijriOffset, schedule, rem)).catch(() => { /* try again next time */ });
+        // The adhan of each prayer whose bell is on rings as the adhan itself (D-ADHAN-1); the rest stay reminders.
+        // If the phone cannot ring it, the adhan stays a plain reminder as before.
+        const all = remindersNow(store, new Date(), city, offsets, hijriOffset, schedule, rem);
+        const { alarms, rest } = splitAdhan(all);
+        syncAdhan(alarms)
+          .then(() => syncReminders(rest), () => syncReminders(all))
+          .catch(() => { /* try again next time */ });
       }, 1500);
     };
     const onShow = () => { if (document.visibilityState === 'visible') sync(); };

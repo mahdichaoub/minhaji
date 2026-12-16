@@ -33,6 +33,9 @@ describe('D-PLAY-1: privacy page', () => {
       SCHEDULE_EXACT_ALARM: /adhan and dhikr reminders/,
       RECEIVE_BOOT_COMPLETED: /adhan and dhikr reminders/,
       WAKE_LOCK: /adhan and dhikr reminders/,
+      USE_FULL_SCREEN_INTENT: /Adhan page:.*even when the phone is locked/,
+      FOREGROUND_SERVICE: /plays the adhan recording stored inside it/,
+      FOREGROUND_SERVICE_MEDIA_PLAYBACK: /plays the adhan recording stored inside it/,
     };
     for (const p of perms) {
       expect(explained[p], `permission ${p} is not covered by the privacy page`).toBeDefined();

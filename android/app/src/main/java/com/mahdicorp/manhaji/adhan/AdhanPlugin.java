@@ -1,0 +1,147 @@
+package com.mahdicorp.manhaji.adhan;
+
+import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import android.view.WindowManager;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+/**
+ * The app's link to the adhan (D-ADHAN-1), used by src/native/adhan.ts: hands over the adhan plan, stops the adhan,
+ * tells the app which prayer's adhan opened it, says what the phone allows and opens the two phone settings.
+ */
+@CapacitorPlugin(name = "Adhan")
+public class AdhanPlugin extends Plugin {
+    private static volatile AdhanPlugin live;
+
+    @Override
+    public void load() {
+        live = this;
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (live == this) live = null;
+    }
+
+    /** Tells the open app that an adhan started or ended. */
+    static void emit(String event, String prayer, long at) {
+        AdhanPlugin p = live;
+        if (p == null) return;
+        JSObject d = new JSObject();
+        d.put("prayer", prayer);
+        d.put("at", at);
+        p.notifyListeners(event, d);
+        if ("adhanEnded".equals(event)) p.showOverLock(false);
+    }
+
+    /** The adhan page shows over the lock screen and wakes it; afterwards the app behaves as usual again. */
+    void showOverLock(boolean on) {
+        Activity a = getActivity();
+        if (a == null) return;
+        a.runOnUiThread(() -> {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                a.setShowWhenLocked(on);
+                a.setTurnScreenOn(on);
+            } else {
+                int f = WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON;
+                if (on) a.getWindow().addFlags(f);
+                else a.getWindow().clearFlags(f);
+            }
+        });
+    }
+
+    @PluginMethod
+    public void schedule(PluginCall call) {
+        JSArray items = call.getArray("items");
+        if (items == null) {
+            call.reject("no items");
+            return;
+        }
+        AdhanScheduler.save(getContext(), items.toString());
+        JSObject r = new JSObject();
+        r.put("count", AdhanScheduler.apply(getContext()));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void stop(PluginCall call) {
+        try {
+            getContext().startService(new Intent(getContext(), AdhanService.class).setAction(AdhanService.STOP));
+        } catch (RuntimeException ignored) {
+            // nothing is playing
+        }
+        showOverLock(false);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void launched(PluginCall call) {
+        JSObject r = new JSObject();
+        Activity a = getActivity();
+        Intent i = a == null ? null : a.getIntent();
+        if (i != null && i.hasExtra(AdhanService.EXTRA_PRAYER)) {
+            r.put("prayer", i.getStringExtra(AdhanService.EXTRA_PRAYER));
+            r.put("at", i.getLongExtra(AdhanService.EXTRA_AT, System.currentTimeMillis()));
+            i.removeExtra(AdhanService.EXTRA_PRAYER);
+            showOverLock(true);
+        }
+        call.resolve(r);
+    }
+
+    @Override
+    protected void handleOnNewIntent(Intent i) {
+        super.handleOnNewIntent(i);
+        if (i == null || !i.hasExtra(AdhanService.EXTRA_PRAYER)) return;
+        String prayer = i.getStringExtra(AdhanService.EXTRA_PRAYER);
+        long at = i.getLongExtra(AdhanService.EXTRA_AT, System.currentTimeMillis());
+        i.removeExtra(AdhanService.EXTRA_PRAYER);
+        showOverLock(true);
+        JSObject d = new JSObject();
+        d.put("prayer", prayer);
+        d.put("at", at);
+        notifyListeners("adhanStarted", d);
+    }
+
+    @PluginMethod
+    public void state(PluginCall call) {
+        Context c = getContext();
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        boolean full = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
+        JSObject r = new JSObject();
+        r.put("fullScreen", full);
+        r.put("exact", AdhanScheduler.exact(c));
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void openFullScreenSetting(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 34) open(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void openExactSetting(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) open(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+        call.resolve();
+    }
+
+    private void open(String action) {
+        try {
+            Intent i = new Intent(action, Uri.parse("package:" + getContext().getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (RuntimeException e) {
+            // this phone has no such page
+        }
+    }
+}

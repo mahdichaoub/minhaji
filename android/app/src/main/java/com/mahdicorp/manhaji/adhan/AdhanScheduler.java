@@ -1,0 +1,90 @@
+package com.mahdicorp.manhaji.adhan;
+
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.Build;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/**
+ * The adhan plan (D-ADHAN-1): the list the app hands over is kept on the phone, and each adhan still to come is set
+ * with Android's alarm clock, so it rings with the app closed and again after the phone restarts. At the exact
+ * minute when the phone allows it («المنبّهات والتذكيرات»), otherwise Android may ring it a few minutes late.
+ */
+public final class AdhanScheduler {
+    static final String ACTION = "com.mahdicorp.manhaji.ADHAN";
+    private static final String PREFS = "manhaji.adhan";
+    private static final String KEY_PLAN = "plan";
+    private static final String KEY_IDS = "ids";
+
+    private AdhanScheduler() {}
+
+    static void save(Context c, String planJson) {
+        prefs(c).edit().putString(KEY_PLAN, planJson).apply();
+    }
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static PendingIntent pending(Context c, int id, JSONObject o) {
+        Intent i = new Intent(c, AdhanReceiver.class).setAction(ACTION);
+        if (o != null) {
+            i.putExtra(AdhanService.EXTRA_PRAYER, o.optString("prayer", ""));
+            i.putExtra(AdhanService.EXTRA_AT, o.optLong("at", 0));
+            i.putExtra(AdhanService.EXTRA_TITLE, o.optString("title", ""));
+            i.putExtra(AdhanService.EXTRA_BODY, o.optString("body", ""));
+        }
+        return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** May the adhan ring at its exact minute? */
+    static boolean exact(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || (am != null && am.canScheduleExactAlarms());
+    }
+
+    /** Cancels the adhans set before and sets every one still to come. Returns how many are set. */
+    static synchronized int apply(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return 0;
+        SharedPreferences sp = prefs(c);
+        for (String id : sp.getString(KEY_IDS, "").split(",")) {
+            if (id.isEmpty()) continue;
+            try {
+                PendingIntent pi = pending(c, Integer.parseInt(id), null);
+                am.cancel(pi);
+                pi.cancel();
+            } catch (NumberFormatException ignored) {
+                // a broken entry: nothing to cancel
+            }
+        }
+        StringBuilder ids = new StringBuilder();
+        int count = 0;
+        long now = System.currentTimeMillis();
+        boolean exact = exact(c);
+        try {
+            JSONArray plan = new JSONArray(sp.getString(KEY_PLAN, "[]"));
+            for (int k = 0; k < plan.length(); k++) {
+                JSONObject o = plan.getJSONObject(k);
+                long at = o.optLong("at", 0);
+                int id = o.optInt("id", -1);
+                if (at <= now || id < 0) continue;
+                PendingIntent pi = pending(c, id, o);
+                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                if (ids.length() > 0) ids.append(',');
+                ids.append(id);
+                count++;
+            }
+        } catch (JSONException | SecurityException e) {
+            // a broken plan or a refused alarm: the app sends a new plan the next time it opens
+        }
+        sp.edit().putString(KEY_IDS, ids.toString()).apply();
+        return count;
+    }
+}

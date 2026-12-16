@@ -10,7 +10,7 @@ import type { PrayerName } from './time-words';
 import type { DayMarks, Unit } from './today';
 
 /** One phone reminder. The id is stable for a day and a place in that day, so a new plan replaces the old one. */
-export interface Reminder { id: number; at: number; title: string; body: string }
+export interface Reminder { id: number; at: number; title: string; body: string; prayer?: PrayerName }
 
 /** Days planned after the current worship day. Each time the app opens, the plan starts again from now (D-S14-2). */
 export const PLAN_DAYS = 7;
@@ -46,7 +46,7 @@ export function planReminders(p: PlanInput): Reminder[] {
     const eveAt = times.isha.getTime() + EVE_AFTER_ISHA_MIN * 60000;
     for (const text of eveTexts(day, p.hijriOffset)) list.push({ at: eveAt, title: W.title, body: text });
     list.forEach((m, k) => {
-      if (m.at > p.now.getTime()) out.push({ id: (i + 1) * 100 + k, at: m.at, title: m.title, body: m.body });
+      if (m.at > p.now.getTime()) out.push({ id: (i + 1) * 100 + k, at: m.at, title: m.title, body: m.body, ...(m.prayer ? { prayer: m.prayer } : {}) });
     });
   }
   return out.sort((a, b) => a.at - b.at || a.id - b.id);

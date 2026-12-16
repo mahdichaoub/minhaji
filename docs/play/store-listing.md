@@ -82,6 +82,8 @@ The app is in Arabic.
 | Data safety: data shared | None |
 | Data safety: encrypted in transit | Not applicable: nothing is sent |
 | Data safety: users can ask to delete data | Removing the app deletes everything |
+| Foreground service declaration | Type: media playback. Use: plays the adhan recording at each prayer time, started by the user's own adhan setting, stopped by «إيقاف» or when the adhan ends. Play asks for a short video of the adhan playing |
+| Full-screen intent declaration | The adhan page is an alarm the user sets (an adhan at each prayer they choose). Play may not grant it by default; the app then asks the user once to allow it in the phone's settings, and without it shows a banner instead |
 | Content rating | Answer "No" to violence, sexual content, language, drugs, gambling; expected result: Everyone / PEGI 3 |
 | Target age | 13 and over (avoids the Families programme rules; the app is still fine for children with a parent) |
 | Contact email (shown on the store) | mahdichaoub1@gmail.com |
