@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 9: «التقويم وأوقات الصلاة» — the dates, the 7-day strip, the next prayer, today's rows and another day's
 // special days and times. Each card shows whole at each of the 3 phone sizes, with screen pictures for Mahdi.
@@ -9,6 +10,7 @@ const TUE = new Date(2026, 11, 15, 14, 30); // Tuesday (Marrakech), 5 Rajab 1448
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(TUE);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
