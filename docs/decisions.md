@@ -188,6 +188,9 @@ Added the same day, after Mahdi's 13:44 test (the location test app, built befor
 ## D-SKY-1 · The glowing sun and moon beside the bell (16 Dec 2026)
 Mahdi asked at 12:10 for a good-looking sun at noon and moon at night, and picked «Glowing sun and moon» from 3 drawn designs at 12:37. The sun and moon beside the bell grow from 30 to 40 px. By day: a gold sun with a light shine and 12 rays that turn slowly, in a soft gold glow. At night: a cream crescent with two stars that twinkle and a small dot, in a soft silver glow. The glow sits behind and takes no room, so the header keeps its layout. Nothing moves with reduced motion. Nour tokens only. Which one shows still follows the look's clock. Tests: a unit test for the parts, and a phone check on the 3 sizes that the mark is bigger, clear of the bell and the city, with pictures.
 
+## D-VER-1 · The version line in «برنامجي» (16 Dec 2026)
+After the 13:37 test it was not clear which test app was on Mahdi's phone. The look card in «برنامجي» › «الصلاة والتنبيهات» now ends with one small line, «الإصدار 0.1.0 · بُني 16/12 13:52» («الإصدار», not «نسخة», which the backup card uses for a saved copy): the version from package.json and the moment the app was built, in Morocco time, set by vite.config.ts when the app is built. Each test app note names the moment to look for. No new library. Test: tests/unit/version.dom.test.tsx.
+
 ## D-LOC-1 · Prayer times follow where you are (16 Dec 2026)
 Mahdi asked at 12:42 whether the app adapts to the user's town by itself, asked at 12:44 to add it to the plan, and at 13:02 said «Start building it», which is his OK for the one-time location permission and the new saved setting. Until now the times were for one of 11 Moroccan cities picked by hand. Now:
 - On the phone app's first opening (or the first opening after this update), a sheet asks once: «استعمل موقعي» or «اختيار المدينة». In the browser nobody is asked; the switch is there for whoever wants it.
