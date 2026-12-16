@@ -112,3 +112,22 @@ describe('only at launch, over the app (no blank screen)', () => {
     expect(readFileSync('index.html', 'utf8').toLowerCase()).toContain(`html { background: ${SPLASH.bg}; }`);
   });
 });
+
+describe('D-PREM-3: the opening lasts about 2 seconds', () => {
+  it('fades into the app by 1.65 s and is gone at 2 s', () => {
+    expect(SPLASH_TIME.leave).toBeLessThanOrEqual(1700);
+    expect(SPLASH_TIME.end).toBeGreaterThanOrEqual(1500);
+    expect(SPLASH_TIME.end).toBeLessThanOrEqual(2000);
+  });
+  it('every part of the opening is in place before the fade starts', () => {
+    const css = readFileSync('src/ui/splash.css', 'utf8');
+    for (const m of css.matchAll(/animation:\s*([^;]+);/g)) {
+      for (const part of m[1]!.split(',')) {
+        const t = [...part.matchAll(/(\d+)ms/g)].map((x) => Number(x[1]));
+        if (t.length < 2 || /infinite|drift/.test(part)) continue;
+        expect(t[0]! + t[1]!, part.trim()).toBeLessThanOrEqual(SPLASH_TIME.leave);
+      }
+    }
+  });
+});
+

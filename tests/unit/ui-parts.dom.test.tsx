@@ -286,7 +286,7 @@ describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
     fireEvent.pointerMove(rail, { clientX: 20, clientY: 302 });
     expect(menu.classList.contains('is-open')).toBe(false);
   });
-  it('v23: a closing rail slides back off the left edge in 0.42 s, then is gone (S31)', () => {
+  it('a closing rail slides back off the left edge in the panel time (0.36 s, D-PREM-2), then is gone (S31)', () => {
     vi.useFakeTimers();
     try {
       page();
@@ -298,7 +298,7 @@ describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
       expect(menu.hasAttribute('inert')).toBe(true);
       act(() => { vi.advanceTimersByTime(MENU_LEAVE_MS); });
       expect(menu.hidden).toBe(true);
-      expect(MENU_LEAVE_MS).toBe(420);
+      expect(MENU_LEAVE_MS).toBe(360);
     } finally {
       vi.useRealTimers();
     }
@@ -372,7 +372,7 @@ describe('S21: v23 page changes', () => {
       expect(stage()).toContain('is-flip');
       expect(stage()).toContain('is-fwd');
       expect(document.querySelectorAll('.pg-slot')).toHaveLength(2);
-      expect(runs.map((r) => r.o.duration)).toEqual([380, 760]);
+      expect(runs.map((r) => r.o.duration)).toEqual([230, 460]); // the page time of the motion system (D-PREM-2)
       expect((runs[0]!.el as HTMLElement).classList.contains('is-leaving')).toBe(true);
       expect(turn(0)).toContain('rotateY(-90deg)');
       expect(from(1)).toContain('rotateY(90deg)');
@@ -384,7 +384,7 @@ describe('S21: v23 page changes', () => {
       // a full-screen page opens with the same turn
       rerender(<Stage page="quran" render={pages} />);
       expect(stage()).toContain('is-fwd');
-      expect(runs.at(-1)!.o.duration).toBe(760);
+      expect(runs.at(-1)!.o.duration).toBe(460);
       expect(from(runs.length - 1)).toContain('rotateY(90deg)');
       act(() => { runs.at(-1)!.a.onfinish!(); });
       // and going back turns the other way

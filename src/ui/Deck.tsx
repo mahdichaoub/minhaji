@@ -12,10 +12,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import { canAnimate, motionOff } from './frame';
 import { FLIP_MS, flipFaces } from './flip';
 import { Icon } from './icons';
+import { MOTION } from './tokens';
 
 export const MAX_DOTS = 7;
-/** v23 deckFlip: 0.55 s with cubic-bezier(0.22,1,0.36,1). */
-export const DECK_FLIP_MS = 550;
+/** A deck's card turn, from the one motion system (D-PREM-2; v23 deckFlip was 0.55 s). */
+export const DECK_FLIP_MS = MOTION.card;
 /** v23 done turn: 0.76 s in all, the old card turning away in the first half (index.html 2659–2662). */
 export const DECK_TURN_MS = FLIP_MS;
 
@@ -23,7 +24,7 @@ export const DECK_TURN_MS = FLIP_MS;
  * cards rise 10 px and grow from 97 % as they fade in, 0.38 s (index.html 2636). */
 /** v23's nudge when a flip deck is asked past its end (2653). */
 export const DECK_END_MS = 280;
-export const DECK_SWAP_MS = 380;
+export const DECK_SWAP_MS = MOTION.card;
 export function deckSwap(el: Element | null | undefined): void {
   const t = (el?.matches('.deck-track') ? el : el?.querySelector('.deck-track')) as HTMLElement | null | undefined;
   if (!t || motionOff() || typeof t.animate !== 'function') return;

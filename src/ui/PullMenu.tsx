@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Icon, type IconName } from './icons';
 import { useBackLayer } from './back';
 import { buzz, motionOff } from './frame';
+import { MOTION } from './tokens';
 
 export interface MenuItem {
   id: string;
@@ -36,7 +37,7 @@ export const APP_PAGES: MenuItem[] = [
 export const MAIN_MENU: MenuItem[] = APP_PAGES.slice(0, 5);
 
 /** v23 slides the closing rail away in 0.42 s (line 3212). */
-export const MENU_LEAVE_MS = 420;
+export const MENU_LEAVE_MS = MOTION.panel;
 
 /** v23 closes the open rail after 6 s (navOpen, line 2101). */
 export const MENU_CLOSE_MS = 6000;

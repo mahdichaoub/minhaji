@@ -2,10 +2,12 @@
 // and every page change turn the same way (Mahdi, 16 Dec 2026: "Card flip everywhere").
 // The old face swells a little, then turns edge-on and darkens in half the time; the new face waits edge-on for
 // that half, turns in a little past flat and settles. `back` turns the other way, for going back.
-/** v23's done turn, 0.76 s in all. */
-export const FLIP_MS = 760;
-export const FLIP_OUT_EASE = 'cubic-bezier(.5,0,.75,.3)';
-export const FLIP_IN_EASE = 'cubic-bezier(.2,.75,.25,1)';
+import { MOTION } from './tokens';
+
+/** A page change's turn in all, from the one motion system (D-PREM-2: 350–500 ms; v23's was 0.76 s). */
+export const FLIP_MS = MOTION.page;
+export const FLIP_OUT_EASE = MOTION.flipOut;
+export const FLIP_IN_EASE = MOTION.flipIn;
 const Q = 'perspective(1300px) ';
 
 export function flipOutFrames(back = false): Keyframe[] {

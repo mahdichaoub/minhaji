@@ -39,3 +39,20 @@
   color: var(--ink); font: inherit; font-size: 15px; cursor: pointer;
 }
 .lib-chips button:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- D-PREM-5: premium tiles ---------- */
+/* Category tiles with depth and a thin gold top light, a press that answers the finger, and the grid rising in
+   one tile after another when it opens. The dhikr text itself never moves. */
+.lib-cat, .lib-tile {
+  box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--gold) 7%, var(--surface)), var(--surface) 55%);
+  transition: transform var(--t-micro) var(--ease), border-color var(--t-card) var(--ease);
+}
+.lib-cat:active, .lib-tile:active { transform: scale(.97); }
+.lib-cat em, .lib-tile em { color: var(--gold-ink); }
+.lib-grid > * { animation: prem-rise var(--t-card) var(--ease-out) backwards; }
+.lib-grid > :nth-child(2) { animation-delay: 50ms; }
+.lib-grid > :nth-child(3) { animation-delay: 100ms; }
+.lib-grid > :nth-child(4) { animation-delay: 150ms; }
+.lib-grid > :nth-child(n + 5) { animation-delay: 200ms; }
+.lib-chips button[aria-pressed='true'] { border-color: var(--gold); }

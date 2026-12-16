@@ -24,7 +24,7 @@ describe('deckSwap, as v23 (S31)', () => {
     const [frames, opts] = anim.mock.calls[0]!;
     expect(frames).toEqual([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }]);
     expect(opts).toEqual({ duration: DECK_SWAP_MS, easing: 'cubic-bezier(.16,1,.3,1)' });
-    expect(DECK_SWAP_MS).toBe(380);
+    expect(DECK_SWAP_MS).toBe(340); // the card time of the motion system (D-PREM-2)
     expect((anim.mock.contexts[0] as Element).className).toBe('deck-track');
   });
 
