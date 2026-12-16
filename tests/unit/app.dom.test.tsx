@@ -104,4 +104,16 @@ describe('the look changes by itself at Maghrib and at Fajr (Mahdi, 16 Dec 2026)
     act(() => { document.dispatchEvent(new Event('visibilitychange')); });
     expect(look()).toBe('night');
   });
+
+  it('a phone in dark mode still shows the day look at midday (Mahdi\'s picture, 16 Dec 2026 12:04)', () => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('dark'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+      vi.setSystemTime(new Date(2026, 11, 16, 12, 4));
+      render(<App backend={memoryBackend()} />);
+      expect(look()).toBe('light');
+      expect(sky()).toBe('sun');
+    } finally { window.matchMedia = was; }
+  });
 });

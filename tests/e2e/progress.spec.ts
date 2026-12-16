@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard, prevCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 11: «تقدّمي» — the faith score, today, the week or month, «أرقامي», the score's parts and the tasbih.
 // A user with ten saved days, and a new user. Each card shows whole at each of the 3 phone sizes, day and night,
@@ -24,6 +25,7 @@ async function open(page: Page, look: 'light' | 'night' = 'light', withDays = tr
   await page.clock.setFixedTime(TUE);
   if (withDays) await page.addInitScript(seed);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

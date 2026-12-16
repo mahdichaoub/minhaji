@@ -20,7 +20,7 @@ import { hmToMinutes } from './core/time';
 import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
-import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
+import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
 import { AlertToast } from './screens/alerts/AlertToast';
@@ -114,7 +114,6 @@ function useLookSwitch(now: Date, fajr: Date, maghrib: Date, city: Settings['cit
 
 /** `splash`: play the opening animation over the app (main.tsx turns it on at launch; tests leave it off). */
 export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
-  const systemDark = useSystemDark();
   const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
   const [settings, setSettings] = useState<Settings>(() => loadSettings(store));
   /** The gallery's own night/light switch, for its screen pictures only (never saved). */
@@ -126,7 +125,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const { city, hoff, off } = settings;
   const now = new Date();
   const t = prayerTimes(now, city, off);
-  const look: Look = lookFor({ setting: galleryLook ?? settings.look, systemDark, now, fajr: t.fajr, maghrib: t.maghrib });
+  const look: Look = lookFor({ setting: galleryLook ?? settings.look, now, fajr: t.fajr, maghrib: t.maghrib });
   useLookSwitch(now, t.fajr, t.maghrib, city, off);
   useEffect(() => applyLook(look), [look]);
   const hash = useHash();
