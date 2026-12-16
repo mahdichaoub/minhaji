@@ -17,16 +17,25 @@ Mahdi, 16 Dec 2026 04:19: "The transition the effect the smoothness … work on 
 | Buttons | `button` (837): transform 0.18 s, colours 0.25 s | Same | `ui.css` |
 | Left menu closing | `body.navmin .nav` (3212): the rail slides back off the left edge and fades in 0.42 s | Same (before: it vanished at once) | `PullMenu.tsx`, `ui.css` |
 | Message after a tap | `celebrate(msg)` (1866): one dark green bar, a buzz of 20-40-60 ms | Same bar on Today, Tasbih, Nawawi and Quran (before: four different small messages). Tasbih keeps its own vibration switch | `Celebrate.tsx` |
+| Quran hold ring | `.lpr` (2085–2096, 3228–3238): a ring above the finger fills in 2 s; when full it turns into a saved mark 🔖 and fades in 0.7 s; the ayah swells 1→1.04→1 in 0.42 s and keeps a gold ribbon | Same ring, mark, swell and ribbon; message «حُفظ موضعك … ستفتح هنا في المرة القادمة» with a 40-60-40 buzz (before: a plain bar under the page) | `QuranPage.tsx`, `quran.css` |
+| Quran pages | `qPager` (2483–2493, `.qpgr` 1043–1046): pages sit side by side and follow the finger, snapping one page at a time | Same (before: the page jumped, then slid in) | `QuranPager.tsx`, `quran.css` |
+| Left list of today | `.ml` rows (3533, 3547): the summary and each row rise in, 45 ms one after the other; a pressed row shrinks to 98 % | Same | `LeftToday.tsx`, `today.css` |
+| Task shown from elsewhere | `.hl` (3350): the task glows saffron and fades in 2.4 s, the list scrolls to it smoothly | Same (before: a fixed ring) | `TaskList.tsx`, `today.css` |
+| Progress figures | (2685–2690, 271): bars, ring and chart grow from empty each time the card shows (ring 1.2 s, bars 0.9 s one after the other, chart 0.8 s); a counted number pops gold when it lands | Same (before: drawn full at once) | `Progress.tsx`, `Counter.tsx` |
+| Deck at its end | `deckFlip` (2653): asked past the last card, the card nudges up 8 px and back in 0.28 s | Same (before: nothing happened) | `Deck.tsx` |
+| Home ring | `#nowRing` (485): fills from empty in 0.8 s | Same (before: drawn full at once) | `Home.tsx`, `home.css` |
+| A time finished | (2128, 1771): «أتممت مهام … كاملاً، تقبّل الله منك 🤍», then 1.3 s later «ننتقل إلى مهام …» and the next time opens | Same, with v23's 🤍 on the other finished messages too | `Today.tsx` |
 
 ## Notes
 
 - The edge pull leaves alone the drags that belong to something else: the menu's edge, sheets, sliders and a row
   being held to move (D-S31-1).
 - Nothing moves when the phone or the app asks for less motion (as v23's `RM`).
-- New colours are v23's own, as tokens: `sheetScrim`, `sheetShade`, `sparkCore`, `sparkGreen`, `pullShade`.
+- New colours are v23's own, as tokens: `sheetScrim`, `sheetShade`, `sparkCore`, `sparkGreen`, `pullShade`, and for the Quran ring `holdRing`, `holdTrack`, `holdFill`, `holdAyah`, `markAyah`,
+  `markRing`, `markRibbon`.
 
 ## Tests
 
 - Unit: `sparkle.dom`, `deck-swap.dom`, `pullable.dom`, `ui-parts.dom` (sheet), `today-page.dom` (turn, sparks,
-  group fold).
+  group fold), `quran-page.dom` (hold ring), `grow.dom` (figures grow), `home.dom` (ring).
 - Phone (e2e): `today.spec` checks the turn runs both halves at once and ends in under 1.5 s.
