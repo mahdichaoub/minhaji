@@ -8,13 +8,15 @@
 // - The full-screen pages (Quran, the Forty, calendar, tasbih) and full views have v23's top row: the back arrow, the
 //   title in the middle, and their own buttons on the other side (.ovh, lines 962-963, 1101).
 // Every page but Home has the pull-out menu (MK1.2), and so does a full view, even one opened from Home (MK1.3).
-import { useCallback, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { usePullable } from './pullable';
 import { IconButton } from './Button';
 import { Icon } from './icons';
 import { useBackLayer, useBackStack } from './back';
 import { MAIN_MENU, PullMenu, usePullMenu } from './PullMenu';
 import { MAIN_PAGES } from './Stage';
+import { canAnimate } from './frame';
+import { FLIP_IN_EASE, FLIP_MS, FLIP_OUT_EASE, flipInAloneFrames, flipOutAloneFrames } from './flip';
 
 export function PageShell({
   title,
@@ -113,12 +115,34 @@ export function FullView({
   children: ReactNode;
 }) {
   const menu = usePullMenu();
-  useBackLayer(open, onClose);
+  const box = useRef<HTMLDivElement>(null);
+  const shutting = useRef(false);
+  // it turns in like the Home cards (D-FLIP-1), and turns out before it goes
+  useLayoutEffect(() => {
+    shutting.current = false;
+    const el = box.current;
+    if (open && canAnimate(el)) {
+      el.animate(flipInAloneFrames(), { duration: Math.round(FLIP_MS * 0.66), easing: FLIP_IN_EASE });
+    }
+  }, [open]);
+  const shut = useCallback(() => {
+    const el = box.current;
+    if (shutting.current) return;
+    if (!canAnimate(el)) {
+      onClose();
+      return;
+    }
+    shutting.current = true;
+    const a = el.animate(flipOutAloneFrames(), { duration: Math.round(FLIP_MS * 0.5), easing: FLIP_OUT_EASE, fill: 'forwards' });
+    a.onfinish = onClose;
+    a.oncancel = onClose;
+  }, [onClose]);
+  useBackLayer(open, shut);
   if (!open) return null;
   return (
-    <div className="full-view" role="dialog" aria-modal="true" aria-label={title} data-testid="full-view">
+    <div ref={box} className="full-view" role="dialog" aria-modal="true" aria-label={title} data-testid="full-view">
       <header className="page-head green-head ovh">
-        <IconButton icon="prev" label="رجوع" className="ovh-back" onClick={onClose} />
+        <IconButton icon="prev" label="رجوع" className="ovh-back" onClick={shut} />
         <h2 className="page-title">{title}</h2>
         <div className="page-actions"><span className="ovh-gap" aria-hidden="true" /></div>
       </header>

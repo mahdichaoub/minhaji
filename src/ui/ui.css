@@ -403,13 +403,14 @@ h1, h2, h3, p { margin: 0; }
 .menu-item[aria-current='page'] svg { stroke-width: 1.9; }
 .edge-swipe { position: fixed; left: 0; top: 0; bottom: 0; width: 18px; z-index: 34; touch-action: none; }
 
-/* ---------- page changes (S21; v23 .pager line 431, goView line 2111) ---------- */
+/* ---------- page changes: the card flip everywhere (D-FLIP-1; was v23's wheel, goView line 2111) ---------- */
 .stage { position: relative; }
-.stage.is-moving { height: 100dvh; overflow: hidden; perspective: 1200px; perspective-origin: 50% 50%; background: var(--head-lo); }
+/* each page carries its own perspective in the card flip (flip.ts), so the stage adds none */
+.stage.is-moving { height: 100dvh; overflow: hidden; background: var(--head-lo); }
 .stage.is-moving > .pg-slot { position: absolute; inset: 0; backface-visibility: hidden; will-change: transform, opacity; background: var(--bg); }
-.stage.is-moving > .pg-slot.is-leaving { z-index: 1; }
-.stage.is-moving > .pg-slot:not(.is-leaving) { z-index: 2; }
-.stage.is-close > .pg-slot.is-leaving { z-index: 3; }
+/* as with the Home cards, the old page turns away on top and shows the new one settling behind it */
+.stage.is-moving > .pg-slot.is-leaving { z-index: 2; }
+.stage.is-moving > .pg-slot:not(.is-leaving) { z-index: 1; }
 /* leaving Home, the bar folds away to the left as the edge tab comes (reference line 1072) */
 .pg-slot.is-leaving .home-bar { transform: scale(0.12); transform-origin: left bottom; opacity: 0; visibility: hidden; transition: transform 0.4s var(--ease-out), opacity 0.25s, visibility 0s 0.4s; }
 
