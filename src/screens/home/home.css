@@ -62,7 +62,7 @@
 .now-ring svg { width: 72px; height: 72px; transform: rotate(-90deg); }
 .now-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
 .now-ring .bg { stroke: color-mix(in srgb, var(--on-gold) 18%, transparent); }
-.now-ring .fg { stroke: var(--head); }
+.now-ring .fg { stroke: var(--head); transition: stroke-dasharray .8s cubic-bezier(.2,.8,.2,1); }
 .now-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; color: var(--on-gold); }
 .now-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
 .now-actions .btn { flex: 1 1 auto; border-radius: 999px; font-weight: 700; }
