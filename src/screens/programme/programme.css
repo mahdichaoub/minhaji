@@ -3,7 +3,7 @@
 .pg .deck { flex: 1; min-height: 0; }
 .pg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px var(--page-pad) 8px; }
 .pg-tabs button {
-  min-height: var(--tap); border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
+  min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
   color: var(--ink); font: inherit; font-size: 13px; line-height: 1.2; padding: 0 4px; white-space: normal; cursor: pointer;
 }
 .pg-tabs button[aria-selected='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
