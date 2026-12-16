@@ -9,13 +9,13 @@ const bar = (page: Page) => page.getByRole('navigation', { name: 'الأقسام
 
 /** A main page by name: from Home's bar, or from the side menu on the other pages (the bar is Home's only). */
 async function go(page: Page, name: string) {
-  const back = page.getByRole('button', { name: 'رجوع' }).first();
+  const back = page.getByRole('button', { name: 'رجوع', exact: true }).first();
   if (await back.isVisible()) await back.click();
   if (await bar(page).isVisible()) return bar(page).getByRole('button', { name }).click();
-  await page.getByRole('button', { name: 'القائمة' }).click();
+  await page.getByRole('button', { name: 'القائمة', exact: true }).click();
   const menu = page.getByTestId('pull-menu');
   await expect(menu).toBeVisible();
-  await menu.getByRole('button', { name }).click();
+  await menu.getByRole('button', { name, exact: true }).click();
   await expect(menu).toBeHidden();
 }
 
