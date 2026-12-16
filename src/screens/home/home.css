@@ -14,14 +14,46 @@
 }
 .home > * { flex: none; }
 
-.home { padding-top: 0; }
-/* v23's green header with the location pin, the greeting and the saffron «الآن» card (S19; reference 479–488, 3258–3264) */
+.home { padding-top: 0; gap: 0; }
+/* v23's sky header (S27; reference .hero 453–461, .loc2 3258–3265, night 3297–3298): green by day, a navy night
+   sky with stars after Maghrib; the star lattice on both. The body below rides up over it with round corners (.sh0). */
 .home-hero {
-  padding: calc(12px + env(safe-area-inset-top)) var(--page-pad) 18px;
-  border-radius: 0 0 28px 28px;
+  position: relative;
+  overflow: hidden;
+  color: var(--head-ink);
+  background: radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
+  padding: calc(12px + env(safe-area-inset-top)) var(--page-pad) 44px;
   display: grid;
   gap: 14px;
 }
+.home-hero.is-night { background: radial-gradient(110% 80% at 80% 0%, var(--hero-hi) 0%, var(--hero-mid) 45%, var(--hero-lo) 100%); }
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: -60px 0 0;
+  background-image: var(--wall);
+  background-size: 56px 56px;
+  opacity: 0.07;
+  pointer-events: none;
+}
+.home-hero.is-night::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.85;
+  background-image:
+    radial-gradient(1.2px 1.2px at 18px 26px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 72px 90px, var(--star-blue), transparent 60%),
+    radial-gradient(1.4px 1.4px at 130px 40px, var(--star), transparent 60%),
+    radial-gradient(1px 1px at 160px 130px, var(--star), transparent 60%),
+    radial-gradient(0.9px 0.9px at 46px 150px, var(--star-blue), transparent 60%),
+    radial-gradient(1.1px 1.1px at 104px 176px, var(--star), transparent 60%),
+    radial-gradient(0.8px 0.8px at 190px 70px, var(--star), transparent 60%);
+  background-size: 210px 200px;
+}
+.home-hero > * { position: relative; z-index: 1; }
+.home-hero :focus-visible { outline-color: var(--head-gold); }
 .home-greet { display: flex; align-items: center; gap: 12px; }
 .home-pin {
   flex: none;
@@ -32,68 +64,126 @@
   place-items: center;
   color: var(--head-mint);
   background: color-mix(in srgb, var(--head-ink) 10%, transparent);
-  border: 1px solid var(--head-line);
+  border: 1px solid color-mix(in srgb, var(--head-ink) 18%, transparent);
+  box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--head-mint) 8%, transparent);
 }
+.is-night .home-pin { border-color: color-mix(in srgb, var(--head-mint) 25%, transparent); background: color-mix(in srgb, var(--head-mint) 10%, transparent); }
 .home-where { flex: 1; min-width: 0; line-height: 1.25; }
 .home-bell { flex: none; }
 .home-salam { font-size: 13px; color: var(--head-mute); line-height: 1.4; }
-.home-city { font-family: var(--font-title); font-size: 22px; font-weight: 600; line-height: 1.3; color: var(--head-ink); }
+.home-city { font-family: var(--font-title); font-size: 21px; font-weight: 600; line-height: 1.25; color: var(--head-ink); }
 .home-date { font-size: 13px; color: var(--head-mute); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .home-warn { margin: 0 var(--page-pad); font-size: 14px; color: var(--danger); }
+/* v23 .lsky (3265): the sun or the moon with a soft gold glow, beside the bell */
+.home-lsky { flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
+.home-lsky svg { width: 30px; height: 30px; filter: drop-shadow(0 0 10px color-mix(in srgb, var(--gold-hi) 55%, transparent)); }
+.lsky-gold { fill: var(--gold-hi); }
+.lsky-star { fill: var(--star); }
+.lsky-ray { fill: none; stroke: var(--gold-hi); stroke-width: 2.2; stroke-linecap: round; }
 
-/* «الآن»: v23's saffron card (reference .ps, line 464) */
+/* «الآن»: v23's saffron card (reference .ps 464–471, 951–954, 35): the text on the right, two small pills, and the
+   big ring low on the left (white track, brown progress, a tick when the time is done) */
 .now-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 140px;
   background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-lo) 100%);
   color: var(--on-gold);
   border-radius: 24px;
   box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--gold-lo) 80%, transparent);
   padding: 16px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 72px;
-  gap: 6px 12px;
-  align-items: center;
+  display: flex;
 }
-.now-text { min-width: 0; display: grid; gap: 2px; }
-.now-k { font-size: 13px; font-weight: 700; color: var(--on-gold); line-height: 1.4; }
-.now-t { font-family: var(--font-title); font-size: 22px; font-weight: 700; line-height: 1.38; color: var(--on-gold); overflow-wrap: anywhere; }
-.now-s, .now-next { font-size: 13px; color: var(--on-gold); line-height: 1.45; }
-.now-next { font-weight: 700; }
-.now-ring { position: relative; width: 72px; height: 72px; }
-.now-ring svg { width: 72px; height: 72px; transform: rotate(-90deg); }
-.now-ring circle { fill: none; stroke-width: 4; stroke-linecap: round; }
-.now-ring .bg { stroke: color-mix(in srgb, var(--on-gold) 18%, transparent); }
-.now-ring .fg { stroke: var(--head); }
-.now-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 17px; color: var(--on-gold); }
-.now-actions { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
-.now-actions .btn { flex: 1 1 auto; border-radius: 999px; font-weight: 700; }
-.now-actions .btn-primary { background: var(--head); border-color: var(--head); color: var(--head-ink); }
-.now-actions .btn:not(.btn-primary) { background: color-mix(in srgb, var(--head) 12%, transparent); border-color: transparent; color: var(--on-gold); }
-.now-card :focus-visible { outline-color: var(--head); }
+.now-card.all-done { background: linear-gradient(135deg, var(--soft), color-mix(in srgb, var(--head-mint) 35%, var(--surface))); }
+.now-text { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.now-k { font-size: 13px; font-weight: 600; color: var(--on-gold); line-height: 1.4; opacity: 0.85; }
+.now-t {
+  margin: 2px 0 4px;
+  max-width: 78%;
+  font-family: var(--font-title);
+  font-size: clamp(21px, 5.8vw, 25px);
+  font-weight: 700;
+  line-height: 1.38;
+  color: var(--on-gold);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.now-s { font-size: 13px; color: var(--on-gold); line-height: 1.45; max-width: 72%; }
+.now-next { margin-top: 2px; font-size: 13px; color: var(--on-gold); line-height: 1.45; }
+.now-next b { font-weight: 700; }
+.now-actions { display: flex; gap: 8px; margin-top: 10px; }
+/* v23 .pbtn: 38 px pills; an invisible edge makes each a 48 px touch (R04) */
+.pbtn {
+  position: relative;
+  min-height: 38px;
+  border: 0;
+  border-radius: 19px;
+  padding: 0 16px;
+  background: var(--on-gold);
+  color: var(--gold-hi);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--on-gold) 70%, transparent);
+}
+.pbtn::after { content: ''; position: absolute; inset: -5px -2px; }
+.pbtn.gh { background: color-mix(in srgb, var(--on-gold) 12%, transparent); color: var(--on-gold); box-shadow: none; }
+.now-card :focus-visible { outline-color: var(--on-gold); }
+.now-ring { position: absolute; inset-inline-end: -6px; bottom: -10px; width: clamp(96px, 24vw, 120px); height: clamp(96px, 24vw, 120px); pointer-events: none; }
+.now-ring .bg { fill: none; stroke: color-mix(in srgb, var(--head-ink) 35%, transparent); stroke-width: 10; }
+.now-ring .fg { fill: none; stroke: color-mix(in srgb, var(--ring-on-gold) 45%, transparent); stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray 0.8s var(--ease); }
+.now-ring .chk { fill: none; stroke: color-mix(in srgb, var(--ring-on-gold) 50%, transparent); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Round icons */
-.home-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 0 calc(var(--page-pad) - 4px); }
+/* v23 .sh0 (reference 523): the page body rides 30 px up over the header with round top corners */
+.home-sheet {
+  position: relative;
+  margin-top: -30px;
+  background: var(--bg);
+  border-radius: 30px 30px 0 0;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+/* v23 «nav.qa» (reference 68–71, 321–325, 3310, 3318–3320): 4 filled rounded squares, each a gradient of its own
+   colours with a soft shine and a white icon, and the name in bold under it */
+.home-icons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0 16px; }
 .home-icons button {
   border: 0;
   background: none;
   color: var(--ink);
-  display: grid;
-  justify-items: center;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
   padding: 2px 0;
   min-height: var(--tap);
   font-size: 13px;
-  line-height: 1.3;
+  font-weight: 600;
+  line-height: 1.25;
 }
 .home-orb {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
+  width: clamp(48px, 6.6dvh, 58px);
+  height: clamp(48px, 6.6dvh, 58px);
+  border-radius: 20px;
   display: grid;
   place-items: center;
-  background: var(--soft);
-  border: 1px solid var(--line);
-  color: var(--accent);
+  background: linear-gradient(155deg, var(--c1), var(--c2));
+  color: var(--head-ink);
+  border: 1px solid color-mix(in srgb, var(--head-ink) 22%, transparent);
+  box-shadow:
+    0 12px 22px -12px color-mix(in srgb, var(--c2) 85%, var(--ink)),
+    inset 0 1px 0 color-mix(in srgb, var(--head-ink) 35%, transparent),
+    inset 0 -6px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
+  transition: transform 0.12s var(--ease);
 }
+.home-orb svg { width: 60%; height: 60%; overflow: visible; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent)); }
+.home-icons button:active .home-orb { transform: scale(0.94); }
 
 /* The deck of the day: at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
 .home-deck { flex: 1 0 460px; min-height: 460px; display: flex; flex-direction: column; min-width: 0; }
@@ -107,18 +197,64 @@
 .day-btns { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .day-btns > .btn { flex: 1 1 auto; }
 
-.rem-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.rem-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 34px; padding: 0 10px; border-radius: var(--radius-small); font-size: 15px; }
-.rem-list li.is-now { background: var(--soft); font-weight: 700; }
-.rem-list b { font-size: 18px; color: var(--accent); }
+/* v23 remBox (reference 3352–3369, 3400–3401, 3523–3524): alerts on top, the head with «القائمة», «▶ ابدأ» and the
+   count, then each time and its first 4 acts; the card scrolls down inside itself */
+.rmc { padding: 14px 16px; gap: 6px; justify-content: flex-start; }
+/* v23 (#hdeck>.dc.rmc, lines 3352–3353): the remaining-tasks card scrolls inside itself, with no scroll bar.
+   Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is" (44 px rows, 36 px «و … أخرى»). */
+.home .rmc { overflow-y: auto; scrollbar-width: none; }
+.home .rmc::-webkit-scrollbar { display: none; }
+.rma { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.rma .al { margin: 0; font-size: 14px; line-height: 1.55; padding: 8px 12px; border-radius: 14px; border-inline-start: 4px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
+.rma .al-d { border-inline-start-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.rma .al p { margin: 0; color: var(--ink); }
+.al-go { position: relative; border: 0; background: none; padding: 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; font-size: inherit; }
+.al-go::after { content: ''; position: absolute; inset: -12px -8px; }
+.rmh { display: flex; align-items: center; gap: 0; }
+.rmh h2 { margin: 0; font-family: var(--font-title); font-size: 19px; font-weight: 600; color: var(--ink); }
+.mlo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  margin-inline-start: auto;
+  margin-inline-end: 6px;
+}
+.gstart { position: relative; flex: none; min-height: 34px; border: 0; border-radius: 17px; padding: 0 14px; margin-inline-end: 8px; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); font-weight: 700; font-size: 14px; }
+.mlo::after, .gstart::after { content: ''; position: absolute; inset: -8px -3px; }
+.rmh em { font-style: normal; font-family: var(--font-number); min-width: 30px; height: 26px; padding: 0 9px; border-radius: 13px; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: 14px; font-weight: 700; }
+.rmd { font-size: 17px; line-height: 1.7; margin: 8px 0; color: var(--ink); }
+.rml { display: flex; flex-direction: column; }
+.rm-time { display: flex; flex-direction: column; }
+.rmp { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 40px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font-weight: 700; font-size: 14.5px; }
+.rmp.cur { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
+.rmp em { font-style: normal; font-family: var(--font-number); font-size: 13px; color: var(--mute); }
+.rmr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: start; font-size: 15px; }
+.rmr i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--gold); }
+.rmr.fd i { background: var(--gold); }
+.rmr.fd span { color: var(--gold-ink); font-weight: 700; }
+.rmr span { flex: 1; line-height: 1.4; }
+.rmr small { flex: none; color: var(--mute); font-size: 13px; }
+.rmm { width: 100%; min-height: 36px; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 14px; text-align: start; padding: 0 6px; }
 
 /* «أوقات الصلاة» (S24, v23 ppHTML and its CSS, reference 2972–2981 and 3273–3292): a row for each prayer with its
    sky, name, time, the ✓ and the adhan bell. The ✓ and the bell keep v23's 38 px circles inside a 48 px touch box (R04). */
 .pp-card { gap: 6px; }
 .pph { display: flex; align-items: center; gap: 8px; }
-.pph h2 { margin: 0; font-family: var(--font-ui); font-size: 17px; font-weight: 700; color: var(--ink); }
+.pp-card { padding: 12px 12px 10px; border-radius: 24px; }
+:root[data-look='night'] .pp-card { background: linear-gradient(180deg, color-mix(in srgb, var(--night-tint) 55%, var(--surface)), var(--surface)); border-color: color-mix(in srgb, var(--head-mint) 14%, transparent); }
+.pph h2 { margin: 0; font-family: var(--font-title); font-size: 17px; font-weight: 600; color: var(--ink); }
 .pph > span { flex: 1; font-size: 13px; color: var(--mute); }
-.ppall { border: 0; background: none; color: var(--accent); font-family: var(--font-ui); font-size: 14px; font-weight: 700; min-height: 48px; padding: 0 4px; }
+.ppall { position: relative; flex: none; min-height: 34px; border: 1px solid var(--line); background: var(--soft); border-radius: 17px; padding: 0 12px; color: var(--accent); font-family: var(--font-ui); font-size: 13px; font-weight: 700; }
+.ppall::after { content: ''; position: absolute; inset: -7px -2px; }
 .prs { display: grid; }
 .prs .pr { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 48px 48px; align-items: center; gap: 4px; padding: 0 6px; border-radius: 16px; min-height: 48px; position: relative; }
 .prs .pr + .pr::before { content: ""; position: absolute; top: -1px; inset-inline: 44px 8px; height: 1px; background: var(--line); }
@@ -154,10 +290,94 @@
   .ppf { display: none; }
 }
 
-.dua-text { font-family: var(--font-text); font-size: 22px; line-height: 1.85; color: var(--ink); }
-.dua-fadl { font-size: 14px; color: var(--mute); line-height: 1.6; }
+/* v23 duaBox (reference 94–96, 196–198, 214, 572) */
+.dua { padding: 14px 16px; }
+.dua-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; font-family: var(--font-title); font-size: 17px; font-weight: 600; color: var(--ink); }
+.dua-h small { font-family: var(--font-ui); font-size: 13px; color: var(--mute); font-weight: 500; text-align: end; }
+.dcb { flex: 1 1 auto; min-height: 3.4em; overflow: hidden; display: flex; align-items: center; }
+.dua-text { font-family: var(--font-text); font-size: 21px; line-height: 1.9; color: var(--ink); white-space: pre-line; text-align: start; }
+.dcf { flex: none; border: 0; text-align: start; background: color-mix(in srgb, var(--gold) 9%, transparent); border-inline-start: 3px solid var(--gold); border-radius: 12px; padding: 8px 12px; font-size: 14px; line-height: 1.7; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: var(--tap); }
+.dcf b { color: var(--gold-ink); }
+.dcf b.num { color: var(--gold-ink); }
+.edb { flex: none; min-height: 40px; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; padding: 0 14px; font-size: 14px; font-weight: 700; color: var(--accent); position: relative; }
+.edb::after { content: ''; position: absolute; inset: -4px 0; }
+.dua-sheet { font-size: 21px; }
+.dua-fadl { font-size: 15px; color: var(--ink); line-height: 1.8; border-inline-start: 3px solid var(--gold); padding: 4px 12px; background: color-mix(in srgb, var(--gold) 7%, transparent); border-radius: 10px; }
 .dua-fadl b { color: var(--ink); }
 
-/* v23 pictures on the reading cards (S20, reference .lrc .il line 82): the Quran stand and the lantern fill the free middle of the card. */
-.day-art { flex: 1 1 auto; min-height: 0; max-height: 150px; width: min(190px, 64%); align-self: center; }
-.day-art svg { width: 100%; height: 100%; }
+/* v23 lrQ and lrN (reference 74–82, 192, 328, 3205–3206): the Quran card dark green with a white button, the hadith
+   card saffron with a dark button; the picture sits low on the left behind the text */
+.lrc {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 0;
+  border-radius: 22px;
+  padding: 14px 16px;
+  color: var(--head-ink);
+  background: radial-gradient(120% 120% at 100% 0%, var(--head-hi), var(--head) 60%, var(--head-lo));
+  box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--head-lo) 80%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+.lrc.alt { background: linear-gradient(135deg, var(--gold-hi), var(--gold) 60%, var(--gold-lo)); color: var(--on-gold); }
+.lrc small { font-size: 13px; opacity: 0.85; font-weight: 600; }
+.lrc .lr-t { margin: 0; font-family: var(--font-text); font-size: 26px; font-weight: 700; line-height: 1.3; max-width: 64%; color: inherit; }
+.lrc.alt .lr-t { font-family: var(--font-title); font-size: 19px; line-height: 1.35; margin: 2px 0; max-width: 72%; }
+.lrc .lr-s { font-size: 13px; opacity: 0.9; margin-top: 2px; max-width: 66%; }
+.lr-b { position: relative; z-index: 2; margin-top: 14px; min-height: 36px; border: 0; border-radius: 18px; padding: 0 16px; background: var(--head-ink); color: var(--on-gold); font-weight: 700; font-size: 13px; }
+.lr-b::after { content: ''; position: absolute; inset: -6px -2px; }
+.lrc.alt .lr-b { background: var(--on-gold); color: var(--head-ink); }
+.lrc :focus-visible { outline-color: var(--gold-hi); }
+.lrc.alt :focus-visible { outline-color: var(--on-gold); }
+.lrc .il { position: absolute; inset-inline-end: -8px; bottom: -4px; width: min(46%, 190px); height: auto; aspect-ratio: 132 / 106; z-index: -1; pointer-events: none; }
+.lrc .il svg { width: 100%; height: 100%; }
+.rsm {
+  position: relative;
+  z-index: 2;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 6px 10px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+  color: var(--gold);
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lrc.alt .rsm { background: color-mix(in srgb, var(--on-gold) 12%, transparent); color: var(--on-gold); border-color: color-mix(in srgb, var(--on-gold) 25%, transparent); min-height: 34px; }
+
+/* R04 (S27): v23's small pills stay the same size to the eye, but each button is a 48 px touch box. The pill is
+   the padding box (a clear top and bottom border, background clipped to it) and a line is an inset shadow, so the
+   colour behind the words stays on the button itself; negative margins keep v23's spacing. */
+.pbtn, .mlo, .gstart, .ppall, .edb, .lr-b, .rsm:is(button) {
+  min-height: 48px;
+  min-width: 48px;
+  border-inline: 0;
+  border-block: var(--pill-gap) solid transparent;
+  background-clip: padding-box;
+  margin-block: calc(0px - var(--pill-gap));
+}
+.pbtn::after, .mlo::after, .gstart::after, .ppall::after, .edb::after, .lr-b::after { content: none; }
+.pbtn { --pill-gap: 5px; }
+.pbtn.gh { box-shadow: none; }
+.mlo { --pill-gap: 8px; box-shadow: inset 0 0 0 1px var(--line); }
+.gstart { --pill-gap: 7px; }
+.ppall { --pill-gap: 7px; box-shadow: inset 0 0 0 1px var(--line); }
+.edb { --pill-gap: 4px; box-shadow: inset 0 0 0 1px var(--line); }
+.lr-b { --pill-gap: 6px; margin-top: 8px; }
+.rsm:is(button) { --pill-gap: 8px; padding-block: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+.lrc.alt .rsm:is(button) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-gold) 25%, transparent); }
+.al-go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; margin: -13px -6px; vertical-align: middle; }
+.al-go::after { content: none; }

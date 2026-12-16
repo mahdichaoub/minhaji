@@ -57,7 +57,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -67,6 +67,8 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
+      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
+      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -252,3 +254,37 @@ for (const look of ['light', 'night'] as const) {
     await expect(page.getByTestId('pg-time')).toBeVisible();
   });
 }
+test('S25: a task opened from the list has v23\'s «تمّ بحمد الله» in its sheet, which marks it and closes the sheet', async ({ page }, info) => {
+  await open(page);
+  const body = page.locator('.tk-body').filter({ hasText: 'التحميد' }).first();
+  const row = (await body.count()) ? body : page.locator('.tk-body').nth(1);
+  await row.click();
+  const done = page.getByRole('dialog').getByRole('button', { name: 'تمّ بحمد الله' });
+  await expect(done).toBeInViewport();
+  expectClean(await audit(page), 'sheet');
+  await shot(page, 'today-light-sheet-done', info.project.name);
+  // v23 .shdone (lines 665–666, 907): dark green, full width, 54 px high, round ends, 17 px bold white words.
+  const look = await done.evaluate((b) => {
+    const s = getComputedStyle(b), r = b.getBoundingClientRect(), d = b.closest('.sheet')!.getBoundingClientRect();
+    const head = getComputedStyle(document.documentElement).getPropertyValue('--head').trim();
+    const probe = document.createElement('i'); probe.style.color = head; document.body.append(probe);
+    const headRgb = getComputedStyle(probe).color; probe.remove();
+    return { bg: s.backgroundColor, headRgb, h: r.height, radius: s.borderRadius, size: s.fontSize, weight: s.fontWeight, wide: r.width / d.width };
+  });
+  expect(look.bg).toBe(look.headRgb);
+  expect(look.h).toBeGreaterThanOrEqual(53.5);
+  expect(look.radius).toBe('27px');
+  expect(look.size).toBe('17px');
+  expect(look.weight).toBe('700');
+  expect(look.wide).toBeGreaterThan(0.85);
+  const title = (await page.getByRole('dialog').locator('h2, [id]').first().textContent())?.trim() ?? '';
+  await done.click();
+  // v23: the sheet closes 450 ms after the tap; 520 ms after it the next act flashes in the list, and its own
+  // sheet opens 450 ms after that (a list of adhkar opens in the list instead).
+  await expect(page.locator('.tk-row.is-hl')).toHaveCount(1);
+  await expect(page.locator('.tk-row.is-focus')).toBeInViewport();
+  await page.waitForTimeout(1200);
+  const next = page.getByTestId('task-sheet');
+  if (await next.count()) await expect(page.getByRole('dialog')).not.toContainText(title === '' ? '\u0000' : title);
+  await shot(page, 'today-light-sheet-next', info.project.name);
+});

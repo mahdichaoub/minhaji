@@ -81,8 +81,8 @@
 
 .splash-emblem {
   position: relative;
-  width: clamp(118px, 34vw, 152px);
-  aspect-ratio: 120 / 150;
+  width: clamp(190px, 56vw, 250px);
+  aspect-ratio: 480 / 350; /* Mahdi's picture keeps its own proportions (D-SPLASH-2) */
   margin-bottom: clamp(18px, 4vh, 30px);
   perspective: 600px;
   animation: sp-emblem 1700ms var(--spring) 700ms both;
@@ -93,10 +93,20 @@
   display: block;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  overflow: hidden;
+  border-radius: 18px;
   filter: drop-shadow(0 0 14px var(--sp-glow)) drop-shadow(0 14px 16px var(--sp-shade));
 }
-.splash-emblem-shine { animation: sp-shine 1100ms var(--soft) 2300ms both; transform: translateX(200px); }
+.splash-emblem-art img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* a light reflection crossing the picture once */
+.splash-emblem-shine {
+  position: absolute;
+  inset: 0 auto 0 -40%;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--sp-gold-light) 55%, transparent), transparent);
+  animation: sp-shine 1100ms var(--soft) 2300ms both;
+  transform: translateX(560%);
+}
 
 /* the halo behind the emblem, glowing once more at the end */
 .splash-halo {

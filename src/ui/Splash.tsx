@@ -8,6 +8,7 @@ import { prefersReducedMotion } from './motion';
 import { SPLASH, SPLASH_TIME } from './tokens';
 import { useBackLayer } from './back';
 import './splash.css';
+import logoArt from './logo-art.webp';
 
 export const SPLASH_TITLE = 'منهاجي الإيماني';
 export const SPLASH_TAGLINE = 'تعلم • قرب • اطمئن';
@@ -44,47 +45,16 @@ const DUST: ReadonlyArray<readonly [number, number, number, number, number, 0 | 
   [88, 62, 2, 6300, 950, 0], [30, 8, 3, 5400, 450, 1], [66, 52, 4, 4900, 850, 2], [8, 80, 3, 5500, 550, 1],
 ];
 
-/** The mihrab emblem: a pointed arch, an inner arch, the eight-pointed star and a crescent, in gold. */
+/**
+ * The emblem: Mahdi's own picture (15 Dec 2026), the arch, the book and the moon cut from his icon without its
+ * words, because the name and the tagline follow it here (D-SPLASH-2, D-S28-2). A light sweep crosses it once.
+ */
 function Emblem() {
-  const stop = (offset: string, v: string) => <stop offset={offset} style={{ stopColor: `var(${v})` }} />;
-  const arch = 'M22 146V70C22 44 44 30 60 16C76 30 98 44 98 70V146Z';
   return (
-    <svg className="splash-emblem-art" viewBox="0 0 120 150" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="sp-gold" x1="0" y1="0" x2="0.35" y2="1">
-          {stop('0', '--sp-gold-light')}
-          {stop('0.45', '--sp-gold')}
-          {stop('1', '--sp-gold-deep')}
-        </linearGradient>
-        <linearGradient id="sp-niche" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style={{ stopColor: 'var(--sp-bg)' }} />
-          <stop offset="1" style={{ stopColor: 'var(--sp-deep)' }} />
-        </linearGradient>
-        <linearGradient id="sp-shine" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" style={{ stopColor: 'var(--sp-gold-light)', stopOpacity: 0 }} />
-          <stop offset="0.5" style={{ stopColor: 'var(--sp-gold-light)', stopOpacity: 0.55 }} />
-          <stop offset="1" style={{ stopColor: 'var(--sp-gold-light)', stopOpacity: 0 }} />
-        </linearGradient>
-        <clipPath id="sp-arch"><path d={arch} /></clipPath>
-      </defs>
-      {/* the niche */}
-      <path d={arch} fill="url(#sp-niche)" stroke="url(#sp-gold)" strokeWidth="3.2" strokeLinejoin="round" />
-      <path d="M33 146V74C33 55 49 43 60 32C71 43 87 55 87 74V146" fill="none" stroke="url(#sp-gold)" strokeWidth="1.4" opacity="0.8" />
-      {/* the eight-pointed star (two squares) with its centre */}
-      <g transform="translate(60 88)" fill="none" stroke="url(#sp-gold)" strokeWidth="2" strokeLinejoin="round">
-        <rect x="-14" y="-14" width="28" height="28" />
-        <rect x="-14" y="-14" width="28" height="28" transform="rotate(45)" />
-        <circle r="6.5" fill="url(#sp-gold)" stroke="none" />
-      </g>
-      {/* the step at the foot */}
-      <path d="M14 146H106" stroke="url(#sp-gold)" strokeWidth="3.2" strokeLinecap="round" />
-      {/* the crescent over the arch */}
-      <path d="M64 1.5A7.5 7.5 0 1 0 64 13.5A6 6 0 1 1 64 1.5Z" fill="url(#sp-gold)" />
-      {/* a light reflection crossing the gold once */}
-      <g clipPath="url(#sp-arch)">
-        <rect className="splash-emblem-shine" x="-40" y="0" width="36" height="150" fill="url(#sp-shine)" />
-      </g>
-    </svg>
+    <span className="splash-emblem-art" aria-hidden="true">
+      <img src={logoArt} alt="" width={480} height={350} decoding="async" draggable={false} />
+      <i className="splash-emblem-shine" />
+    </span>
   );
 }
 

@@ -78,7 +78,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -88,6 +88,8 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
+      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
+      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -127,7 +129,8 @@ function expectClean(r: Awaited<ReturnType<typeof audit>>, where: string) {
 }
 
 for (const look of ['light', 'night'] as const) {
-  test(`${look}: Home shows the bell with a count, the alerts card second, and the full list in a sheet`, async ({ page }, info) => {
+  // S27: v23 shows the alerts at the top of the first card («المتبقي اليوم»), not as a card of their own (D-S27-1)
+  test(`${look}: Home shows the bell with a count, the alerts inside the first card, and the full list in a sheet`, async ({ page }, info) => {
     await open(page, look);
     const bell = page.getByTestId('alert-bell');
     await expect(bell).toHaveAttribute('aria-label', /^التنبيهات: [1-9]/);
@@ -138,8 +141,8 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `alerts-${look}-home-bell`, info.project.name);
 
     await page.locator('.home-deck').evaluate((e) => e.scrollIntoView({ block: 'end' }));
-    await showCard(page, 'alert-card');
-    const card = page.locator('.deck-card.is-current [data-testid="alert-card"]');
+    await showCard(page, 'card-remaining');
+    const card = page.locator('.deck-card.is-current [data-testid="rem-alerts"]');
     await expect(card).toContainText('لم تُسجَّل أمس');
     expectClean(await audit(page), 'home alert card');
     await shot(page, `alerts-${look}-home-card`, info.project.name);

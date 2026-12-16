@@ -5,6 +5,7 @@ import { flushSync } from 'react-dom';
 import { groupKey } from '../../core/order';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { Icon, installHoldReorder } from '../../ui';
+import { isWird, wirdLine, type WirdQuran } from './quranWird';
 
 type Row = { kind: 'one'; unit: Unit } | { kind: 'group'; id: string; title: string; units: Unit[] };
 
@@ -22,7 +23,7 @@ export function rowsOf(units: readonly Unit[]): Row[] {
 
 export function TaskList({
   units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen, hour = null,
-  orderKey, onReorder, hint = false, plan = null,
+  orderKey, onReorder, hint = false, plan = null, quran = null,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -35,6 +36,8 @@ export function TaskList({
   onTap: (u: Unit) => void;
   onTapGroup: (id: string) => void;
   onOpen: (u: Unit) => void;
+  /** today's Quran pages, for the Quran wird's line (S25, v23 rowHTML) */
+  quran?: WirdQuran | null;
   /** «ذكر هذه الساعة» (S06), shown first while an hour is open */
   hour?: ReactNode;
   /** The key this time's order is saved under (its id); its lists use `g:<list id>`. */
@@ -71,7 +74,14 @@ export function TaskList({
   useEffect(() => {
     if (!focus) return;
     const el = box.current?.querySelector<HTMLElement>(`[data-row="${focus}"]`);
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (!el) return;
+    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // v23 focusTask (line 1804): the row flashes saffron for 2.4 s.
+    el.classList.remove('is-hl');
+    void el.offsetWidth;
+    el.classList.add('is-hl');
+    const t = setTimeout(() => el.classList.remove('is-hl'), 2400);
+    return () => clearTimeout(t);
   }, [focus]);
 
   return (
@@ -83,7 +93,7 @@ export function TaskList({
       <ol className="tk-rows" key={orderKey ?? 'rows'}>
         {rowsOf(units).map((r, i) => r.kind === 'one' ? (
           <li key={r.unit.id} data-row={r.unit.id} style={{ '--i': i } as CSSProperties} className={rowClass(unitDone(r.unit, marks), r.unit, focus === r.unit.id)}>
-            <ActRow u={r.unit} marks={marks} onTap={onTap} onOpen={onOpen} />
+            <ActRow u={r.unit} marks={marks} onTap={onTap} onOpen={onOpen} quran={quran} />
           </li>
         ) : (
           <GroupRow
@@ -112,8 +122,9 @@ export function TaskList({
 const rowClass = (done: boolean, u: Unit | null, focus: boolean) =>
   `tk-row ${done ? 'is-done' : ''} ${u?.fard ? 'is-fard' : ''} ${focus ? 'is-focus' : ''}`.replace(/\s+/g, ' ').trim();
 
-function ActRow({ u, marks, onTap, onOpen }: { u: Unit; marks: DayMarks; onTap: (u: Unit) => void; onOpen: (u: Unit) => void }) {
+function ActRow({ u, marks, onTap, onOpen, quran = null }: { u: Unit; marks: DayMarks; onTap: (u: Unit) => void; onOpen: (u: Unit) => void; quran?: WirdQuran | null }) {
   const done = unitDone(u, marks);
+  const sub = quran && isWird(u) && !done ? wirdLine(quran) : u.sub;
   const c = doneCount(u, marks);
   return (
     <>
@@ -128,7 +139,7 @@ function ActRow({ u, marks, onTap, onOpen }: { u: Unit; marks: DayMarks; onTap: 
       )}
       <button type="button" className="tk-body" onClick={() => onOpen(u)} aria-label={`${u.title}: الذكر والفضل`}>
         <b className="tk-title">{u.title}</b>
-        {u.sub && <span className="tk-sub">{u.sub}</span>}
+        {sub && <span className="tk-sub">{sub}</span>}
       </button>
     </>
   );

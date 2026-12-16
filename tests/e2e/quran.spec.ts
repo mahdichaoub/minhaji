@@ -59,7 +59,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -69,6 +69,8 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
+      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
+      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -176,4 +178,22 @@ test('the Quran card on Home shows the last reading after a page is opened', asy
   await page.reload();
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('card-quran')).toContainText('سورة الكهف');
+});
+
+test('S25: the bookmark button hangs v23\'s saffron ribbon on the page', async ({ page }, info) => {
+  await open(page);
+  await surah(page, /البقرة/).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
+  await page.getByRole('button', { name: 'ضع علامة على هذه الصفحة' }).click();
+  await expect(page.getByTestId('quran-page')).toHaveClass(/is-mk/);
+  // the ribbon is drawn: a 22 × 46 px saffron band at the top middle of the page
+  const rib = await page.getByTestId('quran-page').evaluate((el) => {
+    const s = getComputedStyle(el, '::after');
+    return { w: s.width, h: s.height, bg: s.backgroundImage };
+  });
+  expect(rib).toMatchObject({ w: '22px', h: '46px' });
+  expect(rib.bg).toContain('gradient');
+  await expect(page.getByRole('button', { name: 'إزالة العلامة من هذه الصفحة' })).toHaveAttribute('aria-pressed', 'true');
+  expectClean(await audit(page), 'page with the ribbon');
+  await shot(page, 'quran-light-ribbon', info.project.name);
 });

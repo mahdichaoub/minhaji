@@ -59,7 +59,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -69,6 +69,8 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
+      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
+      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -134,6 +136,45 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `tasbih-${look}-hour`, info.project.name);
   });
 }
+
+// Mahdi, 15 Dec 2026: "tasbih button are not as v23". v23 does: a dark sunken pill 300 px wide at most
+// (rgba(0,0,0,.22) with an inner shadow, .tstrack line 1114) and on it a saffron orb min(120px, 13dvh) wide
+// (.tsorb lines 1115 and 353) that spills over the pill's top and bottom, its word «اضغط» 16 px bold in dark
+// green. The app now does the same.
+test('v23 tasbih press button: the dark pill and the saffron orb that spills over it', async ({ page }, info) => {
+  await open(page);
+  const m = await page.evaluate(() => {
+    const orb = document.querySelector('[data-testid="tb-orb"]') as HTMLElement;
+    const track = orb.parentElement as HTMLElement;
+    const o = orb.getBoundingClientRect(), t = track.getBoundingClientRect();
+    const os = getComputedStyle(orb), ts = getComputedStyle(track);
+    return {
+      orbW: o.width, orbH: o.height, trackW: t.width, trackH: t.height, h: innerHeight, w: innerWidth,
+      spillTop: t.top - o.top, spillBottom: o.bottom - t.bottom, orbCentre: o.left + o.width / 2, trackCentre: t.left + t.width / 2,
+      trackBg: ts.backgroundColor, trackShadow: ts.boxShadow, trackRadius: ts.borderRadius,
+      orbBg: os.backgroundImage, orbShadow: os.boxShadow, orbColor: os.color, orbFont: os.fontSize, orbWeight: os.fontWeight,
+    };
+  });
+  const want = Math.min(120, 0.13 * m.h);
+  expect(m.orbW).toBeCloseTo(want, 0);
+  expect(m.orbH).toBeCloseTo(want, 0);
+  expect(m.trackH).toBeCloseTo(Math.min(88, 0.1 * m.h), 0);
+  expect(m.trackW).toBeLessThanOrEqual(300.5);
+  expect(m.orbW, 'the orb is taller than the pill').toBeGreaterThan(m.trackH);
+  expect(m.spillTop, 'the orb spills over the pill top').toBeGreaterThan(0);
+  expect(m.spillBottom, 'and over its bottom').toBeGreaterThan(0);
+  expect(Math.abs(m.orbCentre - m.trackCentre)).toBeLessThan(1);
+  expect(m.trackBg).toMatch(/^rgba\(0, 0, 0, 0\.22\)$/);
+  expect(m.trackShadow).toContain('inset');
+  expect(m.trackRadius).toBe('48px');
+  expect(m.orbBg).toMatch(/^radial-gradient\((circle )?at 36% 30%, rgb\(255, 226, 168\), rgb\(246, 181, 82\) 45%, rgb\(226, 134, 31\) 100%\)$/);
+  expect(m.orbShadow).toContain('rgba(242, 165, 65, 0.75) 0px 14px 34px -6px');
+  expect(m.orbShadow).toContain('rgba(242, 165, 65, 0.12) 0px 0px 0px 8px');
+  expect(m.orbColor).toBe('rgb(23, 59, 56)');
+  expect(m.orbFont).toBe('16px');
+  expect(m.orbWeight).toBe('700');
+  await page.locator('[data-testid="tb-orb"]').screenshot({ path: `screens/${info.project.name}--tasbih-orb.png` });
+});
 
 test('R03: 50 fast taps count 50, a set of 33 ends, and all stays after a reload', async ({ page }, info) => {
   await open(page);

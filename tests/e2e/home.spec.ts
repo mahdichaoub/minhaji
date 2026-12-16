@@ -67,7 +67,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -77,6 +77,8 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
+      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
+      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -128,10 +130,17 @@ for (const look of ['light', 'night'] as const) {
     for (const id of CARDS) {
       await toCard(page, id);
       expectClean(await audit(page), id);
-      // R10: each card's buttons show whole, without scrolling inside the card
+      // R10: each card's buttons show whole, without scrolling inside the card. The remaining-tasks card is the one
+      // exception: v23 lets it scroll inside itself (#hdeck>.dc.rmc, line 3352; Mahdi 22:59 "Just copy v23 as it is"),
+      // so there each button must be reachable by scrolling the card.
       const hiddenButtons = await page.locator(`.deck-card.is-current [data-testid="${id}"]`).evaluate((card) => {
         const c = card.getBoundingClientRect();
-        return [...card.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); return r.top < c.top - 1 || r.bottom > c.bottom + 1; }).map((b) => b.textContent);
+        const scrolls = card.classList.contains('rmc') && getComputedStyle(card).overflowY === 'auto';
+        return [...card.querySelectorAll('button')].filter((b) => {
+          const r = b.getBoundingClientRect();
+          if (scrolls) return r.bottom - c.top + card.scrollTop > card.scrollHeight + 1;
+          return r.top < c.top - 1 || r.bottom > c.bottom + 1;
+        }).map((b) => b.textContent);
       });
       expect(hiddenButtons, `${id}: buttons hidden inside the card`).toEqual([]);
       if (look === 'light' || ['card-remaining', 'card-dua'].includes(id)) await shot(page, `home-${look}-${id}`, info.project.name);

@@ -7,42 +7,146 @@ import type { PrayerTimes } from '../../core/prayer-times';
 import { dayKey, formatTime } from '../../core/time';
 import { PRAYER_NAMES, type PrayerName } from '../../core/time-words';
 import { adhanOn, DEFAULT_ADHAN, type AdhanSetting } from '../../core/adhan';
-import { FARD_IDS, MOSQUE_IDS, toCountItems, type DayMarks, type Unit } from '../../core/today';
+import { doneCount, FARD_IDS, MOSQUE_IDS, toCountItems, unitDone, type DayMarks, type Unit } from '../../core/today';
+import { needsYou, type Alert } from '../../core/alerts';
 import { libraryCategories, loadNawawi, periods, type Hadith } from '../../content';
 import { hadithOfDay } from '../../core/nawawi';
-import { Art, Button, Icon, Sky } from '../../ui';
+import { Art, Icon, Sheet, Sky } from '../../ui';
 
 /** Whole days since 1970 for the worship day, as v23 counts them (`new Date(K+'T12:00:00')/864e5`). */
+const TAB = Object.fromEntries(periods.map((p) => [p.id, p.tab])) as Record<PeriodId, string>;
+const NAME = Object.fromEntries(periods.map((p) => [p.id, p.name])) as Record<PeriodId, string>;
+
 const dayNumber = (day: Date): number => Math.floor(new Date(`${dayKey(day)}T12:00:00`).getTime() / 864e5);
 
-export function RemainingCard({ units, marks, period, onOpen }: { units: Unit[]; marks: DayMarks; period: PeriodId; onOpen: () => void }) {
+/** One act on «المتبقي اليوم»: a whole act, or a list with the entries still open (v23 renderRem rows). */
+export interface RemRow {
+  /** The act's id, or the list's id. */
+  id: string;
+  /** The first open entry: Home opens the act there. */
+  openId: string;
+  title: string;
+  fard: boolean;
+  /** v23's small label: «باقي n من m» for a list, «done/n» for a counted dhikr, nothing for a simple act. */
+  label: string;
+}
+
+/** v23 renderRem (reference 1751–1764): for one time, its open acts in order, each list once. */
+export function remRows(units: readonly Unit[], marks: DayMarks, p: PeriodId): RemRow[] {
+  const rows: RemRow[] = [];
+  const seen = new Map<string, { row: RemRow; all: number; left: number }>();
+  for (const u of units) {
+    if (u.period !== p) continue;
+    const key = u.parentId ?? u.id;
+    const open = !unitDone(u, marks);
+    let g = seen.get(key);
+    if (!g) {
+      g = { row: { id: key, openId: u.id, title: u.parentTitle ?? u.title, fard: u.fard, label: '' }, all: 0, left: 0 };
+      seen.set(key, g);
+    }
+    g.all += 1;
+    if (open) {
+      if (g.left === 0) g.row.openId = u.id;
+      g.left += 1;
+    }
+    if (!u.parentId && u.target > 1) g.row.label = `${Math.min(doneCount(u, marks), u.target)}/${u.target}`;
+  }
+  for (const g of seen.values()) {
+    if (!g.left) continue;
+    if (g.row.id !== g.row.openId || g.all > 1) g.row.label = g.all > 1 ? `باقي ${g.left} من ${g.all}` : g.row.label;
+    rows.push(g.row);
+  }
+  return rows;
+}
+
+/** v23 shows 4 acts of each time, then «و n أخرى ‹». */
+export const REM_ROWS = 4;
+
+/**
+ * v23 `remBox` (reference 1751–1764 and CSS 3352–3369, 3400, 3523): the alerts on top, then «المتبقي اليوم» with
+ * «القائمة», «▶ ابدأ» and the count; then each time with open acts, from now, with its first 4 acts.
+ */
+export function RemainingCard({
+  units, marks, period, alerts = [], onGo, onList, onGuide,
+}: {
+  units: Unit[]; marks: DayMarks; period: PeriodId;
+  /** The alerts that need you (v23 shows 4 at most, inside this card). */
+  alerts?: readonly Alert[];
+  /** Opens a page: «today:<time>» or «today:<time>:<act>». */
+  onGo: (page: string) => void;
+  /** «القائمة»: what is left today. */
+  onList: () => void;
+  /** «▶ ابدأ»: guided mode. */
+  onGuide: () => void;
+}) {
   const items = toCountItems(units, marks);
   const all = countTasks(items, period);
   const by = countByPeriod(items, period);
   const ci = periodIndex(period);
   const order = PERIODS.slice(ci).concat(PERIODS.slice(0, ci)).filter((p) => by[p].left > 0);
+  const missed = PERIODS.slice(0, ci).filter((p) => by[p].left > 0);
+  const shown = needsYou(alerts).slice(0, 4);
   return (
-    <section className="card day-card" data-testid="card-remaining" aria-labelledby="rem-h">
-      <div className="day-head">
-        <h2 id="rem-h" className="title">المتبقي اليوم</h2>
-        <span className="day-num num" aria-label={`باقي ${all.left} من ${all.total}`}>{all.left}</span>
+    <section className="card day-card rmc" data-testid="card-remaining" aria-labelledby="rem-h">
+      {(shown.length > 0 || missed.length > 0) && (
+        <div className="rma" data-testid="rem-alerts">
+          {shown.map((a, i) => (
+            <div key={i} className={`al al-${a.level}`} role={a.level === 'd' ? 'alert' : 'status'} data-testid="alert">
+              <p>
+                {a.text}
+                {a.go && <> <button type="button" className="al-go" onClick={() => onGo(`today:${a.go}`)}>افتحها</button></>}
+              </p>
+            </div>
+          ))}
+          {missed.length > 0 && !shown.some((a) => a.go) && (
+            <div className="al al-w" role="status" data-testid="alert">
+              <p>
+                فاتتك أعمال من: {missed.map((p) => `${TAB[p]} (${by[p].left})`).join('، ')}. أتمّها إن استطعت.{' '}
+                <button type="button" className="al-go" onClick={() => onGo(`today:${missed[0]}`)}>افتحها</button>
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+      <div className="rmh">
+        <h2 id="rem-h">المتبقي اليوم</h2>
+        {all.left > 0 && (
+          <>
+            <button type="button" className="mlo" aria-label="قائمة ما لم أنجزه اليوم" onClick={onList}>
+              <Icon name="list" size={16} />القائمة
+            </button>
+            <button type="button" className="gstart" aria-label="ابدأ الإرشاد خطوة بخطوة" onClick={onGuide}>▶ ابدأ</button>
+            <em className="day-num num" aria-label={`باقي ${all.left} من ${all.total}`}>{all.left}</em>
+          </>
+        )}
       </div>
       {all.left === 0 ? (
-        <p className="day-done">أتممت كل مهام اليوم، تقبّل الله منك</p>
+        <p className="rmd day-done">أتممت كل مهام اليوم، تقبّل الله منك 🤍</p>
       ) : (
-        <ul className="rem-list">
-          {order.map((p) => (
-            <li key={p} className={p === period ? 'is-now' : undefined}>
-              <span>
-                {periods.find((x) => x.id === p)?.name}
-                {p === period ? ' · الآن' : periodIndex(p) < ci ? ' · فات وقته' : ''}
-              </span>
-              <b className="num">{by[p].left}</b>
-            </li>
-          ))}
-        </ul>
+        <div className="rml">
+          {order.map((p) => {
+            const rows = remRows(units, marks, p);
+            return (
+              <div key={p} className="rm-time" data-testid={`rem-${p}`}>
+                <button type="button" className={`rmp${p === period ? ' cur' : ''}`} onClick={() => onGo(`today:${p}`)}>
+                  <span>{NAME[p]}{p === period ? ' · الآن' : periodIndex(p) < ci ? ' · فات وقته' : ''}</span>
+                  <em className="num">{by[p].left}</em>
+                </button>
+                {rows.slice(0, REM_ROWS).map((r) => (
+                  <button key={r.id} type="button" className={`rmr${r.fard ? ' fd' : ''}`} onClick={() => onGo(`today:${p}:${r.openId}`)}>
+                    <i aria-hidden="true" />
+                    <span>{r.title}</span>
+                    {r.label && <small className="num">{r.label}</small>}
+                  </button>
+                ))}
+                {rows.length > REM_ROWS && (
+                  <button type="button" className="rmm" onClick={() => onGo(`today:${p}`)}>و {rows.length - REM_ROWS} أخرى ‹</button>
+                )}
+              </div>
+            );
+          })}
+        </div>
       )}
-      {all.left > 0 && <Button kind="primary" onClick={onOpen}>ما لم أنجزه اليوم</Button>}
     </section>
   );
 }
@@ -103,7 +207,10 @@ export function PrayersCard({
   );
 }
 
-/** v23 `lrQ` (reference 2862): the last reading, the khatma percent and today's pages of the target (S07). */
+/**
+ * v23 `lrQ` (reference 2861–2863, CSS 74–82, 3205): the dark green card with «↻ تابع» on top when there is a last
+ * reading, then «آخر قراءة» or «المصحف», the surah, the khatma line, a white button and the Quran stand picture.
+ */
 export function QuranCard({
   last,
   percent = 0,
@@ -118,14 +225,17 @@ export function QuranCard({
   onOpen: () => void;
 }) {
   return (
-    <section className="card day-card" data-testid="card-quran" aria-labelledby="q-h">
-      <p className="mute small">{last ? 'آخر قراءة' : 'المصحف'}</p>
-      <h2 id="q-h" className="big-title">{last ? (last.n ? `سورة ${last.n}` : `صفحة ${last.pg}`) : 'ابدأ ختمتك'}</h2>
-      <p className="note">
-        {last ? `${last.a > 1 ? `الآية ${last.a} · ` : ''}صفحة ${last.pg} · ` : ''}الختمة {percent}% · اليوم {today} من {target} صفحة
-      </p>
-      <Art name="book" className="day-art" />
-      <Button kind="primary" onClick={onOpen}>{last ? 'أكمل القراءة ←' : 'افتح المصحف ←'}</Button>
+    <section className="card day-card lrc" data-testid="card-quran" aria-labelledby="q-h">
+      {last && (
+        <i className="rsm" aria-label="تابع القراءة">
+          ↻ تابع: {last.n ? `سورة ${last.n} · ` : ''}{last.a > 1 ? `الآية ${last.a} · ` : ''}ص {last.pg}
+        </i>
+      )}
+      <small>{last ? 'آخر قراءة' : 'المصحف'}</small>
+      <h2 id="q-h" className="lr-t">{last ? (last.n ? `سورة ${last.n}` : `صفحة ${last.pg}`) : 'ابدأ ختمتك'}</h2>
+      <span className="lr-s">{last ? `صفحة ${last.pg} · ` : ''}الختمة {percent}% · اليوم {today} من {target} صفحة</span>
+      <button type="button" className="lr-b" onClick={onOpen}>{last ? 'أكمل القراءة ←' : 'افتح المصحف ←'}</button>
+      <Art name="book" className="il day-art" />
     </section>
   );
 }
@@ -134,8 +244,8 @@ export function QuranCard({
 export { hadithOfDay } from '../../core/nawawi';
 
 /**
- * v23 `lrN` (reference 2865): today's hadith from the Forty, «قرأت حديث اليوم ✓» once it is read today,
- * and «تابع: الحديث n» when the last hadith opened is another one (S08).
+ * v23 `lrN` (reference 2865, CSS 75–81, 3206): the saffron card with «↻ تابع: الحديث n» on top when the last
+ * hadith opened is another one, then today's hadith from the Forty, a dark button and the lantern.
  */
 export function HadithCard({
   day,
@@ -160,15 +270,15 @@ export function HadithCard({
   const n = hadithOfDay(read, day, count, readToday);
   const h = list?.find((x) => x.n === n);
   return (
-    <section className="card day-card" data-testid="card-hadith" aria-labelledby="h-h" aria-busy={list === null}>
-      <p className="mute small">{readToday ? 'قرأت حديث اليوم ✓' : 'حديث اليوم · الأربعون النووية'}</p>
-      <h2 id="h-h" className="big-title">{h ? h.ti : '…'}</h2>
-      <p className="note num">الحديث {n} من {count} · قرأت {read.length}</p>
-      <Art name="lamp" className="day-art" />
-      <div className="day-btns">
-        <Button kind="primary" onClick={() => onOpen(n)}>اقرأ الحديث ←</Button>
-        {last && last !== n && <Button onClick={() => onOpen(last)}>تابع: الحديث {last}</Button>}
-      </div>
+    <section className="card day-card lrc alt" data-testid="card-hadith" aria-labelledby="h-h" aria-busy={list === null}>
+      {last && last !== n && (
+        <button type="button" className="rsm" aria-label={`تابع من الحديث ${last}`} onClick={() => onOpen(last)}>↻ تابع: الحديث {last}</button>
+      )}
+      <small>{readToday ? 'قرأت حديث اليوم ✓' : 'حديث اليوم · الأربعون النووية'}</small>
+      <h2 id="h-h" className="lr-t">{h ? h.ti : '…'}</h2>
+      <span className="lr-s num">الحديث {n} من {count} · قرأت {read.length}</span>
+      <button type="button" className="lr-b" onClick={() => onOpen(n)}>اقرأ الحديث ←</button>
+      <Art name="lamp" className="il day-art" />
     </section>
   );
 }
@@ -191,28 +301,34 @@ export function duaOfDay(day: Date) {
   return all[dayNumber(day) % all.length]!;
 }
 
+/**
+ * v23 `duaBox` (reference 2867, CSS 94–96, 196–198, 214, 572): «ذكر اليوم» and its kind, the dhikr in the middle,
+ * its virtue in a saffron-edged box that opens the whole text with its source (v23 `lfadl`), and two buttons.
+ */
 export function DuaCard({ day, onTasbih, onLibrary }: { day: Date; onTasbih: () => void; onLibrary: () => void }) {
   const x = duaOfDay(day);
   const box = useRef<HTMLElement>(null);
-  useLayoutEffect(() => fitText(box.current, '.dua-text'), [x.id]);
+  const [info, setInfo] = useState(false);
+  useLayoutEffect(() => fitText(box.current, '.dua-text', 21), [x.id]);
   return (
-    <section className="card day-card" data-testid="card-dua" aria-labelledby="d-h" ref={box}>
-      <div className="day-head">
-        <h2 id="d-h" className="title">ذكر اليوم</h2>
-        <span className="mute small">{x.cat.nm}</span>
-      </div>
-      <p className="dua-text">{x.t}</p>
+    <section className="card day-card dua" data-testid="card-dua" aria-labelledby="d-h" ref={box}>
+      <h2 id="d-h" className="dua-h">ذكر اليوم <small>{x.cat.nm}</small></h2>
+      <div className="dcb"><p className="dua-text">{x.t}</p></div>
       {x.f && (
-        <p className="dua-fadl">
+        <button type="button" className="dcf" onClick={() => setInfo(true)}>
           <b>الفضل:</b> {x.f}
           {typeof x.c === 'number' && x.c > 1 && <> · <b className="num">×{x.c}</b></>}
-        </p>
+        </button>
       )}
-      {x.source && <p className="note">المصدر: {x.source}</p>}
       <div className="day-actions">
-        <Button onClick={onTasbih}>عدّاد التسبيح</Button>
-        <Button onClick={onLibrary}>أذكار {x.cat.nm}</Button>
+        <button type="button" className="edb" onClick={onTasbih}>عدّاد التسبيح</button>
+        <button type="button" className="edb" onClick={onLibrary}>أذكار {x.cat.nm}</button>
       </div>
+      <Sheet open={info} title={x.nm ?? 'ذكر اليوم'} onClose={() => setInfo(false)}>
+        <p className="dua-text dua-sheet">{x.t}</p>
+        {x.f && <p className="dua-fadl"><b>الفضل:</b> {x.f}</p>}
+        {x.source && <p className="note">المصدر: {x.source}</p>}
+      </Sheet>
     </section>
   );
 }
