@@ -27,8 +27,8 @@ test('the full opening: emblem above the name, tagline, then Home with no blank 
     expect(b.x + b.width).toBeLessThanOrEqual(view.width);
     expect(b.y + b.height).toBeLessThanOrEqual(view.height);
   }
-  // the emblem keeps its proportions (120 × 150): never stretched
-  expect(emblem.width / emblem.height).toBeCloseTo(120 / 150, 1);
+  // the emblem, Mahdi's picture, keeps its proportions (480 × 350): never stretched
+  expect(emblem.width / emblem.height).toBeCloseTo(480 / 350, 1);
   await expect(splash).toHaveCount(0, { timeout: 2500 });
   await expect(page.locator('.home-city')).toBeVisible();
   expect(errors).toEqual([]);
