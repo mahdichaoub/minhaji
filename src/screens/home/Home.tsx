@@ -36,17 +36,24 @@ const ICONS: { id: keyof typeof TILES; label: string; icon: IconName }[] = [
   { id: 'calendar', label: 'التقويم', icon: 'calendar' },
 ];
 
-/** v23 MOONI and SUNI (reference 2967–2968): the moon after Maghrib, the sun by day, beside the bell. */
+/**
+ * Mahdi's pick «Glowing sun and moon» (16 Dec 2026, D-SKY-1): a bigger sun with a soft glow by day, its rays turning
+ * slowly, and a crescent with two twinkling stars from Maghrib until Fajr, beside the bell. The glow sits behind and
+ * takes no room. With reduced motion, nothing moves.
+ */
 function SkyMark({ night }: { night: boolean }) {
   return night ? (
-    <svg viewBox="0 0 32 32" data-sky="moon">
-      <path className="lsky-gold" d="M21 22.5A9.5 9.5 0 0 1 12.2 7a10 10 0 1 0 12.8 13.4 9.4 9.4 0 0 1-4 2.1z" />
-      <path className="lsky-star" d="M25 6l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" />
+    <svg viewBox="0 0 40 40" data-sky="moon">
+      <path className="lsky-moon" d="M16.47 10.11A11 11 0 1 0 28.38 24.65A9.5 9.5 0 0 1 16.47 10.11z" />
+      <path className="lsky-star lsky-tw" d="M33 5l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" />
+      <path className="lsky-star lsky-tw lsky-tw2" d="M6 28l.7 1.5 1.5.7-1.5.7-.7 1.5-.7-1.5-1.5-.7 1.5-.7z" />
+      <circle className="lsky-star lsky-dot" cx="34.5" cy="27" r="1" />
     </svg>
   ) : (
-    <svg viewBox="0 0 32 32" data-sky="sun">
-      <circle className="lsky-gold" cx="16" cy="16" r="6.5" />
-      <path className="lsky-ray" d="M16 3.5v3M16 25.5v3M3.5 16h3M25.5 16h3M7.2 7.2l2.1 2.1M22.7 22.7l2.1 2.1M7.2 24.8l2.1-2.1M22.7 9.3l2.1-2.1" />
+    <svg viewBox="0 0 40 40" data-sky="sun">
+      <path className="lsky-ray" d="M32.5 20.0L38.5 20.0M30.8 26.2L33.9 28.0M26.2 30.8L29.2 36.0M20.0 32.5L20.0 36.0M13.8 30.8L10.8 36.0M9.2 26.2L6.1 28.0M7.5 20.0L1.5 20.0M9.2 13.8L6.1 12.0M13.7 9.2L10.7 4.0M20.0 7.5L20.0 4.0M26.2 9.2L29.2 4.0M30.8 13.7L33.9 12.0" />
+      <circle className="lsky-gold" cx="20" cy="20" r="9" />
+      <circle className="lsky-shine" cx="18" cy="18" r="5.5" />
     </svg>
   );
 }
