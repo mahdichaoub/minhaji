@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 4: Home checked at each of the 3 phone sizes (one project per size), day and night,
 // with screen pictures for Mahdi in screens/ (uploaded and printed by GitHub Actions).
@@ -9,6 +10,7 @@ const CARDS = ['card-remaining', 'card-prayers', 'card-quran', 'card-hadith', 'c
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 30)); // Tuesday, the Dhuhr period, day look
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

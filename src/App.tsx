@@ -20,7 +20,7 @@ import { hmToMinutes } from './core/time';
 import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
-import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, useSystemDark, type Look, type LookSetting } from './ui';
+import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
 import { AlertToast } from './screens/alerts/AlertToast';
@@ -87,9 +87,35 @@ function LaterPage({ page, onNavigate, onBack }: { page: string; onNavigate: (id
   );
 }
 
+/**
+ * Wakes the app at the next Fajr or Maghrib, so an open app turns to the night look at Maghrib and back to the
+ * day look at Fajr by itself, with no tap. One timer to that moment, none while the app is hidden (R18); when the
+ * app comes back into view it is drawn again with the right look.
+ */
+function useLookSwitch(now: Date, fajr: Date, maghrib: Date, city: Settings['city'], off: Settings['off']) {
+  const [, wake] = useState(0);
+  const at = now < fajr ? fajr : now < maghrib ? maghrib : prayerTimes(new Date(now.getTime() + 86400000), city, off).fajr;
+  const when = at.getTime();
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      clearTimeout(timer);
+      if (document.hidden) return;
+      const wait = when - Date.now() + 500;
+      timer = setTimeout(() => wake((n) => n + 1), Math.min(Math.max(wait, 0), 2 ** 31 - 1));
+    };
+    const onShow = () => {
+      if (document.hidden) { clearTimeout(timer); return; }
+      wake((n) => n + 1);
+    };
+    arm();
+    document.addEventListener('visibilitychange', onShow);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', onShow); };
+  }, [when]);
+}
+
 /** `splash`: play the opening animation over the app (main.tsx turns it on at launch; tests leave it off). */
 export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
-  const systemDark = useSystemDark();
   const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
   // On the phone app, someone who has not chosen is asked once whether the times follow their location (D-LOC-1).
   const [settings, setSettings] = useState<Settings>(() => loadSettings(store, isPhoneApp()));
@@ -105,7 +131,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const { city, hoff, off } = settings;
   const now = new Date();
   const t = prayerTimes(now, city, off);
-  const look: Look = lookFor({ setting: galleryLook ?? settings.look, systemDark, now, sunrise: t.sunrise, maghrib: t.maghrib });
+  const look: Look = lookFor({ setting: galleryLook ?? settings.look, now, fajr: t.fajr, maghrib: t.maghrib });
+  useLookSwitch(now, t.fajr, t.maghrib, city, off);
   useEffect(() => applyLook(look), [look]);
   const hash = useHash();
   const [page, setPage] = useState('home');
