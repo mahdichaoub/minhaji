@@ -7,6 +7,18 @@ import { expect, test, type Page } from '@playwright/test';
 
 const bar = (page: Page) => page.getByRole('navigation', { name: 'الأقسام' });
 
+/** A main page by name: from Home's bar, or from the side menu on the other pages (the bar is Home's only). */
+async function go(page: Page, name: string) {
+  const back = page.getByRole('button', { name: 'رجوع' }).first();
+  if (await back.isVisible()) await back.click();
+  if (await bar(page).isVisible()) return bar(page).getByRole('button', { name }).click();
+  await page.getByRole('button', { name: 'القائمة' }).click();
+  const menu = page.getByTestId('pull-menu');
+  await expect(menu).toBeVisible();
+  await menu.getByRole('button', { name }).click();
+  await expect(menu).toBeHidden();
+}
+
 async function openAt(page: Page, when: Date, install = false) {
   if (install) await page.clock.install({ time: when });
   else await page.clock.setFixedTime(when);
@@ -34,15 +46,13 @@ for (const [look, when] of LOOKS) {
     await shot(page, `daynight-${look}-home`, info.project.name);
 
     for (const [id, name] of BAR_PAGES) {
-      await bar(page).getByRole('button', { name }).click();
+      await go(page, name);
       await expect(page.getByTestId(id)).toBeVisible();
       await expect(html).toHaveAttribute('data-look', look);
       await shot(page, `daynight-${look}-${id}`, info.project.name);
     }
     for (const id of TILE_PAGES) {
-      const back = page.getByRole('button', { name: 'رجوع' }).first();
-      if (await back.isVisible()) await back.click();
-      if (!(await page.getByTestId('home').isVisible())) await bar(page).getByRole('button', { name: 'الرئيسية' }).click();
+      if (!(await page.getByTestId('home').isVisible())) await go(page, 'الرئيسية');
       await expect(page.getByTestId('home')).toBeVisible();
       await page.locator(`[data-tile="${id}"]`).click();
       await expect(page.getByTestId(id)).toBeVisible();
