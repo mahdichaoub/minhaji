@@ -36,6 +36,8 @@ export interface TodayStart {
   period?: PeriodId;
   unitId?: string;
   left?: boolean;
+  /** «▶ ابدأ» on Home's first card (S27, v23 `gstart`): open straight in guided mode. */
+  guide?: boolean;
 }
 
 /** The done card turns away in this (v23 0.38 s). */
@@ -326,6 +328,14 @@ export function Today({
     setInstant(true);
     setIndex(cardOf(nextOpen(units, p, marksRef.current)?.id, unitsIn(units, p)));
   };
+  // S27: Home's «▶ ابدأ» opens the page in guided mode, as v23's `startGuide` does from the first card.
+  const guideFromHome = useRef(start?.guide === true);
+  useEffect(() => {
+    if (!guideFromHome.current) return;
+    guideFromHome.current = false;
+    startGuide();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pickTime = (p: PeriodId) => {
     if (p === sel) return;

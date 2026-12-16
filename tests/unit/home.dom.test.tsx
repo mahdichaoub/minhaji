@@ -141,7 +141,9 @@ describe('Home (S04)', () => {
     const { go } = show(NOON, store);
     const card = screen.getByTestId('card-quran');
     expect(card.textContent).toContain('سورة الكهف');
-    expect(card.textContent).toContain('الآية 5 · صفحة 294 · الختمة 0% · اليوم 0 من 21 صفحة');
+    // S27: v23 line 2863: «↻ تابع» with the surah, ayah and page on top; the line under the title starts at the page.
+    expect(card.querySelector('.rsm')!.textContent).toBe('↻ تابع: سورة الكهف · الآية 5 · ص 294');
+    expect(card.querySelector('.lr-s')!.textContent).toBe('صفحة 294 · الختمة 0% · اليوم 0 من 21 صفحة');
     fireEvent.click(within(card).getByRole('button', { name: /أكمل القراءة/, hidden: true }));
     expect(go).toHaveBeenLastCalledWith('quran');
   });
@@ -155,7 +157,8 @@ describe('Home (S04)', () => {
     await waitFor(() => expect(card.getAttribute('aria-busy')).toBe('false'));
     expect(card.textContent).toContain('الحديث 3 من 42 · قرأت 2');
     fireEvent.click(within(card).getByRole('button', { name: /اقرأ الحديث/, hidden: true }));
-    fireEvent.click(within(card).getByRole('button', { name: 'تابع: الحديث 9', hidden: true }));
+    fireEvent.click(within(card).getByRole('button', { name: 'تابع من الحديث 9', hidden: true }));
+    expect(card.querySelector('.rsm')!.textContent).toBe('↻ تابع: الحديث 9');
     expect(go.mock.calls.map((c) => c[0])).toEqual(['nawawi:3', 'nawawi:9']);
     cleanup();
     saveNawawiDay(store, NOON, 2);
@@ -180,5 +183,78 @@ describe('Home (S04)', () => {
     expect(vi.getTimerCount()).toBe(1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe('Home as v23 (S27)', () => {
+  it('v23 .lsky: the sun by day and the moon after Maghrib, beside the bell; the night sky header', () => {
+    show();
+    expect(screen.getByTestId('home-sky').querySelector('svg')!.getAttribute('data-sky')).toBe('sun');
+    expect(document.querySelector('.home-hero')!.getAttribute('data-sky')).toBe('day');
+    cleanup();
+    show(new Date(2026, 11, 15, 21, 15));
+    expect(screen.getByTestId('home-sky').querySelector('svg')!.getAttribute('data-sky')).toBe('moon');
+    expect(document.querySelector('.home-hero')!.classList.contains('is-night')).toBe(true);
+  });
+
+  it('v23 #nowRing and .nxln: the ring has no number, and the next prayer line ends with its adhan time', () => {
+    show();
+    const card = screen.getByTestId('now-card');
+    expect(card.textContent).not.toMatch(/%/);
+    const t = prayerTimes(new Date(2026, 11, 15), 'marrakech');
+    const hm = `${String(t.asr.getHours()).padStart(2, '0')}:${String(t.asr.getMinutes()).padStart(2, '0')}`;
+    expect(screen.getByTestId('next-adhan').textContent).toBe(`الأذان ${hm}`);
+    expect(card.querySelector('.now-ring')!.getAttribute('aria-label')).toMatch(/^أنجزت 0 من \d+$/);
+  });
+
+  it('v23 nav.qa: 4 filled squares, each with its own two colours', () => {
+    show();
+    const tiles = Array.from(document.querySelectorAll('.home-icons button'));
+    expect(tiles.map((b) => b.textContent)).toEqual(['المصحف', 'الأربعون', 'التسبيح', 'التقويم']);
+    for (const b of tiles) expect((b as HTMLElement).style.getPropertyValue('--c1')).not.toBe('');
+  });
+
+  it('v23 hdeck: 5 cards, no alerts card of their own; the alerts sit on top of the first card', () => {
+    show(new Date(2026, 11, 15, 21, 15));
+    expect(document.querySelectorAll('.deck-card').length).toBe(5);
+    expect(screen.queryByTestId('alert-card')).toBeNull();
+    const first = screen.getByTestId('card-remaining');
+    expect(within(first).getAllByTestId('alert').length).toBeGreaterThan(0);
+  });
+
+  it('v23 renderRem: the head has «القائمة», «▶ ابدأ» and the count; each time lists its first 4 acts, then «و n أخرى ‹»', () => {
+    const { go } = show();
+    const card = screen.getByTestId('card-remaining');
+    fireEvent.click(within(card).getByRole('button', { name: 'قائمة ما لم أنجزه اليوم', hidden: true }));
+    fireEvent.click(within(card).getByRole('button', { name: 'ابدأ الإرشاد خطوة بخطوة', hidden: true }));
+    expect(go.mock.calls.map((c) => c[0])).toEqual(['today:left', 'today:guide']);
+    const dhuhr = within(card).getByTestId('rem-dhuhr');
+    expect(dhuhr.querySelector('.rmp')!.textContent).toMatch(/ · الآن\d+$/);
+    const rows = dhuhr.querySelectorAll('.rmr');
+    expect(rows.length).toBeLessThanOrEqual(4);
+    expect(dhuhr.querySelector('.rmr.fd')).toBeTruthy();
+    go.mockClear();
+    fireEvent.click(rows[0]!);
+    expect(go.mock.calls[0]![0]).toMatch(/^today:dhuhr:.+/);
+    const more = dhuhr.querySelector('.rmm');
+    if (more) expect(more.textContent).toMatch(/^و \d+ أخرى ‹$/);
+  });
+
+  it('the count on the first card is the sum of the times’ counts (R07)', () => {
+    show();
+    const card = screen.getByTestId('card-remaining');
+    const total = Number(card.querySelector('.day-num')!.textContent);
+    const sum = Array.from(card.querySelectorAll('.rmp em')).reduce((a, e) => a + Number(e.textContent), 0);
+    expect(sum).toBe(total);
+  });
+
+  it('v23 lfadl: the dhikr’s virtue opens its whole text and source in a sheet', () => {
+    show();
+    const card = screen.getByTestId('card-dua');
+    const x = duaOfDay(NOON);
+    if (!x.f) return;
+    fireEvent.click(card.querySelector('.dcf')!);
+    const sheet = screen.getByRole('dialog', { hidden: true });
+    expect(sheet.textContent).toContain(x.t!);
   });
 });

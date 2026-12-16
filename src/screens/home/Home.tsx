@@ -1,8 +1,9 @@
-// Home (step S04, v23 look back in S19, alerts in S12): greeting, the «الآن» card, round icons and the deck of the day,
-// over the bottom bar (MK1.1). The bell, and an alerts card second in the deck when something needs you (S12, D-S12-2).
+// Home (step S04, v23 look back in S19, alerts in S12, Home as v23 in S27): the sky header with the greeting, the sun
+// or moon and the bell, the saffron «الآن» card, 4 coloured squares and v23's 5 cards of the day, over the bottom bar.
+// S27: the alerts sit inside the first card, as in v23 (no alerts card of their own any more, D-S27-1).
 // Layout and words kept from v23 (reference/v23/index.html 482–558, 2395–2412). Every number counts through
 // core/counts (R07); every tap is saved at once (R03).
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { nextPrayer } from '../../core/calendar';
 import { CITIES, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
@@ -15,26 +16,40 @@ import { loadMarks, saveMarks } from '../../storage/day-marks';
 import { loadKhatma, loadLast, loadQuranDay, loadQuranOptions } from '../../storage/quran';
 import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
-import { dayKey } from '../../core/time';
+import { dayKey, formatTime } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Button, Deck, HomeShell, Icon, useCelebrate, useMinuteClock, type IconName } from '../../ui';
+import { Deck, HomeShell, Icon, TILES, useCelebrate, useMinuteClock, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
-import { needsYou } from '../../core/alerts';
-import { AlertBell, AlertCard } from '../alerts/Alerts';
+import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
-import { useDeckIndexAround } from '../alerts/deck';
 import './home.css';
 
 /** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
 export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
-const ICONS: { id: string; label: string; icon: IconName }[] = [
+/** v23 `nav.qa` (reference 557, CSS 3318–3320): 4 filled squares, each in its own colours (TILES), white icon. */
+const ICONS: { id: keyof typeof TILES; label: string; icon: IconName }[] = [
   { id: 'quran', label: 'المصحف', icon: 'quran' },
   { id: 'nawawi', label: 'الأربعون', icon: 'nawawi' },
   { id: 'tasbih', label: 'التسبيح', icon: 'tasbih' },
   { id: 'calendar', label: 'التقويم', icon: 'calendar' },
 ];
+
+/** v23 MOONI and SUNI (reference 2967–2968): the moon after Maghrib, the sun by day, beside the bell. */
+function SkyMark({ night }: { night: boolean }) {
+  return night ? (
+    <svg viewBox="0 0 32 32" data-sky="moon">
+      <path className="lsky-gold" d="M21 22.5A9.5 9.5 0 0 1 12.2 7a10 10 0 1 0 12.8 13.4 9.4 9.4 0 0 1-4 2.1z" />
+      <path className="lsky-star" d="M25 6l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 32 32" data-sky="sun">
+      <circle className="lsky-gold" cx="16" cy="16" r="6.5" />
+      <path className="lsky-ray" d="M16 3.5v3M16 25.5v3M3.5 16h3M25.5 16h3M7.2 7.2l2.1 2.1M22.7 22.7l2.1 2.1M7.2 24.8l2.1-2.1M22.7 9.3l2.1-2.1" />
+    </svg>
+  );
+}
 
 export function Home({
   store,
@@ -95,8 +110,7 @@ export function Home({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [store, now.getTime(), marks, city, offsets, hijriOffset, schedule],
   );
-  const urgent = needsYou(alerts);
-  const [shown, setShown] = useDeckIndexAround(urgent.length > 0, 1);
+  const [shown, setShown] = useState(0);
 
   // v23 `toggleAdh` (reference 2982–2986): the bell's new state is saved, a short buzz, then v23's message.
   const [note, celebrate] = useCelebrate();
@@ -110,6 +124,7 @@ export function Home({
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
   const next = nextPrayer(now, city, offsets);
+  const night = now >= times.maghrib || now < times.sunrise;
   const dateLabel = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
 
   const mainButton = !n.first
@@ -121,7 +136,7 @@ export function Home({
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
       <div className="home" data-testid="home">
-        <div className="home-hero green-head">
+        <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
             <span className="home-pin" aria-hidden="true"><Icon name="pin" /></span>
             <div className="home-where">
@@ -129,10 +144,11 @@ export function Home({
               <h1 className="home-city">{CITIES[city][0]}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
+            <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} /></span>
             <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
           </header>
 
-          <section className="now-card" aria-labelledby="now-k" data-testid="now-card">
+          <section className={`now-card${n.first ? '' : ' all-done'}`} aria-labelledby="now-k" data-testid="now-card">
             <div className="now-text">
               <p id="now-k" className="now-k">الآن · وقت {pName}</p>
               <h2 className="now-t">{n.first ? n.first.title : `أتممت مهام ${pName}`}</h2>
@@ -141,26 +157,26 @@ export function Home({
                   ? `${n.first.parentTitle ? n.first.parentTitle + ' · ' : ''}باقي ${n.counts.left} من ${n.counts.total} في هذا الوقت`
                   : 'تقبّل الله منك، وثبّتك على الطاعة'}
               </p>
-              <p className="now-next" data-testid="next-prayer">{nextPrayerWords(next.prayer, next.at.getTime() - now.getTime())}</p>
+              <p className="now-next"><b data-testid="next-prayer">{nextPrayerWords(next.prayer, next.at.getTime() - now.getTime())}</b> · <span className="num" data-testid="next-adhan">الأذان {formatTime(next.at)}</span></p>
+              <div className="now-actions">
+                <button type="button" className="pbtn" onClick={mainButton.act}>{mainButton.label}</button>
+                <button type="button" className="pbtn gh" onClick={() => onNavigate('today')}>المهام</button>
+              </div>
             </div>
-            <div className="now-ring" role="img" aria-label={`أنجزت ${n.counts.done} من ${n.counts.total}`}>
-              <svg viewBox="0 0 40 40" aria-hidden="true">
-                <circle className="bg" cx="20" cy="20" r="16" pathLength="100" />
-                <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${n.counts.percent} 100`} />
-              </svg>
-              <span className="num"><bdi dir="ltr">{n.counts.percent}%</bdi></span>
-            </div>
-            <div className="now-actions">
-              <Button kind="primary" onClick={mainButton.act}>{mainButton.label}</Button>
-              <Button onClick={() => onNavigate('today')}>المهام</Button>
-            </div>
+            <svg className="now-ring" viewBox="0 0 150 150" role="img" aria-label={`أنجزت ${n.counts.done} من ${n.counts.total}`} data-percent={n.counts.percent}>
+              <circle className="bg" cx="75" cy="75" r="50" />
+              <path className="fg" d="M75 25a50 50 0 1 1 0 100a50 50 0 1 1 0-100" pathLength="100" strokeDasharray={`${n.counts.percent} 100`} />
+              <path className="chk" d="M56 76l13 13 25-27" opacity={n.first ? 0 : 1} />
+            </svg>
           </section>
         </div>
+        <div className="home-sheet">
         {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
 
         <nav className="home-icons" aria-label="اختصارات">
           {ICONS.map((i) => (
-            <button key={i.id} type="button" onClick={() => onNavigate(i.id)}>
+            <button key={i.id} type="button" onClick={() => onNavigate(i.id)} data-tile={i.id}
+              style={{ '--c1': TILES[i.id][0], '--c2': TILES[i.id][1] } as CSSProperties}>
               <span className="home-orb"><Icon name={i.icon} /></span>
               <span>{i.label}</span>
             </button>
@@ -173,14 +189,15 @@ export function Home({
             index={shown}
             onIndexChange={setShown}
             cards={[
-              <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
-              ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
+              <RemainingCard key="rem" units={units} marks={marks} period={period} alerts={alerts} onGo={onNavigate}
+                onList={() => onNavigate('today:left')} onGuide={() => onNavigate('today:guide')} />,
               <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} rem={rem} onToggle={(id) => change(toggle(marks, id))} {...(onRem ? { onBell: bell } : {})} onCalendar={() => onNavigate('calendar')} />,
               <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
               <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,
               <DuaCard key="d" day={day} onTasbih={() => onNavigate('tasbih')} onLibrary={() => onNavigate('library')} />,
             ]}
           />
+        </div>
         </div>
       </div>
       {note}

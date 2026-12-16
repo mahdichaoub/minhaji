@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // S12: the alerts on screen: the bell and its sheet, the card on Home and «تقدّمي», and the pop-up message.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Home } from '../../src/screens/home/Home';
 import { Progress } from '../../src/screens/progress/Progress';
 import { AlertToast } from '../../src/screens/alerts/AlertToast';
@@ -44,14 +44,14 @@ describe('alerts on Home (S12)', () => {
     expect(screen.getByText('لا تنبيهات الآن، ثبّتك الله 🤍')).toBeTruthy();
   });
 
-  it('missed prayers yesterday show second in the deck, after «ما لم أنجزه اليوم», and in the bell', () => {
+  it('S27 (v23 remBox): missed prayers yesterday show on top of the first card, and in the bell', () => {
     const store = missedYesterday();
     saveMarks(store, DAY, { ff: true });
     wrap(<Home store={store} now={plus(T.dhuhr, 5)} onNavigate={vi.fn()} />);
     const cards = Array.from(document.querySelectorAll('.deck-card'));
+    expect(cards.length).toBe(5);
     expect(cards[0]!.querySelector('[data-testid="card-remaining"]')).toBeTruthy();
-    expect(cards[1]!.querySelector('[data-testid="alert-card"]')).toBeTruthy();
-    const card = screen.getByTestId('alert-card');
+    const card = screen.getByTestId('rem-alerts');
     expect(card.textContent).toContain('لم تُسجَّل أمس');
     expect(card.textContent).toContain('صلاة الظهر');
     expect(screen.getByTestId('alert-bell').getAttribute('aria-label')).toMatch(/^التنبيهات: [1-9]/);
@@ -69,16 +69,19 @@ describe('alerts on Home (S12)', () => {
     expect(go).toHaveBeenCalledWith('today:dhuhr');
   });
 
-  it('marking the prayer that cleared the alert keeps the prayers card on show', () => {
+  it('marking the prayer that cleared the alert keeps the prayers card on show; v23 «افتحها» opens the prayer', () => {
     const store = createStore(memoryBackend());
-    wrap(<Home store={store} now={plus(T.dhuhr, 5)} onNavigate={vi.fn()} />);
-    expect(screen.getByTestId('alert-card')).toBeTruthy();
-    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
+    const go = vi.fn();
+    wrap(<Home store={store} now={plus(T.dhuhr, 5)} onNavigate={go} />);
+    const alerts = screen.getByTestId('rem-alerts');
+    expect(alerts.textContent).toContain('صلاة الفجر');
+    fireEvent.click(within(alerts).getAllByRole('button', { name: 'افتحها', hidden: true })[0]!);
+    expect(go).toHaveBeenCalledWith('today:fajr');
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     const current = () => document.querySelector('.deck-card.is-current')!;
     expect(current().querySelector('[data-testid="card-prayers"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'صلاة الفجر، اضغط إذا صلّيتها' }));
-    expect(screen.queryByTestId('alert-card')).toBeNull();
+    expect(screen.queryByText(/لم تسجّل صلاة الفجر/)).toBeNull();
     expect(current().querySelector('[data-testid="card-prayers"]')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'صلاة الفجر، تمّت' }).getAttribute('aria-pressed')).toBe('true');
   });
