@@ -34,7 +34,7 @@ describe('the opening shows the emblem above the name, then the tagline', () => 
     show();
     const s = screen.getByTestId('splash');
     expect(SPLASH_TITLE).toBe('منهاجي الإيماني');
-    expect(SPLASH_TAGLINE).toBe('تعلم • قرب • اطمئن');
+    expect(SPLASH_TAGLINE).toBe('تعلم • تقرب • اطمئنان');
     const emblem = s.querySelector('.splash-emblem')!, title = screen.getByText(SPLASH_TITLE), tag = screen.getByText(SPLASH_TAGLINE);
     expect(emblem.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(title.compareDocumentPosition(tag) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

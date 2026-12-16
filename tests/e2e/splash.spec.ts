@@ -18,7 +18,7 @@ test('the full opening: emblem above the name, tagline, then Home with no blank 
   const view = page.viewportSize()!;
   const emblem = (await splash.locator('.splash-emblem').boundingBox())!;
   const title = (await splash.getByText(TITLE).boundingBox())!;
-  const tag = (await splash.getByText('تعلم • قرب • اطمئن').boundingBox())!;
+  const tag = (await splash.getByText('تعلم • تقرب • اطمئنان').boundingBox())!;
   expect(emblem.y + emblem.height).toBeLessThanOrEqual(title.y + 4);
   expect(title.y + title.height).toBeLessThanOrEqual(tag.y + 4);
   // R10: nothing cut off at any size
