@@ -96,7 +96,19 @@
   touch-action: manipulation;
 }
 .tk-check.is-done, .tk-count.is-done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.tk-check[aria-checked='mixed'] { border-color: var(--gold); }
+/* v23 .ck (581–584, 617): the done check is v23's eight-point star, drawn in a line; once done it fills green,
+   turns 22.5° and shows its tick (fill, line and turn 0.25 s, tick 0.2 s). Two star layers make the line. */
+.tk-check { position: relative; border: 0; border-radius: 0; background: transparent; isolation: isolate; transition: color .2s; }
+.tk-check::before, .tk-check::after {
+  content: ''; position: absolute; inset: 2px; z-index: -1;
+  clip-path: polygon(50% 6.25%, 62.5% 23.96%, 84.17% 20%, 80.21% 41.67%, 93.75% 50%, 80.21% 58.33%, 84.17% 80%, 62.5% 76.04%, 50% 93.75%, 37.5% 76.04%, 15.83% 80%, 19.79% 58.33%, 6.25% 50%, 19.79% 41.67%, 15.83% 20%, 37.5% 23.96%);
+  transition: background .25s, transform .25s;
+}
+.tk-check::before { background: var(--line); }
+.tk-check::after { inset: 4.6px; background: var(--surface); }
+.tk-check.is-done { background: transparent; }
+.tk-check.is-done::before, .tk-check.is-done::after { background: var(--accent); transform: rotate(22.5deg); }
+.tk-check[aria-checked='mixed']::before { background: var(--gold); }
 .tk-count { color: var(--ink); border-color: var(--gold); }
 .tk-count b { display: grid; justify-items: center; font-size: 15px; line-height: 1.05; }
 .tk-count small { font-size: 13px; color: var(--mute); }

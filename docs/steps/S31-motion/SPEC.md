@@ -28,6 +28,7 @@ Mahdi, 16 Dec 2026 04:19: "The transition the effect the smoothness … work on 
 | Opened ayah | `.ay.fl` (1030–1031): lights saffron, holds, fades out in 1.6 s | Same (before: a soft band with a gold line) | `quran.css` |
 | Tasbih press glow | `.tsorb.pulse` (1117–1118): a saffron ring spreads 30 px in 0.5 s | Same colours and size | `tasbih.css` |
 | Buzz on a tap | `tick` / `inc` / `hz` (2160–2168): 25 ms when an act becomes done, 10 ms otherwise, 30-40-30 when a counter ends, 60-80-60 when the hour's count is reached | Same (before: no buzz on Today) | `Today.tsx` |
+| Done check | `.ck` (581–584, 617): an eight-point star drawn in a line; once done it fills green, turns 22.5° and shows its tick in 0.25 s | Same star, fill and turn (before: a plain circle) | `today.css` |
 
 ## Notes
 
