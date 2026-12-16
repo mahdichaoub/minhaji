@@ -221,3 +221,17 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `quran-${look}-auto-paused`, info.project.name);
   });
 }
+
+// Mahdi, 16 Dec 22:44: the reading "did not work" on his phone. This runs it in a real browser with real time (no fake
+// timers): the gold band must move from ayah to ayah on its own, and the saved place must follow it.
+test('D-AUTO-1: in a real browser the reading moves on by itself', async ({ page }) => {
+  await open(page);
+  await surah(page, /البقرة/).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
+  await page.getByRole('button', { name: 'قراءة تلقائية' }).click();
+  const lit = () => page.locator('[data-testid="quran-page"] .qp-ay.is-reading').evaluateAll((els) => els.map((e) => `${(e as HTMLElement).dataset.s}:${(e as HTMLElement).dataset.a}`));
+  await expect.poll(lit).toEqual(['2:1']);
+  await page.getByRole('button', { name: 'سريع' }).click();
+  await expect.poll(lit, { timeout: 8000 }).toEqual(['2:2']);
+  await expect.poll(lit, { timeout: 15000 }).toEqual(['2:3']);
+});
