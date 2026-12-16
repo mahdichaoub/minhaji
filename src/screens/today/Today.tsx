@@ -45,6 +45,8 @@ export const FLIP_IN_MS = 760;
 export const GLOW_MS = 430;
 /** The wait before moving to the next time (v23 1100–1300 ms). */
 export const NEXT_TIME_MS = 1100;
+/** v23 aaPeriod (1771): the wait before the next time when not guided. */
+export const NEXT_TIME_AUTO_MS = 1300;
 export const TOAST_MS = 3500;
 
 const TAB = Object.fromEntries(periods.map((p) => [p.id, p.tab])) as Record<PeriodId, string>;
@@ -208,13 +210,15 @@ export function Today({
   /** The time is done: go to the next time with open acts (v23 `aaPeriod`, guided `gUpdate`). */
   const timeDone = (m: DayMarks, inGuide: boolean) => {
     const nx = nextPeriodWithWork(units, m, sel);
+    // v23 afterAct (2128): a finished time says so at once; aaPeriod (1771) names the next time 1.3 s later.
+    if (!inGuide) say(`أتممت مهام ${NAME[sel]} كاملاً، تقبّل الله منك 🤍`);
     if (!nx) {
       if (inGuide) endGuide('أتممت كل مهام اليوم، تقبّل الله منك');
-      else say(`بارك الله فيك، أتممت مهام ${NAME[sel]} كاملاً`);
       return;
     }
-    say(inGuide ? `أتممت ${NAME[sel]}، ننتقل إلى ${NAME[nx]}` : `ننتقل إلى مهام ${NAME[nx]}`);
-    later(NEXT_TIME_MS, () => {
+    if (inGuide) say(`أتممت ${NAME[sel]}، ننتقل إلى ${NAME[nx]}`);
+    later(inGuide ? NEXT_TIME_MS : NEXT_TIME_AUTO_MS, () => {
+      if (!inGuide) say(`ننتقل إلى مهام ${NAME[nx]}`);
       setSel(nx);
       setTurning(false);
       const first = nextOpen(units, nx, marksRef.current);

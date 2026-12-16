@@ -108,7 +108,7 @@ describe('«عدّاد التسبيح» (S06, v23 layout in S20)', () => {
     saveTasbihOptions(store, { phrase: 0, range: 33, vibrate: false, goal: 100 });
     show({ store });
     tapN(100);
-    expect(screen.getByRole('status').textContent).toBe('بلغت هدف اليوم: 100 ذكر، تقبّل الله منك');
+    expect(screen.getByRole('status').textContent).toBe('بلغت هدف اليوم: 100 ذكر، تقبّل الله منك 🤍');
     const week = screen.getByTestId('tb-week');
     const days = week.querySelectorAll('li');
     expect(days).toHaveLength(7);

@@ -221,7 +221,7 @@ export function Tasbih({
     if (finished || hourReached || goalReached) celebrate(chkRef.current, numRef.current, fxRef.current, pressRef.current);
     if (hourReached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
     else if (finished) say(`أتممت ${range} من «${name}»، تقبّل الله منك`);
-    if (b4 < opts.goal && dayTotal(d) >= opts.goal) say(`بلغت هدف اليوم: ${opts.goal} ذكر، تقبّل الله منك`);
+    if (b4 < opts.goal && dayTotal(d) >= opts.goal) say(`بلغت هدف اليوم: ${opts.goal} ذكر، تقبّل الله منك 🤍`);
   };
 
   const reset = () => {
