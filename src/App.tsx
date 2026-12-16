@@ -14,6 +14,8 @@ import { Progress } from './screens/progress/Progress';
 import { programmeWords } from './content';
 import { dayAndPeriod } from './core/day';
 import { personalSchedule } from './core/programme';
+import { buildPlan, planSchedule } from './core/plan';
+import { loadPlan } from './storage/plan';
 import { hmToMinutes } from './core/time';
 import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
@@ -101,6 +103,10 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(() => applyLook(look), [look]);
   const hash = useHash();
   const [page, setPage] = useState('home');
+  // Today's minute plan «وقتي» (S30), for the day that began at Fajr; read again on every page change.
+  const fajrDay = dayAndPeriod(now, city, off);
+  const dayKey = fajrDay.day.toDateString();
+  const plan = useMemo(() => buildPlan(fajrDay.day, fajrDay.times, loadPlan(store)), [store, page, city, off, dayKey]);
   // «برنامجي» is read again on every page change, so what you set there shows on the next page.
   const schedule = useMemo(() => {
     const periodOfTime = (at: string) => {
@@ -109,8 +115,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
       d.setHours(Math.floor(m / 60), m % 60, 0, 0);
       return dayAndPeriod(d, city, off).period;
     };
-    return personalSchedule(loadProgramme(store), periodOfTime, programmeWords.when);
-  }, [store, page, city, off]);
+    return planSchedule(personalSchedule(loadProgramme(store), periodOfTime, programmeWords.when), plan, fajrDay.day);
+  }, [store, page, city, off, plan]);
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem);
   const go = (id: string) => setPage(id);
@@ -123,7 +129,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     return pageId === 'home' ? (
       <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} />
     ) : pageId === 'today' ? (
-      <Today key={page} store={store} start={start} {...place} schedule={schedule} onNavigate={go} onBack={home} />
+      <Today key={page} store={store} start={start} {...place} schedule={schedule} plan={plan} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (
       <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} city={city} offsets={off} onNavigate={go} onBack={home} />
     ) : pageId === 'quran' ? (
@@ -136,7 +142,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
       <Library key={page} store={store} onNavigate={go} onBack={home} />
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
-        tab={page === 'programme:salat' ? 'salat' : 'prog'} onNavigate={go} onBack={home} />
+        tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={home} />
     ) : pageId === 'progress' ? (
       <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
     ) : (

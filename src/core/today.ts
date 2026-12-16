@@ -37,6 +37,8 @@ export interface Unit {
   /** For an entry of a list: its place, from 0, and how many entries the list has. */
   index?: number;
   of?: number;
+  /** A row of the minute plan «برنامج الوقت» (v23 `g:1`): counted in the day's numbers, shown under the acts, never in the acts list. */
+  plan?: true;
 }
 
 /** The 5 obligatory prayers and the matching «in the mosque» acts, in prayer order. */
@@ -61,6 +63,7 @@ export function unitsOf(item: ScheduleItem, period: PeriodId): Unit[] {
   if (!Array.isArray(item.list)) {
     return [{
       id: item.id, title: item.t, period, target: Math.max(1, item.n ?? 1), fard: !!item.fard,
+      ...(item.g ? { plan: true as const } : {}),
       ...defined({ sub: item.s, text: item.txt, virtue: item.f, source: item.source, link: item.link }),
     }];
   }
@@ -85,7 +88,8 @@ export function unitsOf(item: ScheduleItem, period: PeriodId): Unit[] {
 /** The items shown on `day`, period by period (day rules: Friday, Thursday, fasting days). */
 export function itemsOn(day: Date, hijriOffset = 0, schedule: readonly Period[] = periods): { period: Period; items: ScheduleItem[] }[] {
   const rule = { friday: isFriday(day), thursday: isThursday(day), fastingDay: isFastingDay(day, hijriOffset) };
-  return schedule.map((p) => ({ period: p, items: p.items.filter((it) => showsOn(it, rule)) }));
+  const id = day.toDateString();
+  return schedule.map((p) => ({ period: p, items: p.items.filter((it) => showsOn(it, rule) && (!it.on || it.on === id)) }));
 }
 
 /** All units of the day, in schedule order. */
@@ -114,7 +118,7 @@ export interface NowTask {
 
 /** What to do now in `period` (v23 `nowTask`). */
 export function nowTask(units: readonly Unit[], period: PeriodId, marks: DayMarks): NowTask {
-  const here = units.filter((u) => u.period === period);
+  const here = panelUnits(units, period);
   const ordered = here.filter((u) => u.fard).concat(here.filter((u) => !u.fard));
   return { first: ordered.find((u) => !unitDone(u, marks)) ?? null, counts: countTasks(toCountItems(here, marks)) };
 }
@@ -163,12 +167,15 @@ export function clearUnit(marks: DayMarks, u: Unit, all: readonly Unit[] = []): 
 /** The units of one period, in schedule order. */
 export const unitsIn = (units: readonly Unit[], period: PeriodId): Unit[] => units.filter((u) => u.period === period);
 
+/** The acts of one period as its list shows them: the minute plan's rows left out (v23 `itemsOf(p).filter(i=>!i.g)`). */
+export const panelUnits = (units: readonly Unit[], period: PeriodId): Unit[] => units.filter((u) => u.period === period && !u.plan);
+
 /**
  * The next open act in `period` after `afterId` (v23 `nextUnit`): later acts first, then from the start again.
  * With no `afterId`, the first open act. Null when every act of the period is done.
  */
 export function nextOpen(units: readonly Unit[], period: PeriodId, marks: DayMarks, afterId?: string | null): Unit | null {
-  const here = unitsIn(units, period);
+  const here = panelUnits(units, period);
   const i = afterId == null ? -1 : here.findIndex((u) => u.id === afterId || u.parentId === afterId);
   let last = i;
   if (i >= 0 && afterId != null) for (let j = i; j < here.length; j++) if (here[j]!.id === afterId || here[j]!.parentId === afterId) last = j;
@@ -215,7 +222,7 @@ export function leftToday(units: readonly Unit[], marks: DayMarks, now: PeriodId
   const ci = PERIODS.indexOf(now);
   const sections: LeftSection[] = [];
   for (const p of PERIODS) {
-    const here = unitsIn(units, p);
+    const here = panelUnits(units, p);
     const rows: LeftRow[] = [];
     const seen = new Set<string>();
     for (const u of here) {

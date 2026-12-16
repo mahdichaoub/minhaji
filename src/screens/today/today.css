@@ -334,6 +334,8 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 .tk-group .tk-chev { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--accent); }
 .tk-group .tk-chev svg { width: 22px; height: 22px; transition: transform .3s; }
 .tk-group.is-open .tk-chev svg { transform: rotate(180deg); }
+/* «برنامج الوقت» at the end of the cards view's overview card (S30): the card scrolls to show it. */
+.tc-over { overflow-y: auto; overscroll-behavior: contain; }
 /* The act's sheet (S25, v23 sheetHTML): the count line, and the act at the bottom (v23 .shdone, .shact). */
 .tk-sheet { display: flex; flex-direction: column; gap: 12px; }
 .tk-cn { margin: 0; font-size: 15px; line-height: 1.7; color: var(--mute); }

@@ -14,6 +14,7 @@ import specialDayLines from './special-days.json';
 import programmeLines from './programme.json';
 import progressLines from './progress.json';
 import alertLines from './alerts.json';
+import planLines from './plan.json';
 import type { PeriodId } from '../core/day';
 
 export type DayRule = 'friday' | 'thursday' | 'fasting_day';
@@ -35,6 +36,10 @@ export interface ScheduleItem extends Partial<Sourced> {
   link?: [string, string];
   when?: DayRule;
   list?: unknown[];
+  /** A row of the day's minute plan «برنامج الوقت» (v23 `planItems`, `g:1`): counted, but not in the acts list. */
+  g?: 1;
+  /** Shown on this day only (`Date.toDateString()`): the plan is today's. */
+  on?: string;
 }
 
 export interface Period {
@@ -121,3 +126,14 @@ export const progressWords = progressLines as unknown as {
 /** The alerts' words (S12), copied from v23 by the extractor. A {name} is filled in by `core/alerts`. */
 export type AlertWord = keyof typeof alertLines.words;
 export const alertWords: Record<AlertWord, string> = alertLines.words;
+
+/** «وقتي» (S30): the plan's six parts, the prayer blocks' minutes, the time zones and the two virtues on plan rows (v23 `CATS`, `PDUR`, `ZN`, `ZNM`, `placePieces`). */
+export type PlanZone = 'fajr' | 'morning' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+export type PlanCatId = 'din' | 'ahl' | 'sport' | 'read' | 'nafs' | 'proj';
+export const planWords = planLines as unknown as {
+  cats: { id: PlanCatId; nm: string; pref: PlanZone[] }[];
+  pdur: Record<'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha', number>;
+  zones: PlanZone[];
+  zone_names: Record<PlanZone, string>;
+  virtues: Record<'din_fajr' | 'ahl', { f: string; source: string | null }>;
+};

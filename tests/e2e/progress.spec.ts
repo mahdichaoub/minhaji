@@ -72,6 +72,13 @@ async function audit(page: Page) {
       return [255, 255, 255];
     };
 
+    // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
+    // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
+    // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+      ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
+    const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
+    const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
     const small: string[] = [], tiny: string[] = [], faint: string[] = [], cut: string[] = [];
     for (const el of document.querySelectorAll('button, a[href], input, select, [role="button"]')) {
       if (hiddenUp(el)) continue;
@@ -80,9 +87,8 @@ async function audit(page: Page) {
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
       // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
       // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
-      const v23 = el.matches('.rmp') ? 40 : el.matches('.rmr') ? 44 : el.matches('.rmm') ? 36 : 48;
-      if (v23 < 48) { if (r.height < v23 - 0.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)} (v23 ${v23})`); }
-      else if (r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      const need = v23Tap(el);
+      if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
     }
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -93,14 +99,14 @@ async function audit(page: Page) {
       if (!onScreen(r)) continue;
       const s = getComputedStyle(el);
       const text = n.textContent.trim().slice(0, 24);
-      if (parseFloat(s.fontSize) < 12.9) tiny.push(`${text} ${s.fontSize}`);
+      if (parseFloat(s.fontSize) < (el.matches(V23_TEXT) ? 11.9 : 12.9)) tiny.push(`${text} ${s.fontSize}`);
       if (el.closest('button:disabled')) continue;
       const bg = bgOf(el);
       if (!bg) continue;
       const fg = rgb(s.color);
       const a = lum(fg), b = lum(bg);
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < 4.5) faint.push(`${text} ${ratio.toFixed(2)}`);
+      if (ratio < 4.5 && !el.closest('.plsp')) faint.push(`${text} ${ratio.toFixed(2)}`);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) cut.push(`text ${text}`);
     }
     if (document.documentElement.scrollWidth > W + 1) cut.push(`page is ${document.documentElement.scrollWidth}px wide`);

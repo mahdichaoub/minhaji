@@ -1,4 +1,4 @@
-// «برنامجي» (step S10): two tabs. «أذكاري وبرنامجي»: your own dhikr (added in two cards: 1. the dhikr, 2. how many and
+// «برنامجي» (step S10): three tabs (the third, «وقتي», is S30: TimeTab.tsx). «أذكاري وبرنامجي»: your own dhikr (added in two cards: 1. the dhikr, 2. how many and
 // when), then each prayer time's acts to switch on or off and count, with the library adhkar you added.
 // «الصلاة والتنبيهات»: the city, the hijri correction, the minutes for each prayer, the phone reminders (S14, in the
 // Android app only), the colours and the backup file (S15).
@@ -19,11 +19,12 @@ import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
 import { BackupCard } from './BackupCard';
+import { TimeTab } from './TimeTab';
 import { isPhoneApp } from '../../native/reminders';
 import './programme.css';
 
-export type ProgrammeTab = 'prog' | 'salat';
-const TABS: [ProgrammeTab, string][] = [['prog', 'أذكاري وبرنامجي'], ['salat', 'الصلاة والتنبيهات']];
+export type ProgrammeTab = 'prog' | 'salat' | 'time';
+const TABS: [ProgrammeTab, string][] = [['prog', 'أذكاري وبرنامجي'], ['salat', 'الصلاة والتنبيهات'], ['time', 'وقتي']];
 /** Rows per card, so a long prayer time is split over cards that fit the screen. */
 const ROWS = 5;
 const COUNTS = [1, 3, 7, 10, 33, 100];
@@ -312,7 +313,11 @@ export function Programme({
           ))}
         </div>
         {saveFailed && <p className="note pg-err" role="alert">لم يُحفظ التغيير على هذا الهاتف. حاول مرة أخرى.</p>}
-        <Deck key={tab} label={TABS.find((t) => t[0] === tab)![1]} cards={cards} index={index} onIndexChange={setIndex} />
+        {tab === 'time' ? (
+          <TimeTab store={store} city={settings.city} offsets={settings.off} now={now} onSaveFailed={setSaveFailed} />
+        ) : (
+          <Deck key={tab} label={TABS.find((t) => t[0] === tab)![1]} cards={cards} index={index} onIndexChange={setIndex} />
+        )}
       </div>
     </PageShell>
   );

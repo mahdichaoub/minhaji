@@ -8,7 +8,7 @@ import { countByPeriod } from '../../core/counts';
 import { DEFAULT_HIJRI_OFFSET } from '../../core/hijri';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import {
-  addOne, clearUnit, markDone, minusOne, nextOpen, nextPeriodWithWork, toCountItems, unitDone, unitsIn, unitsOn,
+  addOne, clearUnit, markDone, minusOne, nextOpen, nextPeriodWithWork, panelUnits, toCountItems, toggle, unitDone, unitsOn,
   type DayMarks, type Unit,
 } from '../../core/today';
 import { adhkarLists, periods, type Period } from '../../content';
@@ -29,6 +29,8 @@ import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
 import { sparkle } from '../../ui/sparkle';
 import { buzz } from '../../ui/frame';
+import { PlanTimeline } from './PlanTimeline';
+import { planRowsOf, type Plan, type PlanBlock } from '../../core/plan';
 import { TaskSheetBody } from './TaskSheet';
 import { wirdQuran } from './quranWird';
 import './today.css';
@@ -96,6 +98,7 @@ export function Today({
   hijriOffset = DEFAULT_HIJRI_OFFSET,
   offsets = NO_OFFSETS,
   schedule = periods,
+  plan,
   now: fixedNow,
 }: {
   store: Store;
@@ -109,6 +112,8 @@ export function Today({
   offsets?: PrayerOffsets;
   /** The day's schedule with «برنامجي» (S10). */
   schedule?: readonly Period[];
+  /** Today's minute plan «وقتي» (S30): its rows show under each time's acts as «برنامج الوقت». */
+  plan?: Plan;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
@@ -148,7 +153,7 @@ export function Today({
   const [sel, setSel] = useState<PeriodId>(start?.period ?? startUnit?.period ?? current);
   const [guided, setGuided] = useState(false);
   const view = guided ? 'cards' : opts.view;
-  const here = useMemo(() => unitsIn(units, sel), [units, sel]);
+  const here = useMemo(() => panelUnits(units, sel), [units, sel]);
   const cardOf = useCallback((id: string | undefined, list: readonly Unit[] = here) => {
     const i = id ? list.findIndex((u) => u.id === id) : -1;
     return i < 0 ? 0 : i + 1; // card 0 is the overview
@@ -206,7 +211,7 @@ export function Today({
 
   /** Show an act: its card (cards view) or its row, highlighted (list view). */
   const showAct = (p: PeriodId, u: Unit | null, how: 'flip' | 'jump' = 'jump') => {
-    const list = unitsIn(units, p);
+    const list = panelUnits(units, p);
     if (view === 'cards') {
       const to = cardOf(u?.id, list);
       if (how === 'flip' && p === sel) flipTo(to);
@@ -239,7 +244,7 @@ export function Today({
       setSel(nx);
       setTurning(false);
       const first = nextOpen(units, nx, marksRef.current);
-      if (view === 'cards') { setInstant(true); setIndex(cardOf(first?.id, unitsIn(units, nx))); }
+      if (view === 'cards') { setInstant(true); setIndex(cardOf(first?.id, panelUnits(units, nx))); }
       else if (first) { if (first.parentId) setOpenGroups((s) => new Set(s).add(first.parentId!)); setFocus(first.parentId ?? first.id); }
     });
   };
@@ -338,7 +343,7 @@ export function Today({
     say(`ننتقل إلى مهام ${NAME[p]}`);
     setSel(p);
     setInstant(true);
-    setIndex(cardOf(nextOpen(units, p, m)?.id, unitsIn(units, p)));
+    setIndex(cardOf(nextOpen(units, p, m)?.id, panelUnits(units, p)));
   };
 
   const startGuide = () => {
@@ -349,7 +354,7 @@ export function Today({
     setGuided(true);
     setSel(p);
     setInstant(true);
-    setIndex(cardOf(nextOpen(units, p, marksRef.current)?.id, unitsIn(units, p)));
+    setIndex(cardOf(nextOpen(units, p, marksRef.current)?.id, panelUnits(units, p)));
   };
   // S27: Home's «▶ ابدأ» opens the page in guided mode, as v23's `startGuide` does from the first card.
   const guideFromHome = useRef(start?.guide === true);
@@ -375,10 +380,23 @@ export function Today({
     leftFromHome.current = false;
     const u = units.find((x) => x.id === unitId) ?? null;
     setSel(p);
-    const list = unitsIn(units, p);
+    const list = panelUnits(units, p);
     if (view === 'cards') { setInstant(true); setIndex(cardOf(u?.id, list)); }
     else if (u) { if (u.parentId) setOpenGroups((s) => new Set(s).add(u.parentId!)); setFocus(u.parentId ?? u.id); }
   };
+
+  /** A tick on «برنامج الوقت» (v23 `ck` on a plan block): done or not, nothing moves on. */
+  const tickPlan = (b: PlanBlock) => save(toggle(marksRef.current, b.id));
+  const fadlOf = (b: PlanBlock) => { const u = units.find((x) => x.id === b.id); if (u) setSheet(u); };
+  const planRows = plan ? planRowsOf(plan, sel) : [];
+  const planNode = planRows.length ? (
+    <section className="pl-box" data-testid="plan-box">
+      <h3 className="pl-sub">برنامج الوقت
+        <button type="button" className="pledit" onClick={() => onNavigate('programme:time')}>رتّب البرنامج</button>
+      </h3>
+      <PlanTimeline blocks={planRows} marks={marks} onTick={tickPlan} onFadl={fadlOf} />
+    </section>
+  ) : null;
 
   const per = countByPeriod(toCountItems(units, marks), current);
   const all = Object.values(per).reduce((a, c) => a + c.left, 0);
@@ -468,6 +486,7 @@ export function Today({
             onReorder={reorder}
             hint={!hintSeen}
             hour={hourDhikr ? <HourCard dhikr={hourDhikr} count={hourN} onTap={tapHour} onTasbih={() => onNavigate('tasbih:hour')} /> : null}
+            plan={planNode}
           />
         ) : (
           <TaskCards
@@ -487,6 +506,7 @@ export function Today({
             onSkip={skip}
             onOpen={setSheet}
             onQuran={openQuranLink}
+            plan={planNode}
             quran={quran}
             onQuranPage={openQuranPage}
           />

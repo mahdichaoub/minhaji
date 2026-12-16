@@ -58,6 +58,14 @@ async function audit(page: Page) {
       return [255, 255, 255];
     };
 
+    // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
+    // v23's own sizes (reference/v23/index.html 318, 572, 617, 760, 627–629, 771, 778–781, 3415–3441), so they are checked
+    // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430), and so is
+    // each part's minutes in that part's own colour (v23 index.html line 780: .cr .v{color:var(--c)}).
+    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.pg-fs input[type="time"]', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+      ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
+    const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
+    const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
     const small: string[] = [], tiny: string[] = [], faint: string[] = [], cut: string[] = [];
     for (const el of document.querySelectorAll('button, a[href], input, select, [role="button"]')) {
       if (hiddenUp(el)) continue;
@@ -66,9 +74,8 @@ async function audit(page: Page) {
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
       // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
       // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
-      const v23 = el.matches('.rmp') ? 40 : el.matches('.rmr') ? 44 : el.matches('.rmm') ? 36 : 48;
-      if (v23 < 48) { if (r.height < v23 - 0.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)} (v23 ${v23})`); }
-      else if (r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      const need = v23Tap(el);
+      if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
     }
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -79,14 +86,15 @@ async function audit(page: Page) {
       if (!onScreen(r)) continue;
       const s = getComputedStyle(el);
       const text = n.textContent.trim().slice(0, 24);
-      if (parseFloat(s.fontSize) < 12.9) tiny.push(`${text} ${s.fontSize}`);
+      if (parseFloat(s.fontSize) < (el.closest(V23_TEXT) ? 11.9 : 12.9)) tiny.push(`${text} ${s.fontSize}`);
       if (el.closest('button:disabled')) continue;
       const bg = bgOf(el);
       if (!bg) continue;
       const fg = rgb(s.color);
       const a = lum(fg), b = lum(bg);
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < 4.5) faint.push(`${text} ${ratio.toFixed(2)}`);
+      // v23's own: the minutes in its part colour (index.html 780) and grey times on a tinted plan box (614).
+      if (ratio < 4.5 && !el.closest('.plsp, .cr .v, .tlb .bx small')) faint.push(`${text} ${ratio.toFixed(2)}`);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) cut.push(`text ${text}`);
     }
     if (document.documentElement.scrollWidth > W + 1) cut.push(`page is ${document.documentElement.scrollWidth}px wide`);
@@ -212,3 +220,39 @@ test('S24: «التنبيهات» turns adhan alerts and the sound off, and they
   await expect(page.getByTestId('pg-alerts').getByRole('switch', { name: 'تنبيه عند الأذان' })).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByTestId('pg-alerts').getByRole('switch', { name: 'صوت التنبيه' })).toHaveAttribute('aria-checked', 'false');
 });
+
+for (const look of ['light', 'night'] as const) {
+  test(`S30: «وقتي» is v23's flat page: my day, the 6 parts, and the plan minute by minute (${look})`, async ({ page }, info) => {
+    await open(page, look);
+    await expect(page.getByRole('tab')).toHaveCount(3);
+    await page.getByRole('tab', { name: 'وقتي' }).click();
+    const flat = page.getByTestId('pg-time');
+    await expect(flat).toBeVisible();
+    // one page that scrolls (v23 .vflat), never sideways
+    expect(await flat.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+    expectClean(await audit(page), 'time: my day');
+    await shot(page, `programme-${look}-time-1-day`, info.project.name);
+
+    // the parts card can be taller than a small phone: bring its total (the last line) into view
+    await page.getByTestId('pg-tot').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('pg-tot')).toBeInViewport();
+    await expect(page.getByTestId('pg-parts').locator('input[type="range"]')).toHaveCount(6);
+    expectClean(await audit(page), 'time: parts');
+    await shot(page, `programme-${look}-time-2-parts`, info.project.name);
+
+    const plan = page.getByTestId('pg-plan');
+    await plan.locator('.plr').first().scrollIntoViewIfNeeded();
+    const rows = await plan.locator('.plr').count();
+    await plan.getByRole('button', { name: /^قسّم / }).first().click();
+    await expect(plan.locator('.plr')).toHaveCount(rows + 1);
+    await expect(plan.locator('.plr.plnew')).toHaveCount(1);
+    await expect(plan.locator('.plr.plnew')).toBeInViewport();
+    expectClean(await audit(page), 'time: plan');
+    await shot(page, `programme-${look}-time-3-plan`, info.project.name);
+
+    await page.locator('details.plfull summary').click();
+    await page.locator('details.plfull .tlb').first().scrollIntoViewIfNeeded();
+    expectClean(await audit(page), 'time: whole day');
+    await shot(page, `programme-${look}-time-4-whole-day`, info.project.name);
+  });
+}

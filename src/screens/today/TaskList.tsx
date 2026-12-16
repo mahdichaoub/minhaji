@@ -24,7 +24,7 @@ export function rowsOf(units: readonly Unit[]): Row[] {
 
 export function TaskList({
   units, marks, quote, doneTitle, missedPrayer, focus, openGroups, onToggleGroup, onTap, onTapGroup, onOpen, hour = null,
-  orderKey, onReorder, hint = false, quran = null,
+  orderKey, onReorder, hint = false, plan = null, quran = null,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -47,6 +47,8 @@ export function TaskList({
   onReorder?: (key: string, ids: string[]) => void;
   /** v23's one-time hint under the list. */
   hint?: boolean;
+  /** «برنامج الوقت» (S30), under the acts. */
+  plan?: ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const live = useRef({ orderKey, onReorder, openGroups, onToggleGroup });
@@ -112,6 +114,7 @@ export function TaskList({
         ))}
       </ol>
       {hint && canReorder && units.length > 1 && <p className="tk-hint">اضغط مطوّلاً على أي عمل واسحبه لتغيير الترتيب</p>}
+      {plan}
       {quote && <p className="tk-quote text">{quote}</p>}
     </div>
   );
