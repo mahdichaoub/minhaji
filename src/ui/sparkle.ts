@@ -35,5 +35,13 @@ export function sparkle(el: Element | null | undefined, green = false): HTMLElem
     ], { duration: 1000 + Math.random() * 500, easing: 'cubic-bezier(.16,1,.3,1)', delay: Math.random() * 100, fill: 'forwards' });
   }
   setTimeout(() => fx.remove(), SPARKLE_MS);
+  // …and the button itself swells and glows gold for 0.9 s (v23 line 2733).
+  if (typeof (el as HTMLElement).animate === 'function') {
+    (el as HTMLElement).animate([
+      { transform: 'scale(1)', boxShadow: '0 0 0 0 color-mix(in srgb, var(--gold) 85%, transparent)', filter: 'brightness(1)' },
+      { transform: 'scale(1.12)', boxShadow: '0 0 34px 10px color-mix(in srgb, var(--spark-core) 75%, transparent)', filter: 'brightness(1.25)', offset: 0.3 },
+      { transform: 'scale(1)', boxShadow: '0 0 0 46px color-mix(in srgb, var(--gold) 0%, transparent)', filter: 'brightness(1)' },
+    ], { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
   return fx;
 }

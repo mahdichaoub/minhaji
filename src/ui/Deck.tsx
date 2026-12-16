@@ -18,6 +18,26 @@ export const DECK_FLIP_MS = 550;
 /** v23 done turn: 0.76 s in all, the old card turning away in the first half (index.html 2659–2662). */
 export const DECK_TURN_MS = 760;
 
+/** v23 deckSwap: when a deck's content is swapped (another time, another settings tab, another library shelf) the
+ * cards rise 10 px and grow from 97 % as they fade in, 0.38 s (index.html 2636). */
+export const DECK_SWAP_MS = 380;
+export function deckSwap(el: Element | null | undefined): void {
+  const t = (el?.matches('.deck-track') ? el : el?.querySelector('.deck-track')) as HTMLElement | null | undefined;
+  if (!t || motionOff() || typeof t.animate !== 'function') return;
+  t.animate([{ opacity: 0, transform: 'translateY(10px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+    { duration: DECK_SWAP_MS, easing: 'cubic-bezier(.16,1,.3,1)' });
+}
+/** Plays deckSwap on the deck found by `get` each time `key` changes while `on` (never on the first show). */
+export function useDeckSwap(get: () => Element | null | undefined, key: string, on = true): void {
+  const last = useRef(key);
+  useLayoutEffect(() => {
+    if (last.current === key) return;
+    last.current = key;
+    if (on) deckSwap(get());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+}
+
 export interface DeckProps {
   /** what the deck holds, said by screen readers, e.g. «ورد اليوم» */
   label: string;

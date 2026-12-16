@@ -166,7 +166,7 @@
   40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 38px 6px color-mix(in srgb, var(--gold) 45%, transparent); }
   100% { box-shadow: 0 0 0 0 transparent; }
 }
-.tc-face.is-glow .tc-do > .btn { animation: tc-pop 420ms cubic-bezier(.2,.8,.2,1); }
+.tc-face.is-glow .tc-do > .btn, .tc-face.is-glow .tc-do .counter-orb { animation: tc-pop 420ms cubic-bezier(.2,.8,.2,1); }
 @keyframes tc-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(.97); } 100% { transform: scale(1); } }
 
 /* guided mode */

@@ -9,7 +9,7 @@ import {
 } from '../../core/programme';
 import { loadProgramme, saveProgramme } from '../../storage/programme';
 import type { Store } from '../../storage/store';
-import { Button, Deck, IconButton, PageShell, useBackLayer } from '../../ui';
+import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import './library.css';
 
 /** Categories per card on the first view. */
@@ -90,6 +90,8 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
   let label = 'مكتبة الأذكار';
   let start = 0;
   const query = q.trim();
+  // v23 renderLib: a shelf opened or closed (not a search) swaps the cards in (deckSwap, 0.38 s)
+  useDeckSwap(() => document.querySelector('[data-testid="library"]'), query ? `q:${query}` : (view?.cat ?? 'root'), !query);
   if (query) {
     const res = searchLibrary(query);
     label = 'نتائج البحث';

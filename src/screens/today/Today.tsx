@@ -20,7 +20,7 @@ import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
 import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../storage/today-options';
-import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer } from '../../ui';
+import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer, useDeckSwap } from '../../ui';
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
 import { orderUnits, withOrder, type Order } from '../../core/order';
@@ -251,6 +251,8 @@ export function Today({
     });
   };
 
+  // v23 renderList(true) → deckSwap: a new time's cards, or the switch to cards, rise in (0.38 s)
+  useDeckSwap(() => document.querySelector('[data-testid="task-cards"]'), `${view}:${sel}`, view === 'cards');
   /** The done button (or counter) of card `i`, not the leaving copy of a turn. */
   const doneButton = (i: number): Element | null =>
     [...document.querySelectorAll(`[data-testid="task-cards"] .tc-face[data-i="${i}"] .tc-do button`)].find((b) => !b.closest('.deck-ghost')) ?? null;
@@ -263,6 +265,15 @@ export function Today({
       // v23 patchToday: sparks burst from the card's done button (green ones too) when an act becomes done.
       if (fromCard) sparkle(doneButton(cardOf(u.id)), true);
       afterDone(u, next, fromCard);
+    } else if (fromCard && u.target > 1 && !stillMotion()) {
+      // v23 patchToday: a counted tap that does not finish gives the big counter a small press (0.24 s)
+      const orb = doneButton(cardOf(u.id));
+      if (orb && typeof (orb as HTMLElement).animate === 'function') {
+        (orb as HTMLElement).animate(
+          [{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }],
+          { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        );
+      }
     }
   };
   const minus = (u: Unit) => save(minusOne(marksRef.current, u, units));

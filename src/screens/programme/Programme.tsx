@@ -16,7 +16,7 @@ import { formatTime } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
 import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
-import { Button, Deck, IconButton, PageShell, useBackLayer } from '../../ui';
+import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
 import { BackupCard } from './BackupCard';
 import { isPhoneApp } from '../../native/reminders';
@@ -67,6 +67,8 @@ export function Programme({
   const [index, setIndex] = useState(0);
   const [saveFailed, setSaveFailed] = useState(false);
   useBackLayer(true, () => (draft ? (setDraft(null), setIndex(0)) : onBack()));
+  // v23 renderSet: another tab's cards rise in (deckSwap, 0.38 s)
+  useDeckSwap(() => document.querySelector('[data-testid="programme"]'), tab);
 
   const change = (p: Prog) => {
     setProg(p);
