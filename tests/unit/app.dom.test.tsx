@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { prayerTimes } from '../../src/core/prayer-times';
 import { App, parsePage } from '../../src/App';
 import { memoryBackend } from '../../src/storage/store';
 
@@ -63,5 +64,56 @@ describe('App', () => {
     expect(parsePage('nawawi:7')).toEqual({ id: 'nawawi', hadith: 7 });
     expect(parsePage('nawawi:43')).toEqual({ id: 'nawawi' });
     expect(parsePage('nawawi')).toEqual({ id: 'nawawi' });
+  });
+});
+
+describe('the look changes by itself at Maghrib and at Fajr (Mahdi, 16 Dec 2026)', () => {
+  const look = () => document.documentElement.dataset.look;
+  const sky = () => screen.getByTestId('home-sky').querySelector('svg')!.getAttribute('data-sky');
+  afterEach(() => vi.useRealTimers());
+
+  it('an open app turns to night at Maghrib and back to day at Fajr, with no tap', () => {
+    const day = new Date(2026, 11, 16, 12, 0);
+    const t = prayerTimes(day, 'marrakech');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+    vi.setSystemTime(new Date(t.maghrib.getTime() - 60000));
+    render(<App backend={memoryBackend()} />);
+    expect(look()).toBe('light');
+    expect(sky()).toBe('sun');
+    act(() => { vi.advanceTimersByTime(2 * 60000); });
+    expect(look()).toBe('night');
+    expect(sky()).toBe('moon');
+    // the next morning: still night just before Fajr, day from Fajr (not from sunrise)
+    const next = prayerTimes(new Date(2026, 11, 17, 12, 0), 'marrakech');
+    act(() => { vi.advanceTimersByTime(next.fajr.getTime() - 60000 - Date.now()); });
+    expect(look()).toBe('night');
+    act(() => { vi.advanceTimersByTime(2 * 60000); });
+    expect(look()).toBe('light');
+    expect(sky()).toBe('sun');
+    expect(Date.now()).toBeLessThan(next.sunrise.getTime());
+  });
+
+  it('a phone that slept past Maghrib shows the night look as soon as the app is seen again', () => {
+    const t = prayerTimes(new Date(2026, 11, 16, 12, 0), 'marrakech');
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+    vi.setSystemTime(new Date(t.maghrib.getTime() - 3600000));
+    render(<App backend={memoryBackend()} />);
+    expect(look()).toBe('light');
+    // the timers stood still while the phone slept; only the clock moved on
+    vi.setSystemTime(new Date(t.maghrib.getTime() + 600000));
+    act(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    expect(look()).toBe('night');
+  });
+
+  it('a phone in dark mode still shows the day look at midday (Mahdi\'s picture, 16 Dec 2026 12:04)', () => {
+    const was = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q.includes('dark'), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+      vi.setSystemTime(new Date(2026, 11, 16, 12, 4));
+      render(<App backend={memoryBackend()} />);
+      expect(look()).toBe('light');
+      expect(sky()).toBe('sun');
+    } finally { window.matchMedia = was; }
   });
 });

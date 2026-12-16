@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nightByChoice } from './look';
 
 // Step 5: «ورد اليوم» checked at each of the 3 phone sizes, day and night: the list, the cards, the flip,
 // guided mode and «ما لم أنجزه اليوم», with screen pictures for Mahdi in screens/.
@@ -6,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 async function open(page: Page, look: 'light' | 'night' = 'light', motion: 'reduce' | 'no-preference' = 'reduce') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 14, 30)); // Tuesday, the Dhuhr time
   await page.emulateMedia({ reducedMotion: motion, colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

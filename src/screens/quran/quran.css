@@ -244,3 +244,21 @@
 .qr-row em { font-style: normal; font-size: 13px; color: var(--mute); white-space: nowrap; }
 .qr-none { color: var(--mute); font-size: 15px; padding: 12px 4px; }
 
+
+/* ---------- D-PREM-5: premium reading and index ---------- */
+/* The page: a soft gold light at its edge, so the paper reads like a page lying in light. Nothing moves over the
+   Quran text: the words, the ayah numbers and the frame stay still; only the whole page slides on a page turn. */
+.qp { background: radial-gradient(120% 80% at 50% 0%, var(--paper), color-mix(in srgb, var(--paper-frame2) 18%, var(--paper))); }
+.qp::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 28px color-mix(in srgb, var(--paper-frame) 16%, transparent);
+}
+/* The index: cards with depth and a gold edge, a press that answers the finger, and the khatma bar filling in gold. */
+.qr-card, .qr-row, .qr-khatma { box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow); transition: transform var(--t-micro) var(--ease), border-color var(--t-card) var(--ease); }
+.qr-card.is-main { border-color: var(--gold); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, var(--gold) 9%, var(--surface))); }
+.qr-card:active:not(:disabled), .qr-row:active { transform: scale(.98); }
+.qr-pbar i { background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); transform-origin: right; animation: prem-bar var(--t-enter) var(--ease-out) backwards; }
+.qr-index > * { animation: prem-rise var(--t-card) var(--ease-out) backwards; }
+.qr-index > :nth-child(2) { animation-delay: 70ms; }
+.qr-index > :nth-child(3) { animation-delay: 140ms; }
+.qr-index > :nth-child(n + 4) { animation-delay: 210ms; }

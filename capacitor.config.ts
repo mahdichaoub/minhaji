@@ -18,7 +18,7 @@ const config: CapacitorConfig = {
     // header and the tab bar clear the status bar and the 3-button bar (R10).
     SystemBars: { insetsHandling: 'native', initialViewportFitValueHint: 'cover' },
     // S14: the small star in the phone's top bar for reminders, amber in the list (token gold).
-    LocalNotifications: { smallIcon: 'ic_stat_star', iconColor: '#F2A541' },
+    LocalNotifications: { smallIcon: 'ic_stat_star', iconColor: '#C6A66A' },
   },
 };
 

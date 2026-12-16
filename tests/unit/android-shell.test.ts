@@ -35,9 +35,9 @@ describe('S13 Android project', () => {
     expect(strings).toMatch(/name="app_name">منهاجي</);
     expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:supportsRtl="true"/);
   });
-  it('asks for no permission beyond the internet one the app shell itself needs', () => {
+  it('asks for no permission beyond the internet one the app shell needs and location for prayer times (D-LOC-1, Mahdi OK 13:02)', () => {
     const perms = [...read('android/app/src/main/AndroidManifest.xml').matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]);
-    expect(perms).toEqual(['android.permission.INTERNET']);
+    expect(perms).toEqual(['android.permission.INTERNET', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION']);
   });
   it('R14: the phone back button goes back in the app first and leaves only when nothing is open', () => {
     const main = read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java');
@@ -100,6 +100,14 @@ describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
     const star = read(`${RES}/drawable/ic_launcher_monochrome.xml`).toUpperCase();
     expect(star).toContain(amber);
     expect(star).toContain(green);
+  });
+  it("the phone's own dark mode cannot darken the app: light Android theme, forced dark off (D-LOOK-2)", () => {
+    const styles = read(`${RES}/values/styles.xml`);
+    const app = styles.match(/<style name="AppTheme.NoActionBar"[^>]*>[\s\S]*?<\/style>/)?.[0] ?? '';
+    expect(app).toContain('parent="Theme.AppCompat.Light.NoActionBar"');
+    expect(app).toContain('<item name="android:forceDarkAllowed">false</item>');
+    expect(styles).not.toMatch(/DayNight/);
+    expect(read('src/ui/motion.ts')).not.toMatch(/prefers-color-scheme/);
   });
   it('the Play store icon is 512 × 512', () => {
     expect(pngSize('docs/store/icon-512.png')).toEqual([512, 512]);

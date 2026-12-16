@@ -5,7 +5,7 @@
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { nextPrayer } from '../../core/calendar';
-import { CITIES, type CityId, type PrayerOffsets } from '../../core/prayer-times';
+import { placeName, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
 import { nextPrayerWords, type PrayerName } from '../../core/time-words';
@@ -18,7 +18,7 @@ import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey, formatTime } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Deck, HomeShell, Icon, TILES, useCelebrate, useGrown, useMinuteClock, type IconName } from '../../ui';
+import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMinuteClock, useOpeningDone, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
@@ -29,6 +29,9 @@ export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
 /** v23 `nav.qa` (reference 557, CSS 3318–3320): 4 filled squares, each in its own colours (TILES), white icon. */
+/** Home's first entrance plays once each time the app opens (D-PREM-4), not on every return to Home. */
+let entered = false;
+
 const ICONS: { id: keyof typeof TILES; label: string; icon: IconName }[] = [
   { id: 'quran', label: 'المصحف', icon: 'quran' },
   { id: 'nawawi', label: 'الأربعون', icon: 'nawawi' },
@@ -67,6 +70,7 @@ export function Home({
   schedule = periods,
   rem = DEFAULT_ADHAN,
   onRem,
+  byLocation = false,
   now: fixedNow,
 }: {
   store: Store;
@@ -80,6 +84,8 @@ export function Home({
   /** The adhan bells (S24, v23 «rem»): a tap on a prayer's bell changes them through onRem. */
   rem?: AdhanSetting;
   onRem?: (rem: AdhanSetting) => void;
+  /** The times follow where the phone is (D-LOC-1): the pin lights up and the header says so. */
+  byLocation?: boolean;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
@@ -131,9 +137,14 @@ export function Home({
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
   // v23 #nowRing (485): the ring starts empty and fills to the time's share in 0.8 s.
-  const ringIn = useGrown(period);
+  // It waits for the opening page to start fading, so the fill is seen (D-PREM-4).
+  const opened = useOpeningDone();
+  const ringIn = useGrown(period, opened);
+  const [enter] = useState(() => !entered && !motionOff());
+  useEffect(() => { entered = true; }, []);
   const next = nextPrayer(now, city, offsets);
-  const night = now >= times.maghrib || now < times.sunrise;
+  // the moon and the night sky from Maghrib until Fajr, the same moment the night look starts and ends
+  const night = now >= times.maghrib || now < times.fajr;
   const dateLabel = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
 
   const mainButton = !n.first
@@ -144,13 +155,13 @@ export function Home({
 
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
-      <div className="home" data-testid="home">
+      <div className={`home${enter ? ' is-enter' : ''}`} data-testid="home">
         <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
-            <span className="home-pin" aria-hidden="true"><Icon name="pin" /></span>
+            <span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" /></span>
             <div className="home-where">
               <p className="home-salam">السلام عليكم ورحمة الله</p>
-              <h1 className="home-city">{CITIES[city][0]}</h1>
+              <h1 className="home-city">{placeName(city)}{byLocation && <small className="home-byloc" data-testid="home-byloc"> · حسب موقعك</small>}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
             <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} /></span>

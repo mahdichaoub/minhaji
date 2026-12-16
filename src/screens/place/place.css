@@ -1,0 +1,15 @@
+/* The location question and the small message after the place changes (D-LOC-1). Nour tokens only. */
+.place-ask { display: grid; gap: 12px; padding-bottom: 8px; }
+.place-ask p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--ink); }
+.place-ask .note { font-size: 15px; }
+.place-ask .btn { width: 100%; }
+.place-toast {
+  position: fixed; inset-inline: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 55;
+  max-width: 520px; margin: 0 auto; padding: 12px 16px; border-radius: 18px;
+  background: var(--head); color: var(--head-ink); box-shadow: var(--shadow);
+  transform: translateY(24px); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform var(--t-panel) var(--ease), opacity var(--t-panel), visibility var(--t-panel);
+}
+.place-toast.on { transform: none; opacity: 1; visibility: visible; }
+.place-toast p { margin: 0; font-family: var(--font-ui); font-size: 17px; font-weight: 600; line-height: 1.5; }
+@media (prefers-reduced-motion: reduce) { .place-toast { transition: none; } }

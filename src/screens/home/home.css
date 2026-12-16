@@ -21,7 +21,9 @@
   position: relative;
   overflow: hidden;
   color: var(--head-ink);
-  background: radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
+  background:
+    radial-gradient(70% 80% at 50% -25%, var(--head-glow), transparent 70%),
+    radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
   padding: calc(12px + env(safe-area-inset-top)) var(--page-pad) 44px;
   display: grid;
   gap: 14px;
@@ -31,9 +33,9 @@
   content: '';
   position: absolute;
   inset: -60px 0 0;
-  background-image: var(--wall);
+  background-image: var(--wall-gold);
   background-size: 56px 56px;
-  opacity: 0.07;
+  opacity: 0.1;
   pointer-events: none;
 }
 .home-hero.is-night::after {
@@ -68,6 +70,9 @@
   box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--head-mint) 8%, transparent);
 }
 .is-night .home-pin { border-color: color-mix(in srgb, var(--head-mint) 25%, transparent); background: color-mix(in srgb, var(--head-mint) 10%, transparent); }
+/* D-LOC-1: the times follow where the phone is — the pin turns gold and the city says «حسب موقعك». */
+.home-pin.is-on { color: var(--head-gold); border-color: color-mix(in srgb, var(--head-gold) 55%, transparent); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--head-gold) 14%, transparent); }
+.home-byloc { font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--head-gold); white-space: nowrap; }
 .home-where { flex: 1; min-width: 0; line-height: 1.25; }
 .home-bell { flex: none; }
 .home-salam { font-size: 13px; color: var(--head-mute); line-height: 1.4; }
@@ -115,7 +120,17 @@
   padding: 16px;
   display: flex;
 }
-.now-card.all-done { background: linear-gradient(135deg, var(--soft), color-mix(in srgb, var(--head-mint) 35%, var(--surface))); }
+/* Every task of the time done: a quiet card in the page's own colours (v23 .ps.alt, line 465), so its text, pills and
+   tick take the page's ink and stay readable in both looks (Mahdi's picture, 16 Dec 2026: dark text on the dark card
+   at night). The saffron card's colours are swapped for the page's here, inside the card only. */
+.now-card.all-done {
+  --on-gold: var(--ink);
+  --gold-hi: var(--surface);
+  --ring-on-gold: var(--accent);
+  --head-ink: var(--mute);
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--head-mint) 22%, var(--soft)));
+  box-shadow: var(--shadow);
+}
 .now-text { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .now-k { font-size: 13px; font-weight: 600; color: var(--on-gold); line-height: 1.4; opacity: 0.85; }
 .now-t {
@@ -201,7 +216,7 @@
     0 12px 22px -12px color-mix(in srgb, var(--c2) 85%, var(--ink)),
     inset 0 1px 0 color-mix(in srgb, var(--head-ink) 35%, transparent),
     inset 0 -6px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
-  transition: transform 0.12s var(--ease);
+  transition: transform var(--t-micro) var(--ease);
 }
 .home-orb svg { width: 60%; height: 60%; overflow: visible; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent)); }
 .home-icons button:active .home-orb { transform: scale(0.94); }
@@ -427,3 +442,37 @@
 .lrc.alt .rsm:is(button) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-gold) 25%, transparent); }
 .al-go { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; min-width: 48px; margin: -13px -6px; vertical-align: middle; }
 .al-go::after { content: none; }
+
+/* ---------- premium look (D-PREM-4) ---------- */
+/* The first entrance, once each time the app opens: the greeting, the «الآن» card, the 4 shortcuts and the cards rise
+   and fade in one after another. Only movement and fading; «backwards» so nothing keeps a transform afterwards. While
+   the opening page still plays over Home, the entrance waits and starts as the opening fades into it. */
+.home.is-enter .home-greet, .home.is-enter .now-card, .home.is-enter .home-icons > button, .home.is-enter .home-deck {
+  animation: home-in var(--t-enter) var(--ease-out) backwards;
+  animation-delay: calc(var(--k, 0) * 70ms);
+}
+.home.is-enter .now-card { --k: 1; }
+.home.is-enter .home-icons > button:nth-child(1) { --k: 2; }
+.home.is-enter .home-icons > button:nth-child(2) { --k: 3; }
+.home.is-enter .home-icons > button:nth-child(3) { --k: 4; }
+.home.is-enter .home-icons > button:nth-child(4) { --k: 5; }
+.home.is-enter .home-deck { --k: 6; }
+:root[data-opening='play'] .home.is-enter :is(.home-greet, .now-card, .home-icons > button, .home-deck) { animation-play-state: paused; }
+@keyframes home-in { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.98); } }
+
+/* Depth as Home scrolls: the gold lattice and the sun or moon move slower than the page (the phone's own scroll
+   timeline, no script). Phones without it simply keep them still. */
+@supports (animation-timeline: scroll()) {
+  .home-hero::before {
+    animation: home-par-far linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 320px;
+  }
+  .home-lsky {
+    animation: home-par-near linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 240px;
+  }
+}
+@keyframes home-par-far { to { transform: translate3d(0, 110px, 0); } }
+@keyframes home-par-near { to { transform: translate3d(0, 46px, 0) scale(0.92); opacity: 0.55; } }

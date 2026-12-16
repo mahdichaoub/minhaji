@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The one-colour star for themed icons (S13 star, kept for phones that tint every icon; S28). Colours: gold #f2a541, head #1d4a42 (src/ui/tokens.ts). -->
+<!-- The one-colour star for themed icons (S13 star, kept for phones that tint every icon; S28). Colours: gold #C6A66A, head #063F35 (src/ui/tokens.ts). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path android:fillColor="#F2A541" android:pathData="M36,36 L72,36 L72,72 L36,72 Z" />
-    <path android:fillColor="#F2A541" android:pathData="M54,28.54 L79.46,54 L54,79.46 L28.54,54 Z" />
-    <path android:fillColor="#1D4A42" android:pathData="M54,47 A7,7 0 1,1 53.99,47 Z" />
+    <path android:fillColor="#C6A66A" android:pathData="M36,36 L72,36 L72,72 L36,72 Z" />
+    <path android:fillColor="#C6A66A" android:pathData="M54,28.54 L79.46,54 L54,79.46 L28.54,54 Z" />
+    <path android:fillColor="#063F35" android:pathData="M54,47 A7,7 0 1,1 53.99,47 Z" />
 </vector>

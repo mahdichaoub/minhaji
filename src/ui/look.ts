@@ -1,25 +1,23 @@
-// Light and night looks (R16: one night look, the same for the phone's dark mode and after Maghrib).
+// Light and night looks (R16: one night look). As v23's wantTheme (line 2989): «تلقائي» follows the clock alone, night
+// from Maghrib until Fajr; the phone's own dark mode does not turn the app dark by day (Mahdi's picture, 16 Dec 2026).
 import { PALETTES, FONTS, SIZE, MOTION, type Look, type Palette } from './tokens';
 
 export type LookSetting = 'auto' | 'light' | 'night';
 
 export interface LookInput {
   setting: LookSetting;
-  /** the phone is in dark mode */
-  systemDark: boolean;
   now: Date;
-  /** today's sunrise and Maghrib, if known */
-  sunrise?: Date;
+  /** today's Fajr and Maghrib, if known */
+  fajr?: Date;
   maghrib?: Date;
 }
 
-/** Night from Maghrib until sunrise, or whenever the phone is dark, unless the user fixed a look. */
-export function lookFor({ setting, systemDark, now, sunrise, maghrib }: LookInput): Look {
+/** Night from Maghrib until Fajr (v23 isNightNow), unless the user fixed a look («فاتح دائماً» or «ليلي دائماً»). */
+export function lookFor({ setting, now, fajr, maghrib }: LookInput): Look {
   if (setting !== 'auto') return setting;
-  if (systemDark) return 'night';
-  if (sunrise && maghrib) {
+  if (fajr && maghrib) {
     const t = now.getTime();
-    if (t >= maghrib.getTime() || t < sunrise.getTime()) return 'night';
+    if (t >= maghrib.getTime() || t < fajr.getTime()) return 'night';
   }
   return 'light';
 }
@@ -40,9 +38,15 @@ export function cssVars(look: Look): Record<string, string> {
   v['--turn'] = MOTION.turn + 'ms';
   v['--flip'] = MOTION.flip + 'ms';
   v['--ease'] = MOTION.ease;
-  v['--ease-out'] = 'cubic-bezier(.22,1,.36,1)';
+  v['--ease-out'] = MOTION.easeOut;
+  v['--t-micro'] = MOTION.micro + 'ms';
+  v['--t-card'] = MOTION.card + 'ms';
+  v['--t-page'] = MOTION.page + 'ms';
+  v['--t-panel'] = MOTION.panel + 'ms';
+  v['--t-enter'] = MOTION.enter + 'ms';
   v['--wall'] = wallPattern(p.headInk);
   v['--wall-faint'] = wallPattern(p.headInk, 0.06);
+  v['--wall-gold'] = wallPattern(p.headGold);
   v['--medal'] = medalPattern(p);
   v['--band'] = bandPattern(p);
   return v;

@@ -7,7 +7,7 @@ import { chooseDay, dayAt, hasDot, moveWeek, nextPrayer, rowState, specialRules,
 import { countByPeriod } from '../../core/counts';
 import { dayAndPeriod, type PeriodId } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriDate, hijriLabel } from '../../core/hijri';
-import { CITIES, prayerTimes, type CityId, type PrayerKey, type PrayerOffsets } from '../../core/prayer-times';
+import { isKnownCity, placeName, prayerTimes, type CityId, type PrayerKey, type PrayerOffsets } from '../../core/prayer-times';
 import { formatTime } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
 import { FARD_IDS, toCountItems, unitsOn } from '../../core/today';
@@ -141,9 +141,9 @@ export function Calendar({
         <p className="cal-next-left num" data-testid="cal-left">{hours ? `${hours} س ` : ''}{mins % 60} د</p>
         <p className="cal-next-at num">الأذان {formatTime(next.at)}</p>
       </div>
-      <div className="cal-meta"><span data-testid="cal-city">{CITIES[city][0]}</span></div>
+      <div className="cal-meta"><span data-testid="cal-city">{placeName(city)}</span></div>
       {specialList}
-      <p className="note">الأوقات محسوبة لمدينة {CITIES[city][0]} وتقريبية. اضبطها على أذان مسجدك من زرّ الضبط في الأعلى.</p>
+      <p className="note">الأوقات محسوبة {isKnownCity(city) ? `لمدينة ${placeName(city)}` : `لموقعك (${placeName(city)})`} وتقريبية. اضبطها على أذان مسجدك من زرّ الضبط في الأعلى.</p>
     </section>
   ) : (
     <section className="card cal-card" data-testid="cal-day" aria-labelledby="cal-day-h">

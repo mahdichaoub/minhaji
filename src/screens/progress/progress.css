@@ -51,3 +51,10 @@
 }
 .pr-tsb b { font-size: 17px; color: var(--accent); }
 .pr-go { margin-top: auto; }
+
+/* ---------- D-PREM-6: premium touches ---------- */
+/* The bars fill in gold, the rings carry a soft gold glow, today's column glows. The numbers are unchanged. */
+.pr-track i { background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); }
+.pr-ring .bg { stroke: color-mix(in srgb, var(--gold) 22%, var(--line)); }
+.pr-ring .fg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gold) 60%, transparent)); }
+.pr-chart .is-today i { box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 55%, transparent); }

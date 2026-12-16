@@ -73,3 +73,16 @@
 .nw-pg { align-self: center; font-family: var(--font-number); font-size: 13px; color: var(--mute); }
 .nw-probe { position: absolute; top: 0; inset-inline-start: 0; visibility: hidden; height: auto !important; overflow: visible !important; pointer-events: none; }
 
+
+/* ---------- D-PREM-5: premium cards ---------- */
+/* Depth and a gold edge on the cards, a press that answers the finger, the progress bar filling in gold, and the
+   index rising in on open. The hadith text never moves; its card turns as a whole, as before. */
+.nw-today, .nw-row, .nw-progress { box-shadow: inset 0 1px 0 var(--card-hi), var(--shadow); transition: transform var(--t-micro) var(--ease), border-color var(--t-card) var(--ease); }
+.nw-today { border-color: var(--gold); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, var(--gold) 9%, var(--surface))); }
+.nw-today:active, .nw-row:active { transform: scale(.98); }
+.nw-row.is-done { border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+.nw-pbar i { background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi)); transform-origin: right; animation: prem-bar var(--t-enter) var(--ease-out) backwards; }
+.nw-head { border-bottom-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.nw-index > * { animation: prem-rise var(--t-card) var(--ease-out) backwards; }
+.nw-index > :nth-child(2) { animation-delay: 70ms; }
+.nw-index > :nth-child(n + 3) { animation-delay: 140ms; }

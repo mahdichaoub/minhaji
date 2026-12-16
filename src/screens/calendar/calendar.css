@@ -105,3 +105,15 @@ button.cal-row { cursor: pointer; }
   .cal-sky { width: 32px; height: 32px; border-radius: 10px; }
   .cal-time { font-size: 20px; }
 }
+
+/* ---------- D-PREM-6: premium touches ---------- */
+/* The day buttons answer the finger and change colour smoothly; the prayer rows rise in when the page opens.
+   Times and their order are unchanged. */
+.cal-d { transition: transform var(--t-micro) var(--ease), background-color var(--t-card) var(--ease), border-color var(--t-card) var(--ease); }
+.cal-d:active { transform: scale(.95); }
+.cal-rows > * { animation: prem-rise var(--t-card) var(--ease-out) backwards; }
+.cal-rows > :nth-child(2) { animation-delay: 40ms; }
+.cal-rows > :nth-child(3) { animation-delay: 80ms; }
+.cal-rows > :nth-child(4) { animation-delay: 120ms; }
+.cal-rows > :nth-child(5) { animation-delay: 160ms; }
+.cal-rows > :nth-child(n + 6) { animation-delay: 200ms; }

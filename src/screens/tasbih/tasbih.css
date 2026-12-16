@@ -69,7 +69,7 @@
 .tb-prog-track { fill: none; stroke: var(--line); stroke-width: 3; }
 .tb-prog-fill { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 160ms var(--ease); }
 /* v23's gold number (reference .tsn, lines 1111 and 103): three digits in Oswald with a gold fall. The solid gold
-   colour stays for the contrast check (R06); the fall is painted over it. It moves only when a set is done. */
+   colour stays for the contrast check (R06); the fall is painted over it. It rolls up a little on each count and flies up when a set is done (D-PREM-5). */
 .tb-num {
   position: relative; font-family: var(--font-number); font-weight: 600; line-height: 1; direction: ltr;
   font-variant-numeric: tabular-nums; font-size: clamp(28px, calc(var(--size) * 0.36), 82px); color: var(--gold);
@@ -173,3 +173,13 @@
 @media (max-height: 620px) {
   .tb-week p { display: none; }
 }
+
+/* ---------- D-PREM-5: the counter ---------- */
+/* Each count rolls the number up into place (small and quick, so fast tapping stays clear); the goal ring fills
+   in gold with a soft glow; the press button sinks and springs back. The set-complete burst is unchanged: one
+   burst per finished set. */
+.tb-num.is-roll { animation: tb-roll var(--t-micro) var(--ease-out); }
+@keyframes tb-roll { from { transform: translateY(.18em); opacity: .35; } }
+.tb-prog-fill { stroke: var(--gold-hi); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--gold) 70%, transparent)); transition: stroke-dasharray var(--t-card) var(--ease-out); }
+.tb-prog-track { stroke: color-mix(in srgb, var(--gold) 22%, var(--line)); }
+.tb-press { transition: transform var(--t-micro) var(--ease-out); }

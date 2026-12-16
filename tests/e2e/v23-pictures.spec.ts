@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // S20: v23's look part 2. The v23 pictures (the book and the lamp on Home, a sky for each prayer on the
 // calendar), the dark beaded tasbih ring with its big press button, the cream mushaf page with medallions
@@ -8,6 +9,7 @@ import { nextCard } from './deck';
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 30)); // Tuesday, the Dhuhr period, day look
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

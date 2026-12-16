@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 4: Home checked at each of the 3 phone sizes (one project per size), day and night,
 // with screen pictures for Mahdi in screens/ (uploaded and printed by GitHub Actions).
@@ -9,6 +10,7 @@ const CARDS = ['card-remaining', 'card-prayers', 'card-quran', 'card-hadith', 'c
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 30)); // Tuesday, the Dhuhr period, day look
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
@@ -205,11 +207,11 @@ for (const look of ['light', 'night'] as const) {
     const tile = page.locator('.home-orb').first();
     const t = await tile.evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundImage, ink: s.color, edge: s.borderTopColor }; });
     expect(t.bg).toContain('radial-gradient');
-    expect(t.ink).toBe('rgb(241, 210, 122)'); // gold icons
-    expect(t.edge).toMatch(/241, 210, 122|0\.945098 0\.823529 0\.478431/); // thin gold frame (color-mix gives a color(srgb …) value)
+    expect(t.ink).toBe('rgb(230, 209, 160)'); // gold icons (premium gold, D-PREM-1)
+    expect(t.edge).toMatch(/230, 209, 160|0\.901961 0\.819608 0\.627451/); // thin gold frame (color-mix gives a color(srgb …) value)
     await toCard(page, 'card-prayers');
     const ring = await page.locator('.deck-card.is-current .pi').first().evaluate((e) => getComputedStyle(e).boxShadow);
-    expect(ring).toContain(look === 'night' ? 'rgb(217, 180, 90)' : 'rgb(201, 162, 76)');
+    expect(ring).toContain('rgb(198, 166, 106)'); // champagne gold in both looks (D-PREM-1)
     const done = page.locator('.deck-card.is-current [data-testid="pr-fajr"] .pk');
     await done.click();
     await expect(done).toHaveAttribute('aria-pressed', 'true');

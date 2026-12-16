@@ -101,9 +101,22 @@ describe('«برنامجي» records (S10)', () => {
     const store = createStore(memoryBackend());
     expect(loadSettings(store)).toEqual(DEFAULT_SETTINGS);
     const rem = { adhan: true, ap: { fajr: false, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: false };
-    saveSettings(store, { city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night', rem });
-    expect(loadSettings(store)).toEqual({ city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night', rem });
+    saveSettings(store, { city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night', rem, where: 'city' });
+    expect(loadSettings(store)).toEqual({ city: 'fes', hoff: 1, off: { fajr: 3 }, look: 'night', rem, where: 'city' });
     store.set(SETTINGS_KEY, { city: 'paris', hoff: 9, off: { fajr: 0, isha: 99, asr: -2 }, look: 'pink', rem: 'loud' });
     expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, off: { asr: -2 } });
+  });
+
+  it('where the times come from (D-LOC-1): asked once on the phone app, a saved choice stands, a found place loads back', () => {
+    const store = createStore(memoryBackend());
+    expect(loadSettings(store).where).toBe('city');
+    expect(loadSettings(store, true).where).toBe('ask');
+    store.set(SETTINGS_KEY, { city: 'rabat' });
+    expect(loadSettings(store, true)).toMatchObject({ city: 'rabat', where: 'ask' });
+    expect(loadSettings(store)).toMatchObject({ city: 'rabat', where: 'city' });
+    saveSettings(store, { ...DEFAULT_SETTINGS, city: 'geo:30.428,-9.598', where: 'auto' });
+    expect(loadSettings(store, true)).toMatchObject({ city: 'geo:30.428,-9.598', where: 'auto' });
+    store.set(SETTINGS_KEY, { city: 'geo:999,0', where: 'everywhere' });
+    expect(loadSettings(store)).toMatchObject({ city: 'marrakech', where: 'city' });
   });
 });

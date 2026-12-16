@@ -162,3 +162,8 @@
   transform: rotate(45deg); margin-inline-end: 8px; transition: transform .2s;
 }
 .plfull[open] summary::before { transform: rotate(-45deg); }
+
+/* ---------- D-PREM-6: premium touches ---------- */
+/* The time-plan rows get a thin top light for depth; holding a row to move it is unchanged. */
+.plr { box-shadow: inset 0 1px 0 var(--card-hi); }
+.plh b { color: var(--gold-ink); }
