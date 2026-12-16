@@ -8,18 +8,18 @@ export interface LookInput {
   /** the phone is in dark mode */
   systemDark: boolean;
   now: Date;
-  /** today's sunrise and Maghrib, if known */
-  sunrise?: Date;
+  /** today's Fajr and Maghrib, if known */
+  fajr?: Date;
   maghrib?: Date;
 }
 
-/** Night from Maghrib until sunrise, or whenever the phone is dark, unless the user fixed a look. */
-export function lookFor({ setting, systemDark, now, sunrise, maghrib }: LookInput): Look {
+/** Night from Maghrib until Fajr (v23 isNightNow), or whenever the phone is dark, unless the user fixed a look. */
+export function lookFor({ setting, systemDark, now, fajr, maghrib }: LookInput): Look {
   if (setting !== 'auto') return setting;
   if (systemDark) return 'night';
-  if (sunrise && maghrib) {
+  if (fajr && maghrib) {
     const t = now.getTime();
-    if (t >= maghrib.getTime() || t < sunrise.getTime()) return 'night';
+    if (t >= maghrib.getTime() || t < fajr.getTime()) return 'night';
   }
   return 'light';
 }

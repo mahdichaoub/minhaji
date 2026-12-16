@@ -110,18 +110,24 @@ describe('R01: the 5 fonts are packed in the app', () => {
 
 describe('R16: one night look, for dark mode and after Maghrib', () => {
   const day = (h: number, m = 0) => new Date(2026, 11, 14, h, m);
-  const sunrise = day(7, 18), maghrib = day(17, 36);
-  it('auto: day is light, after Maghrib and before sunrise is night', () => {
-    expect(lookFor({ setting: 'auto', systemDark: false, now: day(12), sunrise, maghrib })).toBe('light');
-    expect(lookFor({ setting: 'auto', systemDark: false, now: day(17, 36), sunrise, maghrib })).toBe('night');
-    expect(lookFor({ setting: 'auto', systemDark: false, now: day(5), sunrise, maghrib })).toBe('night');
+  const fajr = day(6, 2), maghrib = day(17, 36);
+  const sunrise = fajr; // the tests below give the start of the day look
+  it('auto: day is light, after Maghrib and before Fajr is night', () => {
+    expect(lookFor({ setting: 'auto', systemDark: false, now: day(12), fajr: sunrise, maghrib })).toBe('light');
+    expect(lookFor({ setting: 'auto', systemDark: false, now: day(17, 36), fajr: sunrise, maghrib })).toBe('night');
+    expect(lookFor({ setting: 'auto', systemDark: false, now: day(5), fajr: sunrise, maghrib })).toBe('night');
+  });
+  it('v23 isNightNow: the day look comes back at Fajr, not at sunrise (Mahdi, 16 Dec 2026)', () => {
+    expect(lookFor({ setting: 'auto', systemDark: false, now: day(6, 1), fajr, maghrib })).toBe('night');
+    expect(lookFor({ setting: 'auto', systemDark: false, now: day(6, 2), fajr, maghrib })).toBe('light');
+    expect(lookFor({ setting: 'auto', systemDark: false, now: day(6, 40), fajr, maghrib })).toBe('light');
   });
   it('the phone in dark mode gives the same night look', () => {
-    expect(lookFor({ setting: 'auto', systemDark: true, now: day(12), sunrise, maghrib })).toBe('night');
+    expect(lookFor({ setting: 'auto', systemDark: true, now: day(12), fajr: sunrise, maghrib })).toBe('night');
   });
   it('a fixed choice wins', () => {
-    expect(lookFor({ setting: 'light', systemDark: true, now: day(22), sunrise, maghrib })).toBe('light');
-    expect(lookFor({ setting: 'night', systemDark: false, now: day(12), sunrise, maghrib })).toBe('night');
+    expect(lookFor({ setting: 'light', systemDark: true, now: day(22), fajr: sunrise, maghrib })).toBe('light');
+    expect(lookFor({ setting: 'night', systemDark: false, now: day(12), fajr: sunrise, maghrib })).toBe('night');
   });
   it('both looks give the same CSS variables, only the colours differ', () => {
     const a = cssVars('light'), b = cssVars('night');
