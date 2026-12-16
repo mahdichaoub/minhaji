@@ -40,6 +40,7 @@ const walk = (v, path) => {
 walk(schedule, 'schedule');
 walk(library, 'library');
 walk(adhkar, 'adhkar');
+walk(read('src/content/plan.json'), 'plan');
 
 if (errors.length) {
   console.error(`data-lint: ${errors.length} problem(s)\n` + errors.slice(0, 30).map((e) => '  - ' + e).join('\n'));

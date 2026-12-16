@@ -1,0 +1,100 @@
+{
+ "note": "Copied by tools/extract-content.mjs from reference/v23/index.html lines 1456-1462 («const CATS», colours left out), 1537 («const PDUR»), 3005-3006 («const ZN», «const ZNM») and the two virtues in «function placePieces» (line 3040). Do not edit by hand.",
+ "cats": [
+  {
+   "id": "din",
+   "nm": "الدين: قرآن وذكر وعلم",
+   "pref": [
+    "fajr",
+    "isha",
+    "maghrib",
+    "morning"
+   ]
+  },
+  {
+   "id": "ahl",
+   "nm": "الأهل والعائلة",
+   "pref": [
+    "maghrib",
+    "isha",
+    "asr"
+   ]
+  },
+  {
+   "id": "sport",
+   "nm": "الرياضة",
+   "pref": [
+    "asr",
+    "morning",
+    "fajr",
+    "maghrib"
+   ]
+  },
+  {
+   "id": "read",
+   "nm": "القراءة والتعلّم",
+   "pref": [
+    "isha",
+    "fajr",
+    "asr",
+    "morning"
+   ]
+  },
+  {
+   "id": "nafs",
+   "nm": "النفس: راحة وقيلولة",
+   "pref": [
+    "dhuhr",
+    "asr",
+    "isha"
+   ]
+  },
+  {
+   "id": "proj",
+   "nm": "مشاريعي الشخصية",
+   "pref": [
+    "morning",
+    "dhuhr",
+    "asr",
+    "isha",
+    "maghrib",
+    "fajr"
+   ]
+  }
+ ],
+ "pdur": {
+  "fajr": 40,
+  "dhuhr": 30,
+  "asr": 20,
+  "maghrib": 25,
+  "isha": 30
+ },
+ "zones": [
+  "fajr",
+  "morning",
+  "dhuhr",
+  "asr",
+  "maghrib",
+  "isha"
+ ],
+ "zone_names": {
+  "fajr": "بعد الفجر",
+  "morning": "الضحى",
+  "dhuhr": "بعد الظهر",
+  "asr": "بعد العصر",
+  "maghrib": "بعد المغرب",
+  "isha": "بعد العشاء"
+ },
+ "virtues": {
+  "din_fajr": {
+   "f": "«من صلّى الغداة في جماعة ثم قعد يذكر الله حتى تطلع الشمس، ثم صلّى ركعتين، كانت له كأجر حجة وعمرة تامة تامة تامة»",
+   "source": "الترمذي، وحسّنه الألباني",
+   "grade": null
+  },
+  "ahl": {
+   "f": "«خيركم خيركم لأهله، وأنا خيركم لأهلي»",
+   "source": "الترمذي",
+   "grade": null
+  }
+ }
+}
