@@ -169,10 +169,10 @@ test('v23 tasbih press button: the dark pill and the saffron orb that spills ove
   expect(m.trackBg).toMatch(/^rgba\(0, 0, 0, 0\.22\)$/);
   expect(m.trackShadow).toContain('inset');
   expect(m.trackRadius).toBe('48px');
-  expect(m.orbBg).toMatch(/^radial-gradient\((circle )?at 36% 30%, rgb\(255, 226, 168\), rgb\(246, 181, 82\) 45%, rgb\(226, 134, 31\) 100%\)$/);
-  expect(m.orbShadow).toContain('rgba(242, 165, 65, 0.75) 0px 14px 34px -6px');
-  expect(m.orbShadow).toContain('rgba(242, 165, 65, 0.12) 0px 0px 0px 8px');
-  expect(m.orbColor).toBe('rgb(23, 59, 56)');
+  expect(m.orbBg).toMatch(/^radial-gradient\((circle )?at 36% 30%, rgb\(246, 232, 198\), rgb\(214, 187, 133\) 45%, rgb\(168, 132, 63\) 100%\)$/);
+  expect(m.orbShadow).toContain('rgba(198, 166, 106, 0.7) 0px 14px 34px -6px');
+  expect(m.orbShadow).toContain('rgba(198, 166, 106, 0.14) 0px 0px 0px 8px');
+  expect(m.orbColor).toBe('rgb(6, 63, 53)'); // premium gold orb, deep emerald word (D-PREM-1)
   expect(m.orbFont).toBe('16px');
   expect(m.orbWeight).toBe('700');
   await page.locator('[data-testid="tb-orb"]').screenshot({ path: `screens/${info.project.name}--tasbih-orb.png` });

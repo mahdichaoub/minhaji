@@ -23,15 +23,17 @@ async function shot(page: Page, name: string, project: string) {
 async function holdAt(page: Page, ms: number) {
   return page.evaluate((t) => {
     const all = document.getAnimations();
-    for (const a of all) { a.pause(); a.currentTime = t; }
-    return all.length;
+    // a scroll-linked move (Home's depth on scroll, D-PREM-4) follows the finger, not the clock, so it is left alone
+    const timed = all.filter((a) => a.timeline instanceof DocumentTimeline);
+    for (const a of timed) { a.pause(); a.currentTime = t; }
+    return timed.length;
   }, ms);
 }
 
 async function finishAll(page: Page) {
   // ends every page move; the endless decor (the sun's turning rays, the twinkling stars, D-SKY-1) has no end to jump to
   await page.evaluate(() => {
-    for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+    for (const a of document.getAnimations()) if (a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
   });
   await expect(page.locator('.pg-slot')).toHaveCount(1);
 }

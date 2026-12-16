@@ -207,11 +207,11 @@ for (const look of ['light', 'night'] as const) {
     const tile = page.locator('.home-orb').first();
     const t = await tile.evaluate((e) => { const s = getComputedStyle(e); return { bg: s.backgroundImage, ink: s.color, edge: s.borderTopColor }; });
     expect(t.bg).toContain('radial-gradient');
-    expect(t.ink).toBe('rgb(241, 210, 122)'); // gold icons
-    expect(t.edge).toMatch(/241, 210, 122|0\.945098 0\.823529 0\.478431/); // thin gold frame (color-mix gives a color(srgb …) value)
+    expect(t.ink).toBe('rgb(230, 209, 160)'); // gold icons (premium gold, D-PREM-1)
+    expect(t.edge).toMatch(/230, 209, 160|0\.901961 0\.819608 0\.627451/); // thin gold frame (color-mix gives a color(srgb …) value)
     await toCard(page, 'card-prayers');
     const ring = await page.locator('.deck-card.is-current .pi').first().evaluate((e) => getComputedStyle(e).boxShadow);
-    expect(ring).toContain(look === 'night' ? 'rgb(217, 180, 90)' : 'rgb(201, 162, 76)');
+    expect(ring).toContain('rgb(198, 166, 106)'); // champagne gold in both looks (D-PREM-1)
     const done = page.locator('.deck-card.is-current [data-testid="pr-fajr"] .pk');
     await done.click();
     await expect(done).toHaveAttribute('aria-pressed', 'true');
