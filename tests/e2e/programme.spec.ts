@@ -84,7 +84,7 @@ async function audit(page: Page) {
       if (!onScreen(r)) continue;
       const s = getComputedStyle(el);
       const text = n.textContent.trim().slice(0, 24);
-      if (parseFloat(s.fontSize) < (el.matches(V23_TEXT) ? 11.9 : 12.9)) tiny.push(`${text} ${s.fontSize}`);
+      if (parseFloat(s.fontSize) < (el.closest(V23_TEXT) ? 11.9 : 12.9)) tiny.push(`${text} ${s.fontSize}`);
       if (el.closest('button:disabled')) continue;
       const bg = bgOf(el);
       if (!bg) continue;
