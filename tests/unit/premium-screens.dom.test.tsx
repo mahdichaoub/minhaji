@@ -65,3 +65,14 @@ describe('D-PREM-5: nothing animates the Quran text', () => {
     expect(ui).toMatch(/@keyframes prem-bar \{ from \{ transform: scaleX\(0\); \} \}/);
   });
 });
+
+describe('D-PREM-6: Calendar, Progress, time plan and Reminders', () => {
+  it('uses the shared timings and gold, and moves only with transform and opacity', () => {
+    const c = css('src/screens/calendar/calendar.css');
+    expect(c).toMatch(/\.cal-d:active \{ transform: scale\(\.95\); \}/);
+    expect(c).toMatch(/\.cal-rows > \* \{ animation: prem-rise var\(--t-card\)/);
+    expect(css('src/screens/progress/progress.css')).toMatch(/\.pr-track i \{ background: linear-gradient\(90deg, var\(--gold-lo\), var\(--gold-hi\)\); \}/);
+    expect(css('src/screens/alerts/alerts.css')).toMatch(/\.al-list > \* \{ animation: prem-rise var\(--t-card\)/);
+    expect(css('src/screens/programme/programme.css')).toMatch(/\.plr \{ box-shadow: inset 0 1px 0 var\(--card-hi\); \}/);
+  });
+});
