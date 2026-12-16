@@ -65,6 +65,20 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+      # One fixed test key, so each new test app installs over the last one and keeps the data on the phone
+      # (Mahdi, 16 Dec 2026: "Set up the key"). The key is a GitHub secret he added, never in the repo; it is a
+      # test key only, never used for Google Play. Without the secret, the build keeps a new key each time.
+      - name: Use the fixed test key
+        env:
+          TEST_APP_KEYSTORE: ${{ secrets.TEST_APP_KEYSTORE }}
+        run: |
+          if [ -n "$TEST_APP_KEYSTORE" ]; then
+            mkdir -p ~/.android
+            printf '%s' "$TEST_APP_KEYSTORE" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
+            echo "fixed test key: yes"
+          else
+            echo "fixed test key: no (secret not set)"
+          fi
       - name: Build the test app
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
@@ -73,6 +87,7 @@ jobs:
           f=android/app/build/outputs/apk/debug/app-debug.apk
           ls -l "$f"
           sha256sum "$f"
+          keytool -printcert -jarfile "$f" | grep -m1 'SHA256:' || true
       # The same test app as text in the log, so Claude can hand Mahdi the file in the chat
       # (his OK: 15 Dec 2026, "File in the chat"; decoded with: base64 -d). Read-only, uploads nothing.
       - name: Test app as text (for the file in the chat)
