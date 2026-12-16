@@ -15,6 +15,8 @@ Mahdi, 16 Dec 2026 04:19: "The transition the effect the smoothness … work on 
 | Edge stretch and page pull | `pullable` (2711–2727): a sideways drag at an end stretches up to 11 % from the pulled side, springs back in 0.5 s; on a main page a deck pulled past its end names the next page past 70 px and goes there past 140 px | Same, on every page; full views stretch only | `src/ui/pullable.ts`, `Shell.tsx` |
 | List of adhkar | `.subs` (640–642): grows open and folds shut in 0.35 s; `.chev` 44 px round button, arrow turns over in 0.3 s | Same (before: opened at once, + / − sign) | `TaskList.tsx`, `today.css` |
 | Buttons | `button` (837): transform 0.18 s, colours 0.25 s | Same | `ui.css` |
+| Left menu closing | `body.navmin .nav` (3212): the rail slides back off the left edge and fades in 0.42 s | Same (before: it vanished at once) | `PullMenu.tsx`, `ui.css` |
+| Message after a tap | `celebrate(msg)` (1866): one dark green bar, a buzz of 20-40-60 ms | Same bar on Today, Tasbih, Nawawi and Quran (before: four different small messages). Tasbih keeps its own vibration switch | `Celebrate.tsx` |
 
 ## Notes
 
