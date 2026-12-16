@@ -1,4 +1,4 @@
-// Reduced motion (R17) and the phone's dark mode, read once and followed when they change.
+// Reduced motion (R17), read once and followed when it changes. The phone's dark mode is not read (D-LOOK-2).
 import { useEffect, useState } from 'react';
 
 function query(q: string): MediaQueryList | null {
@@ -18,5 +18,4 @@ function useMedia(q: string): boolean {
 }
 
 export const useReducedMotion = () => useMedia('(prefers-reduced-motion: reduce)');
-export const useSystemDark = () => useMedia('(prefers-color-scheme: dark)');
 export const prefersReducedMotion = () => query('(prefers-reduced-motion: reduce)')?.matches ?? false;
