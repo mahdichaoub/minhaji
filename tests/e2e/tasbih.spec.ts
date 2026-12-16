@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nightByChoice } from './look';
 
 // Step 6: «عدّاد التسبيح» and the hour dhikr, checked at each of the 3 phone sizes, day and night,
 // with screen pictures for Mahdi in screens/.
@@ -8,6 +9,7 @@ const TUE = new Date(2026, 11, 15, 14, 30); // Tuesday, hour 8 after Fajr (Marra
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(TUE);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);

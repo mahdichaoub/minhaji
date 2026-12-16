@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { nextCard } from './deck';
+import { nightByChoice } from './look';
 
 // Step 12: the alerts. The bell on Home and its list, the alerts card on Home and «تقدّمي», and the pop-up message at
 // an adhan. Each at the 3 phone sizes, day and night, with screen pictures for Mahdi.
@@ -21,6 +22,7 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(TUE);
   await page.addInitScript(seed);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+  if (look === 'night') await nightByChoice(page);
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
@@ -173,6 +175,7 @@ for (const look of ['light', 'night'] as const) {
   test(`${look}: a message pops up at the Asr adhan, and «حسناً» closes it`, async ({ page }, info) => {
     await page.clock.install({ time: new Date(2026, 11, 15, 15, 11, 30) });
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+    if (look === 'night') await nightByChoice(page);
     await page.goto('/');
     await expect(page.getByTestId('home')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);

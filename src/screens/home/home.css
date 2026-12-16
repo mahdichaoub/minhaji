@@ -68,6 +68,9 @@
   box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--head-mint) 8%, transparent);
 }
 .is-night .home-pin { border-color: color-mix(in srgb, var(--head-mint) 25%, transparent); background: color-mix(in srgb, var(--head-mint) 10%, transparent); }
+/* D-LOC-1: the times follow where the phone is — the pin turns gold and the city says «حسب موقعك». */
+.home-pin.is-on { color: var(--head-gold); border-color: color-mix(in srgb, var(--head-gold) 55%, transparent); box-shadow: inset 0 0 0 4px color-mix(in srgb, var(--head-gold) 14%, transparent); }
+.home-byloc { font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--head-gold); white-space: nowrap; }
 .home-where { flex: 1; min-width: 0; line-height: 1.25; }
 .home-bell { flex: none; }
 .home-salam { font-size: 13px; color: var(--head-mute); line-height: 1.4; }
@@ -115,7 +118,17 @@
   padding: 16px;
   display: flex;
 }
-.now-card.all-done { background: linear-gradient(135deg, var(--soft), color-mix(in srgb, var(--head-mint) 35%, var(--surface))); }
+/* Every task of the time done: a quiet card in the page's own colours (v23 .ps.alt, line 465), so its text, pills and
+   tick take the page's ink and stay readable in both looks (Mahdi's picture, 16 Dec 2026: dark text on the dark card
+   at night). The saffron card's colours are swapped for the page's here, inside the card only. */
+.now-card.all-done {
+  --on-gold: var(--ink);
+  --gold-hi: var(--surface);
+  --ring-on-gold: var(--accent);
+  --head-ink: var(--mute);
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--head-mint) 22%, var(--soft)));
+  box-shadow: var(--shadow);
+}
 .now-text { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .now-k { font-size: 13px; font-weight: 600; color: var(--on-gold); line-height: 1.4; opacity: 0.85; }
 .now-t {
