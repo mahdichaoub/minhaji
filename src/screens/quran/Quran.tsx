@@ -218,7 +218,8 @@ export function Quran({
               turn={turn}
               onHold={(p) => {
                 setBookmark(q, p, pageOf(q, p.s, p.a));
-                say(`وُضعت العلامة: سورة ${q.s[p.s - 1]!.n}، الآية ${p.a}`);
+                buzz([40, 60, 40]);
+                say(`حُفظ موضعك: سورة ${q.s[p.s - 1]!.n}، الآية ${p.a}. ستفتح هنا في المرة القادمة`);
               }}
               onSwipe={step}
               onPlace={(p) => saved(saveLast(store, { pg: page, s: p.s, a: p.a, n: q.s[p.s - 1]!.n, t: Date.now() }))}

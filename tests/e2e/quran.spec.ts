@@ -139,10 +139,12 @@ test('MK9.1: a 2-second hold saves the place; after a reload the Quran opens the
   const box = (await ayah(page, 2, 3).boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
-  await expect(page.getByText('استمرّ بالضغط لحفظ موضعك هنا')).toBeVisible();
+  // v23's ring above the finger (2085–2096)
+  await expect(page.getByTestId('hold-ring')).toBeVisible();
+  await expect(page.getByTestId('hold-ring')).toHaveAttribute('aria-label', 'استمرّ بالضغط لحفظ موضعك هنا');
   await page.waitForTimeout(2300);
   await page.mouse.up();
-  await expect(page.getByTestId('celebrate')).toHaveText('وُضعت العلامة: سورة البقرة، الآية 3');
+  await expect(page.getByTestId('celebrate')).toHaveText('حُفظ موضعك: سورة البقرة، الآية 3. ستفتح هنا في المرة القادمة');
   await expect(ayah(page, 2, 3)).toHaveClass(/is-mark/);
   await shot(page, 'quran-light-hold-saved', info.project.name);
 

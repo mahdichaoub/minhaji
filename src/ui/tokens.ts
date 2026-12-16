@@ -23,6 +23,13 @@ export interface Palette {
   /** v23 `.sheet` shadow above a sheet */ sheetShade: string;
   /** v23 `.pullh` shadow under the next page's name */ pullShade: string;
   /** v23 `.spk i.c`: the round sparks of a done burst */ sparkCore: string;
+  /** v23 `.lpr`: the dark round of the 2-second hold ring */ holdRing: string;
+  /** v23 `.lpr circle`: the empty track of the hold ring */ holdTrack: string;
+  /** v23 `.lpr .f`: the gold that fills the hold ring */ holdFill: string;
+  /** v23 `#qBody .ay.hold`: an ayah being held */ holdAyah: string;
+  /** v23 `#qBody .ay.bm`: the saved ayah's glow */ markAyah: string;
+  /** v23 `#qBody .ay.bm`: the saved ayah's ring */ markRing: string;
+  /** v23 `#qBody .ay.bm::before`: deep end of the small ribbon */ markRibbon: string;
   /** v23 `.spk i.g`: the green sparks of a done burst */ sparkGreen: string;
   /** card shadow */ shadow: string;
   /** v23 dark green header (--deep) */ head: string;
@@ -75,6 +82,13 @@ export const PALETTES: Record<Look, Palette> = {
     sheetShade: 'rgba(0, 0, 0, 0.2)',
     pullShade: 'rgba(0, 0, 0, 0.5)',
     sparkCore: '#ffd98d',
+    holdRing: 'rgba(16, 37, 33, 0.9)',
+    holdTrack: 'rgba(255, 255, 255, 0.18)',
+    holdFill: '#f4b446',
+    holdAyah: 'rgba(244, 180, 70, 0.35)',
+    markAyah: 'rgba(244, 180, 70, 0.26)',
+    markRing: 'rgba(244, 180, 70, 0.55)',
+    markRibbon: '#e08a1e',
     sparkGreen: '#2fbf8f',
     shadow: '0 1px 2px rgba(60,45,10,.05), 0 16px 36px -18px rgba(60,45,10,.22)',
     head: '#1d4a42',
@@ -125,6 +139,13 @@ export const PALETTES: Record<Look, Palette> = {
     sheetShade: 'rgba(0, 0, 0, 0.2)',
     pullShade: 'rgba(0, 0, 0, 0.5)',
     sparkCore: '#ffd98d',
+    holdRing: 'rgba(16, 37, 33, 0.9)',
+    holdTrack: 'rgba(255, 255, 255, 0.18)',
+    holdFill: '#f4b446',
+    holdAyah: 'rgba(244, 180, 70, 0.35)',
+    markAyah: 'rgba(244, 180, 70, 0.26)',
+    markRing: 'rgba(244, 180, 70, 0.55)',
+    markRibbon: '#e08a1e',
     sparkGreen: '#2fbf8f',
     shadow: '0 1px 2px rgba(0,0,0,.3), 0 16px 36px -18px rgba(0,0,0,.6)',
     head: '#1d4a42',
