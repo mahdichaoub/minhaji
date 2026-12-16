@@ -9,6 +9,7 @@ import {
   clampPage, DWELL_MS, firstOfPage, isRead, juzOfPage, KHATMA_DAYS, khatmaCount, khatmaPercent, khatmaTarget, markRead,
   markUnread, PAGES, pageOf, resumePlace, searchSurahs, SIZE_MAX, SIZE_MIN, surahOfPage, type Khatma, type Place, type QuranDay,
 } from '../../core/quran';
+import { AUTO_SPEEDS, autoNext, ayahMs, pageAyat, SPEED_NAMES, startIndex } from '../../core/quran-auto';
 import { dayKey } from '../../core/time';
 import { loadQuran, type QuranData } from '../../content';
 import type { Store } from '../../storage/store';
@@ -33,6 +34,24 @@ const PAGE_COLOURS = (['light', 'night'] as const).map((look) => {
 });
 /** How long «ابدأ ختمة جديدة» waits for its second tap. */
 export const CONFIRM_MS = 4000;
+
+/** The automatic reading: on or off, paused by a tap, and the ayah of the page it is on. */
+interface Auto { on: boolean; paused: boolean; idx: number; pg: number }
+const AUTO_OFF: Auto = { on: false, paused: false, idx: 0, pg: 0 };
+
+type WakeLockSentinelLike = { release: () => Promise<void> };
+/** Keeps the screen on while the automatic reading runs (the phone's own Screen Wake Lock; no library). */
+function useScreenOn(on: boolean) {
+  useEffect(() => {
+    if (!on) return;
+    const wl = (typeof navigator !== 'undefined' ? (navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<WakeLockSentinelLike> } }).wakeLock : undefined);
+    if (!wl) return;
+    let lock: WakeLockSentinelLike | null = null;
+    let live = true;
+    wl.request('screen').then((l) => { if (live) lock = l; else void l.release().catch(() => {}); }).catch(() => { /* refused: the screen may sleep */ });
+    return () => { live = false; if (lock) void lock.release().catch(() => {}); };
+  }, [on]);
+}
 
 function buzz(pattern: number | number[]) {
   try {
@@ -82,6 +101,7 @@ export function Quran({
   const [goTo, setGoTo] = useState('');
   const [confirmNew, setConfirmNew] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [auto, setAuto] = useState<Auto>(AUTO_OFF);
   // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
   const [note, say] = useCelebrate();
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -172,6 +192,41 @@ export function Quran({
     open(q, n, null);
   };
 
+  // Automatic reading (D-AUTO-1): one ayah after another at the chosen speed, then the next page.
+  const ayat = useMemo(() => (q && view === 'read' ? pageAyat(q, page) : []), [q, view, page]);
+  // A page turn, by hand or by the reading itself, starts at the page's first ayah.
+  const autoIdx = auto.pg === page ? auto.idx : 0;
+  useEffect(() => { if (view !== 'read') setAuto(AUTO_OFF); }, [view]);
+  // The app going to the background pauses the reading.
+  useEffect(() => {
+    if (!auto.on) return;
+    const hide = () => { if (document.hidden) setAuto((a) => ({ ...a, paused: true })); };
+    document.addEventListener('visibilitychange', hide);
+    return () => document.removeEventListener('visibilitychange', hide);
+  }, [auto.on]);
+  const running = auto.on && !auto.paused && view === 'read';
+  useScreenOn(running);
+  const reading = auto.on ? ayat[autoIdx] ?? null : null;
+  useEffect(() => {
+    if (!running || !q || !reading) return;
+    // The place is saved as the reading goes.
+    saved(saveLast(store, { pg: page, s: reading.s, a: reading.a, n: q.s[reading.s - 1]!.n, t: Date.now() }));
+    const t = setTimeout(() => {
+      const nx = autoNext(ayat.length, autoIdx, page);
+      if (nx.kind === 'ayah') setAuto((a) => ({ ...a, idx: nx.idx, pg: page }));
+      else if (nx.kind === 'page') open(q, nx.page, null);
+      else { setAuto(AUTO_OFF); say('وصلتَ إلى آخر المصحف'); }
+    }, ayahMs(reading.text, opts.speed));
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running, reading, opts.speed]);
+  const startAuto = () => {
+    if (!q) return;
+    const l = loadLast(store);
+    setAuto({ on: true, paused: false, pg: page, idx: startIndex(ayat, l && l.pg === page ? { s: l.s, a: l.a } : null) });
+  };
+  const togglePause = () => setAuto((a) => (a.on ? { ...a, paused: !a.paused } : a));
+
   const target = khatmaTarget(k, day, todayKey, opts.days);
   const count = khatmaCount(k);
   const last = useMemo(() => (view === 'index' ? loadLast(store) : null), [view, store]);
@@ -195,6 +250,14 @@ export function Quran({
 
   const sizeButtons = (
     <>
+      <IconButton
+        icon="play"
+        className={auto.on ? 'is-on' : ''}
+        label={auto.on ? 'إيقاف القراءة التلقائية' : 'قراءة تلقائية'}
+        aria-pressed={auto.on}
+        data-testid="quran-auto"
+        onClick={() => (auto.on ? setAuto(AUTO_OFF) : startAuto())}
+      />
       <IconButton icon="minus" label="تصغير الخط" disabled={opts.size <= SIZE_MIN} onClick={() => setOption({ size: Math.max(SIZE_MIN, opts.size - 2) })} />
       <IconButton icon="plus" label="تكبير الخط" disabled={opts.size >= SIZE_MAX} onClick={() => setOption({ size: Math.min(SIZE_MAX, opts.size + 2) })} />
     </>
@@ -229,9 +292,29 @@ export function Quran({
                   }}
                   onSwipe={step}
                   onPlace={(p) => saved(saveLast(store, { pg: n, s: p.s, a: p.a, n: q.s[p.s - 1]!.n, t: Date.now() }))}
+                  reading={current ? reading : null}
+                  onTap={current && auto.on ? togglePause : undefined}
                 />
               )}
             </QuranPager>
+            {auto.on && (
+              <div className={`qr-auto${auto.paused ? ' is-paused' : ''}`} role="group" aria-label="القراءة التلقائية" data-testid="quran-auto-bar">
+                <IconButton
+                  icon={auto.paused ? 'play' : 'pause'}
+                  label={auto.paused ? 'متابعة القراءة' : 'إيقاف مؤقت'}
+                  onClick={togglePause}
+                />
+                <span className="qr-auto-state" role="status">{auto.paused ? 'متوقفة · المس الصفحة للمتابعة' : 'تقرأ تلقائياً'}</span>
+                <div className="qr-speed" role="group" aria-label="سرعة القراءة">
+                  {AUTO_SPEEDS.map((sp) => (
+                    <button key={sp} type="button" aria-pressed={opts.speed === sp} onClick={() => setOption({ speed: sp })}>
+                      {SPEED_NAMES[sp]}
+                    </button>
+                  ))}
+                </div>
+                <IconButton icon="close" label="إيقاف القراءة التلقائية" onClick={() => setAuto(AUTO_OFF)} />
+              </div>
+            )}
             <nav className="qr-bar" aria-label="صفحات المصحف">
               <IconButton icon="prev" label="الصفحة السابقة" disabled={page <= 1} onClick={() => step(-1)} />
               <button type="button" className="qr-info" onClick={() => setView('index')} aria-label={`صفحة ${page}، الجزء ${juzOfPage(q, page)}، الختمة ${khatmaPercent(k)}%. افتح الفهرس`}>

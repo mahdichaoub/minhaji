@@ -92,6 +92,14 @@ const PATHS = {
   /** points to the previous card in a right-to-left page */
   prev: <path d="M9 5l7 7-7 7" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  /** start the automatic reading */
+  play: <path d="M8 5.5v13l10.5-6.5z" {...soft} />,
+  /** pause the automatic reading */
+  pause: (
+    <>
+      <path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" {...soft} />
+    </>
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   reset: (

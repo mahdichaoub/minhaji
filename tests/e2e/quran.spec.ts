@@ -201,3 +201,23 @@ test('S25: the bookmark button hangs v23\'s saffron ribbon on the page', async (
   expectClean(await audit(page), 'page with the ribbon');
   await shot(page, 'quran-light-ribbon', info.project.name);
 });
+
+for (const look of ['light', 'night'] as const) {
+  test(`D-AUTO-1: automatic reading lights the ayah, pauses on a tap, and passes R04–R10 (${look})`, async ({ page }, info) => {
+    await open(page, look);
+    await surah(page, /البقرة/).click();
+    await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
+    await page.getByRole('button', { name: 'قراءة تلقائية' }).click();
+    await expect(page.getByTestId('quran-auto-bar')).toBeVisible();
+    await expect(page.locator('[data-testid="quran-page"] .qp-ay.is-reading')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'متوسط' })).toHaveAttribute('aria-pressed', 'true');
+    expectClean(await audit(page), 'auto reading');
+    await shot(page, `quran-${look}-auto-reading`, info.project.name);
+
+    await page.getByRole('button', { name: 'بطيء' }).click();
+    await page.getByRole('button', { name: 'إيقاف مؤقت' }).click();
+    await expect(page.getByTestId('quran-auto-bar')).toContainText('متوقفة');
+    expectClean(await audit(page), 'auto paused');
+    await shot(page, `quran-${look}-auto-paused`, info.project.name);
+  });
+}
