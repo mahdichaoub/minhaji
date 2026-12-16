@@ -229,8 +229,10 @@ for (const look of ['light', 'night'] as const) {
     expectClean(await audit(page), 'time: my day');
     await shot(page, `programme-${look}-time-1-day`, info.project.name);
 
-    await page.getByTestId('pg-parts').scrollIntoViewIfNeeded();
+    // the parts card can be taller than a small phone: bring its total (the last line) into view
+    await page.getByTestId('pg-tot').scrollIntoViewIfNeeded();
     await expect(page.getByTestId('pg-tot')).toBeInViewport();
+    await expect(page.getByTestId('pg-parts').locator('input[type="range"]')).toHaveCount(6);
     expectClean(await audit(page), 'time: parts');
     await shot(page, `programme-${look}-time-2-parts`, info.project.name);
 
