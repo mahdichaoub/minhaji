@@ -11,7 +11,7 @@ import './splash.css';
 import logoArt from './logo-art.webp';
 
 export const SPLASH_TITLE = 'منهاجي الإيماني';
-export const SPLASH_TAGLINE = 'تعلم • قرب • اطمئن';
+export const SPLASH_TAGLINE = 'تعلم • تقرب • اطمئنان';
 
 /** The fade into the app, in ms (matches .splash.is-leaving in splash.css). */
 const LEAVE_MS = SPLASH_TIME.end - SPLASH_TIME.leave;
