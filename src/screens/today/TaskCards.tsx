@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { Button, Counter, Deck, Icon } from '../../ui';
 import { rowsOf } from './TaskList';
+import { isWird, wirdLine, type WirdQuran } from './quranWird';
 
 /** Shrinks a long dhikr until its box holds it (v23 `fitText`), between `max` and `min` px. */
 function fit(el: HTMLElement | null, max = 26, min = 16) {
@@ -18,7 +19,7 @@ function fit(el: HTMLElement | null, max = 26, min = 16) {
 
 export function TaskCards({
   units, marks, periodName, quote, missedPrayer, index, instant, onIndex, flip, glow,
-  onTap, onMinus, onReset, onSkip, onOpen, onQuran,
+  onTap, onMinus, onReset, onSkip, onOpen, onQuran, quran = null, onQuranPage,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -37,6 +38,10 @@ export function TaskCards({
   onOpen: (u: Unit) => void;
   /** opens the Quran at the card's link (quran.com/<surah>[/<ayah>]) */
   onQuran: (href: string) => void;
+  /** today's Quran pages and the last page, for the morning and evening Quran wird (S25) */
+  quran?: WirdQuran | null;
+  /** opens the mushaf at a page */
+  onQuranPage?: (pg: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const current = units[index - 1];
@@ -88,10 +93,16 @@ export function TaskCards({
         <p className="tc-label mute small">{label}</p>
         <h2 className="title tc-title">{u.title}</h2>
         {u.sub && u.sub !== u.title && <p className="tc-sub mute">{u.sub}</p>}
-        {u.text ? <p className="tc-text text">{u.text}</p> : <span className="tc-text tc-empty" />}
+        {u.text ? <p className="tc-text text">{u.text}</p>
+          : quran && isWird(u) && !done ? (
+            <div className="tc-qr" data-testid="wird-quran">
+              <p className="tc-sub mute">{wirdLine(quran)}</p>
+              <Button kind="quiet" icon="quran" onClick={() => onQuranPage?.(quran.last)}>{`أكمل من صفحة ${quran.last} ‹`}</Button>
+            </div>
+          ) : <span className="tc-text tc-empty" />}
         <div className="tc-links">
           {(u.virtue || u.source) && <Button kind="quiet" onClick={() => onOpen(u)}>الفضل</Button>}
-          {u.link && <Button kind="quiet" icon="quran" onClick={() => onQuran(u.link![0])}>افتح في المصحف</Button>}
+          {u.link && <Button kind="quiet" icon="quran" onClick={() => onQuran(u.link![0])}>{`${u.link[1]} ‹`}</Button>}
         </div>
         <div className="tc-do">
           {u.target > 1 ? (

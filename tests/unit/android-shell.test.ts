@@ -79,20 +79,30 @@ describe('S15 backup file on Android', () => {
 
 describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
   const green = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
-  it('the icon ground is the v23 green header colour from the design tokens', () => {
-    expect(read(`${RES}/values/ic_launcher_background.xml`).toUpperCase()).toContain(green);
+  // S28 (15 Dec 2026): Mahdi's own icon replaces the S13 star; the star stays as the one-colour themed icon.
+  const DENS = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'] as const;
+  const PX = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
+  const pngSize = (f: string) => { const b = readFileSync(f) as unknown as Uint8Array; const v = new DataView(b.buffer, b.byteOffset, b.byteLength); return [v.getUint32(16), v.getUint32(20)]; };
+  it("the icon is Mahdi's picture in two layers (ground and art), at every phone density, 108 dp square", () => {
+    for (const d of DENS) {
+      for (const layer of ['ic_launcher_foreground', 'ic_launcher_background']) {
+        expect(pngSize(`${RES}/mipmap-${d}/${layer}.png`), `${d} ${layer}`).toEqual([PX[d], PX[d]]);
+      }
+    }
   });
-  it('the icon is the amber star with a green centre, drawn as a vector', () => {
-    const star = read(`${RES}/drawable/ic_launcher_foreground.xml`).toUpperCase();
+  it('the adaptive icons use those two layers, with the star as the one-colour version for themed icons', () => {
+    for (const f of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
+      const x = read(`${RES}/mipmap-anydpi-v26/${f}`);
+      expect(x).toMatch(/background android:drawable="@mipmap\/ic_launcher_background"/);
+      expect(x).toMatch(/foreground android:drawable="@mipmap\/ic_launcher_foreground"/);
+      expect(x).toMatch(/monochrome android:drawable="@drawable\/ic_launcher_monochrome"/);
+    }
+    const star = read(`${RES}/drawable/ic_launcher_monochrome.xml`).toUpperCase();
     expect(star).toContain(amber);
     expect(star).toContain(green);
   });
-  it('the adaptive icons use that star, with a one-colour version for themed icons', () => {
-    for (const f of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
-      const x = read(`${RES}/mipmap-anydpi-v26/${f}`);
-      expect(x).toMatch(/foreground android:drawable="@drawable\/ic_launcher_foreground"/);
-      expect(x).toMatch(/<monochrome /);
-    }
+  it('the Play store icon is 512 × 512', () => {
+    expect(pngSize('docs/store/icon-512.png')).toEqual([512, 512]);
   });
   it('the opening screen is the plain emerald ground of the opening animation, and the old pictures are gone', () => {
     // D-SPLASH-1 (15 Dec 2026): was the teal ground with the star; now the animation's own ground, so no jump.

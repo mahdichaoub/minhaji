@@ -46,6 +46,7 @@ export function Quran({
   onNavigate,
   onBack,
   start,
+  startPage,
   city = 'marrakech',
   now: fixedNow,
 }: {
@@ -54,6 +55,8 @@ export function Quran({
   onBack: () => void;
   /** open at this surah and ayah (a Quran link on a worship card) */
   start?: Place;
+  /** open at the top of this page (v23 «أكمل من صفحة N» on the Quran wird, S25) */
+  startPage?: number;
   city?: CityId;
   /** For tests; otherwise the time now. */
   now?: Date;
@@ -112,6 +115,7 @@ export function Quran({
         if (!live) return;
         setQ(data);
         if (start) { open(data, pageOf(data, start.s, start.a), start.a > 1 ? start : null); return; }
+        if (startPage) { open(data, clampPage(startPage), null); return; }
         const r = resumePlace(loadMark(store), loadLast(store));
         if (r) open(data, r.pg, r.s && r.a ? { s: r.s, a: r.a } : null);
       })
@@ -219,6 +223,7 @@ export function Quran({
               size={opts.size}
               red={opts.red}
               mark={mark}
+              marked={mark?.pg === page}
               flash={flash}
               turn={turn}
               onHold={(p) => {
