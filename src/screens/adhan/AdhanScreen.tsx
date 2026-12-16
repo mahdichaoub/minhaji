@@ -21,6 +21,9 @@ export function useAdhanNow(): [AdhanNow | null, () => void] {
     let live = true;
     const show = (d: { prayer: unknown; at: number }) => { if (live && isPrayer(d.prayer)) setNow({ prayer: d.prayer, at: d.at }); };
     adhanLaunch().then((d) => { if (d) show(d); }).catch(() => { /* no adhan link: nothing to show */ });
+    // A preview for the screen pictures, like ?splash: the address ?adhan=<prayer> shows the page (nothing rings).
+    const asked = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('adhan') : null;
+    if (asked) show({ prayer: asked, at: Date.now() });
     const offStart = onAdhan('adhanStarted', show);
     const offEnd = onAdhan('adhanEnded', () => { if (live) setNow(null); });
     return () => { live = false; offStart(); offEnd(); };
