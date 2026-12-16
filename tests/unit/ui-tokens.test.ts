@@ -137,14 +137,14 @@ describe('R16: one night look, by the clock (v23 wantTheme)', () => {
   });
 });
 
-// Mahdi, 15 Dec 2026: "tasbih button are not as v23". v23's .tsorb and .tstrack (reference lines 1114–1118)
-// use these exact colours, the same by day and at night (the counter page is always dark green).
-describe('v23 tasbih press button colours', () => {
-  it('match v23 in both looks and the word «اضغط» reads at 4.5 : 1 or more', () => {
+// The tasbih press button keeps v23's shape (reference lines 1114–1118); since the premium look (Mahdi, 16 Dec 2026,
+// D-PREM-1) its orb is champagne gold, the same by day and at night (the counter page is always deep emerald).
+describe('tasbih press button colours', () => {
+  it('are the premium champagne gold in both looks and the word «اضغط» reads at 4.5 : 1 or more', () => {
     for (const look of ['light', 'night'] as const) {
       const p = PALETTES[look];
-      expect([p.orbHi, p.orbMid, p.orbLo, p.orbInk]).toEqual(['#ffe2a8', '#f6b552', '#e2861f', '#173b38']);
-      expect([p.orbGlow, p.orbRing, p.orbPulse]).toEqual(['rgba(242,165,65,.75)', 'rgba(242,165,65,.12)', 'rgba(242,165,65,.7)']);
+      expect([p.orbHi, p.orbMid, p.orbLo, p.orbInk]).toEqual(['#f6e8c6', '#d6bb85', '#a8843f', '#063f35']);
+      expect([p.orbGlow, p.orbRing, p.orbPulse]).toEqual(['rgba(198,166,106,.7)', 'rgba(198,166,106,.14)', 'rgba(198,166,106,.7)']);
       expect([p.trackFill, p.trackInset]).toEqual(['rgba(0,0,0,.22)', 'rgba(0,0,0,.35)']);
       // The word «اضغط» sits in the middle, between the light spot and the 45% body; the orb's edge is never under it.
       for (const bg of [p.orbHi, p.orbMid]) expect(contrast(p.orbInk, bg)).toBeGreaterThanOrEqual(4.5);
@@ -153,11 +153,11 @@ describe('v23 tasbih press button colours', () => {
 });
 
 describe('D-GOLD-1: the gold line style (Mahdi’s pick A, 16 Dec 2026)', () => {
-  it('gives Home the same deep green tiles and gold in both looks', () => {
+  it('gives Home the same deep emerald tiles and champagne gold in both looks (premium look, D-PREM-1)', () => {
     for (const look of ['light', 'night'] as const) {
       const v = cssVars(look);
-      expect(v['--gl-tile-mid']).toBe('#123f39');
-      expect(v['--gl-gold']).toBe('#f1d27a');
+      expect(v['--gl-tile-mid']).toBe('#063f35');
+      expect(v['--gl-gold']).toBe('#e6d1a0');
       expect(v['--gl-title']).toBeTruthy();
     }
   });
@@ -166,5 +166,21 @@ describe('D-GOLD-1: the gold line style (Mahdi’s pick A, 16 Dec 2026)', () => 
     expect(css).toMatch(/\.home-orb \{\s*background: radial-gradient\([^)]*var\(--gl-tile-hi\)/);
     expect(css).toContain('.pph h2 { color: var(--gl-title); }');
     expect(css).toMatch(/\.pk\[aria-pressed="true"\]::before \{ background: linear-gradient\(160deg, var\(--gl-gold\), var\(--gl-gold-deep\)\)/);
+  });
+});
+
+// Mahdi, 16 Dec 2026 ("Build it"): the premium palette, D-PREM-1. Deep emerald, forest green, dark ground,
+// champagne gold and warm ivory. Champagne gold is too faint for words on ivory (2.1 : 1), so day gold words use
+// a deeper gold; the 4.5 : 1 check above covers every text pair.
+describe('D-PREM-1: the premium palette', () => {
+  it('uses the five premium colours', () => {
+    const d = PALETTES.light, n = PALETTES.night;
+    expect([d.bg, d.head, d.accent, d.gold, d.ink]).toEqual(['#f7f4ec', '#063f35', '#0b5948', '#c6a66a', '#101c19']);
+    expect([n.bg, n.head, n.accent, n.gold, n.ink]).toEqual(['#101c19', '#063f35', '#c6a66a', '#c6a66a', '#f7f4ec']);
+  });
+  it('never uses champagne gold as day text: gold words use the deeper gold', () => {
+    expect(contrast(PALETTES.light.gold, PALETTES.light.bg)).toBeLessThan(4.5);
+    expect(PALETTES.light.goldInk).toBe('#7a5e2a');
+    expect(contrast(PALETTES.light.goldInk, PALETTES.light.bg)).toBeGreaterThanOrEqual(4.5);
   });
 });

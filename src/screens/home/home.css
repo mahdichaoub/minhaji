@@ -21,7 +21,9 @@
   position: relative;
   overflow: hidden;
   color: var(--head-ink);
-  background: radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
+  background:
+    radial-gradient(70% 80% at 50% -25%, var(--head-glow), transparent 70%),
+    radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
   padding: calc(12px + env(safe-area-inset-top)) var(--page-pad) 44px;
   display: grid;
   gap: 14px;
@@ -31,9 +33,9 @@
   content: '';
   position: absolute;
   inset: -60px 0 0;
-  background-image: var(--wall);
+  background-image: var(--wall-gold);
   background-size: 56px 56px;
-  opacity: 0.07;
+  opacity: 0.1;
   pointer-events: none;
 }
 .home-hero.is-night::after {

@@ -41,6 +41,7 @@ export function cssVars(look: Look): Record<string, string> {
   v['--ease-out'] = 'cubic-bezier(.22,1,.36,1)';
   v['--wall'] = wallPattern(p.headInk);
   v['--wall-faint'] = wallPattern(p.headInk, 0.06);
+  v['--wall-gold'] = wallPattern(p.headGold);
   v['--medal'] = medalPattern(p);
   v['--band'] = bandPattern(p);
   return v;
