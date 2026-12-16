@@ -29,7 +29,10 @@ async function holdAt(page: Page, ms: number) {
 }
 
 async function finishAll(page: Page) {
-  await page.evaluate(() => { for (const a of document.getAnimations()) a.finish(); });
+  // ends every page move; the endless decor (the sun's turning rays, the twinkling stars, D-SKY-1) has no end to jump to
+  await page.evaluate(() => {
+    for (const a of document.getAnimations()) if (a.effect?.getComputedTiming().endTime !== Infinity) a.finish();
+  });
   await expect(page.locator('.pg-slot')).toHaveCount(1);
 }
 
