@@ -169,3 +169,6 @@ Mahdi said at 22:43 that the tasbih button is not as v23. The button and its tra
 
 ## D-GOLD-1 · Premium "gold line" icons on Home and prayer times (16 Dec 2026)
 Mahdi asked at 06:50 for premium icons on Home and in prayer times, saw three styles drawn on the real Home (A gold line, B star tiles, C soft 3D, night and light) and picked "A Gold line" at 08:16. This is his own change on top of "copy v23 as it is": the 4 shortcut tiles become deep green with a thin gold frame and gold icons, and the prayer times card gets gold rings on its pictures, done circles and bells, a gold title and a faint gold frame; a prayer marked done fills with gold. The colours are eight new tokens (gl*) in tokens.ts, the same in both looks except the title and rings, which are a deeper gold by day so the title stays readable (4.5 : 1 on the card).
+
+## D-TSB-1 · One press, one pulse on the tasbih button (16 Dec 2026)
+Mahdi said at 10:23 that one press on the tasbih button sparkles twice. The app's general tap bounce left out a class the button no longer has (.tb-orb), so the button got the bounce as well as its own pulse, and the bounce ending cut the pulse short. As in v23 (line 2622 leaves .tsorb out), the button now gets only its pulse, and only the pulse's own end removes it.

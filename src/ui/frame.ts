@@ -41,7 +41,7 @@ export function clearTappedBox(): void {
 
 // v23 bounces every tapped control except the menu, the big counters and the tasbih orb (line 2622).
 const TAP = 'button, [role="button"], a[href], .tab, summary';
-const NO_BOUNCE = '.home-bar, .menu-panel, .menu-tab, .tb-orb, .counter-orb, .bigc, .deck-card';
+const NO_BOUNCE = '.home-bar, .menu-panel, .menu-tab, .tb-press, .counter-orb, .bigc, .deck-card';
 
 let installed = false;
 

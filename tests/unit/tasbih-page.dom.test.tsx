@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Tasbih } from '../../src/screens/tasbih/Tasbih';
-import { BackProvider } from '../../src/ui';
+import { BackProvider, installTapEffects } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
 import { loadTasbihDay, loadTasbihOptions, saveTasbihDay, saveTasbihOptions } from '../../src/storage/tasbih';
 import { addPhrase, emptyTasbihDay, hourDhikrOf } from '../../src/core/tasbih';
@@ -161,5 +161,34 @@ describe('«عدّاد التسبيح» (S06, v23 layout in S20)', () => {
     const chips = screen.getByRole('group', { name: 'اختر الذكر' });
     expect(within(chips).queryByText(/ذكر الساعة/)).toBeNull();
     expect(within(chips).getAllByRole('button')).toHaveLength(P.length);
+  });
+});
+
+describe('one press, one pulse (Mahdi, 16 Dec 2026: the button sparkled twice)', () => {
+  it('the Press button gets only its own pulse, never the general tap bounce (v23 line 2622 leaves .tsorb out)', () => {
+    installTapEffects();
+    show();
+    const stats = screen.getByRole('button', { name: 'الإحصاءات' });
+    fireEvent.pointerDown(stats);
+    expect(stats.classList.contains('tapfx')).toBe(true); // other buttons still bounce
+    fireEvent.pointerDown(orb());
+    expect(orb().classList.contains('tapfx')).toBe(false);
+    fireEvent.click(orb());
+    expect(orb().classList.contains('is-pulse')).toBe(true);
+  });
+
+  it('another animation ending on the button does not cut the pulse short', () => {
+    show();
+    fireEvent.click(orb());
+    // jsdom has no AnimationEvent, so React listens for the webkit name there; a real phone sends animationend.
+    const end = (name: string) => {
+      const ev = new Event(typeof AnimationEvent === 'undefined' ? 'webkitAnimationEnd' : 'animationend', { bubbles: true });
+      Object.defineProperty(ev, 'animationName', { value: name });
+      fireEvent(orb(), ev);
+    };
+    end('tapfx');
+    expect(orb().classList.contains('is-pulse')).toBe(true);
+    end('tb-pulse');
+    expect(orb().classList.contains('is-pulse')).toBe(false);
   });
 });
