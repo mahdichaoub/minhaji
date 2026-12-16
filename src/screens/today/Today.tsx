@@ -20,7 +20,7 @@ import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
 import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../storage/today-options';
-import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer, useDeckSwap } from '../../ui';
+import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer, useDeckSwap, useCelebrate } from '../../ui';
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
 import { orderUnits, withOrder, type Order } from '../../core/order';
@@ -146,18 +146,13 @@ export function Today({
   const [settings, setSettings] = useState(false);
   const [left, setLeft] = useState(!!start?.left);
   const leftFromHome = useRef(!!start?.left);
-  const [toast, setToast] = useState<string | null>(null);
+  // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
+  const [note, say] = useCelebrate();
 
   // One pending step at a time (glow → flip → next time); cleared when the page closes (R18).
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const later = (ms: number, fn: () => void) => { clearTimeout(timer.current); timer.current = setTimeout(fn, ms); };
-  useEffect(() => () => { clearTimeout(timer.current); clearTimeout(toastTimer.current); }, []);
-  const say = (msg: string) => {
-    setToast(msg);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
-  };
+  useEffect(() => () => { clearTimeout(timer.current); }, []);
 
   const save = (next: DayMarks) => {
     marksRef.current = next;
@@ -442,7 +437,7 @@ export function Today({
             onQuran={(href) => { const p = placeOfLink(href); onNavigate(p ? `quran:${p.s}:${p.a}` : 'quran'); }}
           />
         )}
-        {toast && <p className="today-toast" role="status">{toast}</p>}
+        {note}
       </div>
 
       <Sheet open={!!sheet} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>

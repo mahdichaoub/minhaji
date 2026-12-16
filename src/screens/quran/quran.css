@@ -234,17 +234,3 @@
 .qr-row em { font-style: normal; font-size: 13px; color: var(--mute); white-space: nowrap; }
 .qr-none { color: var(--mute); font-size: 15px; padding: 12px 4px; }
 
-.qr-toast {
-  position: fixed;
-  inset-inline: var(--page-pad);
-  bottom: calc(76px + env(safe-area-inset-bottom));
-  z-index: 35;
-  margin: 0 auto;
-  max-width: 480px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}

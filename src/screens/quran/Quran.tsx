@@ -16,7 +16,7 @@ import {
   loadKhatma, loadLast, loadMark, loadQuranDay, loadQuranOptions, saveKhatma, saveLast, saveMark, saveQuranDay, saveQuranOptions,
   type QuranMark, type QuranOptions,
 } from '../../storage/quran';
-import { Button, cssVars, IconButton, PageShell, PALETTES, useBackLayer } from '../../ui';
+import { Button, cssVars, IconButton, PageShell, PALETTES, useBackLayer, useCelebrate } from '../../ui';
 import { QuranPage } from './QuranPage';
 import './quran.css';
 
@@ -79,15 +79,10 @@ export function Quran({
   const [goTo, setGoTo] = useState('');
   const [confirmNew, setConfirmNew] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
+  const [note, say] = useCelebrate();
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => { clearTimeout(toastTimer.current); clearTimeout(confirmTimer.current); }, []);
-  const say = (s: string) => {
-    setToast(s);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
-  };
+  useEffect(() => () => { clearTimeout(confirmTimer.current); }, []);
   const saved = (r: { ok: boolean }) => { if (!r.ok) setSaveFailed(true); };
 
   // Back from a page goes to the index first (R14), then Home.
@@ -386,7 +381,7 @@ export function Quran({
             )}
           </div>
         )}
-        {toast && <p className="qr-toast" role="status">{toast}</p>}
+        {note}
       </div>
     </PageShell>
   );

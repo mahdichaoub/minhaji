@@ -5,7 +5,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 const buzz = (ms: number[]) => { try { navigator.vibrate?.(ms); } catch { /* no vibration */ } };
 
 /** Returns the message bar to put in the page and the function that shows a message in it. */
-export function useCelebrate(): [ReactNode, (msg: string) => void] {
+/** `vibrate: false` for a page that buzzes on its own (the tasbih keeps its own switch). */
+export function useCelebrate({ vibrate = true }: { vibrate?: boolean } = {}): [ReactNode, (msg: string) => void] {
   const [msg, setMsg] = useState<{ text: string; n: number } | null>(null);
   const [on, setOn] = useState(false);
   const n = useRef(0);
@@ -13,8 +14,8 @@ export function useCelebrate(): [ReactNode, (msg: string) => void] {
     n.current += 1;
     setMsg({ text, n: n.current });
     setOn(true);
-    buzz([20, 40, 60]);
-  }, []);
+    if (vibrate) buzz([20, 40, 60]);
+  }, [vibrate]);
   useEffect(() => {
     if (!msg) return;
     const t = setTimeout(() => setOn(false), 3500);

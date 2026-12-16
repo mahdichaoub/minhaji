@@ -94,7 +94,9 @@ describe('«المصحف» (S07)', () => {
     fireEvent.pointerUp(ayah(1, 3), { clientX: 100, clientY: 100 });
     expect(loadMark(store)).toBeNull();
     fireEvent.pointerDown(ayah(1, 4), { button: 0, clientX: 100, clientY: 100 });
-    expect(screen.getByRole('status').textContent).toContain('استمرّ بالضغط');
+    // the app-wide message bar is a status too (v23 #toast), so pick the hold hint itself
+    expect(document.querySelector('.qp-holding')!.getAttribute('role')).toBe('status');
+    expect(document.querySelector('.qp-holding')!.textContent).toContain('استمرّ بالضغط');
     act(() => { vi.advanceTimersByTime(HOLD_MS); });
     expect(loadMark(store)).toMatchObject({ s: 1, a: 4, pg: 1 });
     expect(ayah(1, 4).className).toContain('is-mark');

@@ -142,7 +142,7 @@ test('MK9.1: a 2-second hold saves the place; after a reload the Quran opens the
   await expect(page.getByText('استمرّ بالضغط لحفظ موضعك هنا')).toBeVisible();
   await page.waitForTimeout(2300);
   await page.mouse.up();
-  await expect(page.locator('.qr-toast')).toHaveText('وُضعت العلامة: سورة البقرة، الآية 3');
+  await expect(page.getByTestId('celebrate')).toHaveText('وُضعت العلامة: سورة البقرة، الآية 3');
   await expect(ayah(page, 2, 3)).toHaveClass(/is-mark/);
   await shot(page, 'quran-light-hold-saved', info.project.name);
 

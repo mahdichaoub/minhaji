@@ -73,17 +73,3 @@
 .nw-pg { align-self: center; font-family: var(--font-number); font-size: 13px; color: var(--mute); }
 .nw-probe { position: absolute; top: 0; inset-inline-start: 0; visibility: hidden; height: auto !important; overflow: visible !important; pointer-events: none; }
 
-.nw-toast {
-  position: fixed;
-  inset-inline: var(--page-pad);
-  bottom: calc(76px + env(safe-area-inset-bottom));
-  z-index: 35;
-  margin: 0 auto;
-  max-width: 480px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}
