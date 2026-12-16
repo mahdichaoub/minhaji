@@ -66,19 +66,14 @@ jobs:
       - run: npm run build
       - run: npx cap sync android
       # One fixed test key, so each new test app installs over the last one and keeps the data on the phone
-      # (Mahdi, 16 Dec 2026: "Set up the key"). The key is a GitHub secret he added, never in the repo; it is a
-      # test key only, never used for Google Play. Without the secret, the build keeps a new key each time.
-      - name: Use the fixed test key
-        env:
-          TEST_APP_KEYSTORE: ${{ secrets.TEST_APP_KEYSTORE }}
-        run: |
-          if [ -n "$TEST_APP_KEYSTORE" ]; then
-            mkdir -p ~/.android
-            printf '%s' "$TEST_APP_KEYSTORE" | tr -d ' \r\n' | base64 -d > ~/.android/debug.keystore
-            echo "fixed test key: yes"
-          else
-            echo "fixed test key: no (secret not set)"
-          fi
+      # (Mahdi, 16 Dec 2026: "Set up the key"). The first build on main makes Android's usual test key and keeps it
+      # in GitHub's build cache; every later build reuses it. It is a test key only, never the Google Play key, and
+      # never in the repo. If the cache is ever cleared (7 days with no build), the next key is new once.
+      - name: Keep one test key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: manhaji-test-key-v1
       - name: Build the test app
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
