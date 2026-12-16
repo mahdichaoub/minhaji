@@ -4,6 +4,7 @@
 // Android app only), the colours and the backup file (S15).
 // Kept from v23 (reference/v23/index.html 800–803, 1918–1975, 2205–2226, 2882–2903). The ready texts and the «متى؟»
 // words come from src/content/programme.json. Saved as `prog.v1` and `settings.v1`.
+import { versionLine } from '../../build-info';
 import { useMemo, useState, type ReactNode } from 'react';
 import { periods, programmeWords, type ScheduleItem } from '../../content';
 import { hijriLabel } from '../../core/hijri';
@@ -314,6 +315,7 @@ export function Programme({
           <button key={v} type="button" aria-pressed={settings.look === v} onClick={() => onSettings({ ...settings, look: v })}>{n}</button>
         ))}
       </div>
+      <p className="note pg-version" data-testid="pg-version">{versionLine()}</p>
     </section>,
     <BackupCard key="backup" store={store} />,
   ];

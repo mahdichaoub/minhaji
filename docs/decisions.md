@@ -199,3 +199,6 @@ Mahdi asked at 12:42 whether the app adapts to the user's town by itself, asked 
 - The place never leaves the phone and nothing is sent anywhere. For the Play data safety form: location is used on the phone only and not collected.
 - Android: ACCESS_COARSE_LOCATION and ACCESS_FINE_LOCATION are declared because Capacitor's WebView asks for both together; on Android 12 and later the approximate one alone is enough.
 v23 does: a city picked by hand from a list only. Tests: unit tests for the saved place, its name and distance, the phone's three answers and the settings; DOM tests for the question, a no, the city list, the browser, a move and a short move, and the switch; phone pictures on the 3 sizes.
+
+## D-VER-1 · The version line in «برنامجي» (16 Dec 2026)
+After the 13:37 test it was not clear which test app was on Mahdi's phone. The look card in «برنامجي» › «الصلاة والتنبيهات» now ends with one small line, «الإصدار 0.1.0 · بُني 16/12 13:52» («الإصدار», not «نسخة», which the backup card uses for a saved copy): the version from package.json and the moment the app was built, in Morocco time, set by vite.config.ts when the app is built. Each test app note names the moment to look for. No new library. Test: tests/unit/version.dom.test.tsx.
