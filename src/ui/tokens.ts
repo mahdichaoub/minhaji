@@ -92,6 +92,14 @@ export interface Palette {
   plSplitGlow: string;
   plNewRing: string;
   plNewRingEnd: string;
+  /** Mahdi's pick A "gold line" (16 Dec 2026, D-GOLD-1): Home's 4 shortcut tiles, glow corner (decor, same in both looks) */ glTileHi: string;
+  /** gold line tiles: body */ glTileMid: string;
+  /** gold line tiles: edge */ glTileLo: string;
+  /** gold line: the icons, tile frames and the filled done circle's light end (decor) */ glGold: string;
+  /** gold line: the filled done circle's deep end (decor) */ glGoldDeep: string;
+  /** gold line: rings on the prayer pictures, done circles and bells (decor) */ glRing: string;
+  /** gold line: the «أوقات الصلاة» title, as text */ glTitle: string;
+  /** gold line: the tick on a filled gold done circle */ glOnGold: string;
 }
 
 export const PALETTES: Record<Look, Palette> = {
@@ -182,6 +190,14 @@ export const PALETTES: Record<Look, Palette> = {
     plSplitGlow: 'rgba(47,191,143,.9)',
     plNewRing: 'rgba(47,191,143,.8)',
     plNewRingEnd: 'rgba(47,191,143,0)',
+    glTileHi: '#2a7065',
+    glTileMid: '#123f39',
+    glTileLo: '#0b2925',
+    glGold: '#f1d27a',
+    glGoldDeep: '#b8862b',
+    glRing: '#c9a24c',
+    glTitle: '#8a6417',
+    glOnGold: '#123f39',
   },
   night: {
     bg: '#0d1816',
@@ -270,6 +286,14 @@ export const PALETTES: Record<Look, Palette> = {
     plSplitGlow: 'rgba(47,191,143,.9)',
     plNewRing: 'rgba(47,191,143,.8)',
     plNewRingEnd: 'rgba(47,191,143,0)',
+    glTileHi: '#2a7065',
+    glTileMid: '#123f39',
+    glTileLo: '#0b2925',
+    glGold: '#f1d27a',
+    glGoldDeep: '#b8862b',
+    glRing: '#d9b45a',
+    glTitle: '#d9b45a',
+    glOnGold: '#123f39',
   },
 };
 
@@ -290,6 +314,7 @@ export const TEXT_PAIRS: ReadonlyArray<[keyof Palette, keyof Palette]> = [
   ['headOk', 'head'], ['headOk', 'headCard'], ['head', 'headOk'], ['headMiss', 'head'], ['headMiss', 'headCard'],
   ['paperInk', 'paper'], ['paperMute', 'paper'], ['paperNum', 'paper'], ['paperRed', 'paper'],
   ['paperNum', 'medFill'], ['paperInk', 'bandFill'],
+  ['glTitle', 'surface'], ['glGold', 'glTileMid'], ['glOnGold', 'glGold'],
 ];
 
 export const FONTS = {

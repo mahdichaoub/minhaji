@@ -166,3 +166,6 @@
 
 ## D-S29-1 · Tasbih press button colours as v23 (15 Dec 2026)
 Mahdi said at 22:43 that the tasbih button is not as v23. The button and its track now use v23's own colours (lines 1114–1118), kept as nine new tokens in tokens.ts (orb*, track*) so rule 8 holds. The word «اضغط» is checked for contrast against the orb's light spot and body, where it sits; the orb's darker edge (4.46 : 1) is never behind it.
+
+## D-GOLD-1 · Premium "gold line" icons on Home and prayer times (16 Dec 2026)
+Mahdi asked at 06:50 for premium icons on Home and in prayer times, saw three styles drawn on the real Home (A gold line, B star tiles, C soft 3D, night and light) and picked "A Gold line" at 08:16. This is his own change on top of "copy v23 as it is": the 4 shortcut tiles become deep green with a thin gold frame and gold icons, and the prayer times card gets gold rings on its pictures, done circles and bells, a gold title and a faint gold frame; a prayer marked done fills with gold. The colours are eight new tokens (gl*) in tokens.ts, the same in both looks except the title and rings, which are a deeper gold by day so the title stays readable (4.5 : 1 on the card).

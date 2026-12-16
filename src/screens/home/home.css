@@ -184,6 +184,18 @@
 }
 .home-orb svg { width: 60%; height: 60%; overflow: visible; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent)); }
 .home-icons button:active .home-orb { transform: scale(0.94); }
+/* Mahdi's pick A "gold line" (16 Dec 2026, D-GOLD-1): deep green tiles, a thin gold frame and gold icons. */
+.home-orb {
+  background: radial-gradient(120% 90% at 30% 15%, var(--gl-tile-hi), var(--gl-tile-mid) 60%, var(--gl-tile-lo));
+  color: var(--gl-gold);
+  border: 1.5px solid color-mix(in srgb, var(--gl-gold) 80%, transparent);
+  border-radius: 18px;
+  box-shadow:
+    0 12px 22px -12px color-mix(in srgb, var(--ink) 70%, transparent),
+    inset 0 0 0 3px var(--gl-tile-mid),
+    inset 0 0 0 4px color-mix(in srgb, var(--gl-gold) 35%, transparent);
+}
+.home-orb svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gl-gold) 45%, transparent)); }
 
 /* The deck of the day: at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
 .home-deck { flex: 1 0 460px; min-height: 460px; display: flex; flex-direction: column; min-width: 0; }
@@ -284,6 +296,19 @@
 .pb::before { background: var(--soft); }
 .pb.on { color: var(--gold-ink); }
 .pb.on::before { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+/* gold line (D-GOLD-1): gold rings on the prayer pictures, done circles and bells, a gold title and frame */
+.pp-card { border: 1px solid color-mix(in srgb, var(--gl-ring) 35%, transparent); }
+:root[data-look='night'] .pp-card { border-color: color-mix(in srgb, var(--gl-ring) 35%, transparent); }
+.pph h2 { color: var(--gl-title); }
+.pi { box-shadow: 0 0 0 1.5px var(--gl-ring), 0 0 0 4px color-mix(in srgb, var(--gl-ring) 16%, transparent); }
+.pk::before { border-color: color-mix(in srgb, var(--gl-ring) 55%, transparent); }
+.prs .pr.cur .pk::before { border-color: var(--gl-gold); }
+.prs .pr.miss .pk::before { border-color: color-mix(in srgb, var(--danger) 55%, transparent); }
+.pk[aria-pressed="true"]::before { background: linear-gradient(160deg, var(--gl-gold), var(--gl-gold-deep)); border-color: var(--gl-gold); }
+.pk[aria-pressed="true"] svg { stroke: var(--gl-on-gold); }
+.pb { color: var(--gl-ring); }
+.pb::before { background: transparent; border: 1.5px solid color-mix(in srgb, var(--gl-ring) 50%, transparent); }
+.pb.on::before { background: color-mix(in srgb, var(--gl-ring) 18%, transparent); }
 .ppf { margin: 0; text-align: center; font-size: 13px; color: var(--mute); } /* v23 11.5 px; R05 */
 @media (max-height: 740px) {
   .pi, .pi .sky, .pi .sky svg { width: 26px !important; height: 26px !important; }

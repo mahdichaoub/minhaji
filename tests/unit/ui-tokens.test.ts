@@ -144,3 +144,20 @@ describe('v23 tasbih press button colours', () => {
     }
   });
 });
+
+describe('D-GOLD-1: the gold line style (Mahdi’s pick A, 16 Dec 2026)', () => {
+  it('gives Home the same deep green tiles and gold in both looks', () => {
+    for (const look of ['light', 'night'] as const) {
+      const v = cssVars(look);
+      expect(v['--gl-tile-mid']).toBe('#123f39');
+      expect(v['--gl-gold']).toBe('#f1d27a');
+      expect(v['--gl-title']).toBeTruthy();
+    }
+  });
+  it('is what the Home shortcuts and prayer times card are drawn with', () => {
+    const css = readFileSync('src/screens/home/home.css', 'utf8');
+    expect(css).toMatch(/\.home-orb \{\s*background: radial-gradient\([^)]*var\(--gl-tile-hi\)/);
+    expect(css).toContain('.pph h2 { color: var(--gl-title); }');
+    expect(css).toMatch(/\.pk\[aria-pressed="true"\]::before \{ background: linear-gradient\(160deg, var\(--gl-gold\), var\(--gl-gold-deep\)\)/);
+  });
+});
