@@ -268,8 +268,8 @@
 .qp-ay { transition: background-color .45s var(--ease-out), box-shadow .45s var(--ease-out); }
 .qr-auto {
   flex: none;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 6px;
   margin: 0 var(--page-pad);
@@ -279,10 +279,11 @@
   background: var(--surface);
   color: var(--ink);
 }
-.qr-auto-state { flex: 1; min-width: 7em; font-size: 14px; color: var(--mute); }
+.qr-auto-state { min-width: 0; font-size: 14px; color: var(--mute); }
 .qr-auto.is-paused .qr-auto-state { color: var(--ink); font-weight: 600; }
-.qr-speed { display: flex; gap: 4px; }
+.qr-speed { grid-column: 1 / -1; display: flex; gap: 6px; }
 .qr-speed button {
+  flex: 1;
   min-height: var(--tap);
   padding: 0 12px;
   border: 1px solid var(--line);

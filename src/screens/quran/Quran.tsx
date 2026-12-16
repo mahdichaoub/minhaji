@@ -305,6 +305,7 @@ export function Quran({
                   onClick={togglePause}
                 />
                 <span className="qr-auto-state" role="status">{auto.paused ? 'متوقفة · المس الصفحة للمتابعة' : 'تقرأ تلقائياً'}</span>
+                <IconButton icon="close" label="إيقاف القراءة التلقائية" onClick={() => setAuto(AUTO_OFF)} />
                 <div className="qr-speed" role="group" aria-label="سرعة القراءة">
                   {AUTO_SPEEDS.map((sp) => (
                     <button key={sp} type="button" aria-pressed={opts.speed === sp} onClick={() => setOption({ speed: sp })}>
@@ -312,7 +313,6 @@ export function Quran({
                     </button>
                   ))}
                 </div>
-                <IconButton icon="close" label="إيقاف القراءة التلقائية" onClick={() => setAuto(AUTO_OFF)} />
               </div>
             )}
             <nav className="qr-bar" aria-label="صفحات المصحف">
