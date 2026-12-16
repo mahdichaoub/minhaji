@@ -67,12 +67,36 @@ export function nearestCity(c: CityId): { city: KnownCity; km: number } {
   }
   return best;
 }
-/** The name shown for a place: the city's name, or for the user's own place the nearest city within 40 km, else «قرب …» within 150 km, else «موقعي». */
+/**
+ * More Moroccan towns, for the name shown for the user's own place only (D-LOC-1); the times are computed for the exact
+ * place either way. [Arabic name, latitude, longitude].
+ */
+export const TOWNS: readonly (readonly [string, number, number])[] = [
+  ['المحمدية', 33.6866, -7.383], ['سلا', 34.0331, -6.7985], ['تمارة', 33.9287, -6.9063], ['القنيطرة', 34.261, -6.5802],
+  ['برشيد', 33.2655, -7.5875], ['سطات', 33.0016, -7.6198], ['الجديدة', 33.2549, -8.506], ['آسفي', 32.2994, -9.2372],
+  ['الصويرة', 31.5125, -9.77], ['ابن جرير', 32.2359, -7.9538], ['بني ملال', 32.3394, -6.3608], ['خريبكة', 32.886, -6.9208],
+  ['خنيفرة', 32.9359, -5.6676], ['الخميسات', 33.8241, -6.0662], ['إفران', 33.5228, -5.1106], ['سيدي قاسم', 34.2215, -5.7072],
+  ['العرائش', 35.1932, -6.1557], ['القصر الكبير', 35.0004, -5.9036], ['شفشاون', 35.1688, -5.2636], ['الفنيدق', 35.849, -5.357],
+  ['الحسيمة', 35.2472, -3.9322], ['الناظور', 35.174, -2.9287], ['بركان', 34.92, -2.32], ['تازة', 34.2133, -4.0103],
+  ['الرشيدية', 31.9314, -4.4246], ['ورزازات', 30.9335, -6.937], ['تارودانت', 30.4703, -8.877], ['إنزكان', 30.3555, -9.5375],
+  ['تيزنيت', 29.6974, -9.7316], ['كلميم', 28.987, -10.0574], ['طانطان', 28.438, -11.1032],
+];
+/** The nearest named place (a city of the list or a town) and how far it is. */
+export function nearestName(c: CityId): { name: string; km: number } {
+  const here = placeCoords(c);
+  let best = { name: CITIES.marrakech[0] as string, km: Infinity };
+  for (const [name, lat, lng] of [...Object.values(CITIES), ...TOWNS]) {
+    const km = distanceKm(here, [lat, lng]);
+    if (km < best.km) best = { name, km };
+  }
+  return best;
+}
+/** The name shown for a place: the city's name, or for the user's own place the nearest town within 15 km, else «قرب …» within 60 km, else «موقعي». */
 export function placeName(c: CityId): string {
   if (isKnownCity(c)) return CITIES[c][0];
-  const { city, km } = nearestCity(c);
-  if (km <= 40) return CITIES[city][0];
-  if (km <= 150) return `قرب ${CITIES[city][0]}`;
+  const { name, km } = nearestName(c);
+  if (km <= 15) return name;
+  if (km <= 60) return `قرب ${name}`;
   return 'موقعي';
 }
 

@@ -41,7 +41,8 @@ describe('prayer times by location', () => {
     fireEvent.click(screen.getByRole('button', { name: 'استعمل موقعي' }));
     await waitFor(() => expect(loadSettings(createStore(be))).toMatchObject({ where: 'auto', city: 'geo:30.428,-9.598' }));
     expect(screen.getByTestId('place-toast').textContent).toContain(CITIES.agadir[0]);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(CITIES.agadir[0]);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(`${CITIES.agadir[0]} · حسب موقعك`);
+    expect(screen.getByTestId('home-byloc')).toBeTruthy();
   });
 
   it('a no keeps the city by hand, and the question does not come back', async () => {
@@ -51,6 +52,7 @@ describe('prayer times by location', () => {
     fireEvent.click(screen.getByRole('button', { name: 'استعمل موقعي' }));
     await waitFor(() => expect(loadSettings(createStore(be))).toMatchObject({ where: 'city', city: 'fes' }));
     expect(screen.getByTestId('place-toast').textContent).toContain('لم يُسمح');
+    expect(screen.queryByTestId('home-byloc')).toBeNull();
     cleanup();
     render(<App backend={be} />);
     expect(screen.queryByTestId('place-ask')).toBeNull();
@@ -96,5 +98,25 @@ describe('prayer times by location', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'حسب موقعي تلقائياً' }));
     expect(loadSettings(createStore(be))).toMatchObject({ where: 'city', city: 'geo:30.428,-9.598' });
     expect((screen.getByRole('combobox') as HTMLSelectElement).disabled).toBe(false);
+  });
+
+  it('the phone\'s location turned off: it says so, in the message and under the switch', async () => {
+    answer = { code: 2 };
+    const be = seeded({ where: 'city', city: 'marrakech' });
+    render(<App backend={be} />);
+    fireEvent.click(screen.getByRole('button', { name: 'برنامجي' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'الصلاة والتنبيهات' }));
+    await act(async () => { fireEvent.click(screen.getByRole('switch', { name: 'حسب موقعي تلقائياً' })); });
+    await waitFor(() => expect(screen.getByTestId('pg-where-why').textContent).toContain('الموقع مطفأ'));
+    expect(asked).toBe(2); // the quick answer, then the GPS
+    expect(loadSettings(createStore(be))).toMatchObject({ where: 'city', city: 'marrakech' });
+  });
+
+  it('in Mohammedia, Home shows «المحمدية · حسب موقعك»', async () => {
+    answer = { lat: 33.6866, lng: -7.383 };
+    const be = seeded({ where: 'ask' });
+    render(<App backend={be} />);
+    fireEvent.click(screen.getByRole('button', { name: 'استعمل موقعي' }));
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('المحمدية · حسب موقعك'));
   });
 });

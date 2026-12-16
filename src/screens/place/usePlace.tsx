@@ -21,6 +21,8 @@ type Update = (fn: (s: Settings) => Settings) => void;
 export function usePlace(settings: Settings, update: Update, find: () => Promise<FindResult> = findPlace) {
   const [toast, setToast] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** What the last try gave, shown in «برنامجي» under the switch so the user knows why it is off. */
+  const [last, setLast] = useState<string | null>(null);
   const live = useRef(settings);
   live.current = settings;
   const lastLook = useRef(0);
@@ -39,12 +41,13 @@ export function usePlace(settings: Settings, update: Update, find: () => Promise
     lastLook.current = Date.now();
     if (r.kind === 'found') {
       update((s) => ({ ...s, where: 'auto', city: r.place }));
+      setLast(null);
       setToast(`أوقات الصلاة الآن حسب موقعك: ${placeName(r.place)}`);
     } else {
       update((s) => ({ ...s, where: 'city' }));
-      setToast(r.kind === 'denied'
-        ? 'لم يُسمح بمعرفة الموقع، فالأوقات حسب المدينة المختارة.'
-        : 'تعذّر معرفة موقعك الآن، فالأوقات حسب المدينة المختارة.');
+      const why = whyNot(r);
+      setLast(why);
+      setToast(why);
     }
   };
   /** Keep the times on a city picked by hand. */
@@ -69,7 +72,15 @@ export function usePlace(settings: Settings, update: Update, find: () => Promise
     return () => { gone = true; document.removeEventListener('visibilitychange', onShow); };
   }, [settings.where]);
 
-  return { toast, busy, locate, byHand };
+  return { toast, busy, last, locate, byHand };
+}
+
+/** Why no place came, in words the user can act on. */
+export function whyNot(r: Exclude<FindResult, { kind: 'found' }>): string {
+  if (r.kind === 'denied') return 'لم يُسمح بمعرفة الموقع. اسمح به لمنهاجي من إعدادات الهاتف، والأوقات الآن حسب المدينة المختارة.';
+  if (r.why === 'unavailable') return 'الموقع مطفأ في هاتفك. شغّله ثم أعد المحاولة من هنا، والأوقات الآن حسب المدينة المختارة.';
+  if (r.why === 'timeout') return 'لم يصل الموقع في الوقت. أعد المحاولة في مكان مفتوح، والأوقات الآن حسب المدينة المختارة.';
+  return 'هذا الجهاز لا يعطي الموقع، فالأوقات حسب المدينة المختارة.';
 }
 
 /** The one-time question, on the phone app's first opening. */

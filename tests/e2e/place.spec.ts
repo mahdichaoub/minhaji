@@ -38,7 +38,10 @@ test('asked once: «استعمل موقعي» moves the times to Agadir and says
 
   await ask.getByRole('button', { name: 'استعمل موقعي' }).click();
   await expect(ask).toBeHidden();
-  await expect(page.locator('.home-city')).toHaveText('أكادير');
+  await expect(page.locator('.home-city')).toHaveText('أكادير · حسب موقعك');
+  await expect(page.getByTestId('home-byloc')).toBeVisible();
+  // the city and «حسب موقعك» show whole on the smallest phone
+  expect(await page.locator('.home-city').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
   const toast = page.getByTestId('place-toast');
   await expect(toast).toContainText('أوقات الصلاة الآن حسب موقعك: أكادير');
   expect(await page.getByTestId('home').textContent()).not.toBe(fajrBefore);
@@ -47,7 +50,7 @@ test('asked once: «استعمل موقعي» moves the times to Agadir and says
   // the choice stays: reopening asks nothing and keeps Agadir
   await page.reload();
   await expect(page.getByTestId('home')).toBeVisible();
-  await expect(page.locator('.home-city')).toHaveText('أكادير');
+  await expect(page.locator('.home-city')).toHaveText('أكادير · حسب موقعك');
   await expect(page.getByTestId('place-ask')).toHaveCount(0);
 });
 

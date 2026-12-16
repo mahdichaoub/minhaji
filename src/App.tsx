@@ -133,7 +133,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     const { id: pageId, start, at, pg, hadith } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
-      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} />
+      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} />
     ) : pageId === 'today' ? (
       <Today key={page} store={store} start={start} {...place} schedule={schedule} plan={plan} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (
@@ -148,7 +148,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
       <Library key={page} store={store} onNavigate={go} onBack={home} />
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
-        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy}
+        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}
         tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={home} />
     ) : pageId === 'progress' ? (
       <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />

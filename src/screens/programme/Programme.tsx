@@ -52,6 +52,7 @@ export function Programme({
   onBack,
   onAutoPlace,
   finding = false,
+  placeNote = null,
   now = new Date(),
 }: {
   store: Store;
@@ -65,6 +66,8 @@ export function Programme({
   onAutoPlace?: (on: boolean) => void;
   /** True while the place is being found. */
   finding?: boolean;
+  /** Why the last try to find the place gave nothing, if it did. */
+  placeNote?: string | null;
   now?: Date;
 }) {
   const auto = settings.where === 'auto';
@@ -258,6 +261,7 @@ export function Programme({
         <span className="pg-name"><b>حسب موقعي تلقائياً</b><small data-testid="pg-where">{auto ? (finding ? 'جارٍ تحديد موقعك…' : placeName(settings.city)) : 'شغّله لتتبعك الأوقات من مدينة إلى أخرى'}</small></span>
         <Switch on={auto} label="حسب موقعي تلقائياً" disabled={finding || !onAutoPlace} onChange={() => onAutoPlace?.(!auto)} />
       </div>
+      {!auto && placeNote && <p className="note" role="status" data-testid="pg-where-why">{placeNote}</p>}
       <label className="pg-field">
         <span>المدينة</span>
         <select value={settings.city} disabled={auto} onChange={(e) => onSettings({ ...settings, city: e.target.value as CityId })}>
