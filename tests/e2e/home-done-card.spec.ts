@@ -14,9 +14,15 @@ const FAJR_DONE = {
 };
 
 async function open(page: Page, look: 'light' | 'night') {
-  await page.addInitScript((marks) => {
-    localStorage.setItem('manhaji.day.2026-12-16', JSON.stringify({ schemaVersion: 1, savedAt: '2026-12-16T10:00:00.000Z', value: marks }));
-  }, FAJR_DONE);
+  await page.addInitScript(
+    ({ marks, night }) => {
+      const rec = (value: unknown) => JSON.stringify({ schemaVersion: 1, savedAt: '2026-12-16T10:00:00.000Z', value });
+      localStorage.setItem('manhaji.day.2026-12-16', rec(marks));
+      // the night look at 11:00 is the user's own choice «ليلي دائماً», as a phone's dark mode no longer gives it by day
+      if (night) localStorage.setItem('manhaji.settings.v1', rec({ look: 'night' }));
+    },
+    { marks: FAJR_DONE, night: look === 'night' },
+  );
   await page.clock.setFixedTime(NOW);
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
   await page.goto('/');
