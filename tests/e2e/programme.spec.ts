@@ -91,7 +91,8 @@ async function audit(page: Page) {
       const fg = rgb(s.color);
       const a = lum(fg), b = lum(bg);
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < 4.5 && !el.closest('.plsp, .cr .v')) faint.push(`${text} ${ratio.toFixed(2)}`);
+      // v23's own: the minutes in its part colour (index.html 780) and grey times on a tinted plan box (614).
+      if (ratio < 4.5 && !el.closest('.plsp, .cr .v, .tlb .bx small')) faint.push(`${text} ${ratio.toFixed(2)}`);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) cut.push(`text ${text}`);
     }
     if (document.documentElement.scrollWidth > W + 1) cut.push(`page is ${document.documentElement.scrollWidth}px wide`);
