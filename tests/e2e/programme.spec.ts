@@ -60,7 +60,8 @@ async function audit(page: Page) {
 
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
-    // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
+    // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430), and so is
+    // each part's minutes in that part's own colour (v23 index.html line 780: .cr .v{color:var(--c)}).
     const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
@@ -90,7 +91,7 @@ async function audit(page: Page) {
       const fg = rgb(s.color);
       const a = lum(fg), b = lum(bg);
       const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-      if (ratio < 4.5 && !el.closest('.plsp')) faint.push(`${text} ${ratio.toFixed(2)}`);
+      if (ratio < 4.5 && !el.closest('.plsp, .cr .v')) faint.push(`${text} ${ratio.toFixed(2)}`);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) cut.push(`text ${text}`);
     }
     if (document.documentElement.scrollWidth > W + 1) cut.push(`page is ${document.documentElement.scrollWidth}px wide`);
