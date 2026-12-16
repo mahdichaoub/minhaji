@@ -36,9 +36,9 @@ export interface TodayStart {
   left?: boolean;
 }
 
-/** The done card turns away in this (v23 0.38 s). */
+/** The done card turns away in this, the first half of the turn (v23 0.38 s). */
 export const FLIP_MS = 380;
-/** v23: the next card turns in over 0.76 s */
+/** v23: the whole turn, both cards at once, 0.76 s (DECK_TURN_MS) */
 export const FLIP_IN_MS = 760;
 /** The gold glow before a done card turns away (v23 430 ms). */
 export const GLOW_MS = 430;
@@ -137,7 +137,7 @@ export function Today({
   }, [here]);
   const [index, setIndex] = useState(() => cardOf(startUnit?.id));
   const [instant, setInstant] = useState(false);
-  const [flip, setFlip] = useState<{ phase: 'out' | 'in'; idx: number } | null>(null);
+  const [turning, setTurning] = useState(false);
   const [glow, setGlow] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(startUnit ? (startUnit.parentId ?? startUnit.id) : null);
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(startUnit?.parentId ? [startUnit.parentId] : []));
@@ -181,13 +181,11 @@ export function Today({
   const flipTo = (to: number, from = index) => {
     if (to === from) return;
     if (stillMotion()) { setInstant(true); setIndex(to); return; }
-    setFlip({ phase: 'out', idx: from });
-    later(FLIP_MS, () => {
-      setInstant(true);
-      setIndex(to);
-      setFlip({ phase: 'in', idx: to });
-      later(FLIP_IN_MS, () => setFlip(null));
-    });
+    // v23 runs both halves at once: the old card turns away in 0.38 s while the new one waits edge-on, 0.76 s in all.
+    setInstant(false);
+    setTurning(true);
+    setIndex(to);
+    later(FLIP_IN_MS, () => setTurning(false));
   };
   const goCard = (to: number) => { setInstant(false); setIndex(to); };
 
@@ -207,7 +205,7 @@ export function Today({
   const endGuide = (msg?: string) => {
     setGuided(false);
     clearTimeout(timer.current);
-    setFlip(null);
+    setTurning(false);
     if (msg) say(msg);
   };
 
@@ -222,7 +220,7 @@ export function Today({
     say(inGuide ? `أتممت ${NAME[sel]}، ننتقل إلى ${NAME[nx]}` : `ننتقل إلى مهام ${NAME[nx]}`);
     later(NEXT_TIME_MS, () => {
       setSel(nx);
-      setFlip(null);
+      setTurning(false);
       const first = nextOpen(units, nx, marksRef.current);
       if (view === 'cards') { setInstant(true); setIndex(cardOf(first?.id, unitsIn(units, nx))); }
       else if (first) { if (first.parentId) setOpenGroups((s) => new Set(s).add(first.parentId!)); setFocus(first.parentId ?? first.id); }
@@ -300,7 +298,7 @@ export function Today({
   const pickTime = (p: PeriodId) => {
     if (p === sel) return;
     clearTimeout(timer.current);
-    setFlip(null);
+    setTurning(false);
     setSel(p);
     setFocus(null);
     setInstant(true);
@@ -415,7 +413,7 @@ export function Today({
             index={index}
             instant={instant}
             onIndex={goCard}
-            flip={flip}
+            turn={turning}
             glow={glow}
             onTap={(u) => tap(u, true)}
             onMinus={minus}

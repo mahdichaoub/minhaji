@@ -158,20 +158,7 @@
 .tc-do { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .tc-do > .btn-primary, .tc-do > .btn-gold { flex: 1 1 160px; }
 
-/* the done turn, v23's deckFlip «turn» (reference 2690-2700): the done card brightens a moment and turns away
-   (0.38 s), the next one turns in from the side, swings a little past and settles (0.76 s) */
-.tc-face.flip-out > .card { animation: tc-out 380ms cubic-bezier(.5,0,.75,.3) forwards; transform-origin: center; backface-visibility: hidden; }
-.tc-face.flip-in > .card { animation: tc-in 760ms cubic-bezier(.2,.75,.25,1) both; transform-origin: center; backface-visibility: hidden; }
-@keyframes tc-out {
-  0% { transform: perspective(1200px) rotateY(0deg) scale(1); filter: brightness(1); }
-  18% { transform: perspective(1200px) rotateY(0deg) scale(1.03); filter: brightness(1.06); }
-  100% { transform: perspective(1200px) rotateY(-90deg) scale(.95); filter: brightness(.8); }
-}
-@keyframes tc-in {
-  0%, 50% { transform: perspective(1200px) rotateY(90deg) scale(.95); }
-  86% { transform: perspective(1200px) rotateY(-6deg) scale(1.01); }
-  100% { transform: perspective(1200px) rotateY(0deg) scale(1); }
-}
+/* the done turn itself (v23 deckFlip «turn», both cards at once, 0.76 s) is run by Deck.tsx `turnSide` */
 /* v23 doneGlow: a gold ring and glow round the card (0.52 s) and the done button pops (0.42 s) */
 .tc-face.is-glow > .card { animation: tc-glow 520ms ease-out; border-color: var(--gold); }
 @keyframes tc-glow {

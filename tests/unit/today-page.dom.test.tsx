@@ -105,7 +105,7 @@ describe('«ورد اليوم» (S05)', () => {
     expect(screen.getByRole('button', { name: 'عرض البطاقات' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('MK5.3: a done card glows, turns away, and the next card turns in (about 760 ms)', () => {
+  it('MK5.3: a done card glows, then turns away while the next turns in, both at once (0.76 s, v23)', () => {
     vi.useFakeTimers();
     const store = createStore(memoryBackend());
     cardsView(store);
@@ -116,13 +116,15 @@ describe('«ورد اليوم» (S05)', () => {
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
     expect(document.querySelector('.tc-face.is-glow')).toBeTruthy();
     act(() => { vi.advanceTimersByTime(GLOW_MS); });
-    expect(document.querySelector('.tc-face.flip-out')).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(FLIP_MS); });
+    // v23 deckFlip(d,to,true): the deck is already on the next card; the old one turns away over it
     expect(currentCard().getAttribute('data-unit')).toBe(here[1]!.id);
-    expect(document.querySelector('.deck-card.is-current .tc-face.flip-in')).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(FLIP_IN_MS); });
-    expect(document.querySelector('.flip-in, .flip-out')).toBeNull();
-    expect(FLIP_MS + FLIP_IN_MS).toBeGreaterThanOrEqual(1100);
+    expect(document.querySelector('.deck.is-turning')).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(FLIP_MS); });
+    expect(document.querySelector('.deck.is-turning')).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(FLIP_IN_MS - FLIP_MS); });
+    expect(document.querySelector('.deck.is-turning')).toBeNull();
+    expect(FLIP_IN_MS).toBe(760);
+    expect(FLIP_MS * 2).toBe(FLIP_IN_MS);
   });
 
   it('with reduced motion the next card shows at once, with no turn', () => {
@@ -134,7 +136,7 @@ describe('«ورد اليوم» (S05)', () => {
       show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
       fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
       act(() => { vi.advanceTimersByTime(0); });
-      expect(document.querySelector('.is-glow, .flip-in, .flip-out')).toBeNull();
+      expect(document.querySelector('.is-glow, .deck.is-turning')).toBeNull();
       expect(currentCard().getAttribute('data-unit')).not.toBe('adh_z');
     } finally {
       delete document.documentElement.dataset.motion;
@@ -147,7 +149,7 @@ describe('«ورد اليوم» (S05)', () => {
     cardsView(store);
     show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تخطَّ' }));
-    act(() => { vi.advanceTimersByTime(FLIP_MS + FLIP_IN_MS); });
+    act(() => { vi.advanceTimersByTime(FLIP_IN_MS); });
     expect(currentCard().getAttribute('data-unit')).not.toBe('adh_z');
     expect(loadMarks(store, TUE)).toEqual({});
   });

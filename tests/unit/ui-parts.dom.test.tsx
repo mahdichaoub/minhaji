@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { useState } from 'react';
 import {
   BackProvider, Button, Counter, CountUp, createBackStack, Deck, dotWindow, FullView, HomeShell, IconButton, PageShell, Sheet,
-  Stage, useBackStack, type BackStack,
+  SHEET_LEAVE_MS, SHEET_PULL_PX, Stage, useBackStack, type BackStack,
 } from '../../src/ui';
 
 afterEach(cleanup);
@@ -155,6 +155,7 @@ describe('R14: back closes the top view first and never quits by surprise', () =
     expect(closed).toEqual(['sheet', 'menu']);
   });
   it('in the app: back closes the sheet, then the menu', () => {
+    vi.useFakeTimers();
     let stack: BackStack | null = null;
     function Grab() { stack = useBackStack(); return null; }
     function Page() {
@@ -173,8 +174,53 @@ describe('R14: back closes the top view first and never quits by surprise', () =
     expect(screen.getByTestId('pull-menu').hidden).toBe(true);
     expect(screen.queryByTestId('sheet')).not.toBeNull();
     act(() => { stack!.handleBack(); });
+    // v23 closeSheet: it slides down and leaves 320 ms later; it takes no taps meanwhile
+    expect(screen.getByTestId('sheet').className).toContain('is-leaving');
+    expect(screen.getByTestId('sheet').hasAttribute('inert')).toBe(true);
+    act(() => { vi.advanceTimersByTime(SHEET_LEAVE_MS); });
     expect(screen.queryByTestId('sheet')).toBeNull();
     expect(stack!.handleBack()).toBe(false);
+    vi.useRealTimers();
+  });
+});
+
+describe('Sheet motion, as v23 openSheet / closeSheet (S31)', () => {
+  function Host({ onClose }: { onClose?: () => void }) {
+    const [open, setOpen] = useState(true);
+    return <BackProvider browserHistory={false}><Sheet open={open} title={open ? 'الفضل' : ''} onClose={() => { onClose?.(); setOpen(false); }}>{open ? <p>نص الفضل</p> : null}</Sheet></BackProvider>;
+  }
+  const touch = (el: Element, type: string, y: number) =>
+    el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { touches: [{ clientY: y }] }));
+
+  it('rises two frames after it opens and keeps its words while it slides away', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] });
+    render(<Host />);
+    const layer = screen.getByTestId('sheet');
+    expect(layer.className).not.toContain('is-on');
+    act(() => { vi.advanceTimersByTime(40); });
+    expect(layer.className).toContain('is-on');
+    fireEvent.click(screen.getByRole('button', { name: 'إغلاق' }));
+    expect(layer.className).not.toContain('is-on');
+    expect(layer.textContent).toContain('نص الفضل');
+    act(() => { vi.advanceTimersByTime(SHEET_LEAVE_MS); });
+    expect(screen.queryByTestId('sheet')).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('a pull down from its top of more than 90 px closes it; a shorter pull springs back', () => {
+    const closed = vi.fn();
+    render(<Host onClose={closed} />);
+    const s = screen.getByRole('dialog');
+    touch(s, 'touchstart', 100);
+    touch(s, 'touchmove', 100 + SHEET_PULL_PX - 10);
+    expect(s.style.transform).toBe(`translateY(${SHEET_PULL_PX - 10}px)`);
+    touch(s, 'touchend', 0);
+    expect(closed).not.toHaveBeenCalled();
+    expect(s.style.transform).toBe('');
+    touch(s, 'touchstart', 100);
+    touch(s, 'touchmove', 100 + SHEET_PULL_PX + 5);
+    act(() => { touch(s, 'touchend', 0); });
+    expect(closed).toHaveBeenCalledTimes(1);
   });
 });
 
