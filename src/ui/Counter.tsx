@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { IconButton } from './Button';
 import { prefersReducedMotion } from './motion';
+import { motionOff } from './frame';
 
 export function Counter({
   value,
@@ -52,6 +53,8 @@ export function Counter({
 export function CountUp({ to, ms = 1100, replayKey }: { to: number; ms?: number; replayKey?: unknown }) {
   const end = Math.max(0, Math.round(to));
   const [shown, setShown] = useState(() => (prefersReducedMotion() ? end : 0));
+  // v23 `countUp` (1894) ends with `.cnum.pop` (271): the number swells to 118 % with a saffron glow in 0.5 s.
+  const [pop, setPop] = useState(0);
   const raf = useRef(0);
   useEffect(() => {
     if (prefersReducedMotion() || typeof requestAnimationFrame !== 'function' || end === 0) {
@@ -64,9 +67,27 @@ export function CountUp({ to, ms = 1100, replayKey }: { to: number; ms?: number;
       const k = Math.min(1, (t - t0) / ms);
       setShown(Math.max(0, Math.round(end * (1 - (1 - k) ** 3))));
       if (k < 1) raf.current = requestAnimationFrame(step);
+      else setPop((n) => n + 1);
     };
     raf.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf.current);
   }, [end, ms, replayKey]);
-  return <span className="count-up">{shown}</span>;
+  return <span key={pop} className={`count-up${pop ? ' is-pop' : ''}`}>{shown}</span>;
+}
+
+/**
+ * v23 `animCard` (2685–2690): each time a card comes on show its bars, columns and rings start empty and grow to
+ * their value. False while the card is away (or just came back), true two frames later.
+ */
+export function useGrown(replayKey: unknown, on = true): boolean {
+  const [grown, setGrown] = useState(() => motionOff());
+  useEffect(() => {
+    if (motionOff() || typeof requestAnimationFrame !== 'function') { setGrown(true); return; }
+    setGrown(false);
+    if (!on) return;
+    let b = 0;
+    const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setGrown(true)); });
+    return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+  }, [replayKey, on]);
+  return grown;
 }

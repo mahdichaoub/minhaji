@@ -554,3 +554,8 @@ h1, h2, h3, p { margin: 0; }
 /* v23 `.pullh` (reference lines 346–347): the next page's name shown while a deck is pulled past its end. */
 .pullh { position: fixed; top: 50%; z-index: 45; padding: 9px 16px; border-radius: 20px; background: var(--head); color: var(--head-ink); font-weight: 700; font-size: 14px; transform: translateY(-50%); opacity: 0; transition: opacity .2s; pointer-events: none; box-shadow: 0 10px 24px -10px var(--pull-shade); }
 .pullh.on { opacity: 1; }
+
+/* v23 .cnum.pop (270–272): a number that has finished counting swells and glows saffron */
+.count-up { display: inline-block; }
+.count-up.is-pop { animation: cpop .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes cpop { 0% { transform: scale(1); } 40% { transform: scale(1.18); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 80%, transparent); } 100% { transform: scale(1); } }

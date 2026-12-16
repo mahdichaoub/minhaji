@@ -15,17 +15,19 @@ import { needsYou } from '../../core/alerts';
 import { AlertCard } from '../alerts/Alerts';
 import { alertsFromData } from '../alerts/read';
 import { useDeckIndexAround } from '../alerts/deck';
-import { Button, CountUp, Deck, PageShell, useBackLayer, useMinuteClock } from '../../ui';
+import { Button, CountUp, Deck, PageShell, useBackLayer, useGrown, useMinuteClock } from '../../ui';
 import './progress.css';
 
 const NO_OFFSETS: PrayerOffsets = {};
 const WEEKDAY = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
 
-function Bar({ name, value, label }: { name: string; value: number; label: string }) {
+function Bar({ name, value, label, grown, i }: { name: string; value: number; label: string; grown: boolean; i: number }) {
   return (
     <div className="pr-bar">
       <span>{name}</span>
-      <div className="pr-track" aria-hidden="true"><i style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>
+      <div className="pr-track" aria-hidden="true">
+        <i style={{ width: grown ? `${Math.max(0, Math.min(100, value))}%` : 0, transitionDelay: `${i * 70}ms` }} />
+      </div>
       <em className="num">{label}</em>
     </div>
   );
@@ -78,6 +80,9 @@ export function Progress({
   const tsb = range === 7 ? data.tasbih7 : data.tasbih30;
   const n = data.numbers;
   const key = (i: number) => (!onAlert && own === i ? `on-${i}` : `off-${i}`);
+  const on = (i: number) => !onAlert && own === i;
+  const g0 = useGrown(key(0), on(0)), g1 = useGrown(key(1), on(1));
+  const g2 = useGrown(`${key(2)}-${range}`, on(2)), g4 = useGrown(key(4), on(4));
 
   const cards = [
     <section key="score" className="card pr-card pr-score" data-testid="pr-score" aria-labelledby="pr-score-h">
@@ -85,7 +90,7 @@ export function Progress({
       <div className="pr-ring pr-ring-big" role="img" aria-label={`مقياس الإيمان ${score.score} من 100، ${level}`}>
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <circle className="bg" cx="20" cy="20" r="16" pathLength="100" />
-          <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${score.score} 100`} />
+          <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${g0 ? score.score : 0} 100`} />
         </svg>
         <b className="num" aria-hidden="true"><CountUp to={score.score} replayKey={key(0)} /></b>
       </div>
@@ -103,14 +108,14 @@ export function Progress({
       <div className="pr-ring" role="img" aria-label={`أنجزت ${todayPct}% من مهام اليوم`}>
         <svg viewBox="0 0 40 40" aria-hidden="true">
           <circle className="bg" cx="20" cy="20" r="16" pathLength="100" />
-          <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${todayPct} 100`} />
+          <circle className="fg" cx="20" cy="20" r="16" pathLength="100" strokeDasharray={`${g1 ? todayPct : 0} 100`} />
         </svg>
         <b className="num" aria-hidden="true"><bdi dir="ltr"><CountUp to={todayPct} replayKey={key(1)} />%</bdi></b>
       </div>
       <div className="pr-bars">
-        {schedule.map((p) => {
+        {schedule.map((p, i) => {
           const c = data.byPeriod[p.id as PeriodId];
-          return <Bar key={p.id} name={p.tab} value={c.total ? (c.done / c.total) * 100 : 0} label={`${c.done}/${c.total}`} />;
+          return <Bar key={p.id} i={i} grown={g1} name={p.tab} value={c.total ? (c.done / c.total) * 100 : 0} label={`${c.done}/${c.total}`} />;
         })}
       </div>
     </section>,
@@ -124,8 +129,8 @@ export function Progress({
         </div>
       </div>
       <div className={`pr-chart pr-chart-${range}`} role="img" aria-label={`نسبة الإنجاز اليومية، المعدّل ${average}%`}>
-        {series.map((x) => (
-          <div key={x.key} className={x.today ? 'is-today' : ''}><i style={{ height: `${Math.max(4, x.value ?? 0)}%` }} /></div>
+        {series.map((x, xi) => (
+          <div key={x.key} className={x.today ? 'is-today' : ''}><i style={{ height: g2 ? `${Math.max(4, x.value ?? 0)}%` : 0, transitionDelay: `${xi * (range > 7 ? 14 : 50)}ms` }} /></div>
         ))}
       </div>
       {range === 7 ? (
@@ -160,8 +165,8 @@ export function Progress({
     <section key="parts" className="card pr-card" data-testid="pr-parts" aria-labelledby="pr-parts-h">
       <div className="pr-head"><h2 id="pr-parts-h" className="title">مكوّنات المقياس</h2><small className="mute">من 100</small></div>
       <div className="pr-bars">
-        {score.parts.map((p) => (
-          <Bar key={p.id} name={p.name} value={p.value == null ? 0 : p.value * 100} label={p.value == null ? '—' : String(Math.round(p.value * 100))} />
+        {score.parts.map((p, i) => (
+          <Bar key={p.id} i={i} grown={g4} name={p.name} value={p.value == null ? 0 : p.value * 100} label={p.value == null ? '—' : String(Math.round(p.value * 100))} />
         ))}
       </div>
       <p className="note">{progressWords.score_note}</p>
