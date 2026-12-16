@@ -70,7 +70,7 @@ export function TaskList({
   useEffect(() => {
     if (!focus) return;
     const el = box.current?.querySelector<HTMLElement>(`[data-row="${focus}"]`);
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'center', behavior: motionOff() ? 'auto' : 'smooth' });
   }, [focus]);
 
   return (

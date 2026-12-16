@@ -73,7 +73,9 @@
 .tk-row.is-fard { border-inline-start: 4px solid var(--accent); }
 .tk-row.is-done { background: var(--soft); }
 .tk-row.is-done .tk-title { color: var(--mute); }
-.tk-row.is-focus { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+/* v23 .vlist .it.hl (3350–3351): the task jumped to glows saffron, then fades over 2.4 s */
+.tk-row.is-focus { animation: tk-hl 2.4s ease-out; }
+@keyframes tk-hl { 0%, 35% { background: color-mix(in srgb, var(--gold) 30%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); } 100% { background: transparent; box-shadow: 0 0 0 0 transparent; } }
 .tk-group { flex-direction: column; align-items: stretch; }
 .tk-group-head { display: flex; align-items: center; gap: 10px; }
 .tk-sub-rows { padding: 4px 0 2px; }
@@ -201,7 +203,9 @@
 .left-today { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 4px var(--page-pad) 20px; display: flex; flex-direction: column; gap: 12px; }
 .left-today > * { flex: none; }
 .left-today > .btn { align-self: flex-start; }
-.left-sum { height: auto; flex-direction: row; align-items: center; gap: 14px; padding: 14px; overflow: visible; }
+.left-sum { height: auto; flex-direction: row; align-items: center; gap: 14px; padding: 14px; overflow: visible; animation: ml-up .5s cubic-bezier(.2,.8,.2,1) both; }
+/* v23 .mlsum, .mlr (3533, 3547-3548): the summary and each row rise 14 px into place, rows 45 ms apart; a row presses to 98 % */
+@keyframes ml-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .left-ring {
   width: 72px;
   height: 72px;
@@ -235,7 +239,10 @@
   padding: 6px 12px;
   text-align: start;
   cursor: pointer;
+  animation: ml-up .45s calc(var(--i, 0) * 45ms) cubic-bezier(.2,.8,.2,1) both;
+  transition: transform .15s;
 }
+.left-row:active { transform: scale(.98); }
 .left-sec.is-past .left-row { border-inline-start: 4px solid var(--danger); }
 .left-row.is-fard { font-weight: 700; }
 .left-row svg { flex: none; color: var(--mute); }

@@ -14,6 +14,9 @@ const STATE = {
   next: 'لم يحن بعد',
 } as const;
 
+// v23 `mlr` (2371): rows rise one after another, 45 ms apart, the 15th and later together.
+const rowsBefore = (secs: ReadonlyArray<{ rows: ReadonlyArray<unknown> }>, i: number) => secs.slice(0, i).reduce((n, x) => n + x.rows.length, 0);
+
 export function LeftTodayView({
   open, units, marks, current, onClose, onNavigate, onOpenAct, onGuide, hour = null,
 }: {
@@ -69,7 +72,7 @@ export function LeftTodayView({
               </div>
             </section>
             <Button kind="gold" onClick={onGuide} aria-label="ابدأ الإرشاد خطوة بخطوة">▶ ابدأ</Button>
-            {l.sections.map((s) => (
+            {l.sections.map((s, si) => (
               <Fragment key={s.period}>
               <section className={`left-sec is-${s.state}`} aria-labelledby={`ls-${s.period}`}>
                 <h3 id={`ls-${s.period}`} className="left-head">
@@ -78,9 +81,10 @@ export function LeftTodayView({
                   <span className="num left-n">{s.counts.left}</span>
                 </h3>
                 <ul className="left-rows">
-                  {s.rows.map((r) => (
+                  {s.rows.map((r, ri) => (
                     <li key={r.itemId}>
-                      <button type="button" className={`left-row ${r.fard ? 'is-fard' : ''}`} onClick={() => onOpenAct(s.period, r.unitId)}>
+                      <button type="button" className={`left-row ${r.fard ? 'is-fard' : ''}`} onClick={() => onOpenAct(s.period, r.unitId)}
+                        style={{ ['--i' as string]: Math.min(rowsBefore(l.sections, si) + ri, 14) }}>
                         <span className="left-txt">
                           <b>{r.title}</b>
                           {r.sub && <small>{r.sub}</small>}
