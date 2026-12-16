@@ -24,7 +24,57 @@ export const CITIES = {
   laayoune: ['العيون', 27.1253, -13.1625],
   dakhla: ['الداخلة', 23.6848, -15.958],
 } as const satisfies Record<string, readonly [string, number, number]>;
-export type CityId = keyof typeof CITIES;
+/** One of the 11 cities of the list. */
+export type KnownCity = keyof typeof CITIES;
+/** The user's own place found by the phone (D-LOC-1): `geo:<lat>,<lng>`, kept to 3 decimals (about 100 m). */
+export type GeoPlace = `geo:${string}`;
+/** Where the prayer times are for: a city of the list, or the user's own place. */
+export type CityId = KnownCity | GeoPlace;
+
+export const isKnownCity = (c: unknown): c is KnownCity => typeof c === 'string' && Object.prototype.hasOwnProperty.call(CITIES, c);
+/** The place as `geo:<lat>,<lng>`, or undefined when the numbers are not a place on Earth. */
+export function geoPlace(lat: number, lng: number): GeoPlace | undefined {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 89 || Math.abs(lng) > 180) return undefined;
+  return `geo:${lat.toFixed(3)},${lng.toFixed(3)}`;
+}
+/** A city of the list or a valid `geo:` place; anything else is undefined. */
+export function cleanPlace(c: unknown): CityId | undefined {
+  if (isKnownCity(c)) return c;
+  if (typeof c !== 'string') return undefined;
+  const m = /^geo:(-?\d{1,2}(?:\.\d{1,3})?),(-?\d{1,3}(?:\.\d{1,3})?)$/.exec(c);
+  return m ? geoPlace(Number(m[1]), Number(m[2])) : undefined;
+}
+/** [latitude, longitude] of a place. */
+export function placeCoords(c: CityId): [number, number] {
+  if (isKnownCity(c)) return [CITIES[c][1], CITIES[c][2]];
+  const p = cleanPlace(c);
+  if (!p || isKnownCity(p)) return [CITIES.marrakech[1], CITIES.marrakech[2]];
+  const [lat = 0, lng = 0] = p.slice(4).split(',').map(Number);
+  return [lat, lng];
+}
+/** Kilometres between two points on Earth (haversine). */
+export function distanceKm([la1, lo1]: [number, number], [la2, lo2]: [number, number]): number {
+  const a = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+/** The nearest city of the list and how far it is. */
+export function nearestCity(c: CityId): { city: KnownCity; km: number } {
+  const here = placeCoords(c);
+  let best: { city: KnownCity; km: number } = { city: 'marrakech', km: Infinity };
+  for (const k of Object.keys(CITIES) as KnownCity[]) {
+    const km = distanceKm(here, [CITIES[k][1], CITIES[k][2]]);
+    if (km < best.km) best = { city: k, km };
+  }
+  return best;
+}
+/** The name shown for a place: the city's name, or for the user's own place the nearest city within 40 km, else «قرب …» within 150 km, else «موقعي». */
+export function placeName(c: CityId): string {
+  if (isKnownCity(c)) return CITIES[c][0];
+  const { city, km } = nearestCity(c);
+  if (km <= 40) return CITIES[city][0];
+  if (km <= 150) return `قرب ${CITIES[city][0]}`;
+  return 'موقعي';
+}
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -49,7 +99,7 @@ const MOROCCO_OFFSETS: Record<PrayerKey, number> = { fajr: 0, sunrise: -5, dhuhr
 
 /** Prayer times for the local calendar day of `date` in `city`. */
 export function prayerTimes(date: Date, city: CityId = 'marrakech', userOff: PrayerOffsets = {}): PrayerTimes {
-  const [, LAT, LNG] = CITIES[city];
+  const [LAT, LNG] = placeCoords(city);
   const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   let Y = y, M = m;
   if (M <= 2) { Y -= 1; M += 12; }

@@ -5,7 +5,7 @@
 // core/counts (R07); every tap is saved at once (R03).
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { nextPrayer } from '../../core/calendar';
-import { CITIES, type CityId, type PrayerOffsets } from '../../core/prayer-times';
+import { placeName, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
 import { DEFAULT_HIJRI_OFFSET, hijriLabel } from '../../core/hijri';
 import { nextPrayerWords, type PrayerName } from '../../core/time-words';
@@ -150,7 +150,7 @@ export function Home({
             <span className="home-pin" aria-hidden="true"><Icon name="pin" /></span>
             <div className="home-where">
               <p className="home-salam">السلام عليكم ورحمة الله</p>
-              <h1 className="home-city">{CITIES[city][0]}</h1>
+              <h1 className="home-city">{placeName(city)}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
             <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} /></span>
