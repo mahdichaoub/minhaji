@@ -10,9 +10,9 @@ export const AUTO_SPEEDS = ['slow', 'medium', 'fast'] as const;
 export type AutoSpeed = (typeof AUTO_SPEEDS)[number];
 export const AUTO_SPEED_DEFAULT: AutoSpeed = 'medium';
 /** Words read in a minute at each speed: calm, steady and quick reading. */
-export const WORDS_PER_MIN: Record<AutoSpeed, number> = { slow: 50, medium: 80, fast: 120 };
+export const WORDS_PER_MIN: Record<AutoSpeed, number> = { slow: 100, medium: 150, fast: 220 };
 /** A short ayah still stays lit long enough to read. */
-export const MIN_AYAH_MS = 2000;
+export const MIN_AYAH_MS = 1200;
 export const SPEED_NAMES: Record<AutoSpeed, string> = { slow: 'بطيء', medium: 'متوسط', fast: 'سريع' };
 
 export const isAutoSpeed = (x: unknown): x is AutoSpeed => (AUTO_SPEEDS as readonly unknown[]).includes(x);

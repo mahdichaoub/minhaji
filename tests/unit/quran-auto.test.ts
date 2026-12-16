@@ -10,6 +10,21 @@ import { DEFAULT_QURAN_OPTIONS, loadQuranOptions, QURAN_OPTIONS_KEY, saveQuranOp
 const Q: QuranData = await loadQuran();
 
 describe('D-AUTO-1: automatic reading, pure rules', () => {
+  // Mahdi, 16 Dec 22:47: "It work but the speed must be faster". Average time for one page, all 604 pages.
+  it('reads a page in about 1 min 15 s, 50 s or 35 s (slow, medium, fast)', () => {
+    const avg = (sp: (typeof AUTO_SPEEDS)[number]) => {
+      let ms = 0;
+      for (let n = 1; n <= PAGES; n++) for (const a of pageAyat(Q, n)) ms += ayahMs(a.text, sp);
+      return ms / PAGES / 1000;
+    };
+    const [slow, medium, fast] = AUTO_SPEEDS.map(avg) as [number, number, number];
+    console.log(`seconds per page: slow ${slow.toFixed(1)}, medium ${medium.toFixed(1)}, fast ${fast.toFixed(1)}`);
+    expect(slow).toBeLessThan(90);
+    expect(medium).toBeLessThan(60);
+    expect(fast).toBeLessThan(42);
+    expect(fast).toBeGreaterThan(20);
+  });
+
   it('has three speeds, slow to fast, each with an Arabic name', () => {
     expect(AUTO_SPEEDS).toEqual(['slow', 'medium', 'fast']);
     expect(WORDS_PER_MIN.slow).toBeLessThan(WORDS_PER_MIN.medium);
