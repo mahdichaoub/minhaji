@@ -132,7 +132,7 @@ export function Splash({ onDone }: { onDone?: () => void }) {
           <i
             key={i}
             className={`splash-speck d${depth}`}
-            style={{ left: x + '%', top: y + '%', width: s, height: s, animationDuration: `1200ms, ${d}ms`, animationDelay: `${delay}ms, ${delay}ms` }}
+            style={{ left: x + '%', top: y + '%', width: s, height: s, animationDuration: `600ms, ${d}ms`, animationDelay: `${delay / 2}ms, ${delay / 2}ms` }}
           />
         ))}
       </div>

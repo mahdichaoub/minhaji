@@ -390,11 +390,14 @@ export const SPLASH = {
   /** the shadow under the emblem */ shade: 'rgba(0, 0, 0, 0.45)',
 } as const;
 
-/** The opening's timeline, in ms. Tapping or back skips it; with reduced motion only the still last frame shows. */
+/**
+ * The opening's timeline, in ms: about 2 seconds since the premium look (D-PREM-3; it was 4.5 s). Tapping or back
+ * skips it; with reduced motion only the still last frame shows.
+ */
 export const SPLASH_TIME = {
-  /** when the app starts fading in behind the opening */ leave: 3900,
-  /** when the opening is gone */ end: 4500,
-  /** how long the still frame stays with reduced motion */ still: 1200,
+  /** when the app starts fading in behind the opening */ leave: 1650,
+  /** when the opening is gone */ end: 2000,
+  /** how long the still frame stays with reduced motion */ still: 900,
 } as const;
 
 /**

@@ -14,7 +14,8 @@ test('the full opening: emblem above the name, tagline, then Home with no blank 
   await expect(splash).toBeVisible();
   // Home is drawn underneath from the first moment, so the fade goes straight into it.
   await expect(page.getByTestId('app')).toBeAttached();
-  await page.waitForTimeout(3600); // the still moment before the fade: everything in place
+  // the still moment before the fade (D-PREM-3: the tagline is in place at 1.4 s, the fade starts at 1.65 s)
+  await page.locator('.splash-tagline').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)));
   const view = page.viewportSize()!;
   const emblem = (await splash.locator('.splash-emblem').boundingBox())!;
   const title = (await splash.getByText(TITLE).boundingBox())!;
