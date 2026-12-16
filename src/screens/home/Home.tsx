@@ -18,7 +18,7 @@ import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey, formatTime } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Deck, HomeShell, Icon, TILES, useCelebrate, useGrown, useMinuteClock, type IconName } from '../../ui';
+import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMinuteClock, useOpeningDone, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
@@ -29,6 +29,9 @@ export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
 /** v23 `nav.qa` (reference 557, CSS 3318–3320): 4 filled squares, each in its own colours (TILES), white icon. */
+/** Home's first entrance plays once each time the app opens (D-PREM-4), not on every return to Home. */
+let entered = false;
+
 const ICONS: { id: keyof typeof TILES; label: string; icon: IconName }[] = [
   { id: 'quran', label: 'المصحف', icon: 'quran' },
   { id: 'nawawi', label: 'الأربعون', icon: 'nawawi' },
@@ -134,7 +137,11 @@ export function Home({
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
   // v23 #nowRing (485): the ring starts empty and fills to the time's share in 0.8 s.
-  const ringIn = useGrown(period);
+  // It waits for the opening page to start fading, so the fill is seen (D-PREM-4).
+  const opened = useOpeningDone();
+  const ringIn = useGrown(period, opened);
+  const [enter] = useState(() => !entered && !motionOff());
+  useEffect(() => { entered = true; }, []);
   const next = nextPrayer(now, city, offsets);
   // the moon and the night sky from Maghrib until Fajr, the same moment the night look starts and ends
   const night = now >= times.maghrib || now < times.fajr;
@@ -148,7 +155,7 @@ export function Home({
 
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
-      <div className="home" data-testid="home">
+      <div className={`home${enter ? ' is-enter' : ''}`} data-testid="home">
         <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
             <span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" /></span>

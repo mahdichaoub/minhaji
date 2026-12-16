@@ -21,3 +21,4 @@ export * from './frame';
 export * from './Stage';
 export * from './holdReorder';
 export * from './Celebrate';
+export * from './opening';

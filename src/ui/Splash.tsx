@@ -3,9 +3,10 @@
 // Only CSS transforms and opacity move (60 FPS on Android); React renders it 3 times in all (play, leave, gone).
 // The app is already drawn underneath, so the opening fades straight into Home: no blank frame.
 // Tap anywhere or press back to skip. With reduced motion, only the still last frame shows, briefly.
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { prefersReducedMotion } from './motion';
 import { SPLASH, SPLASH_TIME } from './tokens';
+import { setOpeningPlaying } from './opening';
 import { useBackLayer } from './back';
 import './splash.css';
 import logoArt from './logo-art.webp';
@@ -92,6 +93,12 @@ export function Splash({ onDone }: { onDone?: () => void }) {
     setPhase('gone');
   }, []);
   const at = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
+
+  // Home waits for the opening before its first entrance (D-PREM-4); it is told when the fade into it starts.
+  useLayoutEffect(() => {
+    setOpeningPlaying(!still && phase === 'play');
+    return () => setOpeningPlaying(false);
+  }, [still, phase]);
 
   useEffect(() => {
     if (still) at(SPLASH_TIME.still, finish);
