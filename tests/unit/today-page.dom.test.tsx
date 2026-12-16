@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, Today, type TodayStart } from '../../src/screens/today/Today';
+import { SUBS_MS } from '../../src/screens/today/TaskList';
 import { App, parsePage } from '../../src/App';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
@@ -84,6 +85,24 @@ describe('«ورد اليوم» (S05)', () => {
     expect(loadMarks(store, TUE)[counted.id]).toBe(1);
     fireEvent.click(within(head as HTMLElement).getAllByRole('checkbox')[0]!);
     expect(loadMarks(store, TUE).ba_dhuhr).toBe(true);
+  });
+
+  it('a list folds open and shut in 0.35 s, as v23 .subs, with its chevron turning (S31)', () => {
+    vi.useFakeTimers();
+    show();
+    const head = document.querySelector('[data-row="ba_dhuhr"]')!;
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { expanded: false }));
+    const subs = head.querySelector('.tk-subs')!;
+    expect(subs.classList.contains('is-on')).toBe(false); // starts folded…
+    act(() => { vi.advanceTimersByTime(40); });
+    expect(subs.classList.contains('is-on')).toBe(true); // …and grows open
+    expect(head.classList.contains('is-open')).toBe(true);
+    expect(head.querySelector('.tk-chev svg path')!.getAttribute('d')).toBe('M7 10l5 5 5-5');
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { expanded: true }));
+    expect(head.querySelector('.tk-subs:not(.is-on)')).toBeTruthy(); // folds shut, still there
+    act(() => { vi.advanceTimersByTime(SUBS_MS); });
+    expect(head.querySelector('.tk-subs')).toBeNull();
+    expect(SUBS_MS).toBe(350);
   });
 
   it('the text of an act and its virtue open in a sheet, exactly as in the data', () => {

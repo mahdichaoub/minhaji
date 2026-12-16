@@ -1,10 +1,11 @@
 // The list view of one time (MK3.1, v23 `renderVList` 1737–1750, `actHTML` 2736–2790):
 // each act on its own line, a list of adhkar as one line that opens, the act now highlighted (MK5.2).
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { groupKey } from '../../core/order';
 import { doneCount, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { Icon, installHoldReorder } from '../../ui';
+import { motionOff } from '../../ui/frame';
 
 type Row = { kind: 'one'; unit: Unit } | { kind: 'group'; id: string; title: string; units: Unit[] };
 
@@ -149,9 +150,11 @@ function GroupRow({
           <b className="tk-title">{title}</b>
           <span className="tk-sub">{`${done} من ${units.length}`}</span>
         </button>
-        <span className="tk-chev" aria-hidden="true"><Icon name={open ? 'minus' : 'plus'} size={20} /></span>
+        <span className="tk-chev" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </span>
       </div>
-      {open && (
+      <Subs open={open}>
         <ol className="tk-rows tk-sub-rows" aria-label={title}>
           {units.map((u) => (
             <li key={u.id} data-row={u.id} className={rowClass(unitDone(u, marks), u, false)}>
@@ -159,7 +162,35 @@ function GroupRow({
             </li>
           ))}
         </ol>
-      )}
+      </Subs>
     </li>
   );
+}
+
+/** v23 group open/close (.subs, reference lines 640–642): the entries grow open from nothing in 0.35 s and fold
+ * shut the same way; the chevron turns over in 0.3 s. Closed, the entries leave the page (after the fold). */
+export const SUBS_MS = 350;
+function Subs({ open, children }: { open: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(open);
+  const [on, setOn] = useState(open);
+  useLayoutEffect(() => {
+    if (open) {
+      if (on) return; // shown open from the start
+      setShown(true);
+      if (motionOff()) { setOn(true); return; }
+      let b = 0;
+      const a = requestAnimationFrame(() => { b = requestAnimationFrame(() => setOn(true)); });
+      return () => { cancelAnimationFrame(a); cancelAnimationFrame(b); };
+    }
+    if (!shown) return; // closed from the start
+    setOn(false);
+    // a held group (lifted to move) folds at once, so the rows below can be measured
+    if (motionOff() || box.current?.closest('.is-holding')) { setShown(false); return; }
+    const t = setTimeout(() => setShown(false), SUBS_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  if (!shown) return null;
+  return <div ref={box} className={`tk-subs${on ? ' is-on' : ''}`} inert={!open || undefined}><div>{children}</div></div>;
 }

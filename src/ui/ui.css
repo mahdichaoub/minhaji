@@ -14,7 +14,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; transition: transform .18s var(--ease), background-color .25s, color .25s, border-color .25s, box-shadow .25s; } /* v23 line 837 */
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
