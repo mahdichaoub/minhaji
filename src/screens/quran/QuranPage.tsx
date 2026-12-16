@@ -20,6 +20,7 @@ export function QuranPage({
   onHold,
   onSwipe,
   onPlace,
+  current = true,
 }: {
   q: QuranData;
   page: number;
@@ -32,6 +33,8 @@ export function QuranPage({
   /** which way the page came in, for the page-turn (none with reduced motion) */
   turn: 'next' | 'prev' | null;
   onHold: (p: Place) => void;
+  /** the page on show (its neighbours wait beside it in the pager) */
+  current?: boolean;
   /** +1 next page, −1 previous */
   onSwipe: (d: 1 | -1) => void;
   /** the first ayah in view changed (the exact place to come back to) */
@@ -143,7 +146,7 @@ export function QuranPage({
     <article
       ref={box}
       className={`qp ${turn ? `turn-${turn}` : ''}`}
-      data-testid="quran-page"
+      data-testid={current ? 'quran-page' : undefined}
       data-page={page}
       aria-label={`صفحة ${page}`}
       style={{ ['--qfs' as string]: `${size}px` }}

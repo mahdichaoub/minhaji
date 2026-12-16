@@ -19,10 +19,10 @@
   box-shadow: 0 0 0 1.5px var(--paper-frame), 0 0 0 4px var(--paper), 0 0 0 5px var(--paper-frame2), var(--shadow);
   position: relative;
 }
-.qp.turn-next { animation: qp-in-next var(--turn) var(--ease); }
-.qp.turn-prev { animation: qp-in-prev var(--turn) var(--ease); }
-@keyframes qp-in-next { from { transform: translateX(-28px); opacity: 0.35; } }
-@keyframes qp-in-prev { from { transform: translateX(28px); opacity: 0.35; } }
+/* v23 .qpgr / .qpage (1043–1046): the pages sit side by side and snap one at a time, so a page follows the finger */
+.qp-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; direction: rtl; scrollbar-width: none; overscroll-behavior-x: contain; }
+.qp-track::-webkit-scrollbar { display: none; }
+.qp-slot { flex: 0 0 100%; width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; position: relative; }
 .qp-head, .qp-foot { flex: none; display: flex; justify-content: space-between; font-size: 13px; color: var(--paper-mute); line-height: 1.6; }
 .qp-head { border-bottom: 1px solid var(--paper-frame2); padding-bottom: 2px; }
 .qp-foot { justify-content: center; font-family: var(--font-text); font-size: 15px; }
