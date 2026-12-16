@@ -65,8 +65,15 @@
 
 /* ---------- «وقتي» (S30): v23 setTime + editorHTML, one flat page that scrolls (v23 .vflat; CSS 754–783, 3404–3442) ---------- */
 .pg-flat { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--page-pad) 24px; display: flex; flex-direction: column; gap: 12px; }
-.pg-fs { flex: none; }
-.pg-fs > .note { margin: 0 0 4px; color: var(--mute); font-size: 14px; }
+/* v23 .fs (754–756): each part is its own card as tall as what it holds, in a page that scrolls (not a deck card) */
+.pg-fs { flex: none; height: auto; overflow: visible; gap: 0; padding: 16px; border: 0; border-radius: 20px; box-shadow: 0 1px 0 var(--line); }
+.pg-fs > .title { margin: 0 0 4px; font-size: 19px; }
+.pg-fs > .note { margin: 0 0 12px; color: var(--mute); font-size: 14px; }
+/* v23 .fr (757–760): rows with a line under each, a plain-weight name and a natural-width time box */
+.pg-fs > .pg-field, .pg-fs > .pg-row { gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pg-fs > .pg-field:last-child, .pg-fs > .pg-row:last-child { border-bottom: 0; }
+.pg-fs > .pg-field > span, .pg-fs > .pg-row .pg-name b { font-weight: 500; font-size: inherit; }
+.pg-fs > .pg-field input[type='time'] { flex: none; max-width: none; min-height: 44px; border-radius: 12px; padding: 0 12px; background: var(--soft); }
 .pg-wdays { flex-wrap: wrap; }
 .days { display: flex; flex-wrap: wrap; gap: 6px; }
 .days button {
@@ -147,4 +154,11 @@
   font-size: 14px; font-weight: 700; color: var(--accent); font-family: inherit; cursor: pointer;
 }
 .plfull { margin-top: 12px; }
-.plfull summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+/* v23 summary (596–599, 3440): green, 15 px, a small arrow that turns when the whole day opens */
+.plfull summary { cursor: pointer; color: var(--accent); font-size: 15px; font-weight: 700; min-height: 36px; display: inline-flex; align-items: center; list-style: none; }
+.plfull summary::-webkit-details-marker { display: none; }
+.plfull summary::before {
+  content: ''; width: 7px; height: 7px; border-inline-start: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); margin-inline-end: 8px; transition: transform .2s;
+}
+.plfull[open] summary::before { transform: rotate(-45deg); }
