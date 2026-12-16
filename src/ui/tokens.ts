@@ -49,6 +49,21 @@ export interface Palette {
   /** ayah medallion inner ring */ medRing: string;
   /** surah band tile */ bandFill: string;
   /** surah band star */ bandStroke: string;
+  /** the day plan's 6 parts (v23 CATS, the same in both looks): faith, family, sport, reading, self, projects */ catDin: string;
+  catAhl: string;
+  catSport: string;
+  catRead: string;
+  catNafs: string;
+  catProj: string;
+  /** the day plan's fixed blocks (v23 buildPlan): prayer, work, free time, bedtime */ plSalat: string;
+  plWork: string;
+  plFree: string;
+  plSleep: string;
+  /** the green «قسّم» button of the plan editor (v23 .plsp) and its glow, and the new piece's ring (.plnew) */ plSplit: string;
+  plSplitInk: string;
+  plSplitGlow: string;
+  plNewRing: string;
+  plNewRingEnd: string;
 }
 
 export const PALETTES: Record<Look, Palette> = {
@@ -96,6 +111,21 @@ export const PALETTES: Record<Look, Palette> = {
     medRing: '#b38d4a',
     bandFill: '#efe1bb',
     bandStroke: '#b89355',
+    catDin: '#0f6b52',
+    catAhl: '#b4562f',
+    catSport: '#3550c8',
+    catRead: '#7a4e9c',
+    catNafs: '#5b7a2a',
+    catProj: '#c98a0c',
+    plSalat: '#0c3b30',
+    plWork: '#56655e',
+    plFree: '#9db0a8',
+    plSleep: '#3a3f6b',
+    plSplit: '#2fbf8f',
+    plSplitInk: '#ffffff',
+    plSplitGlow: 'rgba(47,191,143,.9)',
+    plNewRing: 'rgba(47,191,143,.8)',
+    plNewRingEnd: 'rgba(47,191,143,0)',
   },
   night: {
     bg: '#0d1816',
@@ -141,6 +171,21 @@ export const PALETTES: Record<Look, Palette> = {
     medRing: '#8f7440',
     bandFill: '#211c11',
     bandStroke: '#8f7440',
+    catDin: '#0f6b52',
+    catAhl: '#b4562f',
+    catSport: '#3550c8',
+    catRead: '#7a4e9c',
+    catNafs: '#5b7a2a',
+    catProj: '#c98a0c',
+    plSalat: '#0c3b30',
+    plWork: '#56655e',
+    plFree: '#9db0a8',
+    plSleep: '#3a3f6b',
+    plSplit: '#2fbf8f',
+    plSplitInk: '#ffffff',
+    plSplitGlow: 'rgba(47,191,143,.9)',
+    plNewRing: 'rgba(47,191,143,.8)',
+    plNewRingEnd: 'rgba(47,191,143,0)',
   },
 };
 

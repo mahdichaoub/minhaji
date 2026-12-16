@@ -173,7 +173,7 @@ export function Home({
             index={shown}
             onIndexChange={setShown}
             cards={[
-              <RemainingCard key="rem" units={units} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
+              <RemainingCard key="rem" units={units.filter((u) => !u.plan)} marks={marks} period={period} onOpen={() => onNavigate('today:left')} />,
               ...(urgent.length ? [<AlertCard key="al" alerts={alerts} onGo={onNavigate} />] : []),
               <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} rem={rem} onToggle={(id) => change(toggle(marks, id))} {...(onRem ? { onBell: bell } : {})} onCalendar={() => onNavigate('calendar')} />,
               <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,

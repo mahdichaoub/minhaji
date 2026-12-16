@@ -9,7 +9,7 @@
  * - 3105–3118 and 3141–3145 the editor's moves: − / + 5 minutes, «قسّم», «✕», type a duration, drop in another zone.
  * Rows of the plan become acts of their prayer time in «اليوم» (v23 `planItems`, 1569).
  */
-import { planWords, type PlanCatId, type PlanZone } from '../content';
+import { planWords, type Period, type PlanCatId, type PlanZone, type ScheduleItem } from '../content';
 import { NIGHT_AFTER_ISHA_MIN, type PeriodId } from './day';
 import type { PrayerTimes } from './prayer-times';
 import { PRAYER_NAMES } from './time-words';
@@ -307,7 +307,7 @@ export function setDuration(cfg: PlanCfg, pcs: readonly Piece[], id: string, val
 }
 
 /** The pieces after a drop: each in the zone of the header above it, in the new order (v23 `drop`, kind plan). */
-export function dropPieces(cfg: PlanCfg, pcs: readonly Piece[], order: readonly [string, PlanZone][]): PlanCfg {
+export function dropPieces(cfg: PlanCfg, pcs: readonly Piece[], order: readonly (readonly [string, PlanZone])[]): PlanCfg {
   const m = new Map(pcs.map((p) => [p.id, p]));
   const nw: Piece[] = [];
   for (const [id, z] of order) { const p = m.get(id); if (p) { nw.push({ ...p, z }); m.delete(id); } }
@@ -319,4 +319,23 @@ export function dropPieces(cfg: PlanCfg, pcs: readonly Piece[], order: readonly 
 export function resetPieces(cfg: PlanCfg): PlanCfg {
   const { pcs: _pcs, ...rest } = cfg;
   return rest;
+}
+
+/**
+ * The day's schedule with the minute plan's rows added to each prayer time, after your own acts (v23 `itemsOf`
+ * ends with `planItems`, 1569): every block but prayers and bedtime, as an act with its times as its line.
+ * They carry `g: 1` (left out of the acts list, counted in the numbers) and `on`, so they count on this day only.
+ */
+export function planSchedule(base: readonly Period[], plan: Plan, day: Date): Period[] {
+  const on = day.toDateString();
+  return base.map((p) => ({
+    ...p,
+    items: [
+      ...p.items,
+      ...planActs(plan, p.id).map((b): ScheduleItem => ({
+        id: b.id, t: b.t, s: `${hm(b.s)} – ${hm(b.e)}`, g: 1, on,
+        ...(b.f ? { f: b.f, source: b.source ?? null } : {}),
+      })),
+    ],
+  }));
 }

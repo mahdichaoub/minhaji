@@ -333,3 +333,6 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 @keyframes tk-row-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .tk-list > .tk-rows > li { animation: none; } }
 :root[data-motion='reduce'] .tk-list > .tk-rows > li { animation: none; }
+
+/* «برنامج الوقت» at the end of the cards view's overview card (S30): the card scrolls to show it. */
+.tc-over { overflow-y: auto; overscroll-behavior: contain; }

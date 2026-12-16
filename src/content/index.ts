@@ -36,6 +36,10 @@ export interface ScheduleItem extends Partial<Sourced> {
   link?: [string, string];
   when?: DayRule;
   list?: unknown[];
+  /** A row of the day's minute plan «برنامج الوقت» (v23 `planItems`, `g:1`): counted, but not in the acts list. */
+  g?: 1;
+  /** Shown on this day only (`Date.toDateString()`): the plan is today's. */
+  on?: string;
 }
 
 export interface Period {

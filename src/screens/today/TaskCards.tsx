@@ -18,7 +18,7 @@ function fit(el: HTMLElement | null, max = 26, min = 16) {
 
 export function TaskCards({
   units, marks, periodName, quote, missedPrayer, index, instant, onIndex, flip, glow,
-  onTap, onMinus, onReset, onSkip, onOpen, onQuran,
+  onTap, onMinus, onReset, onSkip, onOpen, onQuran, plan = null,
 }: {
   units: readonly Unit[];
   marks: DayMarks;
@@ -37,6 +37,8 @@ export function TaskCards({
   onOpen: (u: Unit) => void;
   /** opens the Quran at the card's link (quran.com/<surah>[/<ayah>]) */
   onQuran: (href: string) => void;
+  /** «برنامج الوقت» (S30), at the end of the overview card. */
+  plan?: React.ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const current = units[index - 1];
@@ -76,6 +78,7 @@ export function TaskCards({
       ) : (
         <p className="tk-done-all" role="status">{`بارك الله فيك، أتممت مهام ${periodName} كاملاً.`}</p>
       )}
+      {plan}
       {quote && <p className="tk-quote text">{quote}</p>}
     </article>
   ));
