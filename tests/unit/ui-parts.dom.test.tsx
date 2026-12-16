@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { useState } from 'react';
 import {
   BackProvider, Button, Counter, CountUp, createBackStack, Deck, dotWindow, FullView, HomeShell, IconButton, PageShell, Sheet,
-  SHEET_LEAVE_MS, SHEET_PULL_PX, Stage, useBackStack, type BackStack,
+  MENU_LEAVE_MS, SHEET_LEAVE_MS, SHEET_PULL_PX, Stage, useBackStack, type BackStack,
 } from '../../src/ui';
 
 afterEach(cleanup);
@@ -171,7 +171,7 @@ describe('R14: back closes the top view first and never quits by surprise', () =
     // order of opening: sheet first (on mount), then the menu
     expect(screen.getByTestId('pull-menu').hidden).toBe(false);
     act(() => { stack!.handleBack(); });
-    expect(screen.getByTestId('pull-menu').hidden).toBe(true);
+    expect(screen.getByTestId('pull-menu').classList.contains('is-open')).toBe(false);
     expect(screen.queryByTestId('sheet')).not.toBeNull();
     act(() => { stack!.handleBack(); });
     // v23 closeSheet: it slides down and leaves 320 ms later; it takes no taps meanwhile
@@ -249,7 +249,7 @@ describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
       act(() => { vi.advanceTimersByTime(5_900); });
       expect(menu.hidden).toBe(false);
       act(() => { vi.advanceTimersByTime(200); });
-      expect(menu.hidden).toBe(true);
+      expect(menu.classList.contains('is-open')).toBe(false);
     } finally {
       vi.useRealTimers();
     }
@@ -260,15 +260,32 @@ describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
     const menu = screen.getByTestId('pull-menu');
     fireEvent.click(tab);
     fireEvent.click(screen.getByText('نص'));
-    expect(menu.hidden).toBe(true);
+    expect(menu.classList.contains('is-open')).toBe(false);
     fireEvent.click(tab);
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(menu.hidden).toBe(true);
+    expect(menu.classList.contains('is-open')).toBe(false);
     fireEvent.click(tab);
     const rail = menu.querySelector('.menu-panel')!;
     fireEvent.pointerDown(rail, { clientX: 70, clientY: 300 });
     fireEvent.pointerMove(rail, { clientX: 20, clientY: 302 });
-    expect(menu.hidden).toBe(true);
+    expect(menu.classList.contains('is-open')).toBe(false);
+  });
+  it('v23: a closing rail slides back off the left edge in 0.42 s, then is gone (S31)', () => {
+    vi.useFakeTimers();
+    try {
+      page();
+      fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
+      const menu = screen.getByTestId('pull-menu');
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(menu.classList.contains('is-leaving')).toBe(true);
+      expect(menu.hidden).toBe(false);
+      expect(menu.hasAttribute('inert')).toBe(true);
+      act(() => { vi.advanceTimersByTime(MENU_LEAVE_MS); });
+      expect(menu.hidden).toBe(true);
+      expect(MENU_LEAVE_MS).toBe(420);
+    } finally {
+      vi.useRealTimers();
+    }
   });
   it('v23: a drag to the right from the left edge opens it', () => {
     page();
@@ -283,7 +300,7 @@ describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'القائمة' }));
     fireEvent.click(within(screen.getByTestId('pull-menu')).getByRole('button', { name: 'المكتبة' }));
     expect(go).toHaveBeenCalledWith('library');
-    expect(screen.getByTestId('pull-menu').hidden).toBe(true);
+    expect(screen.getByTestId('pull-menu').classList.contains('is-open')).toBe(false);
   });
   it('v23 page tops: a main page has the big title and no back arrow; a full-screen page has the back arrow', () => {
     page();

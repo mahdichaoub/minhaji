@@ -361,6 +361,11 @@ h1, h2, h3, p { margin: 0; }
   animation: menu-in 0.42s cubic-bezier(.22,1,.36,1) both;
 }
 .menu-panel::-webkit-scrollbar { display: none; }
+/* closing: the rail slides back off the left edge and fades (v23 body.navmin .nav, line 3212) */
+.menu-layer.is-leaving { pointer-events: none; }
+.menu-layer.is-leaving .menu-panel { animation: none; transform: translate(-140%, -50%); opacity: 0; transition: transform .42s cubic-bezier(.22,1,.36,1), opacity .25s; }
+.menu-layer.is-leaving .menu-item { animation: none; }
+.menu-layer.is-leaving > .scrim { opacity: 0; transition: opacity .25s; }
 @keyframes menu-in { from { transform: translate(-140%, -50%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
 .menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .menu-item {
