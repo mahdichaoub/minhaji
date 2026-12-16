@@ -73,9 +73,12 @@
 .tk-row.is-fard { border-inline-start: 4px solid var(--accent); }
 .tk-row.is-done { background: var(--soft); }
 .tk-row.is-done .tk-title { color: var(--mute); }
-/* v23 .vlist .it.hl (3350–3351): the task jumped to glows saffron, then fades over 2.4 s */
-.tk-row.is-focus { animation: tk-hl 2.4s ease-out; }
-@keyframes tk-hl { 0%, 35% { background: color-mix(in srgb, var(--gold) 30%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); } 100% { background: transparent; box-shadow: 0 0 0 0 transparent; } }
+/* v23's flash on the next act (focusTask + .vlist .it.hl, lines 1804 and 3350–3351): saffron for 2.4 s, then gone. */
+.tk-row.is-hl { animation: tk-hl 2.4s ease-out; }
+@keyframes tk-hl {
+  0%, 35% { background: color-mix(in srgb, var(--gold) 30%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 55%, transparent); }
+  100% { background: transparent; box-shadow: 0 0 0 0 transparent; }
+}
 .tk-group { flex-direction: column; align-items: stretch; }
 .tk-group-head { display: flex; align-items: center; gap: 10px; }
 .tk-sub-rows { padding: 4px 0 2px; }
@@ -331,3 +334,12 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; }
 .tk-group .tk-chev { width: 44px; height: 44px; border-radius: 50%; background: var(--soft); color: var(--accent); }
 .tk-group .tk-chev svg { width: 22px; height: 22px; transition: transform .3s; }
 .tk-group.is-open .tk-chev svg { transform: rotate(180deg); }
+/* The act's sheet (S25, v23 sheetHTML): the count line, and the act at the bottom (v23 .shdone, .shact). */
+.tk-sheet { display: flex; flex-direction: column; gap: 12px; }
+.tk-cn { margin: 0; font-size: 15px; line-height: 1.7; color: var(--mute); }
+.tk-cn b { color: var(--ink); }
+.tk-sheet-act { display: grid; justify-items: center; gap: 6px; }
+.tk-sheet .tk-sheet-done { width: 100%; min-height: 54px; margin-top: 4px; border: 0; border-radius: 27px; background: var(--head); color: var(--head-ink); font-size: 17px; font-weight: 700; }
+/* v23 .shdone.ok (line 666): done, the button turns pale with green words, and a tap takes the mark back. */
+.tk-sheet .tk-sheet-done[aria-pressed='true'] { background: var(--soft); color: var(--accent); }
+.tc-qr { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }

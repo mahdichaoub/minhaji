@@ -144,6 +144,8 @@ const PATHS = {
   barLibrary: (<><rect x="5.2" y="5.2" width="13.6" height="13.6" rx=".8" {...soft} /><rect x="5.2" y="5.2" width="13.6" height="13.6" rx=".8" transform="rotate(45 12 12)" /></>),
   barProgress: (<><path d="M4 18a8 8 0 0 1 16 0z" {...soft} /><path d="M12 18l3.2-4.8" /><circle cx="12" cy="18" r="1.2" /></>),
   moon: <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" {...soft} />,
+  /** v23 MLIC (reference 1450): «القائمة» on Home's first card. */
+  list: (<><path d="M9 6.5h10M9 12h10M9 17.5h10" /><circle cx="5" cy="6.5" r="1.3" fill="currentColor" /><circle cx="5" cy="12" r="1.3" fill="currentColor" /><circle cx="5" cy="17.5" r="1.3" fill="currentColor" /></>),
   bookmark: <path d="M7 3.5h10v17l-5-4-5 4z" {...soft} />,
 } satisfies Record<string, ReactNode>;
 

@@ -39,7 +39,8 @@ async function audit(page: Page) {
       }
       return false;
     };
-    const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+    // a colour-mix() background is reported as color(srgb r g b) with 0–1 values: scale those to 0–255
+    const rgb = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return c.startsWith('color(') ? n.map((v, i) => (i < 3 ? v * 255 : v)) : n; };
     const lum = ([r = 0, g = 0, b = 0]: number[]) =>
       [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
         .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i]!, 0);
@@ -59,7 +60,11 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
-      if (r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
+      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
+      const v23 = el.matches('.rmp') ? 40 : el.matches('.rmr') ? 44 : el.matches('.rmm') ? 36 : 48;
+      if (v23 < 48) { if (r.height < v23 - 0.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)} (v23 ${v23})`); }
+      else if (r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
     }
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -232,4 +237,39 @@ test('MK8 from Home: «ما لم أنجزه اليوم» opens the list; a row o
   await expect(page.getByRole('tab').first()).toHaveAttribute('aria-selected', 'true');
   await expect(page.locator('.tk-row.is-focus')).toBeInViewport();
   await shot(page, 'today-light-opened-from-left', info.project.name);
+});
+
+test('S25: a task opened from the list has v23\'s «تمّ بحمد الله» in its sheet, which marks it and closes the sheet', async ({ page }, info) => {
+  await open(page);
+  const body = page.locator('.tk-body').filter({ hasText: 'التحميد' }).first();
+  const row = (await body.count()) ? body : page.locator('.tk-body').nth(1);
+  await row.click();
+  const done = page.getByRole('dialog').getByRole('button', { name: 'تمّ بحمد الله' });
+  await expect(done).toBeInViewport();
+  expectClean(await audit(page), 'sheet');
+  await shot(page, 'today-light-sheet-done', info.project.name);
+  // v23 .shdone (lines 665–666, 907): dark green, full width, 54 px high, round ends, 17 px bold white words.
+  const look = await done.evaluate((b) => {
+    const s = getComputedStyle(b), r = b.getBoundingClientRect(), d = b.closest('.sheet')!.getBoundingClientRect();
+    const head = getComputedStyle(document.documentElement).getPropertyValue('--head').trim();
+    const probe = document.createElement('i'); probe.style.color = head; document.body.append(probe);
+    const headRgb = getComputedStyle(probe).color; probe.remove();
+    return { bg: s.backgroundColor, headRgb, h: r.height, radius: s.borderRadius, size: s.fontSize, weight: s.fontWeight, wide: r.width / d.width };
+  });
+  expect(look.bg).toBe(look.headRgb);
+  expect(look.h).toBeGreaterThanOrEqual(53.5);
+  expect(look.radius).toBe('27px');
+  expect(look.size).toBe('17px');
+  expect(look.weight).toBe('700');
+  expect(look.wide).toBeGreaterThan(0.85);
+  const title = (await page.getByRole('dialog').locator('h2, [id]').first().textContent())?.trim() ?? '';
+  await done.click();
+  // v23: the sheet closes 450 ms after the tap; 520 ms after it the next act flashes in the list, and its own
+  // sheet opens 450 ms after that (a list of adhkar opens in the list instead).
+  await expect(page.locator('.tk-row.is-hl')).toHaveCount(1);
+  await expect(page.locator('.tk-row.is-focus')).toBeInViewport();
+  await page.waitForTimeout(1200);
+  const next = page.getByTestId('task-sheet');
+  if (await next.count()) await expect(page.getByRole('dialog')).not.toContainText(title === '' ? '\u0000' : title);
+  await shot(page, 'today-light-sheet-next', info.project.name);
 });

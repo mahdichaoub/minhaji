@@ -15,6 +15,7 @@ export function QuranPage({
   size,
   red,
   mark,
+  marked = false,
   flash,
   turn,
   onHold,
@@ -28,6 +29,8 @@ export function QuranPage({
   red: boolean;
   /** the bookmarked ayah, shown with a band */
   mark: Place | null;
+  /** this page holds the bookmark: v23 hangs a saffron ribbon on it */
+  marked?: boolean;
   /** an ayah to bring into view (the bookmark, the last place, a link) */
   flash: Place | null;
   /** which way the page came in, for the page-turn (none with reduced motion) */
@@ -145,9 +148,10 @@ export function QuranPage({
   return (
     <article
       ref={box}
-      className={`qp ${turn ? `turn-${turn}` : ''}`}
+      className={`qp ${turn ? `turn-${turn}` : ''}${marked ? ' is-mk' : ''}`}
       data-testid={current ? 'quran-page' : undefined}
       data-page={page}
+      data-marked={marked || undefined}
       aria-label={`صفحة ${page}`}
       style={{ ['--qfs' as string]: `${size}px` }}
     >

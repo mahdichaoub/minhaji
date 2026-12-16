@@ -1,17 +1,21 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, Today, type TodayStart } from '../../src/screens/today/Today';
+import {
+  FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, SHEET_CLOSE_MS, SHEET_NEXT_MS, SHEET_OPEN_MS, Today, type TodayStart,
+} from '../../src/screens/today/Today';
 import { SUBS_MS } from '../../src/screens/today/TaskList';
 import { App, parsePage } from '../../src/App';
 import { BackProvider } from '../../src/ui';
+import { SHEET_LEAVE_MS } from '../../src/ui/Sheet';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
 import { loadMarks, saveMarks } from '../../src/storage/day-marks';
 import { loadTodayOptions, saveTodayOptions } from '../../src/storage/today-options';
 import { dayAndPeriod } from '../../src/core/day';
-import { unitsIn, unitsOn, type DayMarks } from '../../src/core/today';
+import { nextOpen, unitsIn, unitsOn, type DayMarks } from '../../src/core/today';
 import { adhkarLists, periods } from '../../src/content';
 import { loadTasbihDay } from '../../src/storage/tasbih';
+import { saveLast, saveQuranDay } from '../../src/storage/quran';
 import { hourDhikrOf } from '../../src/core/tasbih';
 
 afterEach(() => { cleanup(); vi.useRealTimers(); document.querySelectorAll('.spk').forEach((e) => e.remove()); });
@@ -316,8 +320,90 @@ describe('«ورد اليوم» (S05)', () => {
     cardsView(store);
     const { go } = show({ store, now: FRI, start: { period: 'fajr', unitId: 'kahf_d' } });
     expect(currentCard().getAttribute('data-unit')).toBe('kahf_d');
-    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'افتح في المصحف' }));
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'اقرأها في المصحف ‹' }));
     expect(go).toHaveBeenCalledWith('quran:18:1');
+  });
+
+  // Mahdi, 15 Dec 2026 22:43: «تمّ بحمد الله» "with the effect" as v23. v23 does (line 2160 and autoAdvL line 1780):
+  // a 25 ms buzz, the mark, the sheet closes 450 ms later, 520 ms after the tap the next act flashes saffron in the
+  // list for 2.4 s, and 450 ms after that the next act's own sheet opens. A tap on the done button takes the mark
+  // back with a 10 ms buzz and the sheet stays open. The app now does the same.
+  it('S25: «تمّ بحمد الله» in the sheet works as v23: buzz, mark, close after 450 ms, flash the next act, open its sheet', () => {
+    vi.useFakeTimers();
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    const { store } = show();
+    const item = P('dhuhr').items.find((i) => i.f && i.txt && !i.list && !i.n)!;
+    fireEvent.click(screen.getByRole('button', { name: `${item.t}: الذكر والفضل` }));
+    const done = within(screen.getByRole('dialog')).getByRole('button', { name: 'تمّ بحمد الله' });
+    expect(done.className).toContain('tk-sheet-done');
+    fireEvent.click(done);
+    expect(vibrate).toHaveBeenLastCalledWith(25);
+    expect(loadMarks(store, TUE)[item.id]).toBe(true);
+    act(() => { vi.advanceTimersByTime(SHEET_CLOSE_MS - 50); });
+    expect(screen.getByTestId('task-sheet'), 'the sheet stays a moment, as v23').toBeTruthy();
+    act(() => { vi.advanceTimersByTime(50); });
+    // v23 closeSheet (S31): at 450 ms the sheet starts sliding down, and it leaves 320 ms later.
+    expect(document.querySelector('[data-testid="sheet"]')!.className, 'the sheet closes at 450 ms').toContain('is-leaving');
+    const nx = nextOpen(unitsOn(TUE), 'dhuhr', loadMarks(store, TUE), item.id)!;
+    act(() => { vi.advanceTimersByTime(SHEET_NEXT_MS - SHEET_CLOSE_MS); });
+    const row = document.querySelector(`[data-row="${nx.parentId ?? nx.id}"]`)!;
+    expect(row.className).toContain('is-focus');
+    expect(row.className, 'the next act flashes as v23 .hl').toContain('is-hl');
+    act(() => { vi.advanceTimersByTime(SHEET_LEAVE_MS - (SHEET_NEXT_MS - SHEET_CLOSE_MS)); });
+    expect(screen.queryByTestId('task-sheet'), 'the closed sheet has left').toBeNull();
+    act(() => { vi.advanceTimersByTime(SHEET_OPEN_MS); });
+    if (nx.parentId) expect(screen.queryByTestId('task-sheet')).toBeNull();
+    else expect(within(screen.getByRole('dialog')).getByText(nx.title)).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(2400); });
+    expect(row.className, 'the flash ends after 2.4 s').not.toContain('is-hl');
+    // Back on the first act: its done button takes the mark back, with a 10 ms buzz, and the sheet stays.
+    if (screen.queryByRole('dialog')) fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('button', { name: /إغلاق|رجوع/ })[0]!);
+    fireEvent.click(screen.getByRole('button', { name: `${item.t}: الذكر والفضل` }));
+    const undo = within(screen.getByRole('dialog')).getByRole('button', { name: '✓ تمّ، بارك الله فيك (اضغط للتراجع)' });
+    expect(undo.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(undo);
+    expect(vibrate).toHaveBeenLastCalledWith(10);
+    expect(loadMarks(store, TUE)[item.id]).toBeUndefined();
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByTestId('task-sheet'), 'taking the mark back keeps the sheet open').toBeTruthy();
+  });
+
+  it('S25: the sheet of a counted dhikr has the counter, and stays open while counting', () => {
+    const { store } = show();
+    const entry = unitsIn(unitsOn(TUE), 'dhuhr').find((u) => u.parentId && u.target > 1 && u.text)!;
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`${P('dhuhr').items.find((i) => i.id === entry.parentId)!.t}`) }));
+    fireEvent.click(screen.getByRole('button', { name: `${entry.title}: الذكر والفضل` }));
+    const sheet = screen.getByTestId('task-sheet');
+    expect(sheet.textContent).toContain('اضغط على الدائرة مع كل ذكر.');
+    fireEvent.click(within(sheet).getByRole('button', { name: new RegExp(`0 من ${entry.target}`) }));
+    expect(loadMarks(store, TUE)[entry.id]).toBe(1);
+    expect(screen.getByTestId('task-sheet')).toBeTruthy();
+  });
+
+  it('S25: the Quran wird shows today\'s pages and opens the mushaf where the reader stopped (v23)', () => {
+    const store = createStore(memoryBackend());
+    saveLast(store, { pg: 57, s: 3, a: 1, n: 'آل عمران', t: 1 });
+    saveQuranDay(store, '2026-12-15', { pg: [55, 56], pk: 2 });
+    const { go } = show({ store, start: { period: 'fajr' } });
+    const row = screen.getByRole('button', { name: 'ورد القرآن الصباحي: الذكر والفضل' });
+    expect(row.textContent).toMatch(/اليوم 2 من \d+ صفحة \(هدف الختمة\)/);
+    fireEvent.click(row);
+    const sheet = screen.getByTestId('task-sheet');
+    expect(sheet.textContent).toMatch(/قرأت اليوم 2 صفحة · هدف ختمتك اليوم \d+ صفحة · الختمة 0\/604/);
+    fireEvent.click(within(sheet).getByRole('button', { name: 'أكمل القراءة من صفحة 57 ‹' }));
+    expect(go).toHaveBeenCalledWith('quran:page:57');
+    cleanup();
+    cardsView(store);
+    const second = show({ store, start: { period: 'fajr', unitId: 'wird_m' } });
+    expect(currentCard().getAttribute('data-unit')).toBe('wird_m');
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'أكمل من صفحة 57 ‹' }));
+    expect(second.go).toHaveBeenCalledWith('quran:page:57');
+  });
+
+  it('S25: «quran:page:<n>» is a page of the mushaf', () => {
+    expect(parsePage('quran:page:57')).toEqual({ id: 'quran', pg: 57 });
+    expect(parsePage('quran:page:700')).toEqual({ id: 'quran' });
   });
 
   it('S06: no hour card during a prayer or before Fajr', () => {

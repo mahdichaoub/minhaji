@@ -47,11 +47,16 @@ function phoneBackend(): Backend {
 }
 
 /**
- * Pages can carry where to open: «today:left» (what is left today), «today:<time>:<act>» (one act),
+ * Pages can carry where to open: «today:left» (what is left today), «today:guide» (guided mode, S27), «today:<time>:<act>» (one act),
  * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
-export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; hadith?: number } {
+export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number } {
   const [id = 'home', a, b] = page.split(':');
+  if (id === 'quran' && a === 'page') {
+    // «quran:page:<n>» opens a page of the mushaf at its top (v23 `qopen` with data-pg, S25)
+    const n = Number(b);
+    return Number.isInteger(n) && n >= 1 && n <= 604 ? { id, pg: n } : { id };
+  }
   if (id === 'quran') {
     const s = Number(a), n = Number(b ?? 1);
     return Number.isInteger(s) && s >= 1 && s <= 114 && Number.isInteger(n) && n >= 1 ? { id, at: { s, a: n } } : { id };
@@ -62,6 +67,7 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
   }
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
+  if (a === 'guide') return { id, start: { guide: true } };
   return { id, start: { period: a as PeriodId, ...(b ? { unitId: b } : {}) } };
 }
 
@@ -112,7 +118,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(installTapEffects, []);
 
   const renderPage = (page: string) => {
-    const { id: pageId, start, at, hadith } = parsePage(page);
+    const { id: pageId, start, at, pg, hadith } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
       <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} />
@@ -121,7 +127,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     ) : pageId === 'tasbih' ? (
       <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} city={city} offsets={off} onNavigate={go} onBack={home} />
     ) : pageId === 'quran' ? (
-      <Quran key={page} store={store} {...(at ? { start: at } : {})} onNavigate={go} onBack={home} />
+      <Quran key={page} store={store} {...(at ? { start: at } : {})} {...(pg ? { startPage: pg } : {})} onNavigate={go} onBack={home} />
     ) : pageId === 'nawawi' ? (
       <Nawawi key={page} store={store} {...(hadith ? { start: hadith } : {})} onNavigate={go} onBack={home} />
     ) : pageId === 'calendar' ? (
