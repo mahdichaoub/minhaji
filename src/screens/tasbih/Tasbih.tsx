@@ -295,7 +295,7 @@ export function Tasbih({
             className="tb-press"
             aria-label={`${name}: ${inSet} من ${range}، اضغط مع كل ذكر`}
             onClick={tap}
-            onAnimationEnd={(e) => e.currentTarget.classList.remove('is-pulse')}
+            onAnimationEnd={(e) => { if (e.animationName === 'tb-pulse') e.currentTarget.classList.remove('is-pulse'); }}
             data-testid="tb-orb"
           >
             اضغط
