@@ -65,14 +65,36 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx cap sync android
+      # One fixed test key, so each new test app installs over the last one and keeps the data on the phone
+      # (Mahdi, 16 Dec 2026: "Set up the key"). The first build on main makes Android's usual test key and keeps it
+      # in GitHub's build cache; every later build reuses it. It is a test key only, never the Google Play key, and
+      # never in the repo. If the cache is ever cleared (7 days with no build), the next key is new once.
+      - name: Keep one test key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: manhaji-test-key-v1
+      # Make the key here when the cache has none (first build), with Android's usual test-key settings, and point the
+      # build at this folder, so the build signs with it and the cache keeps it. Without this the build made its own
+      # key somewhere else and the cache had nothing to keep (first try on PR 51).
+      - name: Make the test key if there is none yet
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android | grep -m1 'SHA256:'
       - name: Build the test app
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
+        run: ANDROID_USER_HOME="$HOME/.android" ./gradlew assembleDebug --no-daemon --stacktrace
       - name: Test app size and fingerprint (for Claude's report)
         run: |
           f=android/app/build/outputs/apk/debug/app-debug.apk
           ls -l "$f"
           sha256sum "$f"
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$bt/apksigner" verify --print-certs "$f" | grep -m1 'SHA-256'
       # The same test app as text in the log, so Claude can hand Mahdi the file in the chat
       # (his OK: 15 Dec 2026, "File in the chat"; decoded with: base64 -d). Read-only, uploads nothing.
       - name: Test app as text (for the file in the chat)
