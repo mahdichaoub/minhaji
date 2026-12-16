@@ -9,7 +9,7 @@
 //    it can carry v23's saffron «القائمة» pill that goes back to the first card.
 // Only decks move sideways; a card's own list scrolls down (R15). Nothing moves with reduced motion (R17).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
-import { motionOff } from './frame';
+import { canAnimate, motionOff } from './frame';
 import { Icon } from './icons';
 
 export const MAX_DOTS = 7;
@@ -20,6 +20,8 @@ export const DECK_TURN_MS = 760;
 
 /** v23 deckSwap: when a deck's content is swapped (another time, another settings tab, another library shelf) the
  * cards rise 10 px and grow from 97 % as they fade in, 0.38 s (index.html 2636). */
+/** v23's nudge when a flip deck is asked past its end (2653). */
+export const DECK_END_MS = 280;
 export const DECK_SWAP_MS = 380;
 export function deckSwap(el: Element | null | undefined): void {
   const t = (el?.matches('.deck-track') ? el : el?.querySelector('.deck-track')) as HTMLElement | null | undefined;
@@ -83,10 +85,16 @@ export function Deck({ label, cards, index, onIndexChange, initialIndex = 0, ins
   const go = useCallback(
     (i: number) => {
       const next = clamp(i, n);
+      // v23 deckFlip (2653): asked past the first or last card, the card nudges up 8 px and back in 0.28 s.
+      if (flip && next === current && Math.round(i) !== current) {
+        const el = track.current?.children[current];
+        if (canAnimate(el)) el.animate([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }], { duration: DECK_END_MS, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        return;
+      }
       setOwn(next);
       onIndexChange?.(next);
     },
-    [n, onIndexChange],
+    [n, onIndexChange, flip, current],
   );
 
   // v23 deckFx: side cards shrink and fade by their distance from the middle.

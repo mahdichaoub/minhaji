@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import { useState } from 'react';
 import {
   BackProvider, Button, Counter, CountUp, createBackStack, Deck, dotWindow, FullView, HomeShell, IconButton, PageShell, Sheet,
-  MENU_LEAVE_MS, SHEET_LEAVE_MS, SHEET_PULL_PX, Stage, useBackStack, type BackStack,
+  DECK_END_MS, MENU_LEAVE_MS, SHEET_LEAVE_MS, SHEET_PULL_PX, Stage, useBackStack, type BackStack,
 } from '../../src/ui';
 
 afterEach(cleanup);
@@ -68,6 +68,22 @@ describe('v23 deck dots (S22): a saffron pill for the current card, at most 7 do
     fireEvent.touchStart(track, { touches: touch(200, 400) });
     fireEvent.touchEnd(track, { changedTouches: touch(215, 410) });
     expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
+  });
+  it('a flip deck asked past its first card nudges that card up 8 px and back (v23 deckFlip 2653)', () => {
+    const anim = vi.fn();
+    (Element.prototype as { animate?: unknown }).animate = anim;
+    try {
+      const { container } = render(<Deck label="مهام" cards={cards(3)} flip />);
+      const track = container.querySelector('.deck-track')!;
+      fireEvent.touchStart(track, { touches: [{ clientX: 200, clientY: 300 }] });
+      fireEvent.touchEnd(track, { changedTouches: [{ clientX: 200, clientY: 400 }] });
+      expect(screen.getByRole('slider').getAttribute('aria-valuenow')).toBe('1');
+      const nudge = anim.mock.calls.find((c) => (c[1] as KeyframeAnimationOptions)?.duration === DECK_END_MS);
+      expect(nudge?.[0]).toEqual([{ transform: 'none' }, { transform: 'translateY(-8px)' }, { transform: 'none' }]);
+      expect(anim.mock.contexts.at(-1)).toBe(container.querySelectorAll('.deck-card')[0]);
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
   });
   it('only the current card can be reached; the others are hidden from touch and screen readers', () => {
     const { container } = render(<Deck label="ثلاث" cards={cards(3)} />);
