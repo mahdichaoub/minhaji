@@ -35,7 +35,7 @@ export function PlanTimeline({
         );
         return (
           <div key={b.id} className={`tlb${ok ? ' ok' : ''}`} data-k={b.id} style={{ '--c': blockColor(b.cat) } as CSSProperties}>
-            <span className="tm num">{hm(b.s)}</span>
+            <span className="tm">{hm(b.s)}</span>
             <span className="dot" aria-hidden="true" />
             <div className="bx">
               {chk && (
