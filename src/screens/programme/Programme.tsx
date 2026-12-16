@@ -7,7 +7,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { periods, programmeWords, type ScheduleItem } from '../../content';
 import { hijriLabel } from '../../core/hijri';
-import { CITIES, prayerTimes, type CityId, type PrayerKey } from '../../core/prayer-times';
+import { CITIES, isKnownCity, placeName, prayerTimes, type CityId, type KnownCity, type PrayerKey } from '../../core/prayer-times';
 import {
   canHide, countOf, deleteMy, myError, PRAYER_KEYS, removeAdded, saveMy, setCount, setShown, toggleMy, whenWords, LIBRARY,
   type MyDhikr, type MyWhen, type Programme as Prog,
@@ -50,6 +50,9 @@ export function Programme({
   tab: startTab = 'prog',
   onNavigate,
   onBack,
+  onAutoPlace,
+  finding = false,
+  placeNote = null,
   now = new Date(),
 }: {
   store: Store;
@@ -59,8 +62,15 @@ export function Programme({
   tab?: ProgrammeTab;
   onNavigate: (page: string) => void;
   onBack: () => void;
+  /** The «حسب موقعي تلقائياً» switch (D-LOC-1): on finds the place now and follows it; off keeps the city by hand. */
+  onAutoPlace?: (on: boolean) => void;
+  /** True while the place is being found. */
+  finding?: boolean;
+  /** Why the last try to find the place gave nothing, if it did. */
+  placeNote?: string | null;
   now?: Date;
 }) {
+  const auto = settings.where === 'auto';
   const [tab, setTab] = useState<ProgrammeTab>(startTab);
   const [prog, setProg] = useState<Prog>(() => loadProgramme(store));
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -247,10 +257,16 @@ export function Programme({
   const salatCards = [
     <section key="city" className="card pg-card" data-testid="pg-city" aria-labelledby="pg-city-h">
       <h2 id="pg-city-h" className="title">المدينة والتاريخ الهجري</h2>
+      <div className="pg-row">
+        <span className="pg-name"><b>حسب موقعي تلقائياً</b><small data-testid="pg-where">{auto ? (finding ? 'جارٍ تحديد موقعك…' : placeName(settings.city)) : 'شغّله لتتبعك الأوقات من مدينة إلى أخرى'}</small></span>
+        <Switch on={auto} label="حسب موقعي تلقائياً" disabled={finding || !onAutoPlace} onChange={() => onAutoPlace?.(!auto)} />
+      </div>
+      {!auto && placeNote && <p className="note" role="status" data-testid="pg-where-why">{placeNote}</p>}
       <label className="pg-field">
         <span>المدينة</span>
-        <select value={settings.city} onChange={(e) => onSettings({ ...settings, city: e.target.value as CityId })}>
-          {(Object.keys(CITIES) as CityId[]).map((k) => <option key={k} value={k}>{CITIES[k][0]}</option>)}
+        <select value={settings.city} disabled={auto} onChange={(e) => onSettings({ ...settings, city: e.target.value as CityId })}>
+          {!isKnownCity(settings.city) && <option value={settings.city}>{placeName(settings.city)}</option>}
+          {(Object.keys(CITIES) as KnownCity[]).map((k) => <option key={k} value={k}>{CITIES[k][0]}</option>)}
         </select>
       </label>
       <div className="pg-row">

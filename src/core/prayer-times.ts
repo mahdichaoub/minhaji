@@ -24,7 +24,81 @@ export const CITIES = {
   laayoune: ['العيون', 27.1253, -13.1625],
   dakhla: ['الداخلة', 23.6848, -15.958],
 } as const satisfies Record<string, readonly [string, number, number]>;
-export type CityId = keyof typeof CITIES;
+/** One of the 11 cities of the list. */
+export type KnownCity = keyof typeof CITIES;
+/** The user's own place found by the phone (D-LOC-1): `geo:<lat>,<lng>`, kept to 3 decimals (about 100 m). */
+export type GeoPlace = `geo:${string}`;
+/** Where the prayer times are for: a city of the list, or the user's own place. */
+export type CityId = KnownCity | GeoPlace;
+
+export const isKnownCity = (c: unknown): c is KnownCity => typeof c === 'string' && Object.prototype.hasOwnProperty.call(CITIES, c);
+/** The place as `geo:<lat>,<lng>`, or undefined when the numbers are not a place on Earth. */
+export function geoPlace(lat: number, lng: number): GeoPlace | undefined {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 89 || Math.abs(lng) > 180) return undefined;
+  return `geo:${lat.toFixed(3)},${lng.toFixed(3)}`;
+}
+/** A city of the list or a valid `geo:` place; anything else is undefined. */
+export function cleanPlace(c: unknown): CityId | undefined {
+  if (isKnownCity(c)) return c;
+  if (typeof c !== 'string') return undefined;
+  const m = /^geo:(-?\d{1,2}(?:\.\d{1,3})?),(-?\d{1,3}(?:\.\d{1,3})?)$/.exec(c);
+  return m ? geoPlace(Number(m[1]), Number(m[2])) : undefined;
+}
+/** [latitude, longitude] of a place. */
+export function placeCoords(c: CityId): [number, number] {
+  if (isKnownCity(c)) return [CITIES[c][1], CITIES[c][2]];
+  const p = cleanPlace(c);
+  if (!p || isKnownCity(p)) return [CITIES.marrakech[1], CITIES.marrakech[2]];
+  const [lat = 0, lng = 0] = p.slice(4).split(',').map(Number);
+  return [lat, lng];
+}
+/** Kilometres between two points on Earth (haversine). */
+export function distanceKm([la1, lo1]: [number, number], [la2, lo2]: [number, number]): number {
+  const a = Math.sin(rad(la2 - la1) / 2) ** 2 + Math.cos(rad(la1)) * Math.cos(rad(la2)) * Math.sin(rad(lo2 - lo1) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+/** The nearest city of the list and how far it is. */
+export function nearestCity(c: CityId): { city: KnownCity; km: number } {
+  const here = placeCoords(c);
+  let best: { city: KnownCity; km: number } = { city: 'marrakech', km: Infinity };
+  for (const k of Object.keys(CITIES) as KnownCity[]) {
+    const km = distanceKm(here, [CITIES[k][1], CITIES[k][2]]);
+    if (km < best.km) best = { city: k, km };
+  }
+  return best;
+}
+/**
+ * More Moroccan towns, for the name shown for the user's own place only (D-LOC-1); the times are computed for the exact
+ * place either way. [Arabic name, latitude, longitude].
+ */
+export const TOWNS: readonly (readonly [string, number, number])[] = [
+  ['المحمدية', 33.6866, -7.383], ['سلا', 34.0331, -6.7985], ['تمارة', 33.9287, -6.9063], ['القنيطرة', 34.261, -6.5802],
+  ['برشيد', 33.2655, -7.5875], ['سطات', 33.0016, -7.6198], ['الجديدة', 33.2549, -8.506], ['آسفي', 32.2994, -9.2372],
+  ['الصويرة', 31.5125, -9.77], ['ابن جرير', 32.2359, -7.9538], ['بني ملال', 32.3394, -6.3608], ['خريبكة', 32.886, -6.9208],
+  ['خنيفرة', 32.9359, -5.6676], ['الخميسات', 33.8241, -6.0662], ['إفران', 33.5228, -5.1106], ['سيدي قاسم', 34.2215, -5.7072],
+  ['العرائش', 35.1932, -6.1557], ['القصر الكبير', 35.0004, -5.9036], ['شفشاون', 35.1688, -5.2636], ['الفنيدق', 35.849, -5.357],
+  ['الحسيمة', 35.2472, -3.9322], ['الناظور', 35.174, -2.9287], ['بركان', 34.92, -2.32], ['تازة', 34.2133, -4.0103],
+  ['الرشيدية', 31.9314, -4.4246], ['ورزازات', 30.9335, -6.937], ['تارودانت', 30.4703, -8.877], ['إنزكان', 30.3555, -9.5375],
+  ['تيزنيت', 29.6974, -9.7316], ['كلميم', 28.987, -10.0574], ['طانطان', 28.438, -11.1032],
+];
+/** The nearest named place (a city of the list or a town) and how far it is. */
+export function nearestName(c: CityId): { name: string; km: number } {
+  const here = placeCoords(c);
+  let best = { name: CITIES.marrakech[0] as string, km: Infinity };
+  for (const [name, lat, lng] of [...Object.values(CITIES), ...TOWNS]) {
+    const km = distanceKm(here, [lat, lng]);
+    if (km < best.km) best = { name, km };
+  }
+  return best;
+}
+/** The name shown for a place: the city's name, or for the user's own place the nearest town within 15 km, else «قرب …» within 60 km, else «موقعي». */
+export function placeName(c: CityId): string {
+  if (isKnownCity(c)) return CITIES[c][0];
+  const { name, km } = nearestName(c);
+  if (km <= 15) return name;
+  if (km <= 60) return `قرب ${name}`;
+  return 'موقعي';
+}
 
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -49,7 +123,7 @@ const MOROCCO_OFFSETS: Record<PrayerKey, number> = { fajr: 0, sunrise: -5, dhuhr
 
 /** Prayer times for the local calendar day of `date` in `city`. */
 export function prayerTimes(date: Date, city: CityId = 'marrakech', userOff: PrayerOffsets = {}): PrayerTimes {
-  const [, LAT, LNG] = CITIES[city];
+  const [LAT, LNG] = placeCoords(city);
   const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
   let Y = y, M = m;
   if (M <= 2) { Y -= 1; M += 12; }

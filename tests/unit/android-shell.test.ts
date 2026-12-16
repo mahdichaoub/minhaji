@@ -35,9 +35,9 @@ describe('S13 Android project', () => {
     expect(strings).toMatch(/name="app_name">منهاجي</);
     expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:supportsRtl="true"/);
   });
-  it('asks for no permission beyond the internet one the app shell itself needs', () => {
+  it('asks for no permission beyond the internet one the app shell needs and location for prayer times (D-LOC-1, Mahdi OK 13:02)', () => {
     const perms = [...read('android/app/src/main/AndroidManifest.xml').matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]);
-    expect(perms).toEqual(['android.permission.INTERNET']);
+    expect(perms).toEqual(['android.permission.INTERNET', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION']);
   });
   it('R14: the phone back button goes back in the app first and leaves only when nothing is open', () => {
     const main = read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java');
