@@ -14,7 +14,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; transition: transform .18s var(--ease), background-color .25s, color .25s, border-color .25s, box-shadow .25s; } /* v23 line 837 */
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
@@ -361,6 +361,11 @@ h1, h2, h3, p { margin: 0; }
   animation: menu-in 0.42s cubic-bezier(.22,1,.36,1) both;
 }
 .menu-panel::-webkit-scrollbar { display: none; }
+/* closing: the rail slides back off the left edge and fades (v23 body.navmin .nav, line 3212) */
+.menu-layer.is-leaving { pointer-events: none; }
+.menu-layer.is-leaving .menu-panel { animation: none; transform: translate(-140%, -50%); opacity: 0; transition: transform .42s cubic-bezier(.22,1,.36,1), opacity .25s; }
+.menu-layer.is-leaving .menu-item { animation: none; }
+.menu-layer.is-leaving > .scrim { opacity: 0; transition: opacity .25s; }
 @keyframes menu-in { from { transform: translate(-140%, -50%); opacity: 0; } to { transform: translateY(-50%); opacity: 1; } }
 .menu-panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .menu-item {
@@ -425,11 +430,17 @@ h1, h2, h3, p { margin: 0; }
   overscroll-behavior: contain;
   background: var(--surface);
   color: var(--ink);
-  border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: var(--shadow);
-  padding: 8px 18px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 24px 24px 0 0;
+  padding: 6px 18px calc(22px + env(safe-area-inset-bottom));
 }
 .sheet:focus { outline: none; }
+/* v23 .shbg / .sheet motion (649–652): the sheet slides up in 0.38 s, the dim fades in 0.3 s; leaving runs back */
+.sheet-layer > .scrim { background: var(--sheet-scrim); opacity: 0; transition: opacity .3s; }
+.sheet-layer > .sheet { transform: translateY(105%); transition: transform .38s cubic-bezier(.2,.8,.2,1); box-shadow: 0 -10px 40px var(--sheet-shade); }
+.sheet-layer.is-on > .scrim { opacity: 1; }
+.sheet-layer.is-on > .sheet { transform: none; }
+.sheet-layer.is-leaving { pointer-events: none; }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 6px auto 8px; }
 .sheet-head { display: flex; align-items: center; gap: 8px; min-height: calc(var(--tap) + 8px); }
 .sheet-head h2 { flex: 1; font-size: 18px; font-weight: 700; }
 .sheet-body { display: grid; gap: var(--gap); }
@@ -533,3 +544,18 @@ h1, h2, h3, p { margin: 0; }
 }
 .cel-toast.on { transform: none; opacity: 1; visibility: visible; }
 .cel-toast p { margin: 0; font-family: var(--font-ui); font-size: 19px; font-weight: 600; line-height: 1.5; }
+
+/* v23 `.spk` (reference lines 235–239): the burst of sparks when an act is done. */
+.spk { position: fixed; width: 0; height: 0; pointer-events: none; z-index: 60; }
+.spk i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; background: var(--gold); clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%); }
+.spk i.c { background: var(--spark-core); border-radius: 50%; clip-path: none; width: 8px; height: 8px; left: -4px; top: -4px; }
+.spk i.g { background: var(--spark-green); }
+
+/* v23 `.pullh` (reference lines 346–347): the next page's name shown while a deck is pulled past its end. */
+.pullh { position: fixed; top: 50%; z-index: 45; padding: 9px 16px; border-radius: 20px; background: var(--head); color: var(--head-ink); font-weight: 700; font-size: 14px; transform: translateY(-50%); opacity: 0; transition: opacity .2s; pointer-events: none; box-shadow: 0 10px 24px -10px var(--pull-shade); }
+.pullh.on { opacity: 1; }
+
+/* v23 .cnum.pop (270–272): a number that has finished counting swells and glows saffron */
+.count-up { display: inline-block; }
+.count-up.is-pop { animation: cpop .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes cpop { 0% { transform: scale(1); } 40% { transform: scale(1.18); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 80%, transparent); } 100% { transform: scale(1); } }

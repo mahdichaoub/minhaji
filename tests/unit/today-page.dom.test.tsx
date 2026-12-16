@@ -4,8 +4,10 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import {
   FLIP_IN_MS, FLIP_MS, GLOW_MS, NEXT_TIME_MS, SHEET_CLOSE_MS, SHEET_NEXT_MS, SHEET_OPEN_MS, Today, type TodayStart,
 } from '../../src/screens/today/Today';
+import { SUBS_MS } from '../../src/screens/today/TaskList';
 import { App, parsePage } from '../../src/App';
 import { BackProvider } from '../../src/ui';
+import { SHEET_LEAVE_MS } from '../../src/ui/Sheet';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
 import { loadMarks, saveMarks } from '../../src/storage/day-marks';
 import { loadTodayOptions, saveTodayOptions } from '../../src/storage/today-options';
@@ -16,7 +18,7 @@ import { loadTasbihDay } from '../../src/storage/tasbih';
 import { saveLast, saveQuranDay } from '../../src/storage/quran';
 import { hourDhikrOf } from '../../src/core/tasbih';
 
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(() => { cleanup(); vi.useRealTimers(); document.querySelectorAll('.spk').forEach((e) => e.remove()); });
 
 // Tuesday 15 Dec 2026, 14:30 in Marrakech: the Dhuhr time. Friday 18 Dec 2026 for the Friday acts.
 const TUE = new Date(2026, 11, 15, 14, 30);
@@ -76,6 +78,22 @@ describe('«ورد اليوم» (S05)', () => {
     expect(document.querySelector('.tk-row.is-focus')!.getAttribute('data-row')).toBe(next.id);
   });
 
+  it('v23 tick and inc: 25 ms when an act becomes done, 10 ms when it is undone or counted, 30-40-30 when a count ends (S31)', () => {
+    const vib = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vib, configurable: true });
+    show();
+    const zf = screen.getByRole('checkbox', { name: P('dhuhr').items.find((i) => i.id === 'zf')!.t });
+    fireEvent.click(zf);
+    fireEvent.click(zf);
+    const head = document.querySelector('[data-row="ba_dhuhr"]')!;
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { expanded: false }));
+    const counted = unitsIn(unitsOn(TUE), 'dhuhr').find((u) => u.parentId === 'ba_dhuhr' && u.target > 1)!;
+    const name = (k: number) => `${counted.title}: اضغط مع كل ذكر، ${k} من ${counted.target}`;
+    for (let k = 0; k < counted.target; k++) fireEvent.click(within(head as HTMLElement).getByRole('button', { name: name(k) }));
+    expect(vib.mock.calls.map((c) => c[0])).toEqual([25, 10, ...Array(counted.target - 1).fill(10), [30, 40, 30]]);
+    delete (navigator as { vibrate?: unknown }).vibrate;
+  });
+
   it('a list of adhkar opens, its entries count one by one, and its check marks the whole list', () => {
     const { store } = show();
     const head = document.querySelector('[data-row="ba_dhuhr"]')!;
@@ -87,6 +105,24 @@ describe('«ورد اليوم» (S05)', () => {
     expect(loadMarks(store, TUE)[counted.id]).toBe(1);
     fireEvent.click(within(head as HTMLElement).getAllByRole('checkbox')[0]!);
     expect(loadMarks(store, TUE).ba_dhuhr).toBe(true);
+  });
+
+  it('a list folds open and shut in 0.35 s, as v23 .subs, with its chevron turning (S31)', () => {
+    vi.useFakeTimers();
+    show();
+    const head = document.querySelector('[data-row="ba_dhuhr"]')!;
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { expanded: false }));
+    const subs = head.querySelector('.tk-subs')!;
+    expect(subs.classList.contains('is-on')).toBe(false); // starts folded…
+    act(() => { vi.advanceTimersByTime(40); });
+    expect(subs.classList.contains('is-on')).toBe(true); // …and grows open
+    expect(head.classList.contains('is-open')).toBe(true);
+    expect(head.querySelector('.tk-chev svg path')!.getAttribute('d')).toBe('M7 10l5 5 5-5');
+    fireEvent.click(within(head as HTMLElement).getByRole('button', { expanded: true }));
+    expect(head.querySelector('.tk-subs:not(.is-on)')).toBeTruthy(); // folds shut, still there
+    act(() => { vi.advanceTimersByTime(SUBS_MS); });
+    expect(head.querySelector('.tk-subs')).toBeNull();
+    expect(SUBS_MS).toBe(350);
   });
 
   it('the text of an act and its virtue open in a sheet, exactly as in the data', () => {
@@ -108,7 +144,7 @@ describe('«ورد اليوم» (S05)', () => {
     expect(screen.getByRole('button', { name: 'عرض البطاقات' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('MK5.3: a done card glows, turns away, and the next card turns in (about 760 ms)', () => {
+  it('MK5.3: a done card glows, then turns away while the next turns in, both at once (0.76 s, v23)', () => {
     vi.useFakeTimers();
     const store = createStore(memoryBackend());
     cardsView(store);
@@ -118,14 +154,19 @@ describe('«ورد اليوم» (S05)', () => {
     expect(currentCard().getAttribute('data-unit')).toBe(here[0]!.id);
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
     expect(document.querySelector('.tc-face.is-glow')).toBeTruthy();
+    // v23 patchToday: sparkle(btn, true), 26 sparks from the done button, with green ones
+    expect(document.querySelectorAll('.spk i')).toHaveLength(26);
+    expect(document.querySelectorAll('.spk i.g').length).toBeGreaterThan(0);
     act(() => { vi.advanceTimersByTime(GLOW_MS); });
-    expect(document.querySelector('.tc-face.flip-out')).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(FLIP_MS); });
+    // v23 deckFlip(d,to,true): the deck is already on the next card; the old one turns away over it
     expect(currentCard().getAttribute('data-unit')).toBe(here[1]!.id);
-    expect(document.querySelector('.deck-card.is-current .tc-face.flip-in')).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(FLIP_IN_MS); });
-    expect(document.querySelector('.flip-in, .flip-out')).toBeNull();
-    expect(FLIP_MS + FLIP_IN_MS).toBeGreaterThanOrEqual(1100);
+    expect(document.querySelector('.deck.is-turning')).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(FLIP_MS); });
+    expect(document.querySelector('.deck.is-turning')).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(FLIP_IN_MS - FLIP_MS); });
+    expect(document.querySelector('.deck.is-turning')).toBeNull();
+    expect(FLIP_IN_MS).toBe(760);
+    expect(FLIP_MS * 2).toBe(FLIP_IN_MS);
   });
 
   it('with reduced motion the next card shows at once, with no turn', () => {
@@ -136,8 +177,9 @@ describe('«ورد اليوم» (S05)', () => {
       cardsView(store);
       show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
       fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
+      expect(document.querySelector('.spk')).toBeNull();
       act(() => { vi.advanceTimersByTime(0); });
-      expect(document.querySelector('.is-glow, .flip-in, .flip-out')).toBeNull();
+      expect(document.querySelector('.is-glow, .deck.is-turning')).toBeNull();
       expect(currentCard().getAttribute('data-unit')).not.toBe('adh_z');
     } finally {
       delete document.documentElement.dataset.motion;
@@ -150,7 +192,7 @@ describe('«ورد اليوم» (S05)', () => {
     cardsView(store);
     show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
     fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تخطَّ' }));
-    act(() => { vi.advanceTimersByTime(FLIP_MS + FLIP_IN_MS); });
+    act(() => { vi.advanceTimersByTime(FLIP_IN_MS); });
     expect(currentCard().getAttribute('data-unit')).not.toBe('adh_z');
     expect(loadMarks(store, TUE)).toEqual({});
   });
@@ -301,12 +343,15 @@ describe('«ورد اليوم» (S05)', () => {
     act(() => { vi.advanceTimersByTime(SHEET_CLOSE_MS - 50); });
     expect(screen.getByTestId('task-sheet'), 'the sheet stays a moment, as v23').toBeTruthy();
     act(() => { vi.advanceTimersByTime(50); });
-    expect(screen.queryByTestId('task-sheet')).toBeNull();
+    // v23 closeSheet (S31): at 450 ms the sheet starts sliding down, and it leaves 320 ms later.
+    expect(document.querySelector('[data-testid="sheet"]')!.className, 'the sheet closes at 450 ms').toContain('is-leaving');
     const nx = nextOpen(unitsOn(TUE), 'dhuhr', loadMarks(store, TUE), item.id)!;
     act(() => { vi.advanceTimersByTime(SHEET_NEXT_MS - SHEET_CLOSE_MS); });
     const row = document.querySelector(`[data-row="${nx.parentId ?? nx.id}"]`)!;
     expect(row.className).toContain('is-focus');
     expect(row.className, 'the next act flashes as v23 .hl').toContain('is-hl');
+    act(() => { vi.advanceTimersByTime(SHEET_LEAVE_MS - (SHEET_NEXT_MS - SHEET_CLOSE_MS)); });
+    expect(screen.queryByTestId('task-sheet'), 'the closed sheet has left').toBeNull();
     act(() => { vi.advanceTimersByTime(SHEET_OPEN_MS); });
     if (nx.parentId) expect(screen.queryByTestId('task-sheet')).toBeNull();
     else expect(within(screen.getByRole('dialog')).getByText(nx.title)).toBeTruthy();

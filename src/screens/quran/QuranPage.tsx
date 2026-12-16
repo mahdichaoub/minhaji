@@ -1,8 +1,10 @@
 // One mushaf page (S07): its header, surah banners, the basmala, the ayat with their medallions and «الله» in red,
 // and the page number. The text size fits the page; when it cannot, the page scrolls down (v23 `fitPg`).
 // A 2-second hold on an ayah sets the bookmark (MK9.1); a sideways swipe turns the page.
-import { useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { allahWords, type QuranData } from '../../content';
+import { canAnimate } from '../../ui';
 import { HOLD_MS, juzOfPage, mushafDigits, pageBlocks, redWords, SIZE_MIN, surahOfPage, type Place } from '../../core/quran';
 
 const SWIPE_PX = 60;
@@ -19,6 +21,7 @@ export function QuranPage({
   onHold,
   onSwipe,
   onPlace,
+  current = true,
 }: {
   q: QuranData;
   page: number;
@@ -33,6 +36,8 @@ export function QuranPage({
   /** which way the page came in, for the page-turn (none with reduced motion) */
   turn: 'next' | 'prev' | null;
   onHold: (p: Place) => void;
+  /** the page on show (its neighbours wait beside it in the pager) */
+  current?: boolean;
   /** +1 next page, −1 previous */
   onSwipe: (d: 1 | -1) => void;
   /** the first ayah in view changed (the exact place to come back to) */
@@ -42,6 +47,11 @@ export function QuranPage({
   const body = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLElement>(null);
   const [holding, setHolding] = useState<string | null>(null);
+  // v23's hold ring (2085–2096): a dark round 58 px above the finger fills with gold over the 2 seconds; when the
+  // place is saved it swells and fades in 0.7 s.
+  const [ring, setRing] = useState<{ x: number; y: number; ok: boolean } | null>(null);
+  const okT = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (okT.current) clearTimeout(okT.current); if (hold.current) clearTimeout(hold.current.t); }, []);
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const lastPlace = useRef('');
@@ -80,6 +90,7 @@ export function QuranPage({
     if (hold.current) clearTimeout(hold.current.t);
     hold.current = null;
     setHolding(null);
+    setRing((r) => (r?.ok ? r : null));
   };
 
   const onDown = (e: RPointerEvent) => {
@@ -91,7 +102,19 @@ export function QuranPage({
     const key = `${p.s}:${p.a}`;
     stopHold();
     setHolding(key);
-    hold.current = { key, x: e.clientX, y: e.clientY, t: setTimeout(() => { hold.current = null; setHolding(null); onHold(p); }, HOLD_MS) };
+    if (okT.current) clearTimeout(okT.current);
+    setRing({ x: e.clientX, y: e.clientY, ok: false });
+    hold.current = {
+      key, x: e.clientX, y: e.clientY,
+      t: setTimeout(() => {
+        hold.current = null;
+        setHolding(null);
+        setRing((r) => r && { ...r, ok: true });
+        okT.current = setTimeout(() => setRing(null), 700);
+        if (canAnimate(ay)) ay.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        onHold(p);
+      }, HOLD_MS),
+    };
   };
   const onMove = (e: RPointerEvent) => {
     const h = hold.current;
@@ -126,7 +149,7 @@ export function QuranPage({
     <article
       ref={box}
       className={`qp ${turn ? `turn-${turn}` : ''}${marked ? ' is-mk' : ''}`}
-      data-testid="quran-page"
+      data-testid={current ? 'quran-page' : undefined}
       data-page={page}
       data-marked={marked || undefined}
       aria-label={`صفحة ${page}`}
@@ -185,11 +208,16 @@ export function QuranPage({
         )}
       </div>
       <footer className="qp-foot">{mushafDigits(page)}</footer>
-      {holding && (
-        <div className="qp-holding" role="status">
-          <span>استمرّ بالضغط لحفظ موضعك هنا</span>
-          <i aria-hidden="true" />
-        </div>
+      {ring && typeof document !== 'undefined' && createPortal(
+        <div className={`lpr${ring.ok ? ' ok' : ''}`} role="status" aria-label="استمرّ بالضغط لحفظ موضعك هنا"
+          style={{ left: ring.x, top: ring.y - 58 }} data-testid="hold-ring">
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle cx="22" cy="22" r="18" />
+            <circle className="f" cx="22" cy="22" r="18" pathLength="100" />
+          </svg>
+          <b aria-hidden="true">🔖</b>
+        </div>,
+        document.body,
       )}
     </article>
   );

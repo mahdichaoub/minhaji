@@ -162,20 +162,6 @@
 .tb-bar .ibtn { width: 52px; border: 0; background: transparent; border-radius: 18px; color: var(--ink); }
 .tb-bar .ibtn[aria-pressed='false'] { opacity: .45; }
 
-.tb-toast {
-  position: fixed;
-  inset-inline: var(--page-pad);
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  z-index: 35;
-  margin: 0 auto;
-  max-width: 480px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}
 
 /* Short phones (360×560 and the like): the same parts, closer together, so the dial keeps its room (R12). */
 @media (max-height: 720px) {

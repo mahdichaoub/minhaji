@@ -18,7 +18,7 @@ import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey, formatTime } from '../../core/time';
 import type { Store } from '../../storage/store';
-import { Deck, HomeShell, Icon, TILES, useCelebrate, useMinuteClock, type IconName } from '../../ui';
+import { Deck, HomeShell, Icon, TILES, useCelebrate, useGrown, useMinuteClock, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
@@ -123,6 +123,8 @@ export function Home({
 
   const pName = periods.find((p) => p.id === period)?.name ?? '';
   const n = nowTask(units, period, marks);
+  // v23 #nowRing (485): the ring starts empty and fills to the time's share in 0.8 s.
+  const ringIn = useGrown(period);
   const next = nextPrayer(now, city, offsets);
   const night = now >= times.maghrib || now < times.sunrise;
   const dateLabel = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
@@ -165,7 +167,7 @@ export function Home({
             </div>
             <svg className="now-ring" viewBox="0 0 150 150" role="img" aria-label={`أنجزت ${n.counts.done} من ${n.counts.total}`} data-percent={n.counts.percent}>
               <circle className="bg" cx="75" cy="75" r="50" />
-              <path className="fg" d="M75 25a50 50 0 1 1 0 100a50 50 0 1 1 0-100" pathLength="100" strokeDasharray={`${n.counts.percent} 100`} />
+              <path className="fg" d="M75 25a50 50 0 1 1 0 100a50 50 0 1 1 0-100" pathLength="100" strokeDasharray={`${ringIn ? n.counts.percent : 0} 100`} />
               <path className="chk" d="M56 76l13 13 25-27" opacity={n.first ? 0 : 1} />
             </svg>
           </section>

@@ -20,13 +20,15 @@ import { loadTasbihDay, saveTasbihDay } from '../../storage/tasbih';
 import { loadMarks, saveMarks } from '../../storage/day-marks';
 import type { Store } from '../../storage/store';
 import { loadTodayOptions, saveTodayOptions, type TodayOptions } from '../../storage/today-options';
-import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer } from '../../ui';
+import { Button, IconButton, PageShell, prefersReducedMotion, Sheet, useBackLayer, useDeckSwap, useCelebrate } from '../../ui';
 import { TaskCards } from './TaskCards';
 import { TaskList } from './TaskList';
 import { orderUnits, withOrder, type Order } from '../../core/order';
 import { loadOrder, markOrderHintSeen, orderHintSeen, saveOrder } from '../../storage/order';
 import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
+import { sparkle } from '../../ui/sparkle';
+import { buzz } from '../../ui/frame';
 import { PlanTimeline } from './PlanTimeline';
 import { planRowsOf, type Plan, type PlanBlock } from '../../core/plan';
 import { TaskSheetBody } from './TaskSheet';
@@ -42,14 +44,16 @@ export interface TodayStart {
   guide?: boolean;
 }
 
-/** The done card turns away in this (v23 0.38 s). */
+/** The done card turns away in this, the first half of the turn (v23 0.38 s). */
 export const FLIP_MS = 380;
-/** v23: the next card turns in over 0.76 s */
+/** v23: the whole turn, both cards at once, 0.76 s (DECK_TURN_MS) */
 export const FLIP_IN_MS = 760;
 /** The gold glow before a done card turns away (v23 430 ms). */
 export const GLOW_MS = 430;
 /** The wait before moving to the next time (v23 1100–1300 ms). */
 export const NEXT_TIME_MS = 1100;
+/** v23 aaPeriod (1771): the wait before the next time when not guided. */
+export const NEXT_TIME_AUTO_MS = 1300;
 /** v23: «تمّ بحمد الله» closes the sheet 450 ms after the tap (line 2160). */
 export const SHEET_CLOSE_MS = 450;
 /** v23 autoAdvL (line 1780): the next act is shown 520 ms after a tap in the sheet… */
@@ -156,7 +160,7 @@ export function Today({
   }, [here]);
   const [index, setIndex] = useState(() => cardOf(startUnit?.id));
   const [instant, setInstant] = useState(false);
-  const [flip, setFlip] = useState<{ phase: 'out' | 'in'; idx: number } | null>(null);
+  const [turning, setTurning] = useState(false);
   const [glow, setGlow] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(startUnit ? (startUnit.parentId ?? startUnit.id) : null);
   const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(startUnit?.parentId ? [startUnit.parentId] : []));
@@ -164,18 +168,13 @@ export function Today({
   const [settings, setSettings] = useState(false);
   const [left, setLeft] = useState(!!start?.left);
   const leftFromHome = useRef(!!start?.left);
-  const [toast, setToast] = useState<string | null>(null);
+  // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
+  const [note, say] = useCelebrate();
 
   // One pending step at a time (glow → flip → next time); cleared when the page closes (R18).
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const later = (ms: number, fn: () => void) => { clearTimeout(timer.current); timer.current = setTimeout(fn, ms); };
-  useEffect(() => () => { clearTimeout(timer.current); clearTimeout(toastTimer.current); }, []);
-  const say = (msg: string) => {
-    setToast(msg);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
-  };
+  useEffect(() => () => { clearTimeout(timer.current); }, []);
 
   const save = (next: DayMarks) => {
     marksRef.current = next;
@@ -188,6 +187,8 @@ export function Today({
     hzRef.current = r.day;
     setHz(r.day);
     setSaveFailed(!saveTasbihDay(store, day, r.day).ok);
+    // v23 hz (2168): a buzz on each tap, a longer one when the hour's count is reached
+    buzz(r.reached ? [60, 80, 60] : 12);
     if (r.reached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
   };
   const setOption = (o: Partial<TodayOptions>) => {
@@ -200,13 +201,11 @@ export function Today({
   const flipTo = (to: number, from = index) => {
     if (to === from) return;
     if (stillMotion()) { setInstant(true); setIndex(to); return; }
-    setFlip({ phase: 'out', idx: from });
-    later(FLIP_MS, () => {
-      setInstant(true);
-      setIndex(to);
-      setFlip({ phase: 'in', idx: to });
-      later(FLIP_IN_MS, () => setFlip(null));
-    });
+    // v23 runs both halves at once: the old card turns away in 0.38 s while the new one waits edge-on, 0.76 s in all.
+    setInstant(false);
+    setTurning(true);
+    setIndex(to);
+    later(FLIP_IN_MS, () => setTurning(false));
   };
   const goCard = (to: number) => { setInstant(false); setIndex(to); };
 
@@ -226,22 +225,24 @@ export function Today({
   const endGuide = (msg?: string) => {
     setGuided(false);
     clearTimeout(timer.current);
-    setFlip(null);
+    setTurning(false);
     if (msg) say(msg);
   };
 
   /** The time is done: go to the next time with open acts (v23 `aaPeriod`, guided `gUpdate`). */
   const timeDone = (m: DayMarks, inGuide: boolean) => {
     const nx = nextPeriodWithWork(units, m, sel);
+    // v23 afterAct (2128): a finished time says so at once; aaPeriod (1771) names the next time 1.3 s later.
+    if (!inGuide) say(`أتممت مهام ${NAME[sel]} كاملاً، تقبّل الله منك 🤍`);
     if (!nx) {
       if (inGuide) endGuide('أتممت كل مهام اليوم، تقبّل الله منك');
-      else say(`بارك الله فيك، أتممت مهام ${NAME[sel]} كاملاً`);
       return;
     }
-    say(inGuide ? `أتممت ${NAME[sel]}، ننتقل إلى ${NAME[nx]}` : `ننتقل إلى مهام ${NAME[nx]}`);
-    later(NEXT_TIME_MS, () => {
+    if (inGuide) say(`أتممت ${NAME[sel]}، ننتقل إلى ${NAME[nx]}`);
+    later(inGuide ? NEXT_TIME_MS : NEXT_TIME_AUTO_MS, () => {
+      if (!inGuide) say(`ننتقل إلى مهام ${NAME[nx]}`);
       setSel(nx);
-      setFlip(null);
+      setTurning(false);
       const first = nextOpen(units, nx, marksRef.current);
       if (view === 'cards') { setInstant(true); setIndex(cardOf(first?.id, panelUnits(units, nx))); }
       else if (first) { if (first.parentId) setOpenGroups((s) => new Set(s).add(first.parentId!)); setFocus(first.parentId ?? first.id); }
@@ -282,12 +283,34 @@ export function Today({
     });
   };
 
+  // v23 renderList(true) → deckSwap: a new time's cards, or the switch to cards, rise in (0.38 s)
+  useDeckSwap(() => document.querySelector('[data-testid="task-cards"]'), `${view}:${sel}`, view === 'cards');
+  /** The done button (or counter) of card `i`, not the leaving copy of a turn. */
+  const doneButton = (i: number): Element | null =>
+    [...document.querySelectorAll(`[data-testid="task-cards"] .tc-face[data-i="${i}"] .tc-do button`)].find((b) => !b.closest('.deck-ghost')) ?? null;
   const tap = (u: Unit, fromCard = false, fromSheet = false) => {
     const m = marksRef.current;
     const was = unitDone(u, m);
     const next = u.target > 1 ? addOne(m, u) : was ? clearUnit(m, u, units) : markDone(m, u);
     save(next);
-    if (!was && unitDone(u, next)) afterDone(u, next, fromCard, fromSheet);
+    // v23 tick and inc (2160–2161): 25 ms when an act becomes done, 30-40-30 when a counter finishes, else 10 ms
+    const done = unitDone(u, next);
+    // the sheet's «تمّ بحمد الله» gives its own buzz (S25), so only one buzz per tap
+    if (!fromSheet) buzz(u.target > 1 ? (!was && done ? [30, 40, 30] : 10) : done ? 25 : 10);
+    if (!was && done) {
+      // v23 patchToday: sparks burst from the card's done button (green ones too) when an act becomes done.
+      if (fromCard) sparkle(doneButton(cardOf(u.id)), true);
+      afterDone(u, next, fromCard, fromSheet);
+    } else if (fromCard && u.target > 1 && !stillMotion()) {
+      // v23 patchToday: a counted tap that does not finish gives the big counter a small press (0.24 s)
+      const orb = doneButton(cardOf(u.id));
+      if (orb && typeof (orb as HTMLElement).animate === 'function') {
+        (orb as HTMLElement).animate(
+          [{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }],
+          { duration: 240, easing: 'cubic-bezier(.2,.8,.2,1)' },
+        );
+      }
+    }
   };
   /** v23 `data-close` (line 2160): the sheet closes 450 ms after «تمّ بحمد الله» marked its act. */
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -345,7 +368,7 @@ export function Today({
   const pickTime = (p: PeriodId) => {
     if (p === sel) return;
     clearTimeout(timer.current);
-    setFlip(null);
+    setTurning(false);
     setSel(p);
     setFocus(null);
     setInstant(true);
@@ -475,7 +498,7 @@ export function Today({
             index={index}
             instant={instant}
             onIndex={goCard}
-            flip={flip}
+            turn={turning}
             glow={glow}
             onTap={(u) => tap(u, true)}
             onMinus={minus}
@@ -488,7 +511,7 @@ export function Today({
             onQuranPage={openQuranPage}
           />
         )}
-        {toast && <p className="today-toast" role="status">{toast}</p>}
+        {note}
       </div>
 
       <Sheet open={!!sheet} title={sheet?.title ?? ''} onClose={() => setSheet(null)}>

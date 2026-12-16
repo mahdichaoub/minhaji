@@ -18,7 +18,7 @@ import type { Store } from '../../storage/store';
 import {
   loadTasbihDay, loadTasbihOptions, saveTasbihDay, saveTasbihOptions, tasbihDayKeys, type TasbihOptions,
 } from '../../storage/tasbih';
-import { IconButton, PageShell, useBackLayer } from '../../ui';
+import { IconButton, PageShell, useBackLayer, useCelebrate } from '../../ui';
 import './tasbih.css';
 
 /** v23's string of 33 beads (tsBeads): their places on a circle of radius 46 in a 120 box, the first at the top. */
@@ -170,14 +170,8 @@ export function Tasbih({
   const chkRef = useRef<HTMLDivElement>(null);
   const fxRef = useRef<HTMLDivElement>(null);
   const [saveFailed, setSaveFailed] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
-  const say = (s: string) => {
-    setToast(s);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
-  };
+  // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
+  const [note, say] = useCelebrate({ vibrate: false });
 
   // The other days, read once: «كل الأيام» and the week.
   const others = useMemo(() => {
@@ -227,7 +221,7 @@ export function Tasbih({
     if (finished || hourReached || goalReached) celebrate(chkRef.current, numRef.current, fxRef.current, pressRef.current);
     if (hourReached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
     else if (finished) say(`أتممت ${range} من «${name}»، تقبّل الله منك`);
-    if (b4 < opts.goal && dayTotal(d) >= opts.goal) say(`بلغت هدف اليوم: ${opts.goal} ذكر، تقبّل الله منك`);
+    if (b4 < opts.goal && dayTotal(d) >= opts.goal) say(`بلغت هدف اليوم: ${opts.goal} ذكر، تقبّل الله منك 🤍`);
   };
 
   const reset = () => {
@@ -333,7 +327,7 @@ export function Tasbih({
             <IconButton icon="stats" label="الإحصاءات" onClick={() => onNavigate('progress')} />
           </div>
         </div>
-        {toast && <p className="tb-toast" role="status">{toast}</p>}
+        {note}
       </div>
     </PageShell>
   );

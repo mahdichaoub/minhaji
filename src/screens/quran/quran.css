@@ -19,6 +19,10 @@
   box-shadow: 0 0 0 1.5px var(--paper-frame), 0 0 0 4px var(--paper), 0 0 0 5px var(--paper-frame2), var(--shadow);
   position: relative;
 }
+/* v23 .qpgr / .qpage (1043–1046): the pages sit side by side and snap one at a time, so a page follows the finger */
+.qp-track { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; direction: rtl; scrollbar-width: none; overscroll-behavior-x: contain; }
+.qp-track::-webkit-scrollbar { display: none; }
+.qp-slot { flex: 0 0 100%; width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; scroll-snap-align: start; scroll-snap-stop: always; position: relative; }
 .qp.turn-next { animation: qp-in-next var(--turn) var(--ease); }
 .qp.turn-prev { animation: qp-in-prev var(--turn) var(--ease); }
 /* v23 .qpage.mk .qpin::after (reference 154, 1054): the saffron ribbon that hangs on the bookmarked page. */
@@ -65,11 +69,15 @@
 .qp-basmala { margin: 4px 0 0; text-align: center; font-family: var(--font-quran); font-size: calc(var(--qfs) * 0.95); line-height: 2; color: var(--paper-ink); }
 .qp-text { margin: 0; font-family: var(--font-quran); font-size: var(--qfs); line-height: 2.1; text-align: justify; color: var(--paper-ink); }
 .qp-red { color: var(--paper-red); }
-.qp-ay { border-radius: 6px; transition: background var(--turn) var(--ease); }
-.qp-ay.is-hold { background: var(--soft); }
-.qp-ay.is-mark { background: var(--soft); box-shadow: inset 0 -2px 0 var(--gold); }
-.qp-ay.is-flash { animation: qp-flash 1.6s var(--ease); }
-@keyframes qp-flash { 0%, 60% { background: var(--soft); box-shadow: inset 0 -2px 0 var(--gold); } }
+/* v23 #qBody .ay (3228–3229): the held ayah warms to gold over the 2 seconds */
+.qp-ay { border-radius: 6px; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: background 2s linear, box-shadow .3s; }
+.qp-ay.is-hold { background: var(--hold-ayah); }
+/* v23 #qBody .ay.bm (3230–3231): the saved ayah glows gold in a thin ring, with a small ribbon before it */
+.qp-ay.is-mark { background: var(--mark-ayah); box-shadow: 0 0 0 2px var(--mark-ring); border-radius: 8px; }
+.qp-ay.is-mark::before { content: ""; display: inline-block; width: .45em; height: .75em; margin-inline-end: .25em; vertical-align: .05em; background: linear-gradient(var(--gold-hi), var(--mark-ribbon)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+/* v23 .ay.fl (1030–1031): the opened ayah lights saffron, holds, then fades in 1.6 s */
+.qp-ay.is-flash { animation: qp-flash 1.6s var(--ease-out); }
+@keyframes qp-flash { 0%, 40% { background: color-mix(in srgb, var(--gold) 45%, transparent); } 100% { background: transparent; } }
 .qp-num {
   display: inline-grid;
   place-items: center;
@@ -86,21 +94,16 @@
   color: var(--paper-num);
   vertical-align: middle;
 }
-.qp-holding {
-  position: absolute;
-  inset-inline: 12px;
-  bottom: 8px;
-  z-index: 2;
-  display: grid;
-  gap: 6px;
-  padding: 8px 12px;
-  border-radius: var(--radius-small);
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 14px;
-}
-.qp-holding i { height: 4px; border-radius: 2px; background: var(--gold); transform-origin: right; animation: qp-hold 2s linear forwards; }
-@keyframes qp-hold { from { transform: scaleX(0); } }
+/* v23's hold ring (3232–3238): a dark round above the finger fills with gold in 2 s, then swells and fades */
+.lpr { position: fixed; z-index: 60; width: 52px; height: 52px; margin-left: -26px; pointer-events: none; display: grid; place-items: center; border-radius: 50%; background: var(--hold-ring); box-shadow: 0 8px 20px -6px var(--pull-shade); }
+.lpr svg { position: absolute; inset: 4px; width: 44px; height: 44px; transform: rotate(-90deg); }
+.lpr circle { fill: none; stroke: var(--hold-track); stroke-width: 4; }
+.lpr .f { stroke: var(--hold-fill); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: lpr-fill 2s linear forwards; }
+.lpr b { font-size: 18px; line-height: 1; }
+.lpr.ok { animation: lpr-ok .7s cubic-bezier(.2,.8,.2,1) forwards; }
+.lpr.ok .f { animation: none; stroke-dashoffset: 0; }
+@keyframes lpr-fill { to { stroke-dashoffset: 0; } }
+@keyframes lpr-ok { 0% { transform: scale(1); } 30% { transform: scale(1.25); } 100% { transform: scale(.6); opacity: 0; } }
 
 .qr-bar {
   flex: none;
@@ -241,17 +244,3 @@
 .qr-row em { font-style: normal; font-size: 13px; color: var(--mute); white-space: nowrap; }
 .qr-none { color: var(--mute); font-size: 15px; padding: 12px 4px; }
 
-.qr-toast {
-  position: fixed;
-  inset-inline: var(--page-pad);
-  bottom: calc(76px + env(safe-area-inset-bottom));
-  z-index: 35;
-  margin: 0 auto;
-  max-width: 480px;
-  background: var(--ink);
-  color: var(--bg);
-  border-radius: var(--radius-small);
-  padding: 10px 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}

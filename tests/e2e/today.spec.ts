@@ -173,9 +173,13 @@ test('MK5.3: a done card turns away and the next turns in (motion on)', async ({
   await page.getByRole('button', { name: 'ابدأ المهام' }).click();
   const first = await current(page).getAttribute('data-unit');
   await current(page).getByRole('button', { name: 'تمّ', exact: true }).click();
-  await expect(page.locator('.tc-face.flip-out, .tc-face.flip-in').first()).toBeAttached({ timeout: 1500 });
-  await expect(current(page)).not.toHaveAttribute('data-unit', first ?? '', { timeout: 3000 });
-  await expect(page.locator('.flip-in, .flip-out')).toHaveCount(0, { timeout: 3000 });
+  // v23 deckFlip(d,to,true): a copy of the done card turns away over the deck while the next card turns in, 0.76 s
+  await expect(page.locator('.deck-ghost.is-turn')).toBeAttached({ timeout: 1500 });
+  await expect(current(page)).not.toHaveAttribute('data-unit', first ?? '', { timeout: 1500 });
+  const t0 = Date.now();
+  await expect(page.locator('.deck-ghost.is-turn')).toHaveCount(0, { timeout: 3000 });
+  await expect(page.locator('.deck.is-turning')).toHaveCount(0, { timeout: 3000 });
+  expect(Date.now() - t0).toBeLessThan(1500);
   await expectShown(page);
   expectClean(await audit(page), 'after flip');
   await shot(page, 'today-light-after-flip', info.project.name);

@@ -9,7 +9,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Icon, type IconName } from './icons';
 import { useBackLayer } from './back';
-import { buzz } from './frame';
+import { buzz, motionOff } from './frame';
 
 export interface MenuItem {
   id: string;
@@ -34,6 +34,9 @@ export const APP_PAGES: MenuItem[] = [
 
 /** v23's bar and rail: the five main pages. */
 export const MAIN_MENU: MenuItem[] = APP_PAGES.slice(0, 5);
+
+/** v23 slides the closing rail away in 0.42 s (line 3212). */
+export const MENU_LEAVE_MS = 420;
 
 /** v23 closes the open rail after 6 s (navOpen, line 2101). */
 export const MENU_CLOSE_MS = 6000;
@@ -63,6 +66,19 @@ export function PullMenu({
   const tab = useRef<HTMLButtonElement>(null);
   const { open, setOpen } = menu;
   const close = () => setOpen(false);
+  // v23 closes the rail by sliding it back off the left edge (transform .42s, fade .25s, line 3212)
+  const [leaving, setLeaving] = useState(false);
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    if (wasOpen.current && !open && !motionOff()) {
+      setLeaving(true);
+      const t = window.setTimeout(() => setLeaving(false), MENU_LEAVE_MS);
+      wasOpen.current = open;
+      return () => window.clearTimeout(t);
+    }
+    wasOpen.current = open;
+    setLeaving(false);
+  }, [open]);
   useBackLayer(open, close);
 
   useEffect(() => {
@@ -138,7 +154,7 @@ export function PullMenu({
       >
         <span className="menu-tab-bar" aria-hidden="true" />
       </button>
-      <div className={`menu-layer${open ? ' is-open' : ''}`} hidden={!open} data-testid="pull-menu">
+      <div className={`menu-layer${open ? ' is-open' : ''}${leaving ? ' is-leaving' : ''}`} hidden={!open && !leaving} inert={!open || undefined} data-testid="pull-menu">
         <nav
           className="menu-panel"
           aria-label="الأقسام"
