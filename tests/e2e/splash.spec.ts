@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 // asks for it with ?splash, so every other screen test reaches the app at once.
 const TITLE = 'منهاجي الإيماني';
 
-test('the full opening: emblem above the name, tagline, then Home with no blank frame and no error', async ({ page }) => {
+test('the full opening: emblem above the name, tagline, then Home with no blank frame and no error', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   // The browser asks for /favicon.ico by itself after a few seconds (the app has none; not ours to judge here).
@@ -18,7 +18,9 @@ test('the full opening: emblem above the name, tagline, then Home with no blank 
   const view = page.viewportSize()!;
   const emblem = (await splash.locator('.splash-emblem').boundingBox())!;
   const title = (await splash.getByText(TITLE).boundingBox())!;
-  const tag = (await splash.getByText('تعلم • قرب • اطمئن').boundingBox())!;
+  const tag = (await splash.getByText('تعلم • تقرب • اطمئنان').boundingBox())!;
+  // A picture of the still moment, for Mahdi's report (D-SPLASH-3: the words under the name)
+  await page.screenshot({ path: `screens/${info.project.name}--splash-words.jpg`, type: 'jpeg', quality: 80, scale: 'css' });
   expect(emblem.y + emblem.height).toBeLessThanOrEqual(title.y + 4);
   expect(title.y + title.height).toBeLessThanOrEqual(tag.y + 4);
   // R10: nothing cut off at any size

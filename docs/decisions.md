@@ -202,3 +202,6 @@ v23 does: a city picked by hand from a list only. Tests: unit tests for the save
 
 ## D-VER-1 · The version line in «برنامجي» (16 Dec 2026)
 After the 13:37 test it was not clear which test app was on Mahdi's phone. The look card in «برنامجي» › «الصلاة والتنبيهات» now ends with one small line, «الإصدار 0.1.0 · بُني 16/12 13:52» («الإصدار», not «نسخة», which the backup card uses for a saved copy): the version from package.json and the moment the app was built, in Morocco time, set by vite.config.ts when the app is built. Each test app note names the moment to look for. No new library. Test: tests/unit/version.dom.test.tsx.
+
+## D-SPLASH-3 · New words on the opening page (16 Dec 2026)
+Mahdi asked at 13:47 for the opening page's words to be «تعلم تقرب إطمئنان», and chose "Change them". The tagline under «منهاجي الإيماني» was «تعلم • قرب • اطمئن»; it is now «تعلم • تقرب • اطمئنان», with the same dots between the words. «اطمئنان» is written with a plain alif, the usual spelling of this word; if Mahdi wants it as he typed it («إطمئنان»), it is one word to change. Tests: the splash unit and phone tests check the new words, and the phone test still checks they are not cut off at any screen size.
