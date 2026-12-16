@@ -219,6 +219,7 @@ export function Tasbih({
     replay(pressRef.current, 'is-pulse');
     const goalReached = b4 < opts.goal && dayTotal(d) >= opts.goal;
     if (finished || hourReached || goalReached) celebrate(chkRef.current, numRef.current, fxRef.current, pressRef.current);
+    else if (!stillMotion()) replay(numRef.current, 'is-roll');
     if (hourReached) say(`أتممت ${HOUR_TARGET} من ذكر هذه الساعة، تقبّل الله منك`);
     else if (finished) say(`أتممت ${range} من «${name}»، تقبّل الله منك`);
     if (b4 < opts.goal && dayTotal(d) >= opts.goal) say(`بلغت هدف اليوم: ${opts.goal} ذكر، تقبّل الله منك 🤍`);

@@ -564,3 +564,7 @@ h1, h2, h3, p { margin: 0; }
 .count-up { display: inline-block; }
 .count-up.is-pop { animation: cpop .5s cubic-bezier(.2,.8,.2,1); }
 @keyframes cpop { 0% { transform: scale(1); } 40% { transform: scale(1.18); text-shadow: 0 0 18px color-mix(in srgb, var(--gold) 80%, transparent); } 100% { transform: scale(1); } }
+
+/* D-PREM-5: the shared entrances for lists and progress bars (reduced motion turns both off above). */
+@keyframes prem-rise { from { transform: translateY(10px); opacity: 0; } }
+@keyframes prem-bar { from { transform: scaleX(0); } }
