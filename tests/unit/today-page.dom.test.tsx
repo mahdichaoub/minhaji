@@ -144,7 +144,7 @@ describe('«ورد اليوم» (S05)', () => {
     expect(screen.getByRole('button', { name: 'عرض البطاقات' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('MK5.3: a done card glows, then turns away while the next turns in, both at once (0.76 s, v23)', () => {
+  it('MK5.3: a done card stays gold about 1.2 s, then turns away softly while the next turns in (Mahdi 17 Dec)', () => {
     vi.useFakeTimers();
     const store = createStore(memoryBackend());
     cardsView(store);
@@ -152,21 +152,27 @@ describe('«ورد اليوم» (S05)', () => {
     const here = unitsIn(unitsOn(TUE), 'dhuhr');
     fireEvent.click(within(screen.getByTestId('card-overview')).getByRole('button', { name: 'ابدأ المهام' }));
     expect(currentCard().getAttribute('data-unit')).toBe(here[0]!.id);
-    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ بحمد الله' }));
     expect(document.querySelector('.tc-face.is-glow')).toBeTruthy();
     // v23 patchToday: sparkle(btn, true), 26 sparks from the done button, with green ones
     expect(document.querySelectorAll('.spk i')).toHaveLength(26);
     expect(document.querySelectorAll('.spk i.g').length).toBeGreaterThan(0);
-    act(() => { vi.advanceTimersByTime(GLOW_MS); });
-    // v23 deckFlip(d,to,true): the deck is already on the next card; the old one turns away over it
+    // the done card stays gold with «تمّ بحمد الله» for about 1.2 s before it turns
+    expect(GLOW_MS).toBe(1200);
+    act(() => { vi.advanceTimersByTime(GLOW_MS - 100); });
+    expect(currentCard().getAttribute('data-unit')).toBe(here[0]!.id);
+    expect(document.querySelector('.tc-face.is-glow')).toBeTruthy();
+    expect(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ بحمد الله' }).getAttribute('aria-pressed')).toBe('true');
+    act(() => { vi.advanceTimersByTime(100); });
+    // the deck is already on the next card; the old one turns away over it
     expect(currentCard().getAttribute('data-unit')).toBe(here[1]!.id);
     expect(document.querySelector('.deck.is-turning')).toBeTruthy();
     act(() => { vi.advanceTimersByTime(FLIP_MS); });
     expect(document.querySelector('.deck.is-turning')).toBeTruthy();
     act(() => { vi.advanceTimersByTime(FLIP_IN_MS - FLIP_MS); });
     expect(document.querySelector('.deck.is-turning')).toBeNull();
-    expect(FLIP_IN_MS).toBe(760);
-    expect(FLIP_MS * 2).toBe(FLIP_IN_MS);
+    expect(FLIP_IN_MS).toBe(720);
+    expect(FLIP_MS).toBeLessThan(FLIP_IN_MS);
   });
 
   it('with reduced motion the next card shows at once, with no turn', () => {
@@ -176,7 +182,7 @@ describe('«ورد اليوم» (S05)', () => {
       const store = createStore(memoryBackend());
       cardsView(store);
       show({ store, start: { period: 'dhuhr', unitId: 'adh_z' } });
-      fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
+      fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ بحمد الله' }));
       expect(document.querySelector('.spk')).toBeNull();
       act(() => { vi.advanceTimersByTime(0); });
       expect(document.querySelector('.is-glow, .deck.is-turning')).toBeNull();
@@ -207,7 +213,7 @@ describe('«ورد اليوم» (S05)', () => {
     expect(sw.getAttribute('aria-checked')).toBe('true');
     fireEvent.click(sw);
     expect(loadTodayOptions(store).autoAdvance).toBe(false);
-    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ' }));
+    fireEvent.click(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ بحمد الله' }));
     act(() => { vi.advanceTimersByTime(2000); });
     expect(currentCard().getAttribute('data-unit')).toBe('adh_z');
     expect(within(currentCard() as HTMLElement).getByRole('button', { name: 'تمّ بحمد الله' })).toBeTruthy();
@@ -229,7 +235,7 @@ describe('«ورد اليوم» (S05)', () => {
     expect(currentCard().getAttribute('data-unit')).toBe(last.id);
     const card = currentCard() as HTMLElement;
     if (last.target > 1) for (let i = 0; i < last.target; i++) fireEvent.click(within(card).getByRole('button', { name: new RegExp(`^${last.title}: \\d+ من`) }));
-    else fireEvent.click(within(card).getByRole('button', { name: 'تمّ' }));
+    else fireEvent.click(within(card).getByRole('button', { name: 'تمّ بحمد الله' }));
     act(() => { vi.advanceTimersByTime(GLOW_MS); });
     expect(screen.getByRole('status').textContent).toBe(`أتممت ${P('dhuhr').name}، ننتقل إلى ${P('asr').name}`);
     act(() => { vi.advanceTimersByTime(NEXT_TIME_MS); });

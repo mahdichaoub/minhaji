@@ -55,3 +55,33 @@ export function flipOutAloneFrames(): Keyframe[] {
     { transform: `${Q}rotateY(90deg) scale(.95)`, filter: 'brightness(.8)' },
   ];
 }
+
+/**
+ * The done card's soft turn (Mahdi, 17 Dec 2026: "the transition should be smooth"). The two cards overlap: the
+ * done card turns away and fades while the next one already turns in and fades up, with no swell, no darkening,
+ * no wait edge-on and no overshoot. Only movement and fading (D-PREM-2).
+ */
+export function softOutFrames(): Keyframe[] {
+  return [
+    { transform: `${Q}rotateY(0deg) translateX(0)`, opacity: 1 },
+    { transform: `${Q}rotateY(-38deg) translateX(-6%)`, opacity: 0 },
+  ];
+}
+
+export function softInFrames(): Keyframe[] {
+  return [
+    { transform: `${Q}rotateY(38deg) translateX(6%)`, opacity: 0 },
+    { transform: `${Q}rotateY(38deg) translateX(6%)`, opacity: 0, offset: 0.22 },
+    { transform: `${Q}rotateY(0deg) translateX(0)`, opacity: 1 },
+  ];
+}
+
+export const SOFT_EASE = 'cubic-bezier(.25,.1,.25,1)';
+
+/** Turns `from` away and `to` in softly, overlapping; resolves through the returned animation of `to`. */
+export function softTurn(from: HTMLElement, to: HTMLElement, T: number): Animation {
+  from.style.transformOrigin = '50% 50%';
+  to.style.transformOrigin = '50% 50%';
+  from.animate(softOutFrames(), { duration: Math.round(T * 0.62), easing: SOFT_EASE, fill: 'forwards' });
+  return to.animate(softInFrames(), { duration: T, easing: SOFT_EASE });
+}
