@@ -148,4 +148,12 @@ describe('D-ADHAN-1 the adhan on Android', () => {
     expect(read(dir + 'AdhanPlugin.java')).toMatch(/@CapacitorPlugin\(name = "Adhan"\)/);
     expect(read(dir + 'AdhanScheduler.java')).toMatch(/setExactAndAllowWhileIdle[\s\S]*setAndAllowWhileIdle/);
   });
+  it('carries recording A as the adhan for Dhuhr, Asr, Maghrib and Isha (Mahdi 17 Dec)', () => {
+    const p = 'android/app/src/main/res/raw/adhan_main.ogg';
+    expect(existsSync(p)).toBe(true);
+    const bytes = readFileSync(p);
+    expect(String.fromCharCode(...bytes.subarray(0, 4))).toBe('OggS');
+    expect(bytes.length).toBeGreaterThan(500_000);
+    expect(bytes.length).toBeLessThan(2_000_000);
+  });
 });
