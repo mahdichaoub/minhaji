@@ -10,15 +10,15 @@
 // Only decks move sideways; a card's own list scrolls down (R15). Nothing moves with reduced motion (R17).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { canAnimate, motionOff } from './frame';
-import { FLIP_MS, flipFaces } from './flip';
+import { softTurn } from './flip';
 import { Icon } from './icons';
 import { MOTION } from './tokens';
 
 export const MAX_DOTS = 7;
 /** A deck's card turn, from the one motion system (D-PREM-2; v23 deckFlip was 0.55 s). */
 export const DECK_FLIP_MS = MOTION.card;
-/** v23 done turn: 0.76 s in all, the old card turning away in the first half (index.html 2659–2662). */
-export const DECK_TURN_MS = FLIP_MS;
+/** The done turn: soft and overlapping, 0.72 s in all (Mahdi, 17 Dec 2026: "the transition should be smooth"). */
+export const DECK_TURN_MS = MOTION.doneTurn;
 
 /** v23 deckSwap: when a deck's content is swapped (another time, another settings tab, another library shelf) the
  * cards rise 10 px and grow from 97 % as they fade in, 0.38 s (index.html 2636). */
@@ -312,9 +312,9 @@ function ghostOf(box: HTMLElement, oc: HTMLElement): { ghost: HTMLElement; g: HT
 }
 
 /**
- * v23 done turn (`deckFlip(d,to,true)`, index.html 2659–2662): the old card swells a little, then turns edge-on
- * and darkens (0.38 s); the new card, already in place, waits edge-on for that half, turns in past flat and
- * settles (0.76 s in all). Both start together.
+ * The done turn: a copy of the done card turns a little and fades away while the next card, already in place,
+ * turns in and fades up over it, 0.72 s in all, with no swell, no darkening and no wait edge-on (Mahdi, 17 Dec
+ * 2026: "the transition should be smooth"). Both start together.
  */
 function turnSide(box: HTMLElement, from: number, to: number) {
   const oc = box.children[from] as HTMLElement | undefined;
@@ -326,7 +326,7 @@ function turnSide(box: HTMLElement, from: number, to: number) {
   box.scrollLeft += nr.left + nr.width / 2 - (dr.left + dr.width / 2);
   nc.style.transform = '';
   nc.style.opacity = '';
-  const an = flipFaces(g, nc, false, DECK_TURN_MS);
+  const an = softTurn(g, nc, DECK_TURN_MS);
   let done = false;
   const end = () => { if (done) return; done = true; ghost.remove(); nc.style.transformOrigin = ''; };
   an.onfinish = end;

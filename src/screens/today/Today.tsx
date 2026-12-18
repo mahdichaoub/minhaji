@@ -29,6 +29,7 @@ import { LeftTodayView } from './LeftToday';
 import { HourCard } from './HourCard';
 import { sparkle } from '../../ui/sparkle';
 import { buzz } from '../../ui/frame';
+import { MOTION } from '../../ui/tokens';
 import { PlanTimeline } from './PlanTimeline';
 import { planRowsOf, type Plan, type PlanBlock } from '../../core/plan';
 import { TaskSheetBody } from './TaskSheet';
@@ -44,12 +45,12 @@ export interface TodayStart {
   guide?: boolean;
 }
 
-/** The done card turns away in this, the first half of the turn (v23 0.38 s). */
-export const FLIP_MS = 380;
-/** v23: the whole turn, both cards at once, 0.76 s (DECK_TURN_MS) */
-export const FLIP_IN_MS = 760;
-/** The gold glow before a done card turns away (v23 430 ms). */
-export const GLOW_MS = 430;
+/** The whole done turn, both cards at once, soft and overlapping (DECK_TURN_MS, Mahdi 17 Dec: smooth). */
+export const FLIP_IN_MS = MOTION.doneTurn;
+/** The done card fades away in about the first part of the turn. */
+export const FLIP_MS = Math.round(MOTION.doneTurn * 0.62);
+/** A done card stays gold with «تمّ بحمد الله» this long before it turns (Mahdi 17 Dec: about 1.2 s). */
+export const GLOW_MS = MOTION.doneHold;
 /** The wait before moving to the next time (v23 1100–1300 ms). */
 export const NEXT_TIME_MS = 1100;
 /** v23 aaPeriod (1771): the wait before the next time when not guided. */

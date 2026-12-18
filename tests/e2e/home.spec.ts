@@ -162,7 +162,7 @@ test('«تمّ» and a prayer circle are saved and still there after a reload (R
   await open(page);
   const card = page.getByTestId('now-card');
   const first = await card.getByRole('heading', { level: 2 }).textContent();
-  await card.getByRole('button', { name: 'تمّ ✓' }).click();
+  await card.getByRole('button', { name: 'تمّ بحمد الله' }).click();
   await expect(card.getByRole('heading', { level: 2 })).not.toHaveText(first ?? '');
   await toCard(page, 'card-prayers');
   await page.getByRole('button', { name: 'صلاة الفجر، اضغط إذا صلّيتها' }).click();
