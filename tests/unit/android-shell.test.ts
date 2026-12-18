@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { PALETTES, SPLASH } from '../../src/ui/tokens';
 
 // S13: the Android shell. These read the Capacitor and Android files as text, so they run without the Android SDK.
@@ -155,5 +155,15 @@ describe('D-ADHAN-1 the adhan on Android', () => {
     expect(String.fromCharCode(...bytes.subarray(0, 4))).toBe('OggS');
     expect(bytes.length).toBeGreaterThan(500_000);
     expect(bytes.length).toBeLessThan(2_000_000);
+  });
+});
+
+describe('D-ADHAN-1 sound sources', () => {
+  it('lists every recording in res/raw in docs/play/sounds.md', () => {
+    const doc = readFileSync('docs/play/sounds.md', 'utf8');
+    const dir = 'android/app/src/main/res/raw';
+    const files = existsSync(dir) ? readdirSync(dir) : [];
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(doc).toContain(`res/raw/${f}`);
   });
 });
