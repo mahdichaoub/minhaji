@@ -201,3 +201,43 @@ test('S25: the bookmark button hangs v23\'s saffron ribbon on the page', async (
   expectClean(await audit(page), 'page with the ribbon');
   await shot(page, 'quran-light-ribbon', info.project.name);
 });
+
+for (const look of ['light', 'night'] as const) {
+  test(`D-AUTO-1: speed on the Quran main page, only the play button while reading, R04–R10 (${look})`, async ({ page }, info) => {
+    await open(page, look);
+    const speed = page.getByTestId('quran-auto-speed');
+    await expect(speed).toBeVisible();
+    await expect(speed.getByRole('button', { name: 'متوسط' })).toHaveAttribute('aria-pressed', 'true');
+    await speed.getByRole('button', { name: 'سريع' }).click();
+    await expect(speed.getByRole('button', { name: 'سريع' })).toHaveAttribute('aria-pressed', 'true');
+    await speed.scrollIntoViewIfNeeded();
+    expectClean(await audit(page), 'index with the speed');
+    await shot(page, `quran-${look}-auto-speed`, info.project.name);
+
+    await surah(page, /البقرة/).click();
+    await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
+    await page.getByRole('button', { name: 'قراءة تلقائية' }).click();
+    await expect(page.locator('[data-testid="quran-page"] .qp-ay.is-reading')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: 'إيقاف مؤقت' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: /سرعة/ })).toHaveCount(0);
+    expectClean(await audit(page), 'auto reading');
+    await shot(page, `quran-${look}-auto-reading`, info.project.name);
+
+    await page.getByRole('button', { name: 'إيقاف مؤقت' }).click();
+    await expect(page.getByRole('button', { name: 'متابعة القراءة' })).toBeVisible();
+    expectClean(await audit(page), 'auto paused');
+  });
+}
+
+// Mahdi, 16 Dec 22:44: the reading "did not work" on his phone. This runs it in a real browser with real time (no fake
+// timers): the gold band must move from ayah to ayah on its own, and the saved place must follow it.
+test('D-AUTO-1: in a real browser the reading moves on by itself', async ({ page }) => {
+  await open(page);
+  await surah(page, /البقرة/).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '2');
+  await page.getByRole('button', { name: 'قراءة تلقائية' }).click();
+  const lit = () => page.locator('[data-testid="quran-page"] .qp-ay.is-reading').evaluateAll((els) => els.map((e) => `${(e as HTMLElement).dataset.s}:${(e as HTMLElement).dataset.a}`));
+  await expect.poll(lit).toEqual(['2:1']);
+  await expect.poll(lit, { timeout: 8000 }).toEqual(['2:2']);
+  await expect.poll(lit, { timeout: 15000 }).toEqual(['2:3']);
+});

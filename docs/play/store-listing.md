@@ -88,4 +88,4 @@ The app is in Arabic.
 | Target age | 13 and over (avoids the Families programme rules; the app is still fine for children with a parent) |
 | Contact email (shown on the store) | mahdichaoub1@gmail.com |
 | Privacy policy link | The web address of docs/play/privacy.html once it is put online |
-| Store graphics | Icon 512 px: docs/store/icon-512.png. Feature graphic 1024x500 and 2 to 8 phone screenshots still to make |
+| Store graphics | Icon 512 px: docs/store/icon-512.png. Feature graphic 1024x500: docs/store/feature-graphic-1024x500.png. 6 phone screenshots 1080x1920, made from the real app on every check (tests/e2e/store-pictures.spec.ts) |

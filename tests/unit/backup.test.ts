@@ -147,7 +147,7 @@ describe('v23 import (S15)', () => {
     expect(loadMark(store)).toEqual({ s: 2, a: 255, pg: 42, t: 0 });
     expect(loadLast(store)).toEqual({ pg: 50, s: 2, a: 233, n: 'البقرة', t: 1765000000000 });
     expect(loadKhatma(store)).toEqual(V23.qk);
-    expect(loadQuranOptions(store)).toEqual({ theme: 'night', red: false, size: 30, days: 60 });
+    expect(loadQuranOptions(store)).toEqual({ theme: 'night', red: false, size: 30, days: 60, speed: 'medium' });
     // The 40 Nawawi.
     expect(loadRead(store)).toEqual([1, 2, 7]);
     expect(loadNawawiLast(store)).toEqual({ n: 7, t: 0 });

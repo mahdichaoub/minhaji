@@ -175,13 +175,14 @@
 .tc-do { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .tc-do > .btn-primary, .tc-do > .btn-gold { flex: 1 1 160px; }
 
-/* the done turn itself (v23 deckFlip «turn», both cards at once, 0.76 s) is run by Deck.tsx `turnSide` */
-/* v23 doneGlow: a gold ring and glow round the card (0.52 s) and the done button pops (0.42 s) */
-.tc-face.is-glow > .card { animation: tc-glow 520ms ease-out; border-color: var(--gold); }
+/* the done turn itself (soft, both cards at once, 0.72 s) is run by Deck.tsx `turnSide` */
+/* doneGlow: a gold ring and glow round the card, held 1.2 s, and the done button pops (0.42 s) */
+.tc-face.is-glow > .card { animation: tc-glow 1200ms ease-out both; border-color: var(--gold); }
+/* Mahdi, 17 Dec 2026: the done card stays gold about 1.2 s, so «تمّ بحمد الله» is seen before it turns */
 @keyframes tc-glow {
   0% { box-shadow: 0 0 0 0 transparent; }
-  40% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 38px 6px color-mix(in srgb, var(--gold) 45%, transparent); }
-  100% { box-shadow: 0 0 0 0 transparent; }
+  20% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 55%, transparent), 0 0 38px 6px color-mix(in srgb, var(--gold) 45%, transparent); }
+  55%, 100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 45%, transparent), 0 0 22px 2px color-mix(in srgb, var(--gold) 30%, transparent); }
 }
 .tc-face.is-glow .tc-do > .btn, .tc-face.is-glow .tc-do .counter-orb { animation: tc-pop 420ms cubic-bezier(.2,.8,.2,1); }
 @keyframes tc-pop { 0% { transform: scale(1); } 35% { transform: scale(1.12); } 70% { transform: scale(.97); } 100% { transform: scale(1); } }

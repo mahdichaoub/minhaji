@@ -4,10 +4,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { allahWords, type QuranData } from '../../content';
-import { canAnimate } from '../../ui';
+import { canAnimate, prefersReducedMotion } from '../../ui';
 import { HOLD_MS, juzOfPage, mushafDigits, pageBlocks, redWords, SIZE_MIN, surahOfPage, type Place } from '../../core/quran';
 
 const SWIPE_PX = 60;
+/** A press shorter than this that does not move is a tap (it pauses the automatic reading). */
+const TAP_MS = 400;
 
 export function QuranPage({
   q,
@@ -22,6 +24,8 @@ export function QuranPage({
   onSwipe,
   onPlace,
   current = true,
+  reading = null,
+  onTap,
 }: {
   q: QuranData;
   page: number;
@@ -42,6 +46,10 @@ export function QuranPage({
   onSwipe: (d: 1 | -1) => void;
   /** the first ayah in view changed (the exact place to come back to) */
   onPlace: (p: Place) => void;
+  /** the ayah the automatic reading is on: lit softly and kept in view */
+  reading?: Place | null;
+  /** a short tap on the page (only while the automatic reading runs) */
+  onTap?: () => void;
 }) {
   const blocks = pageBlocks(q, page);
   const body = useRef<HTMLDivElement>(null);
@@ -53,7 +61,7 @@ export function QuranPage({
   const okT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (okT.current) clearTimeout(okT.current); if (hold.current) clearTimeout(hold.current.t); }, []);
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
-  const swipe = useRef<{ x: number; y: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
   const lastPlace = useRef('');
   // A scroll the page made itself (to bring an asked ayah into view) is not reading: the place stays that ayah
   // until the reader's own finger, wheel or key moves the page.
@@ -86,6 +94,17 @@ export function QuranPage({
     }
   }, [page, flash]);
 
+  // The automatic reading keeps its ayah in view: on a page that scrolls, the page glides to it (no glide with
+  // reduced motion). A scroll made here is not the reader's own, so it does not move the saved place.
+  useEffect(() => {
+    const el = body.current;
+    if (!reading || !el || !el.classList.contains('is-scroll')) return;
+    const ay = el.querySelector(`[data-s="${reading.s}"][data-a="${reading.a}"]`) as HTMLElement | null;
+    if (!ay || typeof ay.scrollIntoView !== 'function') return;
+    byHand.current = false;
+    ay.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  }, [reading?.s, reading?.a]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const stopHold = () => {
     if (hold.current) clearTimeout(hold.current.t);
     hold.current = null;
@@ -95,7 +114,7 @@ export function QuranPage({
 
   const onDown = (e: RPointerEvent) => {
     if (e.button > 0) return;
-    swipe.current = { x: e.clientX, y: e.clientY };
+    swipe.current = { x: e.clientX, y: e.clientY, t: Date.now() };
     const ay = (e.target as Element).closest?.('[data-s]') as HTMLElement | null;
     if (!ay) return;
     const p = { s: Number(ay.dataset.s), a: Number(ay.dataset.a) };
@@ -128,6 +147,7 @@ export function QuranPage({
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     // Right to left: the next page is on the left, so a finger moving right brings it.
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx > 0 ? 1 : -1);
+    else if (onTap && Math.hypot(dx, dy) < 10 && Date.now() - s.t < TAP_MS) onTap();
   };
 
   // The first ayah in view is the exact place to come back to (must-keep gap).
@@ -187,12 +207,14 @@ export function QuranPage({
                 const k = `${a.s}:${a.a}`;
                 const marked = mark && mark.s === a.s && mark.a === a.a;
                 const flashed = flash && flash.s === a.s && flash.a === a.a;
+                const lit = reading && reading.s === a.s && reading.a === a.a;
                 return (
                   <span
                     key={k}
-                    className={`qp-ay${marked ? ' is-mark' : ''}${flashed ? ' is-flash' : ''}${holding === k ? ' is-hold' : ''}`}
+                    className={`qp-ay${marked ? ' is-mark' : ''}${flashed ? ' is-flash' : ''}${holding === k ? ' is-hold' : ''}${lit ? ' is-reading' : ''}`}
                     data-s={a.s}
                     data-a={a.a}
+                    aria-current={lit ? 'true' : undefined}
                   >
                     {red
                       ? redWords(a.text, allahWords).map((w, j) => (

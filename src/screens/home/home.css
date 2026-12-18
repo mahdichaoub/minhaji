@@ -26,6 +26,10 @@
     radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
   padding: calc(12px + env(safe-area-inset-top)) var(--page-pad) 44px;
   display: grid;
+  /* One column no wider than the screen (D-EDGE-1). Without it the column grew to the header's longest line (a long
+     date with «حسب موقعك»), and in Arabic the extra width went off the left edge: the bell and the done ring were cut
+     (Mahdi's picture, 17 Dec 2026). */
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .home-hero.is-night { background: radial-gradient(110% 80% at 80% 0%, var(--hero-hi) 0%, var(--hero-mid) 45%, var(--hero-lo) 100%); }

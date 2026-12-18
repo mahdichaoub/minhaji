@@ -174,10 +174,14 @@ test('MK5.3: a done card turns away and the next turns in (motion on)', async ({
   await page.getByRole('button', { name: 'عرض البطاقات' }).click();
   await page.getByRole('button', { name: 'ابدأ المهام' }).click();
   const first = await current(page).getAttribute('data-unit');
-  await current(page).getByRole('button', { name: 'تمّ', exact: true }).click();
-  // v23 deckFlip(d,to,true): a copy of the done card turns away over the deck while the next card turns in, 0.76 s
-  await expect(page.locator('.deck-ghost.is-turn')).toBeAttached({ timeout: 1500 });
-  await expect(current(page)).not.toHaveAttribute('data-unit', first ?? '', { timeout: 1500 });
+  const done = current(page).getByRole('button', { name: 'تمّ بحمد الله', exact: true });
+  await done.click();
+  // Mahdi 17 Dec: the done card stays gold with «تمّ بحمد الله» about 1.2 s, then turns away softly
+  await expect(page.locator('.tc-face.is-glow')).toBeAttached();
+  await expect(current(page)).toHaveAttribute('data-unit', first ?? '');
+  await shot(page, 'today-light-done-gold', info.project.name);
+  await expect(page.locator('.deck-ghost.is-turn')).toBeAttached({ timeout: 2000 });
+  await expect(current(page)).not.toHaveAttribute('data-unit', first ?? '', { timeout: 2000 });
   const t0 = Date.now();
   await expect(page.locator('.deck-ghost.is-turn')).toHaveCount(0, { timeout: 3000 });
   await expect(page.locator('.deck.is-turning')).toHaveCount(0, { timeout: 3000 });
