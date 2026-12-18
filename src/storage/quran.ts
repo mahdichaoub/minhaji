@@ -5,26 +5,27 @@
  * - `quran.last` the last reading `{ pg, s, a, n, t }` (v23 `qlast`, `qlt`, `qln`);
  * - `quran.khatma` `{ b, n, st }` (v23 `qk`);
  * - `quran.day.<YYYY-MM-DD>` per worship day `{ pg, pk }` (v23 `qpg`, `qpk`);
- * - `opt.quran` `{ theme, red, size, days }` (v23 `qth`, `qred`, `qfs`, `cfg.kd`).
+ * - `opt.quran` `{ theme, red, size, days, speed }` (v23 `qth`, `qred`, `qfs`, `cfg.kd`; `speed` = automatic reading, D-AUTO-1).
  * Missing or unreadable = nothing saved, and v23's defaults.
  */
 import {
   clampPage, emptyKhatma, emptyQuranDay, KHATMA_DAYS, PAGES, SIZE_DEFAULT, SIZE_MAX, SIZE_MIN,
   type Khatma, type KhatmaDays, type QuranDay,
 } from '../core/quran';
+import { AUTO_SPEED_DEFAULT, isAutoSpeed, type AutoSpeed } from '../core/quran-auto';
 import { dayKey } from '../core/time';
 import type { SaveResult, Store } from './store';
 
 export interface QuranMark { s: number; a: number; pg: number; t: number }
 export interface QuranLast { pg: number; s: number; a: number; n: string; t: number }
-export interface QuranOptions { theme: 'cream' | 'night'; red: boolean; size: number; days: KhatmaDays }
+export interface QuranOptions { theme: 'cream' | 'night'; red: boolean; size: number; days: KhatmaDays; speed: AutoSpeed }
 
 export const MARK_KEY = 'quran.mark';
 export const LAST_KEY = 'quran.last';
 export const KHATMA_KEY = 'quran.khatma';
 export const QURAN_OPTIONS_KEY = 'opt.quran';
 export const quranDayKey = (day: Date | string): string => `quran.day.${typeof day === 'string' ? day : dayKey(day)}`;
-export const DEFAULT_QURAN_OPTIONS: QuranOptions = { theme: 'cream', red: true, size: SIZE_DEFAULT, days: 30 };
+export const DEFAULT_QURAN_OPTIONS: QuranOptions = { theme: 'cream', red: true, size: SIZE_DEFAULT, days: 30, speed: AUTO_SPEED_DEFAULT };
 
 const int = (x: unknown, min: number, max: number): number | null =>
   typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max ? x : null;
@@ -72,6 +73,7 @@ export function loadQuranOptions(store: Store): QuranOptions {
     red: typeof v.red === 'boolean' ? v.red : d.red,
     size: int(v.size, SIZE_MIN, SIZE_MAX) ?? d.size,
     days: (KHATMA_DAYS as readonly number[]).includes(v.days as number) ? (v.days as KhatmaDays) : d.days,
+    speed: isAutoSpeed(v.speed) ? v.speed : d.speed,
   };
 }
 export const saveQuranOptions = (store: Store, o: QuranOptions): SaveResult => store.set(QURAN_OPTIONS_KEY, o);
