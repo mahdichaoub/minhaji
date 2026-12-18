@@ -242,3 +242,7 @@ v23 does: nothing; v23 is a web artifact with no store listing. Tests: tests/uni
 ## D-PLAY-2 · Store pictures (17 Dec 2026)
 Mahdi has his Play developer account (timeline, 17 Dec 20:29), so the store pictures are made. The feature graphic (1024x500, docs/store/feature-graphic-1024x500.png) puts the icon without words beside the name «منهاجي الإيماني» and the app's opening words «تعلم • تقرب • اطمئنان» on the emerald ground, with a gold line. The 6 phone screenshots are made from the real app on every check, at 1080x1920 (9:16, inside Play's 2:1 limit): Home, a task card, a Quran page, the tasbih, the calendar and Home at night. They are not kept in the repo; Claude hands them to Mahdi with each release.
 v23 does: nothing; v23 has no store listing. Tests: tests/e2e/store-pictures.spec.ts.
+
+## D-EDGE-1 · Home's header stays inside the screen (18 Dec 2026)
+Mahdi's picture (timeline, 17 Dec 22:22) showed Home's bell and the round done ring on the «الآن» card half off the left edge. The header is a one-column grid whose column grew to its longest line (a Thursday in December with «حسب موقعك»); in right-to-left Arabic the extra width went off the left side, where the header hides it. The column is now held to the screen (`grid-template-columns: minmax(0, 1fr)`), so the long date shortens with «…» and every button stays on screen.
+v23 does: its header keeps to the screen's width. Tests: tests/unit/home-edge.test.ts; tests/e2e/place.spec.ts «the longest Home header keeps the bell and the done ring on screen» (3 phone sizes).
