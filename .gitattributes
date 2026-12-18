@@ -8,3 +8,4 @@ public/legacy/** -text
 *.png binary
 *.jpg binary
 *.webp binary
+*.ogg binary

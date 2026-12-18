@@ -94,6 +94,8 @@ export interface TimedMessage {
   at: number;
   title: string;
   body: string;
+  /** set on the message at a prayer's adhan (D-ADHAN-1: on the phone it rings the adhan itself) */
+  prayer?: PrayerName;
 }
 
 /** Your own dhikr set «في ساعة محددة»: its text, count and «HH:MM». */
@@ -118,6 +120,7 @@ export function messagesOn(
       .map((u) => withCount(u.title, u.target));
     out.push({
       at: times[p].getTime(),
+      prayer: p,
       title: fill(W.adhan_title, { name: PRAYER_NAMES[p] }),
       body: left.length ? fill(W.adhan_after, { list: left.join(W.list_join) }) : W.adhan_default,
     });

@@ -1,0 +1,64 @@
+// The phone link for the adhan (D-ADHAN-1): Android rings the recorded adhan at each prayer whose bell is on, with
+// the app closed. A locked phone shows the adhan page full screen; a phone in use shows a banner with «إيقاف».
+// The Java side is android/app/src/main/java/com/mahdicorp/manhaji/adhan/. In a browser every call does nothing.
+import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
+import type { Reminder } from '../core/reminders';
+import type { PrayerName } from '../core/time-words';
+import { isPhoneApp } from './reminders';
+
+/** One adhan for the phone to ring. */
+export interface AdhanAlarm { id: number; at: number; prayer: PrayerName; title: string; body: string }
+
+/** What the phone allows: the adhan page over the lock screen, and the adhan at its exact minute. */
+export interface AdhanPhoneState { fullScreen: boolean; exact: boolean }
+
+interface AdhanPlugin {
+  schedule(o: { items: AdhanAlarm[] }): Promise<{ count: number }>;
+  stop(): Promise<void>;
+  /** The prayer whose adhan opened the app (once; then empty). */
+  launched(): Promise<{ prayer?: PrayerName; at?: number }>;
+  state(): Promise<AdhanPhoneState>;
+  openFullScreenSetting(): Promise<void>;
+  openExactSetting(): Promise<void>;
+  addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
+}
+
+const Adhan = registerPlugin<AdhanPlugin>('Adhan');
+
+/** Splits the plan: the adhan of each prayer goes to the adhan alarm, the rest stays a plain reminder. */
+export function splitAdhan(list: readonly Reminder[]): { alarms: AdhanAlarm[]; rest: Reminder[] } {
+  const alarms: AdhanAlarm[] = [];
+  const rest: Reminder[] = [];
+  for (const r of list) {
+    if (r.prayer) alarms.push({ id: r.id, at: r.at, prayer: r.prayer, title: r.title, body: r.body });
+    else rest.push(r);
+  }
+  return { alarms, rest };
+}
+
+/** Replaces every adhan the phone holds with this list. */
+export async function syncAdhan(items: readonly AdhanAlarm[]): Promise<number> {
+  if (!isPhoneApp()) return 0;
+  return (await Adhan.schedule({ items: [...items] })).count;
+}
+
+export async function stopAdhan(): Promise<void> {
+  if (isPhoneApp()) await Adhan.stop();
+}
+
+export async function adhanLaunch(): Promise<{ prayer: PrayerName; at: number } | null> {
+  if (!isPhoneApp()) return null;
+  const r = await Adhan.launched();
+  return r.prayer ? { prayer: r.prayer, at: r.at ?? Date.now() } : null;
+}
+
+export async function adhanPhoneState(): Promise<AdhanPhoneState | null> {
+  return isPhoneApp() ? Adhan.state() : null;
+}
+
+/** Calls `fn` when an adhan starts (or ends) while the app is open. Returns the way to stop listening. */
+export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): () => void {
+  if (!isPhoneApp()) return () => {};
+  const h = Adhan.addListener(e, fn);
+  return () => { void h.then((x) => x.remove()); };
+}

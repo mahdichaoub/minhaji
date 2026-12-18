@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { PALETTES, SPLASH } from '../../src/ui/tokens';
 
 // S13: the Android shell. These read the Capacitor and Android files as text, so they run without the Android SDK.
@@ -35,9 +35,12 @@ describe('S13 Android project', () => {
     expect(strings).toMatch(/name="app_name">منهاجي</);
     expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:supportsRtl="true"/);
   });
-  it('asks for no permission beyond the internet one the app shell needs and location for prayer times (D-LOC-1, Mahdi OK 13:02)', () => {
+  it('asks for no permission beyond the internet one the app shell needs, location for prayer times (D-LOC-1, Mahdi OK 13:02) and the adhan page (D-ADHAN-1, Mahdi "Build it" 16 Dec 20:58)', () => {
     const perms = [...read('android/app/src/main/AndroidManifest.xml').matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]);
-    expect(perms).toEqual(['android.permission.INTERNET', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION']);
+    expect(perms).toEqual([
+      'android.permission.INTERNET', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION',
+      'android.permission.USE_FULL_SCREEN_INTENT', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+    ]);
   });
   it('R14: the phone back button goes back in the app first and leaves only when nothing is open', () => {
     const main = read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java');
@@ -124,5 +127,43 @@ describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
     for (const old of ['drawable/splash.png', 'mipmap-hdpi/ic_launcher.png', 'drawable-port-hdpi/splash.png', 'drawable/ic_launcher_background.xml']) {
       expect(existsSync(`${RES}/${old}`), old).toBe(false);
     }
+  });
+});
+
+describe('D-ADHAN-1 the adhan on Android', () => {
+  const dir = 'android/app/src/main/java/com/mahdicorp/manhaji/adhan/';
+  it('registers the adhan link, its service as media playback and its receiver for restarts', () => {
+    const man = read('android/app/src/main/AndroidManifest.xml');
+    expect(man).toMatch(/android:name="\.adhan\.AdhanService"[\s\S]*?android:exported="false"[\s\S]*?android:foregroundServiceType="mediaPlayback"/);
+    expect(man).toMatch(/android:name="\.adhan\.AdhanReceiver"[\s\S]*?BOOT_COMPLETED[\s\S]*?MY_PACKAGE_REPLACED/);
+    expect(read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java')).toMatch(/registerPlugin\(AdhanPlugin\.class\);\s*super\.onCreate/);
+  });
+  it('shows the page full screen with «إيقاف», plays the recording, keeps silent phones silent and stops after 6 minutes', () => {
+    const svc = read(dir + 'AdhanService.java');
+    expect(svc).toMatch(/setFullScreenIntent\(page, true\)/);
+    expect(svc).toMatch(/addAction\(0, "إيقاف", stop\)/);
+    expect(svc).toMatch(/"adhan_fajr" : "adhan_main"/);
+    expect(svc).toMatch(/getRingerMode\(\) != AudioManager\.RINGER_MODE_NORMAL\) return false/);
+    expect(svc).toMatch(/MAX_MS = 6 \* 60 \* 1000L/);
+    expect(read(dir + 'AdhanPlugin.java')).toMatch(/@CapacitorPlugin\(name = "Adhan"\)/);
+    expect(read(dir + 'AdhanScheduler.java')).toMatch(/setExactAndAllowWhileIdle[\s\S]*setAndAllowWhileIdle/);
+  });
+  it('carries recording A as the adhan for Dhuhr, Asr, Maghrib and Isha (Mahdi 17 Dec)', () => {
+    const p = 'android/app/src/main/res/raw/adhan_main.ogg';
+    expect(existsSync(p)).toBe(true);
+    const bytes = readFileSync(p);
+    expect(String.fromCharCode(...bytes.subarray(0, 4))).toBe('OggS');
+    expect(bytes.length).toBeGreaterThan(500_000);
+    expect(bytes.length).toBeLessThan(2_000_000);
+  });
+});
+
+describe('D-ADHAN-1 sound sources', () => {
+  it('lists every recording in res/raw in docs/play/sounds.md', () => {
+    const doc = readFileSync('docs/play/sounds.md', 'utf8');
+    const dir = 'android/app/src/main/res/raw';
+    const files = existsSync(dir) ? readdirSync(dir) : [];
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(doc).toContain(`res/raw/${f}`);
   });
 });

@@ -23,6 +23,7 @@ import { createStore, memoryBackend, type Backend } from './storage/store';
 import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
+import { AdhanScreen, useAdhanNow } from './screens/adhan/AdhanScreen';
 import { AlertToast } from './screens/alerts/AlertToast';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
 import { PlaceAsk, PlaceToast, usePlace } from './screens/place/usePlace';
@@ -152,6 +153,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   }, [store, page, city, off, plan]);
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem);
+  const [adhanNow, closeAdhan] = useAdhanNow();
   const go = (id: string) => setPage(id);
   // v23's tap bounce and the tapped box that screens open from (S21)
   useEffect(installTapEffects, []);
@@ -198,6 +200,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
             onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
         )}
         {hash !== '#gallery' && <PlaceToast text={where.toast} />}
+        {hash !== '#gallery' && adhanNow && <AdhanScreen now={adhanNow} city={city} onClose={closeAdhan} />}
         {splash && hash !== '#gallery' && <Splash />}
       </div>
     </BackProvider>
