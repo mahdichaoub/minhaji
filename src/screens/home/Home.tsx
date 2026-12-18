@@ -151,7 +151,7 @@ export function Home({
     ? { label: 'عدّاد التسبيح', act: () => onNavigate('tasbih') }
     : n.first.target > 1
       ? { label: 'افتح العدّاد', act: () => onNavigate(`today:${period}:${n.first!.id}`) }
-      : { label: 'تمّ ✓', act: () => change(markDone(marks, n.first!)) };
+      : { label: 'تمّ بحمد الله', act: () => change(markDone(marks, n.first!)) };
 
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>

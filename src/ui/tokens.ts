@@ -366,6 +366,8 @@ export const MOTION = {
   /** the gap between two cards of one entrance */ stagger: 70,
   /** Quran page turns and filling bars (card range) */ turn: 320,
   /** each half of the done card's flip (card range; about 760 ms in all) */ flip: 380,
+  /** the done card's soft turn, both cards at once (Mahdi 17 Dec: "the transition should be smooth") */ doneTurn: 720,
+  /** how long a done card stays gold with «تمّ بحمد الله» before it turns (Mahdi 17 Dec) */ doneHold: 1200,
   ease: 'cubic-bezier(.2,.8,.2,1)',
   easeOut: 'cubic-bezier(.22,1,.36,1)',
   /** the turn away of a card flip */ flipOut: 'cubic-bezier(.5,0,.75,.3)',

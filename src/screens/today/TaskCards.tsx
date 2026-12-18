@@ -121,7 +121,8 @@ export function TaskCards({
             />
           ) : (
             <Button kind={done ? 'gold' : 'primary'} icon="check" aria-pressed={done} onClick={() => onTap(u)}>
-              {done ? 'تمّ بحمد الله' : 'تمّ'}
+              {/* Mahdi, 17 Dec 2026: the button says «تمّ بحمد الله» before and after the tap */}
+              تمّ بحمد الله
             </Button>
           )}
           {!done && <Button kind="quiet" icon="next" onClick={() => onSkip(u)}>تخطَّ</Button>}

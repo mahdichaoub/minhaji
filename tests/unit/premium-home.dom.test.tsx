@@ -28,7 +28,7 @@ describe('D-PREM-4: Home after the opening page', () => {
       act(() => setOpeningPlaying(true));
       expect(document.documentElement.dataset.opening).toBe('play');
       show();
-      fireEvent.click(screen.getByRole('button', { name: 'تمّ ✓' }));
+      fireEvent.click(screen.getByRole('button', { name: 'تمّ بحمد الله' }));
       act(() => { vi.advanceTimersByTime(50); });
       const percent = document.querySelector('.now-ring')!.getAttribute('data-percent');
       expect(Number(percent)).toBeGreaterThan(0);

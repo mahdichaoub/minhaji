@@ -45,7 +45,7 @@ describe('Home (S04)', () => {
     const { store } = show();
     const card = screen.getByTestId('now-card');
     const before = within(card).getByRole('heading', { level: 2 }).textContent;
-    fireEvent.click(within(card).getByRole('button', { name: 'تمّ ✓' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'تمّ بحمد الله' }));
     expect(loadMarks(store, NOON)).toEqual({ zf: true });
     expect(within(card).getByRole('heading', { level: 2 }).textContent).not.toBe(before);
   });
@@ -112,7 +112,7 @@ describe('Home (S04)', () => {
     show();
     const rem = () => Number(screen.getByTestId('card-remaining').querySelector('.day-num')!.textContent);
     const left = rem();
-    fireEvent.click(within(screen.getByTestId('now-card')).getByRole('button', { name: 'تمّ ✓' }));
+    fireEvent.click(within(screen.getByTestId('now-card')).getByRole('button', { name: 'تمّ بحمد الله' }));
     expect(rem()).toBe(left - 1);
   });
 

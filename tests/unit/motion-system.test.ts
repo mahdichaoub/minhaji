@@ -44,3 +44,25 @@ describe('D-PREM-2: one motion system', () => {
     expect(css).toMatch(/\[data-motion='reduce'\] \*[^{]*\{\s*transition: none !important;\s*animation: none !important;/);
   });
 });
+
+describe('the done card (Mahdi, 17 Dec 2026: "the transition should be smooth")', () => {
+  it('stays gold about 1.2 s and turns softly in about 0.7 s', async () => {
+    const { DECK_TURN_MS } = await import('../../src/ui/Deck');
+    expect(MOTION.doneHold).toBe(1200);
+    expect(DECK_TURN_MS).toBe(MOTION.doneTurn);
+    expect(MOTION.doneTurn).toBeGreaterThanOrEqual(600);
+    expect(MOTION.doneTurn).toBeLessThanOrEqual(800);
+  });
+  it('only moves and fades: no swell, no darkening, no turn past flat', async () => {
+    const { softInFrames, softOutFrames } = await import('../../src/ui/flip');
+    for (const f of [...softInFrames(), ...softOutFrames()]) {
+      expect(Object.keys(f).filter((k) => k !== 'offset').sort()).toEqual(['opacity', 'transform']);
+      expect(String(f.transform)).not.toContain('scale');
+    }
+    const last = softInFrames().at(-1)!;
+    expect(last.transform).toContain('rotateY(0deg)');
+    expect(last.opacity).toBe(1);
+    // the next card starts coming in while the done card is still fading (no wait edge-on)
+    expect(softInFrames()[1]!.offset).toBeLessThan(0.5);
+  });
+});
