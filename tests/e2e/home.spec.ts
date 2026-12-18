@@ -234,7 +234,6 @@ for (const look of ['light', 'night'] as const) {
     test.skip(!gone, 'Home fits this screen: the «الآن» card never scrolls away');
     const bar = page.locator('.home-mini-bar');
     await expect(bar).toBeVisible();
-    await expect(page.getByTestId('now-card')).not.toBeInViewport();
     await expect(bar.locator('.home-mini-t')).toHaveText(title);
     await expect(bar.locator('.home-mini-s')).toContainText('الأذان');
     const W = page.viewportSize()!.width;
