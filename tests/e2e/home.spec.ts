@@ -220,3 +220,37 @@ for (const look of ['light', 'night'] as const) {
     await page.screenshot({ path: `screens/gold-line--${look}--${info.project.name}.jpg`, type: 'jpeg', quality: 80 });
   });
 }
+
+// D-MINI-1 (Mahdi, 18 Dec 2026): "when I scroll to the bottom, instead of hiding the first square of salat and task,
+// I need it to be seen, smaller, with just the important info". Scrolled down, a small bar stays at the top.
+for (const look of ['light', 'night'] as const) {
+  test(`D-MINI-1: scrolled down, Home keeps a small bar with the act now and the next adhan (${look})`, async ({ page }, info) => {
+    await open(page, look);
+    await expect(page.locator('.home-mini-bar')).toHaveCount(0);
+    const title = (await page.getByTestId('now-card').getByRole('heading', { level: 2 }).textContent())!;
+    await page.getByTestId('home').evaluate((e) => e.scrollTo({ top: e.scrollHeight }));
+    const gone = await page.getByTestId('now-card').evaluate((c) => c.getBoundingClientRect().bottom < 48);
+    // a phone tall enough to show the whole of Home never scrolls the card away, so it needs no bar
+    test.skip(!gone, 'Home fits this screen: the «الآن» card never scrolls away');
+    const bar = page.locator('.home-mini-bar');
+    await expect(bar).toBeVisible();
+    await expect(page.getByTestId('now-card')).not.toBeInViewport();
+    await expect(bar.locator('.home-mini-t')).toHaveText(title);
+    await expect(bar.locator('.home-mini-s')).toContainText('الأذان');
+    const W = page.viewportSize()!.width;
+    const b = (await bar.boundingBox())!;
+    expect(b.y, 'bar at the very top').toBeLessThanOrEqual(1);
+    expect(b.x).toBeGreaterThanOrEqual(-1);
+    expect(b.x + b.width).toBeLessThanOrEqual(W + 1);
+    expect(b.height, 'a small bar, not the whole card').toBeLessThan(110);
+    expectClean(await audit(page), `small bar (${look})`);
+    await shot(page, `home-mini-${look}`, info.project.name);
+    if (look === 'light') {
+      await bar.getByRole('button', { name: 'تمّ بحمد الله' }).click();
+      await expect(bar.locator('.home-mini-t')).not.toHaveText(title);
+      // back to the top: the big card is there again and the bar goes
+      await page.getByTestId('home').evaluate((e) => e.scrollTo({ top: 0 }));
+      await expect(page.locator('.home-mini-bar')).toHaveCount(0);
+    }
+  });
+}

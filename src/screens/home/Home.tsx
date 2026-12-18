@@ -3,7 +3,7 @@
 // S27: the alerts sit inside the first card, as in v23 (no alerts card of their own any more, D-S27-1).
 // Layout and words kept from v23 (reference/v23/index.html 482–558, 2395–2412). Every number counts through
 // core/counts (R07); every tap is saved at once (R03).
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { nextPrayer } from '../../core/calendar';
 import { placeName, type CityId, type PrayerOffsets } from '../../core/prayer-times';
 import { dayAndPeriod } from '../../core/day';
@@ -23,6 +23,16 @@ import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './Da
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
 import './home.css';
+
+/**
+ * D-MINI-1 (Mahdi, 18 Dec 2026): when Home is scrolled down and the «الآن» card has gone up past the top, a small bar
+ * stays at the top with only the key facts: the act now, the next adhan and its time, the main button and a small ring.
+ * It shows once the card's bottom is less than MINI_AT px below the top of the scrolling column.
+ */
+export const MINI_AT = 48;
+export function miniShown(cardBottom: number, cardHeight: number, top: number): boolean {
+  return cardHeight > 0 && cardBottom < top + MINI_AT;
+}
 
 /** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
 export { nextPrayer } from '../../core/calendar';
@@ -125,6 +135,21 @@ export function Home({
   );
   const [shown, setShown] = useState(0);
 
+  // D-MINI-1: the small bar at the top once the «الآن» card has scrolled away.
+  const homeRef = useRef<HTMLDivElement>(null);
+  const nowRef = useRef<HTMLElement>(null);
+  const [mini, setMini] = useState(false);
+  useEffect(() => {
+    const el = homeRef.current;
+    if (!el) return;
+    const check = () => {
+      const c = nowRef.current?.getBoundingClientRect();
+      setMini(c ? miniShown(c.bottom, c.height, el.getBoundingClientRect().top) : false);
+    };
+    el.addEventListener('scroll', check, { passive: true });
+    return () => el.removeEventListener('scroll', check);
+  }, []);
+
   // v23 `toggleAdh` (reference 2982–2986): the bell's new state is saved, a short buzz, then v23's message.
   const [note, celebrate] = useCelebrate();
   const bell = (k: PrayerName) => {
@@ -155,7 +180,20 @@ export function Home({
 
   return (
     <HomeShell onNavigate={(id) => id !== 'home' && onNavigate(id)}>
-      <div className={`home${enter ? ' is-enter' : ''}`} data-testid="home">
+      <div ref={homeRef} className={`home${enter ? ' is-enter' : ''}`} data-testid="home">
+        <div className={`home-mini${mini ? ' is-on' : ''}`} data-testid="home-mini">
+          {mini && <div className={`home-mini-bar${night ? ' is-night' : ''}`}>
+            <svg className="home-mini-ring" viewBox="0 0 40 40" role="img" aria-label={`أنجزت ${n.counts.done} من ${n.counts.total}`}>
+              <circle className="bg" cx="20" cy="20" r="15" />
+              <path className="fg" d="M20 5a15 15 0 1 1 0 30a15 15 0 1 1 0-30" pathLength="100" strokeDasharray={`${n.counts.percent} 100`} />
+            </svg>
+            <div className="home-mini-text">
+              <p className="home-mini-t">{n.first ? n.first.title : `أتممت مهام ${pName}`}</p>
+              <p className="home-mini-s"><b>{nextPrayerWords(next.prayer, next.at.getTime() - now.getTime())}</b> · <span className="num">الأذان {formatTime(next.at)}</span></p>
+            </div>
+            <button type="button" className="pbtn" onClick={mainButton.act}>{mainButton.label}</button>
+          </div>}
+        </div>
         <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
             <span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" /></span>
@@ -168,7 +206,7 @@ export function Home({
             <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
           </header>
 
-          <section className={`now-card${n.first ? '' : ' all-done'}`} aria-labelledby="now-k" data-testid="now-card">
+          <section ref={nowRef} className={`now-card${n.first ? '' : ' all-done'}`} aria-labelledby="now-k" data-testid="now-card">
             <div className="now-text">
               <p id="now-k" className="now-k">الآن · وقت {pName}</p>
               <h2 className="now-t">{n.first ? n.first.title : `أتممت مهام ${pName}`}</h2>
