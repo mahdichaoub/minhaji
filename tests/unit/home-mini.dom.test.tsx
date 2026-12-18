@@ -17,10 +17,11 @@ function rect(bottom: number, height: number, top = bottom - height) {
 
 describe('D-MINI-1 the small bar on Home', () => {
   it('shows once the «الآن» card is almost gone past the top', () => {
-    expect(miniShown(300, 200, 0)).toBe(false);
-    expect(miniShown(MINI_AT + 1, 200, 0)).toBe(false);
-    expect(miniShown(MINI_AT - 1, 200, 0)).toBe(true);
-    expect(miniShown(-40, 200, 0)).toBe(true);
+    expect(miniShown(120, 200, 0), 'card still below the top').toBe(false);
+    expect(miniShown(0, 200, 0), 'card just at the top').toBe(false);
+    expect(miniShown(-MINI_AT + 1, 200, 0)).toBe(false);
+    expect(miniShown(-MINI_AT - 1, 200, 0), 'card starts to go: bar shows').toBe(true);
+    expect(miniShown(-150, 200, 0), 'card half gone, still on screen: bar shows').toBe(true);
     expect(miniShown(-40, 0, 0), 'no card drawn yet').toBe(false);
   });
 

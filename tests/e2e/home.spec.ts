@@ -228,10 +228,10 @@ for (const look of ['light', 'night'] as const) {
     await open(page, look);
     await expect(page.locator('.home-mini-bar')).toHaveCount(0);
     const title = (await page.getByTestId('now-card').getByRole('heading', { level: 2 }).textContent())!;
+    // 18 Dec: on a tall phone Home scrolls only a little, so the bar must come as soon as the card starts to go
+    const room = await page.getByTestId('home').evaluate((e) => e.scrollHeight - e.clientHeight);
+    test.skip(room < 40, 'Home fits this screen whole: nothing scrolls, so no bar is needed');
     await page.getByTestId('home').evaluate((e) => e.scrollTo({ top: e.scrollHeight }));
-    const gone = await page.getByTestId('now-card').evaluate((c) => c.getBoundingClientRect().bottom < 48);
-    // a phone tall enough to show the whole of Home never scrolls the card away, so it needs no bar
-    test.skip(!gone, 'Home fits this screen: the «الآن» card never scrolls away');
     const bar = page.locator('.home-mini-bar');
     await expect(bar).toBeVisible();
     await expect(bar.locator('.home-mini-t')).toHaveText(title);

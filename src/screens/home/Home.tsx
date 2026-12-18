@@ -27,11 +27,13 @@ import './home.css';
 /**
  * D-MINI-1 (Mahdi, 18 Dec 2026): when Home is scrolled down and the «الآن» card has gone up past the top, a small bar
  * stays at the top with only the key facts: the act now, the next adhan and its time, the main button and a small ring.
- * It shows once the card's bottom is less than MINI_AT px below the top of the scrolling column.
+ * It shows as soon as the card's top has gone more than MINI_AT px above the top of the scrolling column.
+ * (18 Dec, Mahdi: "not working". The first rule waited for the whole card to leave, which never happens on a
+ * tall phone, where Home only scrolls a little. Now the bar comes as soon as the card starts to go.)
  */
-export const MINI_AT = 48;
-export function miniShown(cardBottom: number, cardHeight: number, top: number): boolean {
-  return cardHeight > 0 && cardBottom < top + MINI_AT;
+export const MINI_AT = 24;
+export function miniShown(cardTop: number, cardHeight: number, top: number): boolean {
+  return cardHeight > 0 && cardTop < top - MINI_AT;
 }
 
 /** The next of the 5 prayers (moved to core/calendar in S09, shared with the calendar). */
@@ -144,7 +146,7 @@ export function Home({
     if (!el) return;
     const check = () => {
       const c = nowRef.current?.getBoundingClientRect();
-      setMini(c ? miniShown(c.bottom, c.height, el.getBoundingClientRect().top) : false);
+      setMini(c ? miniShown(c.top, c.height, el.getBoundingClientRect().top) : false);
     };
     el.addEventListener('scroll', check, { passive: true });
     return () => el.removeEventListener('scroll', check);
