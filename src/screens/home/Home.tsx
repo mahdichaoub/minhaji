@@ -146,10 +146,12 @@ export function Home({
     if (!el) return;
     const check = () => {
       const c = nowRef.current?.getBoundingClientRect();
-      setMini(c ? miniShown(c.top, c.height, el.getBoundingClientRect().top) : false);
+      // the top of Home, or of the screen if the whole page moved up
+      setMini(c ? miniShown(c.top, c.height, Math.max(el.getBoundingClientRect().top, 0)) : false);
     };
-    el.addEventListener('scroll', check, { passive: true });
-    return () => el.removeEventListener('scroll', check);
+    // capture: hears a scroll on Home or on anything around it (scroll events do not bubble)
+    document.addEventListener('scroll', check, { passive: true, capture: true });
+    return () => document.removeEventListener('scroll', check, { capture: true });
   }, []);
 
   // v23 `toggleAdh` (reference 2982–2986): the bell's new state is saved, a short buzz, then v23's message.
