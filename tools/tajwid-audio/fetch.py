@@ -49,9 +49,9 @@ def surahs():
 
 
 def find(s):
-    pat = re.compile(rf"^File:Chapter {s}, .*\(Murattal\)( v(\d+))?.*\.(mp3|ogg|oga|opus|flac|wav)$")
+    pat = re.compile(rf"^File:Chapter {s}[,.] .*\(Murattal\)( v(\d+))?.*\.(mp3|ogg|oga|opus|flac|wav)$")
     res = api(action='query', list='search', srnamespace=6, srlimit=50,
-              srsearch=f'intitle:"Chapter {s}," Murattal "Recitation of the Holy"')
+              srsearch=f'intitle:"Chapter {s}" Murattal "Recitation of the Holy"')
     best = None
     for hit in res['query']['search']:
         m = pat.match(hit['title'])
