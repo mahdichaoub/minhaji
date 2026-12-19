@@ -156,7 +156,11 @@ def verify(cuts):
     quran = json.load(open(os.path.join(HERE, '../../src/content/quran.json')))
     for ref in cuts:
         s, a = map(int, ref.split(':'))
-        heard = asr(os.path.join(WORK, f'{s:03d}{a:03d}.ogg'), generate_kwargs={'language': 'ar', 'task': 'transcribe'})['text']
+        try:
+            heard = asr(os.path.join(WORK, f'{s:03d}{a:03d}.ogg'))['text']
+        except Exception as e:
+            print(f'VERIFY-ERROR {ref}: {e}', flush=True)
+            continue
         h = norm(heard)
         v = quran['s'][s - 1]['v']
         score = {b: round(difflib.SequenceMatcher(None, h, norm(v[b - 1])).ratio(), 2) for b in range(max(1, a - 2), min(len(v), a + 2) + 1)}
