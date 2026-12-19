@@ -9,7 +9,7 @@ import {
 } from '../../core/programme';
 import { loadProgramme, saveProgramme } from '../../storage/programme';
 import type { Store } from '../../storage/store';
-import { Button, Deck, Icon, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
+import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import './library.css';
 
 /** Categories per card on the first view. */
@@ -86,6 +86,14 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
     );
   };
 
+  // S32 (D-TAJWID-1): «دروس التجويد» is the first tile of the first card on the first view.
+  const tajwidTile = (
+    <button key="tajwid" type="button" className="lib-tile lib-tj" aria-label="دروس التجويد" onClick={() => onNavigate('tajwid')}>
+      <b>دروس التجويد</b>
+      <small>رواية {tajwid.riwaya} · {tajwid.units.reduce((n, u) => n + u.lessons.length, 0)} درساً</small>
+    </button>
+  );
+
   let cards: ReactNode[];
   let label = 'مكتبة الأذكار';
   let start = 0;
@@ -132,7 +140,10 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
     for (let i = 0; i < libraryCategories.length; i += PER_CARD) {
       cards.push(
         <section key={i} className="card lib-grid-card" data-testid="lib-cats">
-          <div className="lib-grid">{libraryCategories.slice(i, i + PER_CARD).map(catTile)}</div>
+          <div className="lib-grid">
+            {i === 0 && tajwidTile}
+            {libraryCategories.slice(i, i + PER_CARD).map(catTile)}
+          </div>
         </section>,
       );
     }
@@ -156,15 +167,6 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
           />
         </div>
         {saveFailed && <p className="note lib-err" role="alert">لم يُحفظ التغيير على هذا الهاتف. حاول مرة أخرى.</p>}
-        {!view && !query && (
-          <button type="button" className="lib-tj" aria-label="دروس التجويد" onClick={() => onNavigate('tajwid')}>
-            <Icon name="quran" size={24} />
-            <span className="lib-tj-t">
-              <b>دروس التجويد</b>
-              <small>رواية {tajwid.riwaya} · {tajwid.units.reduce((n, u) => n + u.lessons.length, 0)} درساً</small>
-            </span>
-          </button>
-        )}
         <Deck key={`${query ? 'q' : view?.cat ?? 'root'}`} label={label} cards={cards} initialIndex={start} />
       </div>
     </PageShell>
