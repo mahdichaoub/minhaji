@@ -56,3 +56,15 @@
 .lib-grid > :nth-child(4) { animation-delay: 150ms; }
 .lib-grid > :nth-child(n + 5) { animation-delay: 200ms; }
 .lib-chips button[aria-pressed='true'] { border-color: var(--gold); }
+
+/* ---------- S32: the entry «دروس التجويد» on the first view ---------- */
+.lib-tj {
+  flex: none; min-height: var(--tap); margin: 0 var(--page-pad) 8px; padding: 6px 12px; display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-small); color: var(--ink); font: inherit; text-align: start; cursor: pointer;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--gold) 12%, var(--surface)), var(--surface) 70%);
+}
+.lib-tj:active { transform: scale(.98); }
+.lib-tj .icon, .lib-tj svg { flex: none; color: var(--gold-ink); }
+.lib-tj-t { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+.lib-tj-t b { font-size: 15px; line-height: 1.4; }
+.lib-tj-t small { font-size: 13px; line-height: 1.4; color: var(--mute); }

@@ -134,6 +134,8 @@ describe('S32: a lesson in the page', () => {
   it('«افتح في المصحف» asks the mushaf for the ayah (quran:2:18)', () => {
     const { onNavigate } = openTajwid();
     fireEvent.click(screen.getByRole('button', { name: 'الإقلاب' }));
+    // The deck shows the rule card first and hides the others from screen readers, so move to example 1 first.
+    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     const ex1 = screen.getAllByTestId('tajwid-example')[0]!;
     fireEvent.click(within(ex1).getByRole('button', { name: 'افتح في المصحف' }));
     expect(onNavigate).toHaveBeenCalledWith('quran:2:18');

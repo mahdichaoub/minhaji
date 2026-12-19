@@ -28,7 +28,7 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S21 | Gaps 1 to 4 (guided card picture and virtue, morning and evening dedupe, Home prayer card, open today list) and long-press reorder | 7c | | Planned |
 | S22 | Gaps 5 to 9 (calendar 5 prayers, progress 3 numbers, Nawawi A−/A+, Quran night button, library category check), then the new test app and the phone check | 7c | Try 3 (installed) | Planned |
 | S23 | Cinematic opening animation (D-SPLASH-1, D-SPLASH-2) | 7c | | Merged |
-| S32 | Tajwid lessons part 1: Library card, list of 23 lessons (Hafs), lesson deck with rule placeholder and lit Quran examples (D-TAJWID-1) | 10. Learning | | Spec written |
+| S32 | Tajwid lessons part 1: Library card, list of 23 lessons (Hafs), lesson deck with rule placeholder and lit Quran examples (D-TAJWID-1) | 10. Learning | | PR open |
 
 Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
 Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.

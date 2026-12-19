@@ -2,14 +2,14 @@
 // Kept from v23 (reference/v23/index.html 707–713, 2784–2800). Every text comes from src/content/library.json.
 // Adding saves «برنامجي» (`prog.v1`); the dhikr then shows in «ورد اليوم» at the time chosen.
 import { useState, type ReactNode } from 'react';
-import { periods, libraryCategories, type LibraryCategory } from '../../content';
+import { periods, libraryCategories, tajwid, type LibraryCategory } from '../../content';
 import type { PeriodId } from '../../core/day';
 import {
   addedFor, addedInCategory, addToProgramme, countWords, LIBRARY, periodTab, removeAdded, searchLibrary, type LibraryItem, type Programme,
 } from '../../core/programme';
 import { loadProgramme, saveProgramme } from '../../storage/programme';
 import type { Store } from '../../storage/store';
-import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
+import { Button, Deck, Icon, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import './library.css';
 
 /** Categories per card on the first view. */
@@ -156,6 +156,15 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
           />
         </div>
         {saveFailed && <p className="note lib-err" role="alert">لم يُحفظ التغيير على هذا الهاتف. حاول مرة أخرى.</p>}
+        {!view && !query && (
+          <button type="button" className="lib-tj" aria-label="دروس التجويد" onClick={() => onNavigate('tajwid')}>
+            <Icon name="quran" size={24} />
+            <span className="lib-tj-t">
+              <b>دروس التجويد</b>
+              <small>رواية {tajwid.riwaya} · {tajwid.units.reduce((n, u) => n + u.lessons.length, 0)} درساً</small>
+            </span>
+          </button>
+        )}
         <Deck key={`${query ? 'q' : view?.cat ?? 'root'}`} label={label} cards={cards} initialIndex={start} />
       </div>
     </PageShell>
