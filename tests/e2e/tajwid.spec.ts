@@ -142,6 +142,29 @@ async function audit(page: Page, withDisabled = false) {
       if (ratio < 4.5) faint.push(`${text} ${ratio.toFixed(2)}`);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) cut.push(`text ${text}`);
     }
+    // sideways overflow: a visible box that computes overflow-x auto, scroll, hidden or clip, and holds more than its
+    // width, is cut or sideways-scrolling. An overflow-y:auto box computes overflow-x:auto too, so it is caught here.
+    // Only the deck track (it swipes sideways by design) and the table (.tj-table) are exempt.
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.matches('.deck-track, .tj-table')) continue;
+      const s = getComputedStyle(el);
+      if (!/(auto|scroll|hidden|clip)/.test(s.overflowX)) continue;
+      if (hiddenUp(el)) continue;
+      if (!onScreen(el.getBoundingClientRect())) continue;
+      if (el.scrollWidth > el.clientWidth + 1) {
+        const id = el.getAttribute('data-testid') ?? el.className;
+        cut.push(`sideways ${el.tagName.toLowerCase()} ${String(id).slice(0, 30)} scrollWidth ${el.scrollWidth} > clientWidth ${el.clientWidth}`);
+      }
+    }
+    // every tajwid row lies inside the viewport horizontally (±1px), whatever its scrolling box does
+    for (const el of document.querySelectorAll('[data-testid="tajwid-row"]')) {
+      if (hiddenUp(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.left < -1 || r.right > W + 1) {
+        cut.push(`row ${(el.getAttribute('aria-label') ?? '').slice(0, 30)} x ${Math.round(r.left)}…${Math.round(r.right)} outside ${W}px`);
+      }
+    }
     if (document.documentElement.scrollWidth > W + 1) cut.push(`page is ${document.documentElement.scrollWidth}px wide`);
     return { small, tiny, faint, cut };
   }, withDisabled);
