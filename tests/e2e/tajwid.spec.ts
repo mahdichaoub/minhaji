@@ -210,3 +210,37 @@ test('«دروس التجويد»: the list scrolls down to the last lesson (R15
   await expect(last).toBeInViewport();
   await expect(page.getByRole('heading', { level: 2, name: 'أحكام أخرى' })).toBeVisible();
 });
+
+// Cut-off text inside the Library's first category card. The «دروس التجويد» entry may become one more tile in that
+// grid, so every button in the first lib-cats card is checked, not only the category tiles.
+test('«دروس التجويد»: on the Library first view every tile of the first category card shows all its text inside its box (R10)', async ({ page }) => {
+  await open(page, 'light');
+  const card = page.locator('[data-testid="lib-cats"]').first();
+  await expect(card).toBeVisible();
+  const problems = await page.evaluate(() => {
+    const card = document.querySelector('[data-testid="lib-cats"]');
+    if (!card) return ['no lib-cats card'];
+    const out: string[] = [];
+    const tiles = [...card.querySelectorAll('button')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(b).visibility !== 'hidden';
+    });
+    if (tiles.length === 0) return ['no tiles in the first card'];
+    for (const tile of tiles) {
+      const tb = tile.getBoundingClientRect();
+      const name = (tile.getAttribute('aria-label') ?? tile.textContent ?? '').trim().slice(0, 30);
+      for (const el of tile.querySelectorAll('*')) {
+        const hasText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+        if (!hasText) continue;
+        const label = `${name} > ${el.tagName.toLowerCase()} ${(el.textContent ?? '').trim().slice(0, 20)}`;
+        if (el.scrollHeight > el.clientHeight + 1) out.push(`cut ${label}: scrollHeight ${el.scrollHeight} > clientHeight ${el.clientHeight}`);
+        const r = el.getBoundingClientRect();
+        if (r.top < tb.top - 1 || r.bottom > tb.bottom + 1 || r.left < tb.left - 1 || r.right > tb.right + 1) {
+          out.push(`outside its tile ${label}`);
+        }
+      }
+    }
+    return out;
+  });
+  expect(problems, 'text cut off or outside its tile in the first category card').toEqual([]);
+});
