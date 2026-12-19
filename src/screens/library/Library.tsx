@@ -2,7 +2,7 @@
 // Kept from v23 (reference/v23/index.html 707–713, 2784–2800). Every text comes from src/content/library.json.
 // Adding saves «برنامجي» (`prog.v1`); the dhikr then shows in «ورد اليوم» at the time chosen.
 import { useState, type ReactNode } from 'react';
-import { periods, libraryCategories, type LibraryCategory } from '../../content';
+import { periods, libraryCategories, tajwid, type LibraryCategory } from '../../content';
 import type { PeriodId } from '../../core/day';
 import {
   addedFor, addedInCategory, addToProgramme, countWords, LIBRARY, periodTab, removeAdded, searchLibrary, type LibraryItem, type Programme,
@@ -86,6 +86,14 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
     );
   };
 
+  // S32 (D-TAJWID-1): «دروس التجويد» is the first tile of the first card on the first view.
+  const tajwidTile = (
+    <button key="tajwid" type="button" className="lib-tile lib-tj" aria-label="دروس التجويد" onClick={() => onNavigate('tajwid')}>
+      <b>دروس التجويد</b>
+      <small>رواية {tajwid.riwaya} · {tajwid.units.reduce((n, u) => n + u.lessons.length, 0)} درساً</small>
+    </button>
+  );
+
   let cards: ReactNode[];
   let label = 'مكتبة الأذكار';
   let start = 0;
@@ -132,7 +140,10 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
     for (let i = 0; i < libraryCategories.length; i += PER_CARD) {
       cards.push(
         <section key={i} className="card lib-grid-card" data-testid="lib-cats">
-          <div className="lib-grid">{libraryCategories.slice(i, i + PER_CARD).map(catTile)}</div>
+          <div className="lib-grid">
+            {i === 0 && tajwidTile}
+            {libraryCategories.slice(i, i + PER_CARD).map(catTile)}
+          </div>
         </section>,
       );
     }

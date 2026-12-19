@@ -194,3 +194,9 @@
 - **Why:** Mahdi asked for tafsir (18 Dec), OK'd the plan ("Ok do it tafssir first", 19 Dec), then found the tap did nothing on his phone (19 Dec, 04:43).
 - **Tests:** tests/unit/tafsir.test.ts, tests/unit/tafsir.dom.test.tsx, tests/e2e/quran.spec.ts (real touch tap, 3 sizes, day and night); tester and reviewer agents ran the full checks and a Pixel 5 touch check (tap, hold, swipe).
 - **Rollback:** revert PR 68; the saved `tafsir` fields are ignored by the old app.
+
+## S32 · Tajwid lessons part 1 (19 Dec 2026)
+- **What:** `src/content/tajwid.json` (6 units, 23 lessons, examples as surah/ayah/word range only; rule and source null), loader and types in `content/index.ts`, `core/tajwid.ts`, page `screens/tajwid` (list, lesson deck, rule placeholder, lit examples on the mushaf paper), Library entry «دروس التجويد», route `tajwid` in `App.tsx`. SPEC line «الدرس 7» fixed to 8 (iqlab is lesson 8).
+- **Why:** Mahdi, 19 Dec: tajwid lessons with audio as teacher and text explanation; "Build it with the team as specified"; D-TAJWID-1.
+- **Tests:** tests/unit/tajwid.test.ts, tests/unit/tajwid.dom.test.tsx, tests/e2e/tajwid.spec.ts. The DOM test «افتح في المصحف» was fixed by moving the deck to example 1 before clicking (strength kept). The entry «دروس التجويد» is now a full-width compact gold-accent tile, first in the first `lib-cats` card of the Library (first view only), after the reviewer saw the slim row above the deck cut tile text at 360×560; new R10 e2e test checks every tile of that card. Existing `nawawi.spec.ts:123` fails at 360×560 with or without S32.
+- **Rollback:** close the PR; nothing saved changes.

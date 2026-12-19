@@ -1,0 +1,743 @@
+{
+ "note": "Tajwid lessons (S32, D-TAJWID-1), Hafs reading. Unit and lesson names are the standard tajwid term names. `rule` and `source` stay null until a licensed text is checked by a qualified tajwid teacher; nobody on the team writes or rewords rule text. Each example is {s, a, w:[from, to]}: surah, ayah and the inclusive 0-based range of words of that ayah in src/content/quran.json split by single spaces. The Quran words are read from quran.json at run time and are never typed here. The examples were chosen by the team and wait for the teacher's check: a lesson's `needs_review` covers its rule and its examples.",
+ "riwaya": "حفص",
+ "needs_review": true,
+ "units": [
+  {
+   "id": "u1",
+   "nm": "المدخل",
+   "lessons": [
+    {
+     "id": "intro",
+     "nm": "تعريف التجويد",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": []
+    },
+    {
+     "id": "basmala",
+     "nm": "الاستعاذة والبسملة",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 1,
+       "w": [
+        0,
+        3
+       ]
+      }
+     ]
+    },
+    {
+     "id": "makharij",
+     "nm": "مخارج الحروف",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": []
+    },
+    {
+     "id": "sifat",
+     "nm": "صفات الحروف",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": []
+    }
+   ]
+  },
+  {
+   "id": "u2",
+   "nm": "النون الساكنة والتنوين",
+   "lessons": [
+    {
+     "id": "izhar",
+     "nm": "الإظهار الحلقي",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 10,
+       "w": [
+        7,
+        8
+       ]
+      },
+      {
+       "s": 1,
+       "a": 7,
+       "w": [
+        2,
+        2
+       ]
+      },
+      {
+       "s": 2,
+       "a": 62,
+       "w": [
+        7,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "id": "idgham-ghunnah",
+     "nm": "الإدغام بغنة",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 5,
+       "w": [
+        2,
+        3
+       ]
+      },
+      {
+       "s": 2,
+       "a": 8,
+       "w": [
+        2,
+        3
+       ]
+      },
+      {
+       "s": 2,
+       "a": 19,
+       "w": [
+        5,
+        6
+       ]
+      }
+     ]
+    },
+    {
+     "id": "idgham-no-ghunnah",
+     "nm": "الإدغام بغير غنة",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 5,
+       "w": [
+        3,
+        4
+       ]
+      },
+      {
+       "s": 2,
+       "a": 2,
+       "w": [
+        5,
+        6
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        16,
+        17
+       ]
+      }
+     ]
+    },
+    {
+     "id": "iqlab",
+     "nm": "الإقلاب",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 18,
+       "w": [
+        0,
+        1
+       ]
+      },
+      {
+       "s": 2,
+       "a": 27,
+       "w": [
+        4,
+        5
+       ]
+      },
+      {
+       "s": 2,
+       "a": 10,
+       "w": [
+        8,
+        9
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ikhfa",
+     "nm": "الإخفاء الحقيقي",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 3,
+       "w": [
+        7,
+        7
+       ]
+      },
+      {
+       "s": 2,
+       "a": 4,
+       "w": [
+        3,
+        3
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        9,
+        10
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "u3",
+   "nm": "الميم الساكنة",
+   "lessons": [
+    {
+     "id": "ikhfa-shafawi",
+     "nm": "الإخفاء الشفوي",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 105,
+       "a": 4,
+       "w": [
+        0,
+        1
+       ]
+      },
+      {
+       "s": 2,
+       "a": 8,
+       "w": [
+        9,
+        10
+       ]
+      },
+      {
+       "s": 100,
+       "a": 11,
+       "w": [
+        1,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "id": "idgham-shafawi",
+     "nm": "الإدغام الشفوي",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 10,
+       "w": [
+        1,
+        2
+       ]
+      },
+      {
+       "s": 106,
+       "a": 4,
+       "w": [
+        1,
+        2
+       ]
+      },
+      {
+       "s": 106,
+       "a": 4,
+       "w": [
+        4,
+        5
+       ]
+      }
+     ]
+    },
+    {
+     "id": "izhar-shafawi",
+     "nm": "الإظهار الشفوي",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 7,
+       "w": [
+        3,
+        4
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        6,
+        7
+       ]
+      },
+      {
+       "s": 2,
+       "a": 3,
+       "w": [
+        6,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ghunnah",
+     "nm": "النون والميم المشدّدتان",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 62,
+       "w": [
+        0,
+        0
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        7,
+        7
+       ]
+      },
+      {
+       "s": 2,
+       "a": 8,
+       "w": [
+        4,
+        4
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "u4",
+   "nm": "اللامات",
+   "lessons": [
+    {
+     "id": "lam-tarif",
+     "nm": "اللام الشمسية والقمرية",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 2,
+       "w": [
+        0,
+        0
+       ]
+      },
+      {
+       "s": 1,
+       "a": 2,
+       "w": [
+        3,
+        3
+       ]
+      },
+      {
+       "s": 1,
+       "a": 7,
+       "w": [
+        8,
+        8
+       ]
+      },
+      {
+       "s": 1,
+       "a": 1,
+       "w": [
+        2,
+        2
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lam-jalala",
+     "nm": "لام لفظ الجلالة",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 1,
+       "w": [
+        0,
+        1
+       ]
+      },
+      {
+       "s": 1,
+       "a": 2,
+       "w": [
+        1,
+        1
+       ]
+      },
+      {
+       "s": 2,
+       "a": 7,
+       "w": [
+        0,
+        1
+       ]
+      },
+      {
+       "s": 2,
+       "a": 10,
+       "w": [
+        3,
+        4
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "u5",
+   "nm": "المدود",
+   "lessons": [
+    {
+     "id": "madd-tabii",
+     "nm": "المد الطبيعي",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 4,
+       "w": [
+        0,
+        0
+       ]
+      },
+      {
+       "s": 2,
+       "a": 4,
+       "w": [
+        1,
+        1
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        18,
+        18
+       ]
+      }
+     ]
+    },
+    {
+     "id": "madd-muttasil",
+     "nm": "المد المتصل",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 5,
+       "w": [
+        0,
+        0
+       ]
+      },
+      {
+       "s": 2,
+       "a": 19,
+       "w": [
+        3,
+        3
+       ]
+      },
+      {
+       "s": 2,
+       "a": 13,
+       "w": [
+        15,
+        15
+       ]
+      }
+     ]
+    },
+    {
+     "id": "madd-munfasil",
+     "nm": "المد المنفصل",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 4,
+       "w": [
+        2,
+        3
+       ]
+      },
+      {
+       "s": 2,
+       "a": 4,
+       "w": [
+        5,
+        6
+       ]
+      },
+      {
+       "s": 2,
+       "a": 21,
+       "w": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "madd-lazim",
+     "nm": "المد اللازم",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 7,
+       "w": [
+        8,
+        8
+       ]
+      },
+      {
+       "s": 69,
+       "a": 1,
+       "w": [
+        0,
+        0
+       ]
+      },
+      {
+       "s": 2,
+       "a": 1,
+       "w": [
+        0,
+        0
+       ]
+      }
+     ]
+    },
+    {
+     "id": "madd-arid",
+     "nm": "المد العارض للسكون ومد اللين",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 3,
+       "w": [
+        1,
+        1
+       ]
+      },
+      {
+       "s": 1,
+       "a": 2,
+       "w": [
+        3,
+        3
+       ]
+      },
+      {
+       "s": 106,
+       "a": 1,
+       "w": [
+        1,
+        1
+       ]
+      },
+      {
+       "s": 106,
+       "a": 3,
+       "w": [
+        3,
+        3
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "u6",
+   "nm": "أحكام أخرى",
+   "lessons": [
+    {
+     "id": "qalqalah",
+     "nm": "القلقلة",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 112,
+       "a": 2,
+       "w": [
+        1,
+        1
+       ]
+      },
+      {
+       "s": 113,
+       "a": 1,
+       "w": [
+        3,
+        3
+       ]
+      },
+      {
+       "s": 112,
+       "a": 3,
+       "w": [
+        1,
+        1
+       ]
+      },
+      {
+       "s": 2,
+       "a": 27,
+       "w": [
+        7,
+        7
+       ]
+      }
+     ]
+    },
+    {
+     "id": "ra",
+     "nm": "تفخيم الراء وترقيقها",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 1,
+       "a": 2,
+       "w": [
+        2,
+        2
+       ]
+      },
+      {
+       "s": 2,
+       "a": 49,
+       "w": [
+        4,
+        4
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        17,
+        17
+       ]
+      }
+     ]
+    },
+    {
+     "id": "waqf",
+     "nm": "علامات الوقف",
+     "rule": null,
+     "source": null,
+     "needs_review": true,
+     "ex": [
+      {
+       "s": 2,
+       "a": 2,
+       "w": [
+        3,
+        4
+       ]
+      },
+      {
+       "s": 2,
+       "a": 5,
+       "w": [
+        4,
+        4
+       ]
+      },
+      {
+       "s": 2,
+       "a": 25,
+       "w": [
+        11,
+        11
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
