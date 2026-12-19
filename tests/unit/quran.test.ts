@@ -151,7 +151,7 @@ describe('records (R03) and their defaults', () => {
     expect(loadLast(store)).toBeNull();
     expect(loadKhatma(store)).toEqual(emptyKhatma());
     expect(loadQuranDay(store, '2026-12-15')).toEqual(emptyQuranDay());
-    expect(loadQuranOptions(store)).toEqual({ theme: 'cream', red: true, size: 26, days: 30, speed: 'medium' });
+    expect(loadQuranOptions(store)).toEqual({ theme: 'cream', red: true, size: 26, days: 30, speed: 'medium', tafsir: 'muyassar', tafsirSeen: false });
     expect(DEFAULT_QURAN_OPTIONS.days).toBe(30);
 
     saveMark(store, { s: 2, a: 255, pg: 42, t: 1 });
@@ -159,13 +159,13 @@ describe('records (R03) and their defaults', () => {
     const k = markRead(emptyKhatma(), emptyQuranDay(), 3, '2026-12-15', 30);
     saveKhatma(store, k.k);
     saveQuranDay(store, '2026-12-15', k.d);
-    saveQuranOptions(store, { theme: 'night', red: false, size: 30, days: 60, speed: 'fast' });
+    saveQuranOptions(store, { theme: 'night', red: false, size: 30, days: 60, speed: 'fast', tafsir: 'mukhtasar', tafsirSeen: true });
     expect(store.keys().sort()).toEqual([KHATMA_KEY, LAST_KEY, QURAN_OPTIONS_KEY, MARK_KEY, quranDayKey('2026-12-15')].sort());
     expect(loadMark(store)).toEqual({ s: 2, a: 255, pg: 42, t: 1 });
     expect(loadLast(store)).toEqual({ pg: 12, s: 2, a: 75, n: 'البقرة', t: 2 });
     expect(khatmaCount(loadKhatma(store))).toBe(1);
     expect(loadQuranDay(store, '2026-12-15')).toEqual({ pg: [3], pk: 1 });
-    expect(loadQuranOptions(store)).toEqual({ theme: 'night', red: false, size: 30, days: 60, speed: 'fast' });
+    expect(loadQuranOptions(store)).toEqual({ theme: 'night', red: false, size: 30, days: 60, speed: 'fast', tafsir: 'mukhtasar', tafsirSeen: true });
     saveMark(store, null);
     expect(loadMark(store)).toBeNull();
   });

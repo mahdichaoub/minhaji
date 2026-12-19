@@ -32,6 +32,16 @@ export function pageOf(q: QuranData, s: number, a = 1): number {
   return ans + 1;
 }
 
+/** The ayah after (d = 1) or before (d = -1) this one, across surahs; null past the first or last ayah (D-TAFSIR-1). */
+export function stepAyah(q: QuranData, p: Place, d: 1 | -1): Place | null {
+  if (d === 1) {
+    if (p.a < q.s[p.s - 1]!.v.length) return { s: p.s, a: p.a + 1 };
+    return p.s < q.s.length ? { s: p.s + 1, a: 1 } : null;
+  }
+  if (p.a > 1) return { s: p.s, a: p.a - 1 };
+  return p.s > 1 ? { s: p.s - 1, a: q.s[p.s - 2]!.v.length } : null;
+}
+
 /** The juz (1–30) a page starts in. */
 export function juzOfPage(q: QuranData, n: number): number {
   const [s, a] = q.p[clampPage(n) - 1]!;

@@ -1,6 +1,6 @@
 // «المصحف» (step S07): the index (khatma card, page look, last reading and bookmark, surahs and juz)
 // and the mushaf page by page, with a 2-second hold for the bookmark, a return to the exact place,
-// and the khatma's daily target. Kept from v23 (reference/v23/index.html 2442–2495, 2537–2541, 2084–2095, 2913–2931).
+// and the khatma's daily target; a tap on an ayah opens its tafsir (D-TAFSIR-1). Kept from v23 (reference/v23/index.html 2442–2495, 2537–2541, 2084–2095, 2913–2931).
 // The Quran text is in the app and loads when the page opens (MK9.1: works offline). Every change is saved at once (R03).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { dayAndPeriod } from '../../core/day';
@@ -11,7 +11,7 @@ import {
 } from '../../core/quran';
 import { AUTO_SPEEDS, autoNext, ayahMs, pageAyat, SPEED_NAMES, startIndex } from '../../core/quran-auto';
 import { dayKey } from '../../core/time';
-import { loadQuran, type QuranData } from '../../content';
+import { loadQuran, TAFSIR_IDS, TAFSIR_INFO, type QuranData } from '../../content';
 import type { Store } from '../../storage/store';
 import {
   loadKhatma, loadLast, loadMark, loadQuranDay, loadQuranOptions, saveKhatma, saveLast, saveMark, saveQuranDay, saveQuranOptions,
@@ -20,6 +20,7 @@ import {
 import { Button, cssVars, IconButton, PageShell, PALETTES, useBackLayer, useCelebrate } from '../../ui';
 import { QuranPage } from './QuranPage';
 import { QuranPager } from './QuranPager';
+import { TafsirSheet } from './TafsirSheet';
 import './quran.css';
 
 export const TOAST_MS = 3500;
@@ -102,6 +103,8 @@ export function Quran({
   const [confirmNew, setConfirmNew] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [auto, setAuto] = useState<Auto>(AUTO_OFF);
+  /** the ayah whose tafsir sheet is open (D-TAFSIR-1) */
+  const [tafsirAt, setTafsirAt] = useState<Place | null>(null);
   // v23 has one message bar for the whole app (`celebrate`): it slides up, buzzes and goes after 3.5 s
   const [note, say] = useCelebrate();
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -196,7 +199,7 @@ export function Quran({
   const ayat = useMemo(() => (q && view === 'read' ? pageAyat(q, page) : []), [q, view, page]);
   // A page turn, by hand or by the reading itself, starts at the page's first ayah.
   const autoIdx = auto.pg === page ? auto.idx : 0;
-  useEffect(() => { if (view !== 'read') setAuto(AUTO_OFF); }, [view]);
+  useEffect(() => { if (view !== 'read') { setAuto(AUTO_OFF); setTafsirAt(null); } }, [view]);
   // The app going to the background pauses the reading.
   useEffect(() => {
     if (!auto.on) return;
@@ -231,6 +234,16 @@ export function Quran({
   const count = khatmaCount(k);
   const last = useMemo(() => (view === 'index' ? loadLast(store) : null), [view, store]);
   const surahs = useMemo(() => (q ? searchSurahs(q, query) : []), [q, query]);
+
+  // Tafsir (D-TAFSIR-1): the sheet follows the ayah; stepping onto another page turns the mushaf there.
+  const openTafsir = (p: Place) => {
+    setTafsirAt(p);
+    if (!opts.tafsirSeen) setOption({ tafsirSeen: true });
+  };
+  const moveTafsir = (p: Place) => {
+    setTafsirAt(p);
+    if (q && pageOf(q, p.s, p.a) !== page) open(q, pageOf(q, p.s, p.a), p);
+  };
 
   const newKhatma = () => {
     if (!confirmNew) {
@@ -292,11 +305,24 @@ export function Quran({
                   }}
                   onSwipe={step}
                   onPlace={(p) => saved(saveLast(store, { pg: n, s: p.s, a: p.a, n: q.s[p.s - 1]!.n, t: Date.now() }))}
-                  reading={current ? reading : null}
+                  reading={current ? reading ?? tafsirAt : null}
                   onTap={current && auto.on ? togglePause : undefined}
+                  onAyahTap={current ? openTafsir : undefined}
                 />
               )}
             </QuranPager>
+            {!opts.tafsirSeen && !auto.on && (
+              <p className="qr-tip" data-testid="tafsir-tip">اضغط على أي آية لتقرأ تفسيرها · اضغط ثانيتين للعلامة</p>
+            )}
+            <TafsirSheet
+              q={q}
+              at={tafsirAt}
+              chosen={opts.tafsir}
+              pageColours={PAGE_COLOURS[opts.theme === 'night' ? 1 : 0]!}
+              onChoose={(id) => setOption({ tafsir: id })}
+              onMove={moveTafsir}
+              onClose={() => setTafsirAt(null)}
+            />
             {/* Only the play button in the header while reading (Mahdi, 22:50: the bar was too much); its name says the state. The speed is on the index. */}
             <nav className="qr-bar" aria-label="صفحات المصحف">
               <IconButton icon="prev" label="الصفحة السابقة" disabled={page <= 1} onClick={() => step(-1)} />
@@ -365,6 +391,17 @@ export function Quran({
                 {AUTO_SPEEDS.map((sp) => (
                   <button key={sp} type="button" aria-pressed={opts.speed === sp} onClick={() => setOption({ speed: sp })}>
                     {SPEED_NAMES[sp]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="qr-autospeed qr-tafsir" role="group" aria-labelledby="qt-h" data-testid="quran-tafsir">
+              <span id="qt-h">التفسير عند الضغط على آية</span>
+              <div className="qr-chips">
+                {TAFSIR_IDS.map((id) => (
+                  <button key={id} type="button" aria-pressed={opts.tafsir === id} onClick={() => setOption({ tafsir: id })}>
+                    {TAFSIR_INFO[id].short}
                   </button>
                 ))}
               </div>

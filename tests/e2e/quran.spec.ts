@@ -241,3 +241,40 @@ test('D-AUTO-1: in a real browser the reading moves on by itself', async ({ page
   await expect.poll(lit, { timeout: 8000 }).toEqual(['2:2']);
   await expect.poll(lit, { timeout: 15000 }).toEqual(['2:3']);
 });
+
+// D-TAFSIR-1: a tap on an ayah opens its tafsir in a sheet; the sheet, the chips and the page under it pass R04, R05,
+// R06 and R10 in both looks, at each phone size. Pictures for Mahdi.
+for (const look of ['light', 'night'] as const) {
+  test(`tafsir: a tap on an ayah opens its tafsir, the chips switch it, Next follows the ayat (${look})`, async ({ page }, info) => {
+    await open(page, look);
+    if (look === 'night') await page.getByRole('button', { name: 'ليلي', exact: true }).click();
+    await expect(page.getByTestId('quran-tafsir')).toBeVisible();
+    await page.getByRole('button', { name: /ابدأ القراءة/ }).click();
+    await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '1');
+    await expect(page.getByTestId('tafsir-tip')).toBeVisible();
+    expectClean(await audit(page), 'page 1 with the hint');
+    await shot(page, `tafsir-${look}-hint`, info.project.name);
+
+    await ayah(page, 1, 2).click();
+    const sheet = page.getByRole('dialog', { name: 'تفسير الآية 2 · سورة الفاتحة' });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByTestId('tafsir-text')).toContainText('الثناء على الله بصفاته');
+    await expect(sheet).toContainText('QuranEnc.com');
+    await expect(page.getByTestId('tafsir-tip')).toHaveCount(0);
+    await page.waitForTimeout(450); // the sheet's slide (0.36 s) is done
+    expectClean(await audit(page), 'tafsir sheet');
+    await shot(page, `tafsir-${look}-sheet`, info.project.name);
+
+    await sheet.getByRole('button', { name: 'المختصر' }).click();
+    await expect(sheet.getByTestId('tafsir-text')).toContainText('الثناء الكامل');
+    await sheet.getByRole('button', { name: 'الآية التالية' }).click();
+    await expect(page.getByRole('dialog', { name: 'تفسير الآية 3 · سورة الفاتحة' })).toBeVisible();
+    expectClean(await audit(page), 'tafsir sheet, Al-Mukhtasar');
+    await shot(page, `tafsir-${look}-mukhtasar`, info.project.name);
+
+    // back closes the sheet first, the page stays
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '1');
+  });
+}
