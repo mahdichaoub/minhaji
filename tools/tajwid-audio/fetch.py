@@ -30,7 +30,13 @@ def get(url, tries=6):
 
 def api(**params):
     params.update(format='json', formatversion='2')
-    return json.loads(get(API + '?' + urllib.parse.urlencode(params)))
+    for t in range(5):
+        res = json.loads(get(API + '?' + urllib.parse.urlencode(params)))
+        if 'query' in res:
+            return res
+        print('  api answer without query: ' + json.dumps(res)[:300], flush=True)
+        time.sleep(15 * (t + 1))
+    return {'query': {'search': [], 'pages': [{}]}}
 
 
 def surahs():
@@ -87,7 +93,11 @@ def duration(path):
 
 def scan():
     for s, ayahs in sorted(surahs().items()):
-        f = find(s)
+        try:
+            f = find(s)
+        except Exception as e:
+            print(f'  find {s}: {e}', flush=True)
+            f = None
         if not f:
             print('SCAN ' + json.dumps({'s': s, 'missing': True}), flush=True)
             continue

@@ -16,6 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
       - name: scan
+        if: hashFiles('tools/tajwid-audio/cuts.json') == ''
         run: python3 tools/tajwid-audio/fetch.py scan
       - name: cut
         if: hashFiles('tools/tajwid-audio/cuts.json') != ''
