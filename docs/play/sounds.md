@@ -4,7 +4,9 @@ Where each recording in the app comes from, so the store listing and the About p
 
 | File in the app | Used for | Source | Licence | Length | Size | SHA-256 |
 |---|---|---|---|---|---|---|
-| `android/app/src/main/res/raw/adhan_main.ogg` | Dhuhr, Asr, Maghrib, Isha (and Fajr until `adhan_fajr` is in) | Recording A, "Beautiful_adhan.ogg", Wikimedia Commons, sent by Mahdi on 17 Dec 2026 | CC0 (public domain): no credit required | 2 min 34 s | 1.23 MB | `35fe06b08fe80505c550c33fed8a783fa9901ddc81ac884958b4be048f5b2a79` |
+| `android/app/src/main/res/raw/adhan_main.ogg` | Dhuhr, Asr, Maghrib, Isha (and Fajr until `adhan_fajr` is in) | Recording B, "The Adhan - Muslim Call to Prayer - Aaqib Azeez.mp3" (voice of Aaqib Azeez), Wikimedia Commons, uploaded by Atcovi, picked by Mahdi on 19 Dec 2026 (D-ADHAN-2); made mono, start silence cut, loudness evened, saved as Ogg Vorbis | CC0 (public domain): no credit required | 1 min 26 s | 0.77 MB | `60013bc782179b9174ffca2718cb720bb6665f74f6dc01f188f13d6cc955033e` |
 | `android/app/src/main/res/raw/adhan_fajr.ogg` | Fajr | Recording C (Islamic Center Malmö), not in the app yet | CC BY 3.0: credit «Islamic Center Malmö» on the About page | – | – | – |
+
+Recording A ("Beautiful_adhan.ogg", CC0) was the adhan from 17 to 19 Dec 2026; Mahdi did not like it and it is no longer in the app.
 
 A new sound goes in this table, with its licence, before it goes in the app.
