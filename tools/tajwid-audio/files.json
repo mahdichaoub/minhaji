@@ -428,5 +428,45 @@
   "artist": "Atcovi",
   "sha256": "8b5284096b2d885690448c28921c1f787ea96872d027b671b871836e02e7f9a6",
   "seconds": 35.19
+ },
+ "13": {
+  "title": "File:Chapter 13, Ar-Ra'd (Murattal) - Recitation of the Holy Qur'an.mp3",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Chapter_13%2C_Ar-Ra%27d_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Chapter_13,_Ar-Ra%27d_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+  "size": 22703278,
+  "licence": "CC0",
+  "artist": "Atcovi",
+  "sha256": "a90e9a035c05c622a93389666633745aba420c73516726163ff70dde90fca677",
+  "seconds": 1316.93
+ },
+ "38": {
+  "title": "File:Chapter 38, Sad (Murattal) - Recitation of the Holy Qur'an.mp3",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Chapter_38%2C_Sad_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Chapter_38,_Sad_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+  "size": 46534588,
+  "licence": "CC0",
+  "artist": "Atcovi",
+  "sha256": "e2e762a88320d42023f109d9155d50804f00c46a67fe0e0aee7e9aab2ba1ad00",
+  "seconds": 1163.36
+ },
+ "102": {
+  "title": "File:Chapter 102, At-Takathur (Murattal) - Recitation of the Holy Qur'an.mp3",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/Chapter_102%2C_At-Takathur_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Chapter_102,_At-Takathur_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+  "size": 2353168,
+  "licence": "CC0",
+  "artist": "Atcovi",
+  "sha256": "0291ca5ff823b17bae5d06a3d891d72d1d03f51ff4aea172e5c3f03acac704cc",
+  "seconds": 58.83
+ },
+ "89": {
+  "title": "File:Chapter 89. Al-Fajr (Murattal) - Recitation of the Holy Qur'an.mp3",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/3/36/Chapter_89._Al-Fajr_%28Murattal%29_-_Recitation_of_the_Holy_Qur%27an.mp3?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+  "page": "https://commons.wikimedia.org/wiki/File:Chapter_89._Al-Fajr_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+  "size": 9597445,
+  "licence": "CC0",
+  "artist": "Atcovi",
+  "sha256": "6d9fa270f6378cc61584e60b9523d69b3565950c6895ca77e7e35f1afb89f376",
+  "seconds": 239.93
  }
 }

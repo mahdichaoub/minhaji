@@ -134,13 +134,13 @@ def cut():
         info = json.dumps({str(s): f for s, f in files.items()}, ensure_ascii=False).encode()
         ti = tarfile.TarInfo('files.json'); ti.size = len(info)
         tar.addfile(ti, io.BytesIO(info))
-    verify(cuts)
     data = base64.b64encode(buf.getvalue()).decode()
     print('TAJWID-CLIPS-BEGIN')
     for i in range(0, len(data), 76):
         print(data[i:i + 76])
     print('TAJWID-CLIPS-END')
-    print('TAJWID-CLIPS-SHA256 ' + hashlib.sha256(buf.getvalue()).hexdigest())
+    print('TAJWID-CLIPS-SHA256 ' + hashlib.sha256(buf.getvalue()).hexdigest(), flush=True)
+    verify(cuts)
 
 
 def norm(t):
@@ -149,8 +149,15 @@ def norm(t):
     return re.sub(r'[^\u0621-\u064A]', '', t)
 
 
+def encode(src, b, e, out):
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', str(b), '-to', str(e), '-i', src, '-ac', '1', '-c:a', 'libopus',
+                    '-b:a', '32k', '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', out], check=True)
+
+
 def verify(cuts):
-    """Listen to each clip with a Quran speech model and say which ayah it sounds like (a check, not a source)."""
+    """Listen to each clip with a Quran speech model and say which ayah it sounds like (a check, not a source).
+    A clip that does not sound like its ayah is cut again: the speech between the pauses near it is heard piece by
+    piece, and the run of pieces that reads most like the ayah becomes the new clip (printed as a second tar)."""
     import difflib
     try:
         from transformers import pipeline
@@ -159,18 +166,71 @@ def verify(cuts):
         print(f'VERIFY unavailable: {e}', flush=True)
         return
     quran = json.load(open(os.path.join(HERE, '../../src/content/quran.json')))
-    for ref in cuts:
-        s, a = map(int, ref.split(':'))
+    known = json.load(open(os.path.join(HERE, 'files.json')))
+    done_path = os.path.join(HERE, 'verified.txt')
+    done = set(open(done_path).read().split()) if os.path.exists(done_path) else set()
+    ratio = lambda x, y: difflib.SequenceMatcher(None, x, y).ratio()
+
+    def hear(path):
         try:
-            heard = asr(os.path.join(WORK, f'{s:03d}{a:03d}.ogg'))['text']
+            return asr(path)['text']
         except Exception as e:
-            print(f'VERIFY-ERROR {ref}: {e}', flush=True)
+            print(f'VERIFY-ERROR {path}: {e}', flush=True)
+            return ''
+
+    fixed = {}
+    for ref, (b, e) in cuts.items():
+        if ref in done:
             continue
-        h = norm(heard)
+        s, a = map(int, ref.split(':'))
         v = quran['s'][s - 1]['v']
-        score = {b: round(difflib.SequenceMatcher(None, h, norm(v[b - 1])).ratio(), 2) for b in range(max(1, a - 2), min(len(v), a + 2) + 1)}
-        best = max(score, key=score.get)
-        print('VERIFY ' + json.dumps({'ref': ref, 'ok': best == a and score[a] >= 0.6, 'score': score, 'heard': heard}, ensure_ascii=False), flush=True)
+        target = norm(v[a - 1])
+        h = norm(hear(os.path.join(WORK, f'{s:03d}{a:03d}.ogg')))
+        score = {x: round(ratio(h, norm(v[x - 1])), 2) for x in range(max(1, a - 2), min(len(v), a + 2) + 1)}
+        ok = max(score, key=score.get) == a and score[a] >= 0.75
+        print('VERIFY ' + json.dumps({'ref': ref, 'ok': ok, 'score': score}, ensure_ascii=False), flush=True)
+        if ok:
+            continue
+        src = audio(s, known[str(s)])
+        lo, hi = max(0, b - 25), e + 25
+        win = os.path.join(WORK, 'win.wav')
+        subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', str(lo), '-to', str(hi), '-i', src, '-ac', '1', '-ar', '16000', win], check=True)
+        ps = pauses(win, -30, 0.12)
+        edges = [0.0] + [x for p in ps for x in p] + [hi - lo]
+        chunks = [(edges[i], edges[i + 1]) for i in range(0, len(edges) - 1, 2) if edges[i + 1] - edges[i] > 0.25]
+        heard = []
+        for i, (cb, ce) in enumerate(chunks):
+            cp = os.path.join(WORK, 'chunk.wav')
+            subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', str(cb), '-to', str(ce), '-i', win, cp], check=True)
+            heard.append(norm(hear(cp)))
+        best = (0, None)
+        for i in range(len(chunks)):
+            for j in range(i, min(len(chunks), i + 15)):
+                r = ratio(''.join(heard[i:j + 1]), target)
+                if r > best[0]:
+                    best = (r, (i, j))
+        if best[1]:
+            i, j = best[1]
+            nb, ne = round(lo + max(0, chunks[i][0] - 0.2), 2), round(lo + chunks[j][1] + 0.25, 2)
+            encode(src, nb, ne, os.path.join(WORK, f'{s:03d}{a:03d}.ogg'))
+            fixed[ref] = [nb, ne]
+            print('REFIX ' + json.dumps({'ref': ref, 'score': round(best[0], 2), 'cut': [nb, ne]}), flush=True)
+    if fixed:
+        dump(fixed, 'TAJWID-FIX')
+
+
+def dump(cuts, tag):
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode='w:gz') as tar:
+        for ref in cuts:
+            s, a = map(int, ref.split(':'))
+            tar.add(os.path.join(WORK, f'{s:03d}{a:03d}.ogg'), arcname=f'{s:03d}{a:03d}.ogg')
+    data = base64.b64encode(buf.getvalue()).decode()
+    print(f'{tag}-BEGIN')
+    for i in range(0, len(data), 76):
+        print(data[i:i + 76])
+    print(f'{tag}-END')
+    print(f'{tag}-SHA256 ' + hashlib.sha256(buf.getvalue()).hexdigest(), flush=True)
 
 
 if __name__ == '__main__':
