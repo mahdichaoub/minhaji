@@ -1,7 +1,7 @@
 // Alerts (step S12), kept from v23 (reference/v23/index.html 1595–1622 «function alerts», 2952–2960 «evToday»).
 // Pure rules: what the alerts list says now, and which messages come at a time of the day. The words come from
 // src/content/alerts.json (copied from v23 by the extractor); this file only fills in their {names}.
-import { alertWords as W } from '../content';
+import { alertWords as W, reminderWords as RW } from '../content';
 import { isFastingDay } from './day';
 import { hijriDate } from './hijri';
 import type { PrayerTimes } from './prayer-times';
@@ -107,6 +107,9 @@ const withCount = (t: string, n: number) => t + (n > 1 ? fill(W.count_mark, { n 
  * Today's messages: at each adhan (with your own dhikr still left after that prayer), at each of your own dhikr's
  * hour, and half an hour before Fajr, Dhuhr, Asr and Maghrib end when that prayer is not logged. `adhan` says which
  * prayers' adhan rings (v23 `evToday` skips a prayer whose bell is off, S24); by default all of them.
+ * D-REMIND-1 adds (not in v23): your acts after a prayer whose bell is off, as a plain reminder at its time; Isha not
+ * logged, two hours after its adhan; morning adhkar or wird not done, an hour after sunrise; evening adhkar or wird
+ * not done, 45 minutes before Isha.
  */
 export function messagesOn(
   day: Date, times: PrayerTimes, units: readonly Unit[], marks: DayMarks, own: readonly TimedDhikr[],
@@ -114,10 +117,14 @@ export function messagesOn(
 ): TimedMessage[] {
   const out: TimedMessage[] = [];
   for (const p of PRAYERS) {
-    if (!adhan(p)) continue;
     const left = units
       .filter((u) => u.period === p && u.id.startsWith('u_') && doneCount(u, marks) < u.target)
       .map((u) => withCount(u.title, u.target));
+    if (!adhan(p)) {
+      // D-REMIND-1: the bell is off, so no adhan; your own acts after that prayer still get their reminder.
+      if (left.length) out.push({ at: times[p].getTime(), title: fill(RW.tasks_title, { name: PRAYER_NAMES[p] }), body: fill(W.adhan_after, { list: left.join(W.list_join) }) });
+      continue;
+    }
     out.push({
       at: times[p].getTime(),
       prayer: p,
@@ -137,8 +144,29 @@ export function messagesOn(
       out.push({ at: times[next].getTime() - 30 * 60000, title: fill(W.ends_title, { name: PRAYER_NAMES[p] }), body: W.ends_body });
     }
   }
+  // D-REMIND-1: Isha not logged two hours after its adhan; morning and evening acts not done before their time runs out.
+  if (!marked(marks, FARD_OF.isha)) {
+    out.push({ at: times.isha.getTime() + ISHA_LEFT_AFTER_MIN * 60000, title: fill(W.ends_title, { name: PRAYER_NAMES.isha }), body: RW.isha_body });
+  }
+  for (const [ids, at] of [[MORNING_ACTS, times.sunrise.getTime() + MORNING_LEFT_AFTER_SUNRISE_MIN * 60000], [EVENING_ACTS, times.isha.getTime() - EVENING_LEFT_BEFORE_ISHA_MIN * 60000]] as const) {
+    const left = ids
+      .map((id) => units.filter((u) => u.id === id || u.parentId === id))
+      .filter((us) => us.length && us.some((u) => doneCount(u, marks) < u.target))
+      .map((us) => us[0]!.parentTitle ?? us[0]!.title);
+    if (left.length) out.push({ at, title: RW.left_title, body: left.join(W.list_join) });
+  }
   return out;
 }
+
+/** D-REMIND-1: Isha's "not logged" reminder comes this long after its adhan (before sleep). */
+export const ISHA_LEFT_AFTER_MIN = 120;
+/** D-REMIND-1: the morning acts' reminder comes this long after sunrise. */
+export const MORNING_LEFT_AFTER_SUNRISE_MIN = 60;
+/** D-REMIND-1: the evening acts' reminder comes this long before Isha (not at the minute of Maghrib's own reminder). */
+export const EVENING_LEFT_BEFORE_ISHA_MIN = 45;
+/** D-REMIND-1: the morning and evening acts that get a reminder when not done (morning and evening adhkar, Quran wird). */
+export const MORNING_ACTS = ['adhk_m', 'wird_m'] as const;
+export const EVENING_ACTS = ['adhk_e', 'wird_e'] as const;
 
 /**
  * The message to show for the time between the last check and now: the latest one that came, looking back

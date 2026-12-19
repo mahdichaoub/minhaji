@@ -37,6 +37,8 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
     static final String EXTRA_TITLE = "manhaji.adhan.title";
     static final String EXTRA_BODY = "manhaji.adhan.body";
     private static final String CHANNEL = "adhan";
+    /** D-REMIND-1: when Android will not let the adhan play from the app, the banner itself sounds the adhan. */
+    private static final String CHANNEL_SOUND = "adhan_sound";
     private static final int NOTIF = 7001;
     private static final long MAX_MS = 6 * 60 * 1000L;
 
@@ -184,8 +186,28 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         nm.createNotificationChannel(ch);
     }
 
+    /** The banner's own sound channel (D-REMIND-1): the adhan recording, quiet on a silent phone like any banner. */
+    private static void soundChannel(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null || nm.getNotificationChannel(CHANNEL_SOUND) != null) return;
+        NotificationChannel ch = new NotificationChannel(CHANNEL_SOUND, "الأذان (صوت التنبيه)", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("يصدح الأذان مع التنبيه إذا منع الهاتف تشغيله من التطبيق");
+        Uri sound = Uri.parse("android.resource://" + c.getPackageName() + "/raw/adhan_main");
+        ch.setSound(sound, new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build());
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ch);
+    }
+
     static Notification build(Context c, String prayer, long at, String title, String body, boolean ongoing) {
-        channel(c);
+        return build(c, prayer, at, title, body, ongoing, false);
+    }
+
+    static Notification build(Context c, String prayer, long at, String title, String body, boolean ongoing, boolean sound) {
+        if (sound) soundChannel(c);
+        else channel(c);
         Intent open = new Intent(c, MainActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(EXTRA_PRAYER, prayer)
@@ -193,7 +215,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         PendingIntent page = PendingIntent.getActivity(c, 7002, open, flags);
         PendingIntent stop = PendingIntent.getService(c, 7003, new Intent(c, AdhanService.class).setAction(STOP), flags);
-        return new NotificationCompat.Builder(c, CHANNEL)
+        return new NotificationCompat.Builder(c, sound ? CHANNEL_SOUND : CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_star)
             .setContentTitle(title)
             .setContentText(body)
@@ -202,7 +224,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(ongoing)
-            .setSilent(true)
+            .setSilent(!sound)
             .setWhen(at)
             .setContentIntent(page)
             .setFullScreenIntent(page, true)
@@ -211,11 +233,14 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .build();
     }
 
-    /** The adhan page and banner with no sound, when Android does not let the sound start. */
+    /**
+     * The adhan page and banner when Android does not let the app play the adhan (D-REMIND-1: the banner now sounds the
+     * adhan itself instead of staying silent).
+     */
     static void notifyOnly(Context c, Intent i) {
         try {
             NotificationManagerCompat.from(c).notify(NOTIF, build(c, str(i, EXTRA_PRAYER),
-                i.getLongExtra(EXTRA_AT, System.currentTimeMillis()), str(i, EXTRA_TITLE), str(i, EXTRA_BODY), false));
+                i.getLongExtra(EXTRA_AT, System.currentTimeMillis()), str(i, EXTRA_TITLE), str(i, EXTRA_BODY), false, true));
         } catch (SecurityException e) {
             // notifications are off for the app: nothing can be shown
         }

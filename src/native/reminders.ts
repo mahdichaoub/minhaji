@@ -13,18 +13,50 @@ const plugin = () => import('@capacitor/local-notifications').then((m) => m.Loca
 /** Small white star in the phone's top bar (android/app/src/main/res/drawable/ic_stat_star.xml), amber in the list. */
 const SMALL_ICON = 'ic_stat_star';
 
+/** The id of the test reminder of «جرّب الأذان» (D-REMIND-1): plan ids start at 100, so it is never one of them. */
+export const TEST_REMINDER_ID = 99;
+
+/**
+ * Asks once for permission to show notifications (D-REMIND-1: before the adhan is set, so its banner may show).
+ * Returns whether notifications are allowed.
+ */
+export async function askNotifications(): Promise<boolean> {
+  if (!isPhoneApp()) return false;
+  const ln = await plugin();
+  let perm = await ln.checkPermissions();
+  if (perm.display === 'prompt' || perm.display === 'prompt-with-rationale') perm = await ln.requestPermissions();
+  return perm.display === 'granted';
+}
+
+/** Whether the phone would still show its own permission window for notifications. */
+export async function canAskNotifications(): Promise<boolean> {
+  if (!isPhoneApp()) return false;
+  const perm = await (await plugin()).checkPermissions();
+  return perm.display === 'prompt' || perm.display === 'prompt-with-rationale';
+}
+
+/** «جرّب الأذان» (D-REMIND-1): one plain reminder at `at`, shown exactly as the day's reminders are. */
+export async function testReminder(at: number, title: string, body: string): Promise<void> {
+  if (!isPhoneApp()) return;
+  if (!(await askNotifications())) return;
+  const ln = await plugin();
+  await ln.schedule({
+    notifications: [{ id: TEST_REMINDER_ID, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold }],
+  });
+}
+
 /**
  * Replaces every reminder the phone holds with this list. Asks once for permission to show notifications; if the
  * answer is no, nothing is set. Returns how many reminders the phone now holds.
  */
 export async function syncReminders(list: readonly Reminder[]): Promise<number> {
   if (!isPhoneApp()) return 0;
+  if (!(await askNotifications())) return 0;
   const ln = await plugin();
-  let perm = await ln.checkPermissions();
-  if (perm.display === 'prompt' || perm.display === 'prompt-with-rationale') perm = await ln.requestPermissions();
-  if (perm.display !== 'granted') return 0;
   const pending = await ln.getPending();
-  if (pending.notifications.length) await ln.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
+  // the test reminder of «جرّب الأذان» (D-REMIND-1) stays: a new plan must not cancel it
+  const old = pending.notifications.filter((n) => n.id !== TEST_REMINDER_ID);
+  if (old.length) await ln.cancel({ notifications: old.map((n) => ({ id: n.id })) });
   if (!list.length) return 0;
   await ln.schedule({
     notifications: list.map((r) => ({

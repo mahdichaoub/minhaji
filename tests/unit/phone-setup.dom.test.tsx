@@ -1,0 +1,99 @@
+// @vitest-environment jsdom
+// D-REMIND-1: «التنبيهات على الهاتف» checks the adhan's phone switches (lock screen, battery) and «جرّب الأذان» sets one
+// adhan a minute later and one reminder after it; the sheet at open asks only when the adhan cannot ring.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PhoneRemindersCard, PhoneSetupAsk, TEST_ADHAN_MS, TEST_REMINDER_MS } from '../../src/screens/alerts/PhoneRemindersCard';
+import { reminderWords } from '../../src/content';
+import { BackProvider } from '../../src/ui';
+
+const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true };
+const open = vi.fn(async (_k: string) => {});
+const tAdhan = vi.fn(async (_o: unknown) => true);
+const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
+const fix = vi.fn(async (_s: string) => {});
+vi.mock('../../src/native/reminders', () => ({
+  isPhoneApp: () => phone.app,
+  reminderState: async () => (phone.app ? phone.state : 'no-app'),
+  fixReminders: (s: string) => fix(s),
+  canAskNotifications: async () => phone.ask,
+  testReminder: (at: number, t: string, b: string) => tRem(at, t, b),
+}));
+vi.mock('../../src/native/adhan', () => ({
+  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery } : null),
+  openPhoneSetting: (k: string) => open(k),
+  testAdhan: (o: unknown) => tAdhan(o),
+}));
+
+afterEach(() => {
+  cleanup(); vi.clearAllMocks();
+  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true });
+});
+const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
+const wrap = (el: React.ReactNode) => render(<BackProvider browserHistory={false}>{el}</BackProvider>);
+
+describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
+  it('shows the lock-screen and battery switches, each with a button that opens its phone setting', async () => {
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    expect(screen.getByTestId('pg-phone-lock').dataset.ok).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'اسمح بالأذان على الشاشة' }));
+    fireEvent.click(screen.getByRole('button', { name: 'افتح إعدادات البطارية' }));
+    expect(open).toHaveBeenCalledWith('fullScreen');
+    expect(open).toHaveBeenCalledWith('battery');
+  });
+
+  it('a switch already on shows a tick and no button', async () => {
+    phone.fullScreen = true; phone.battery = true;
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    expect(screen.getByTestId('pg-phone-battery').dataset.ok).toBe('true');
+    expect(screen.queryByRole('button', { name: 'افتح إعدادات البطارية' })).toBeNull();
+    expect(screen.getAllByLabelText('مفعّل')).toHaveLength(2);
+  });
+
+  it('notifications off and the phone no longer asks: opens the app\'s notification page', async () => {
+    phone.state = 'off'; phone.ask = false;
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'فعّل التنبيهات' }));
+    await flush();
+    expect(open).toHaveBeenCalledWith('notificationPage');
+    expect(fix).not.toHaveBeenCalled();
+  });
+
+  it('«جرّب الأذان» sets the adhan in a minute and a reminder after it, then says what to do', async () => {
+    wrap(<PhoneRemindersCard prayer="asr" now={() => 1_000_000} />);
+    await flush();
+    fireEvent.click(screen.getByTestId('pg-phone-test'));
+    await flush();
+    expect(tAdhan).toHaveBeenCalledWith({ at: 1_000_000 + TEST_ADHAN_MS, prayer: 'asr', title: reminderWords.test_title, body: reminderWords.test_body });
+    expect(tRem).toHaveBeenCalledWith(1_000_000 + TEST_REMINDER_MS, reminderWords.test_title, reminderWords.test_body);
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('بعد دقيقة');
+  });
+
+  it('the sheet at open asks when the adhan cannot ring at its minute, and «لاحقاً» closes it', async () => {
+    phone.state = 'late';
+    wrap(<PhoneSetupAsk wanted />);
+    await flush();
+    expect(screen.getByTestId('phone-setup-ask')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'لاحقاً' }));
+    await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+    expect(screen.queryByTestId('phone-setup-ask')).toBeNull();
+  });
+
+  it('the sheet does not ask when all is set, when every bell is off, or while another question is open', async () => {
+    wrap(<PhoneSetupAsk wanted />);
+    await flush();
+    expect(screen.queryByTestId('phone-setup-ask')).toBeNull();
+    cleanup();
+    phone.state = 'off';
+    wrap(<PhoneSetupAsk wanted={false} />);
+    await flush();
+    expect(screen.queryByTestId('phone-setup-ask')).toBeNull();
+    cleanup();
+    wrap(<PhoneSetupAsk wanted blocked />);
+    await flush();
+    expect(screen.queryByTestId('phone-setup-ask')).toBeNull();
+  });
+});

@@ -15,6 +15,7 @@ import specialDayLines from './special-days.json';
 import programmeLines from './programme.json';
 import progressLines from './progress.json';
 import alertLines from './alerts.json';
+import reminderLines from './reminders.json';
 import planLines from './plan.json';
 import type { PeriodId } from '../core/day';
 
@@ -153,6 +154,10 @@ export const progressWords = progressLines as unknown as {
 /** The alerts' words (S12), copied from v23 by the extractor. A {name} is filled in by `core/alerts`. */
 export type AlertWord = keyof typeof alertLines.words;
 export const alertWords: Record<AlertWord, string> = alertLines.words;
+
+/** D-REMIND-1: the words of the reminders added after v23 (task list when a bell is off, missed tasks, the test). */
+export type ReminderWord = keyof typeof reminderLines.words;
+export const reminderWords: Record<ReminderWord, string> = reminderLines.words;
 
 /** «وقتي» (S30): the plan's six parts, the prayer blocks' minutes, the time zones and the two virtues on plan rows (v23 `CATS`, `PDUR`, `ZN`, `ZNM`, `placePieces`). */
 export type PlanZone = 'fajr' | 'morning' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';

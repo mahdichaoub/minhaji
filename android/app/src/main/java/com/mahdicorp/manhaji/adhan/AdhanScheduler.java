@@ -48,6 +48,26 @@ public final class AdhanScheduler {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || (am != null && am.canScheduleExactAlarms());
     }
 
+    /** The alarm id of «جرّب الأذان» (D-REMIND-1): outside the plan's ids, so a new plan never cancels it. */
+    static final int TEST_ID = 9999;
+
+    /** Sets the one test adhan (D-REMIND-1) exactly as a real adhan is set. Returns whether it rings at its exact minute. */
+    static synchronized boolean test(Context c, JSONObject o) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return false;
+        boolean exact = exact(c);
+        long at = o.optLong("at", System.currentTimeMillis() + 60000L);
+        PendingIntent pi = pending(c, TEST_ID, o);
+        try {
+            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            return false;
+        }
+        return exact;
+    }
+
     /** Cancels the adhans set before and sets every one still to come. Returns how many are set. */
     static synchronized int apply(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);

@@ -9,8 +9,11 @@ import { isPhoneApp } from './reminders';
 /** One adhan for the phone to ring. */
 export interface AdhanAlarm { id: number; at: number; prayer: PrayerName; title: string; body: string }
 
-/** What the phone allows: the adhan page over the lock screen, and the adhan at its exact minute. */
-export interface AdhanPhoneState { fullScreen: boolean; exact: boolean }
+/**
+ * What the phone allows: the adhan page over the lock screen, the adhan at its exact minute, notifications for the app,
+ * and the app left out of the phone's battery saving (D-REMIND-1).
+ */
+export interface AdhanPhoneState { fullScreen: boolean; exact: boolean; notifications: boolean; battery: boolean }
 
 interface AdhanPlugin {
   schedule(o: { items: AdhanAlarm[] }): Promise<{ count: number }>;
@@ -20,6 +23,9 @@ interface AdhanPlugin {
   state(): Promise<AdhanPhoneState>;
   openFullScreenSetting(): Promise<void>;
   openExactSetting(): Promise<void>;
+  openNotificationSetting(): Promise<void>;
+  openBatterySetting(): Promise<void>;
+  test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -61,4 +67,22 @@ export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: Pray
   if (!isPhoneApp()) return () => {};
   const h = Adhan.addListener(e, fn);
   return () => { void h.then((x) => x.remove()); };
+}
+
+/** The four phone switches the adhan and reminders need (D-REMIND-1). */
+export type PhoneSwitch = 'notifications' | 'exact' | 'fullScreen' | 'battery';
+
+/** Opens the phone's setting for one switch (notifications are asked through the reminders link first). */
+export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage'): Promise<void> {
+  if (!isPhoneApp()) return;
+  if (k === 'exact') await Adhan.openExactSetting();
+  else if (k === 'fullScreen') await Adhan.openFullScreenSetting();
+  else if (k === 'battery') await Adhan.openBatterySetting();
+  else await Adhan.openNotificationSetting();
+}
+
+/** «جرّب الأذان» (D-REMIND-1): one adhan at `at`, rung exactly as a real one. Returns whether it is at its exact minute. */
+export async function testAdhan(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<boolean> {
+  if (!isPhoneApp()) return false;
+  return (await Adhan.test(o)).exact;
 }
