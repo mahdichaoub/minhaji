@@ -255,8 +255,11 @@ for (const look of ['light', 'night'] as const) {
     expectClean(await audit(page), 'page 1 with the hint');
     await shot(page, `tafsir-${look}-hint`, info.project.name);
 
-    await ayah(page, 1, 2).click();
+    // a real finger tap (touch events, as on Mahdi's Android phone, 19 Dec 04:43: "nothing happened"); the phone's
+    // own click after the touch must not land on the new sheet's dimmed area and close it
+    await ayah(page, 1, 2).tap();
     const sheet = page.getByRole('dialog', { name: 'تفسير الآية 2 · سورة الفاتحة' });
+    await page.waitForTimeout(500);
     await expect(sheet).toBeVisible();
     await expect(sheet.getByTestId('tafsir-text')).toContainText('الثناء على الله بصفاته');
     await expect(sheet).toContainText('QuranEnc.com');

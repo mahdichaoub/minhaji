@@ -66,6 +66,8 @@ export function QuranPage({
   useEffect(() => () => { if (okT.current) clearTimeout(okT.current); if (hold.current) clearTimeout(hold.current.t); }, []);
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
   const swipe = useRef<{ x: number; y: number; t: number; at: Place | null; held?: boolean } | null>(null);
+  /** a tap on this ayah just ended: its click opens the tafsir (D-TAFSIR-1) */
+  const tapAt = useRef<Place | null>(null);
   const lastPlace = useRef('');
   // A scroll the page made itself (to bring an asked ayah into view) is not reading: the place stays that ayah
   // until the reader's own finger, wheel or key moves the page.
@@ -121,6 +123,7 @@ export function QuranPage({
     const ay = (e.target as Element).closest?.('[data-s]') as HTMLElement | null;
     const p = ay ? { s: Number(ay.dataset.s), a: Number(ay.dataset.a) } : null;
     swipe.current = { x: e.clientX, y: e.clientY, t: Date.now(), at: p };
+    tapAt.current = null;
     if (!ay || !p) return;
     const key = `${p.s}:${p.a}`;
     stopHold();
@@ -155,7 +158,9 @@ export function QuranPage({
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx > 0 ? 1 : -1);
     else if (!s.held && Math.hypot(dx, dy) < 10 && Date.now() - s.t < TAP_MS) {
       if (onTap) onTap();
-      else if (onAyahTap && s.at) onAyahTap(s.at);
+      // The tafsir opens on the click that follows (below): opened here, the phone's own click after a touch would
+      // land on the new sheet's dimmed area and close it at once.
+      else if (onAyahTap && s.at) tapAt.current = s.at;
     }
   };
 
@@ -197,7 +202,8 @@ export function QuranPage({
         onKeyDown={hand}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={() => { stopHold(); swipe.current = null; }}
+        onPointerCancel={() => { stopHold(); swipe.current = null; tapAt.current = null; }}
+        onClick={() => { const p = tapAt.current; tapAt.current = null; if (p && onAyahTap) onAyahTap(p); }}
         onContextMenu={(e) => { if ((e.target as Element).closest?.('[data-s]')) e.preventDefault(); }}
         onScroll={onScroll}
       >

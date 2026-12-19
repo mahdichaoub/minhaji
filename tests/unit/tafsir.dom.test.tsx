@@ -38,6 +38,7 @@ const tap = (s: number, a: number) => {
   const el = ayah(s, a);
   fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100 });
   fireEvent.pointerUp(el, { clientX: 100, clientY: 100 });
+  fireEvent.click(el);
 };
 const sheet = () => screen.queryByRole('dialog');
 
@@ -55,6 +56,21 @@ describe('D-TAFSIR-1: tafsir from an ayah in the mushaf', () => {
     expect(within(d).getByRole('button', { name: 'الميسّر' }).getAttribute('aria-pressed')).toBe('true');
     // the tapped ayah is lit on the page
     expect(ayah(1, 2).classList.contains('is-reading')).toBe(true);
+  });
+
+  it('opens on the click that follows the touch, so the phone\'s own click cannot close the new sheet (19 Dec, 04:43)', async () => {
+    await show();
+    const el = ayah(1, 2);
+    fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(el, { clientX: 100, clientY: 100 });
+    expect(sheet()).toBeNull();
+    fireEvent.click(el);
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+    // a click with no tap before it (a swipe's end, a hold) opens nothing
+    cleanup();
+    await show();
+    fireEvent.click(ayah(1, 3));
+    expect(sheet()).toBeNull();
   });
 
   it('the chips switch the tafsir, and the choice is kept for next time', async () => {
@@ -103,6 +119,7 @@ describe('D-TAFSIR-1: tafsir from an ayah in the mushaf', () => {
     fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100 });
     act(() => { vi.advanceTimersByTime(HOLD_MS + 10); });
     fireEvent.pointerUp(el, { clientX: 100, clientY: 100 });
+    fireEvent.click(el); // a real hold ends in a click too
     expect(loadMark(store)).toMatchObject({ s: 1, a: 4 });
     expect(sheet()).toBeNull();
   });
@@ -112,6 +129,7 @@ describe('D-TAFSIR-1: tafsir from an ayah in the mushaf', () => {
     const el = ayah(1, 2);
     fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100 });
     fireEvent.pointerUp(el, { clientX: 220, clientY: 104 });
+    fireEvent.click(el);
     expect(page().dataset.page).toBe('2');
     expect(sheet()).toBeNull();
   });
