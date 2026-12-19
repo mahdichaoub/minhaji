@@ -18,3 +18,6 @@ export function nextPrayerWords(prayer: PrayerName, ms: number): string {
   const name = PRAYER_NAMES[prayer];
   return ms < 60000 ? `حان وقت ${name}` : `${name} ${inWords(ms)}`;
 }
+
+/** How many qada prayers, in words (v23 `qaWord`): «صلاة واحدة», «صلاتان», «3 صلوات» up to 10, then «15 صلاة». */
+export const qadaWord = (n: number): string => (n === 1 ? 'صلاة واحدة' : n === 2 ? 'صلاتان' : n <= 10 ? `${n} صلوات` : `${n} صلاة`);

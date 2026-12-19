@@ -42,6 +42,16 @@ describe('«برنامجي» rules (S10)', () => {
     expect(p.n).toEqual({});
   });
 
+  it('a qada act says your count in its line (v23 `qaWord`), after Fajr too', () => {
+    const at = (prog: Programme, pid: string, id: string) =>
+      personalSchedule(prog, () => 'dhuhr', words).find((x) => x.id === pid)!.items.find((x) => x.id === id)!;
+    expect(at(EMPTY_PROGRAMME, 'fajr', 'fqd').s).toBe('3 صلوات بعد الفجر');
+    expect(at(setCount(EMPTY_PROGRAMME, item('fajr', 'fqd'), 5), 'fajr', 'fqd').s).toBe('5 صلوات بعد الفجر');
+    expect(at(setCount(EMPTY_PROGRAMME, item('dhuhr', 'zqd'), 1), 'dhuhr', 'zqd').s).toBe('صلاة واحدة');
+    expect(at(setCount(EMPTY_PROGRAMME, item('asr', 'aqd'), 2), 'asr', 'aqd').s).toBe('صلاتان');
+    expect(at(setCount(EMPTY_PROGRAMME, item('isha', 'iqd'), 15), 'isha', 'iqd').s).toBe('15 صلاة');
+  });
+
   it('a library dhikr is added once to a prayer time, shows there last, and can be removed', () => {
     let p = addToProgramme(EMPTY_PROGRAMME, 's1', 'fajr');
     p = addToProgramme(p, 's1', 'fajr');

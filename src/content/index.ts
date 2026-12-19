@@ -39,6 +39,8 @@ export interface ScheduleItem extends Partial<Sourced> {
   list?: unknown[];
   /** A row of the day's minute plan «برنامج الوقت» (v23 `planItems`, `g:1`): counted, but not in the acts list. */
   g?: 1;
+  /** A qada act (v23 `qd:1`): its line says the count (`qadaWord`). */
+  qd?: 1;
   /** Shown on this day only (`Date.toDateString()`): the plan is today's. */
   on?: string;
 }
