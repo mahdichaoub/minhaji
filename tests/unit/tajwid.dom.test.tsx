@@ -14,9 +14,9 @@ import { esc, lessonById, readCourse, readQuran, type Lesson } from './tajwid-co
 // (the Library entry, the back way, the labels, the Latin digits, the lit words, «افتح في المصحف»); the page now
 // has 11 units and 34 lessons, 4 steps per lesson, a player, a quiz, progress, practice and an about card.
 // The Quran loads when a listen step opens; the failure test makes loadQuran reject once. Audio: clipUrl is
-// replaced for the player tests (no clip files exist in the repo yet).
+// replaced for the player tests; `fake.none` hides the real clips for the no-clip test.
 
-const fake = vi.hoisted(() => ({ clips: {} as Record<string, string> }));
+const fake = vi.hoisted(() => ({ clips: {} as Record<string, string>, none: false }));
 
 vi.mock('../../src/content', async (importOriginal) => {
   const m = await importOriginal<typeof import('../../src/content')>();
@@ -25,7 +25,7 @@ vi.mock('../../src/content', async (importOriginal) => {
 
 vi.mock('../../src/tajwid/audio', async (importOriginal) => {
   const m = await importOriginal<typeof import('../../src/tajwid/audio')>();
-  return { ...m, clipUrl: (ref: string) => fake.clips[ref] ?? m.clipUrl(ref) };
+  return { ...m, clipUrl: (ref: string) => fake.clips[ref] ?? (fake.none ? undefined : m.clipUrl(ref)) };
 });
 
 afterEach(() => {
@@ -33,6 +33,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.restoreAllMocks();
   fake.clips = {};
+  fake.none = false;
 });
 
 const course = () => readCourse();
@@ -260,6 +261,7 @@ describe('S33: a lesson, its steps and its pages', () => {
   });
 
   it('with no clip (the empty manifest) there is no player and the line «لا يوجد تسجيل صوتي لهذه الآية بعد.»', async () => {
+    fake.none = true;
     await openPage();
     openLesson('الإقلاب');
     click('استمع');
