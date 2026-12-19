@@ -126,12 +126,39 @@ def cut():
         info = json.dumps({str(s): f for s, f in files.items()}, ensure_ascii=False).encode()
         ti = tarfile.TarInfo('files.json'); ti.size = len(info)
         tar.addfile(ti, io.BytesIO(info))
+    verify(cuts)
     data = base64.b64encode(buf.getvalue()).decode()
     print('TAJWID-CLIPS-BEGIN')
     for i in range(0, len(data), 76):
         print(data[i:i + 76])
     print('TAJWID-CLIPS-END')
     print('TAJWID-CLIPS-SHA256 ' + hashlib.sha256(buf.getvalue()).hexdigest())
+
+
+def norm(t):
+    t = re.sub(r'[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]', '', t)
+    t = re.sub('[\u0671\u0622\u0623\u0625]', '\u0627', t).replace('\u0649', '\u064A').replace('\u0629', '\u0647')
+    return re.sub(r'[^\u0621-\u064A]', '', t)
+
+
+def verify(cuts):
+    """Listen to each clip with a Quran speech model and say which ayah it sounds like (a check, not a source)."""
+    import difflib
+    try:
+        from transformers import pipeline
+        asr = pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran', device='cpu')
+    except Exception as e:
+        print(f'VERIFY unavailable: {e}', flush=True)
+        return
+    quran = json.load(open(os.path.join(HERE, '../../src/content/quran.json')))
+    for ref in cuts:
+        s, a = map(int, ref.split(':'))
+        heard = asr(os.path.join(WORK, f'{s:03d}{a:03d}.ogg'), generate_kwargs={'language': 'ar', 'task': 'transcribe'})['text']
+        h = norm(heard)
+        v = quran['s'][s - 1]['v']
+        score = {b: round(difflib.SequenceMatcher(None, h, norm(v[b - 1])).ratio(), 2) for b in range(max(1, a - 2), min(len(v), a + 2) + 1)}
+        best = max(score, key=score.get)
+        print('VERIFY ' + json.dumps({'ref': ref, 'ok': best == a and score[a] >= 0.6, 'score': score, 'heard': heard}, ensure_ascii=False), flush=True)
 
 
 if __name__ == '__main__':

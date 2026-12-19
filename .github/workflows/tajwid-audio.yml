@@ -18,6 +18,9 @@ jobs:
       - name: scan
         if: hashFiles('tools/tajwid-audio/cuts.json') == ''
         run: python3 tools/tajwid-audio/fetch.py scan
+      - name: speech model for the check
+        if: hashFiles('tools/tajwid-audio/cuts.json') != ''
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers
       - name: cut
         if: hashFiles('tools/tajwid-audio/cuts.json') != ''
         run: python3 tools/tajwid-audio/fetch.py cut
