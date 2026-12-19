@@ -194,3 +194,9 @@
 - **Why:** Mahdi asked for tafsir (18 Dec), OK'd the plan ("Ok do it tafssir first", 19 Dec), then found the tap did nothing on his phone (19 Dec, 04:43).
 - **Tests:** tests/unit/tafsir.test.ts, tests/unit/tafsir.dom.test.tsx, tests/e2e/quran.spec.ts (real touch tap, 3 sizes, day and night); tester and reviewer agents ran the full checks and a Pixel 5 touch check (tap, hold, swipe).
 - **Rollback:** revert PR 68; the saved `tafsir` fields are ignored by the old app.
+
+## D-TAFSIR-1 fix 2 · Tafsir opens on a real finger press (19 Dec 2026)
+- **What:** the tafsir opens when the finger lifts (click cancelled), for still presses up to 1 s; a finger stopping a scroll opens nothing.
+- **Why:** Mahdi, 19 Dec 10:22: tapping still did nothing on his phone (presses over 0.4 s were ignored; Android sends no click after a long press).
+- **Tests:** tests/unit/tafsir.dom.test.tsx (touch path, press lengths, scroll stop, cancel); tests/e2e/quran.spec.ts real-touch presses with the real clock; tester and reviewer agents.
+- **Rollback:** revert the PR; the tap goes back to the click path.

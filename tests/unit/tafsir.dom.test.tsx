@@ -58,7 +58,7 @@ describe('D-TAFSIR-1: tafsir from an ayah in the mushaf', () => {
     expect(ayah(1, 2).classList.contains('is-reading')).toBe(true);
   });
 
-  it('opens on the click that follows the touch, so the phone\'s own click cannot close the new sheet (19 Dec, 04:43)', async () => {
+  it('with a mouse it opens on the click; pointerup alone opens nothing (19 Dec, 04:43)', async () => {
     await show();
     const el = ayah(1, 2);
     fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100 });
@@ -70,6 +70,56 @@ describe('D-TAFSIR-1: tafsir from an ayah in the mushaf', () => {
     cleanup();
     await show();
     fireEvent.click(ayah(1, 3));
+    expect(sheet()).toBeNull();
+  });
+
+  it('on a phone it opens when the finger lifts, and the phone\'s own click is cancelled (19 Dec, 10:22)', async () => {
+    await show();
+    const el = ayah(1, 2);
+    fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100, pointerType: 'touch' });
+    fireEvent.pointerUp(el, { clientX: 100, clientY: 100, pointerType: 'touch' });
+    const end = fireEvent.touchEnd(el);
+    expect(end).toBe(false); // preventDefault: no click follows to land on the new sheet's dimmed area
+    expect(await screen.findByRole('dialog', { name: 'تفسير الآية 2 · سورة الفاتحة' })).toBeTruthy();
+  });
+
+  const FAKE: Parameters<typeof vi.useFakeTimers>[0] = { toFake: ['setTimeout', 'clearTimeout', 'Date', 'performance'] };
+  it('a longer still press (0.8 s) opens the tafsir too; at 1.5 s it is a hold let go early and opens nothing', async () => {
+    const store = await show();
+    vi.useFakeTimers(FAKE);
+    const press = (a: number, ms: number) => {
+      const el = ayah(1, a);
+      fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100, pointerType: 'touch' });
+      act(() => { vi.advanceTimersByTime(ms); });
+      fireEvent.pointerUp(el, { clientX: 102, clientY: 101, pointerType: 'touch' });
+      return fireEvent.touchEnd(el);
+    };
+    expect(press(6, 1500)).toBe(true); // nothing prevented, nothing opened
+    expect(sheet()).toBeNull();
+    press(5, 800);
+    vi.useRealTimers();
+    expect(await screen.findByRole('dialog', { name: 'تفسير الآية 5 · سورة الفاتحة' })).toBeTruthy();
+    expect(loadMark(store)).toBeNull();
+  });
+
+  it('a finger that comes down to stop a scrolling page opens nothing', async () => {
+    await show();
+    fireEvent.scroll(page().querySelector('.qp-body')!);
+    const el = ayah(1, 2);
+    fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100, pointerType: 'touch' });
+    fireEvent.pointerUp(el, { clientX: 100, clientY: 100, pointerType: 'touch' });
+    expect(fireEvent.touchEnd(el)).toBe(true);
+    fireEvent.click(el);
+    expect(sheet()).toBeNull();
+  });
+
+  it('a press the browser cancels (it became a scroll) opens nothing', async () => {
+    await show();
+    const el = ayah(1, 2);
+    fireEvent.pointerDown(el, { button: 0, clientX: 100, clientY: 100, pointerType: 'touch' });
+    fireEvent.pointerCancel(el);
+    expect(fireEvent.touchEnd(el)).toBe(true);
+    fireEvent.click(el);
     expect(sheet()).toBeNull();
   });
 
