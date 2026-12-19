@@ -206,3 +206,9 @@
 - **Why:** Mahdi, 19 Dec: tajwid lessons with audio as teacher and text explanation; "Build it with the team as specified"; D-TAJWID-1.
 - **Tests:** tests/unit/tajwid.test.ts, tests/unit/tajwid.dom.test.tsx, tests/e2e/tajwid.spec.ts. The DOM test «افتح في المصحف» was fixed by moving the deck to example 1 before clicking (strength kept). The entry «دروس التجويد» is now a full-width compact gold-accent tile, first in the first `lib-cats` card of the Library (first view only), after the reviewer saw the slim row above the deck cut tile text at 360×560; new R10 e2e test checks every tile of that card. Existing `nawawi.spec.ts:123` fails at 360×560 with or without S32.
 - **Rollback:** close the PR; nothing saved changes.
+
+## D-BARS-1 · No white bars at the top and bottom (19 Dec 2026)
+- **What:** `BarsPlugin.java` (registered in `MainActivity`) paints the window ground, the status bar, the 3-button bar and their icons; `src/native/bars.ts` sends the header green and the page's bottom colour, again on every page or look change; `styles.xml` starts the window and bars in emerald instead of white.
+- **Why:** Mahdi, 19 Dec 15:56: the top and bottom were white when he opened the app.
+- **Tests:** tests/unit/bars.test.ts (colour reading, icon choice, Android files); colours read in Chromium on the opening, Home by day and at night.
+- **Rollback:** revert the PR; the bars go back to Android's defaults.

@@ -10,12 +10,13 @@ import com.mahdicorp.manhaji.adhan.AdhanPlugin;
  * The Android shell (S13). The phone's back button closes the top view first (R14): each open page, sheet or
  * full-screen view adds one history entry in the app (src/ui/back.tsx), so back goes one entry back in the web
  * view. Only on Home, with nothing open, does back leave the app, as in any Android app.
- * The app's own adhan link (D-ADHAN-1) is registered here.
+ * The app's own adhan link (D-ADHAN-1) and the bar colours (D-BARS-1) are registered here.
  */
 public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(BarsPlugin.class);
         registerPlugin(AdhanPlugin.class);
         super.onCreate(savedInstanceState);
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
