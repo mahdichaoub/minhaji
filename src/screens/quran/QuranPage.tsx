@@ -9,8 +9,13 @@ import { canAnimate, prefersReducedMotion } from '../../ui';
 import { HOLD_MS, juzOfPage, mushafDigits, pageBlocks, redWords, SIZE_MIN, surahOfPage, type Place } from '../../core/quran';
 
 const SWIPE_PX = 60;
-/** A press shorter than this that does not move is a tap (it pauses the automatic reading, or opens the tafsir). */
+/** A press shorter than this that does not move is a tap that pauses the automatic reading. */
 const TAP_MS = 400;
+/** A still press on an ayah let go before this opens its tafsir; later it is a hold let go early (D-TAFSIR-1). */
+const TAFSIR_PRESS_MS = 1000;
+/** A press that starts this soon after the page or the pager moved is the finger stopping a scroll, not a tap. */
+const SCROLL_QUIET_MS = 150;
+const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 export function QuranPage({
   q,
@@ -65,7 +70,9 @@ export function QuranPage({
   const okT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (okT.current) clearTimeout(okT.current); if (hold.current) clearTimeout(hold.current.t); }, []);
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
-  const swipe = useRef<{ x: number; y: number; t: number; at: Place | null; held?: boolean } | null>(null);
+  const swipe = useRef<{ x: number; y: number; t: number; pt: number; at: Place | null; held?: boolean; stopper?: boolean } | null>(null);
+  /** when the page or the pager last scrolled (performance clock) */
+  const lastScroll = useRef(-Infinity);
   /** a tap on this ayah just ended: its click opens the tafsir (D-TAFSIR-1) */
   const tapAt = useRef<Place | null>(null);
   const lastPlace = useRef('');
@@ -122,7 +129,8 @@ export function QuranPage({
     if (e.button > 0) return;
     const ay = (e.target as Element).closest?.('[data-s]') as HTMLElement | null;
     const p = ay ? { s: Number(ay.dataset.s), a: Number(ay.dataset.a) } : null;
-    swipe.current = { x: e.clientX, y: e.clientY, t: Date.now(), at: p };
+    const pt = clock();
+    swipe.current = { x: e.clientX, y: e.clientY, t: Date.now(), pt, at: p, stopper: pt - lastScroll.current < SCROLL_QUIET_MS };
     tapAt.current = null;
     if (!ay || !p) return;
     const key = `${p.s}:${p.a}`;
@@ -156,16 +164,35 @@ export function QuranPage({
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     // Right to left: the next page is on the left, so a finger moving right brings it.
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx > 0 ? 1 : -1);
-    else if (!s.held && Math.hypot(dx, dy) < 10 && Date.now() - s.t < TAP_MS) {
-      if (onTap) onTap();
-      // The tafsir opens on the click that follows (below): opened here, the phone's own click after a touch would
-      // land on the new sheet's dimmed area and close it at once.
-      else if (onAyahTap && s.at) tapAt.current = s.at;
+    else if (!s.held && Math.hypot(dx, dy) < 10) {
+      // A short tap pauses the automatic reading. Without it, a still press on an ayah of up to 1 s opens the tafsir
+      // (a phone press is often longer than a quick tap), unless the finger came down to stop a scroll.
+      if (onTap) { if (Date.now() - s.t < TAP_MS) onTap(); }
+      else if (onAyahTap && s.at && !s.stopper && lastScroll.current < s.pt && clock() - s.pt < TAFSIR_PRESS_MS) tapAt.current = s.at;
     }
   };
+  // The tafsir opens when the finger lifts (touchend) and the phone's own click that would follow is cancelled, so it
+  // cannot land on the new sheet's dimmed area and close it; after a long press Android sends no click at all
+  // (Mahdi, 19 Dec 10:22: "tafssir with tap won't work"). A mouse has no touchend: its click opens it.
+  const openTap = () => { const p = tapAt.current; tapAt.current = null; if (p && onAyahTap) onAyahTap(p); };
+  const onTouchEnd = (e: { preventDefault: () => void }) => {
+    if (!tapAt.current) return;
+    e.preventDefault();
+    openTap();
+  };
+
+  // The pager's own scroll (a page sliding into place) counts too: a finger that stops it is not a tap.
+  useEffect(() => {
+    const track = box.current?.closest('.qp-track');
+    if (!track) return;
+    const moved = () => { lastScroll.current = clock(); };
+    track.addEventListener('scroll', moved, { passive: true });
+    return () => track.removeEventListener('scroll', moved);
+  }, []);
 
   // The first ayah in view is the exact place to come back to (must-keep gap).
   const onScroll = () => {
+    lastScroll.current = clock();
     const el = body.current;
     if (!el || !byHand.current) return;
     const top = el.getBoundingClientRect().top;
@@ -203,7 +230,8 @@ export function QuranPage({
         onPointerMove={onMove}
         onPointerUp={onUp}
         onPointerCancel={() => { stopHold(); swipe.current = null; tapAt.current = null; }}
-        onClick={() => { const p = tapAt.current; tapAt.current = null; if (p && onAyahTap) onAyahTap(p); }}
+        onTouchEnd={onTouchEnd}
+        onClick={openTap}
         onContextMenu={(e) => { if ((e.target as Element).closest?.('[data-s]')) e.preventDefault(); }}
         onScroll={onScroll}
       >

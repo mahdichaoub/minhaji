@@ -281,3 +281,41 @@ for (const look of ['light', 'night'] as const) {
     await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '1');
   });
 }
+
+// Mahdi, 19 Dec 10:22: "tafssir with tap won't work". A real finger rests longer than a quick test tap, and after a
+// long press Android sends no click. Real touch presses of different lengths, sent as the phone sends them.
+test('tafsir: a finger press of 0.1 s or 0.7 s on an ayah opens its tafsir; 1.5 s opens nothing; 2.3 s sets the bookmark', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'phone-412x915', 'touch timing, once');
+  // the real clock (no fixed time), so a press really lasts as long as it says
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.getByTestId('home')).toBeVisible();
+  await page.getByRole('button', { name: 'المصحف', exact: true }).click();
+  await expect(page.getByTestId('quran')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByRole('button', { name: /ابدأ القراءة/ }).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '1');
+  await page.waitForTimeout(800); // the page has fitted its text size
+  const cdp = await context.newCDPSession(page);
+  const press = async (s: number, a: number, ms: number) => {
+    // the middle of the ayah's first line (an ayah that wraps has a box that also covers its neighbours)
+    const pt = [await ayah(page, s, a).evaluate((el) => { const r = el.getClientRects()[0]!; return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt });
+    await page.waitForTimeout(ms);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  for (const ms of [100, 700]) {
+    await press(1, 2, ms);
+    await page.waitForTimeout(600);
+    await expect(page.getByRole('dialog', { name: 'تفسير الآية 2 · سورة الفاتحة' }), `${ms} ms`).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  }
+  await press(1, 3, 1500);
+  await page.waitForTimeout(600);
+  await expect(page.getByRole('dialog'), 'a hold let go early').toHaveCount(0);
+  await press(1, 4, 2300);
+  await expect(page.getByTestId('celebrate')).toContainText('حُفظ موضعك: سورة الفاتحة، الآية 4');
+  await page.waitForTimeout(600);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
