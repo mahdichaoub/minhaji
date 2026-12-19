@@ -111,6 +111,40 @@
 @keyframes lsky-tw { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }
 @media (prefers-reduced-motion: reduce) { .lsky-ray, .lsky-tw { animation: none; } }
 
+/* D-MINI-1 (Mahdi, 18 Dec 2026): once the «الآن» card has scrolled up past the top, a small bar stays at the top of
+   Home with only the key facts: a small ring, the act now, the next adhan and its time, and the main button. It takes
+   no room in the column (height 0, the bar hangs below it) and slides down from the top. */
+.home-mini { position: sticky; top: 0; z-index: 6; height: 0; }
+.home-mini-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(8px + env(safe-area-inset-top)) var(--page-pad) 10px;
+  color: var(--head-ink);
+  background:
+    radial-gradient(70% 80% at 50% -25%, var(--head-glow), transparent 70%),
+    radial-gradient(120% 90% at 85% 0%, var(--hero-hi) 0%, var(--hero-mid) 50%, var(--hero-lo) 100%);
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 14px 26px -16px color-mix(in srgb, var(--ink) 75%, transparent);
+  animation: home-mini-in var(--t-card) var(--ease) both;
+}
+.home-mini-bar.is-night { background: radial-gradient(110% 80% at 80% 0%, var(--hero-hi) 0%, var(--hero-mid) 45%, var(--hero-lo) 100%); }
+.home-mini-bar :focus-visible { outline-color: var(--head-gold); }
+.home-mini-ring { flex: none; width: 36px; height: 36px; }
+.home-mini-ring .bg { fill: none; stroke: color-mix(in srgb, var(--head-ink) 25%, transparent); stroke-width: 4; }
+.home-mini-ring .fg { fill: none; stroke: var(--head-gold); stroke-width: 4; stroke-linecap: round; }
+.home-mini-text { flex: 1; min-width: 0; line-height: 1.35; }
+.home-mini-t { font-size: 15px; font-weight: 700; color: var(--head-ink); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.home-mini-s { font-size: 13px; color: var(--head-ink); }
+.home-mini-s b { color: var(--head-gold); font-weight: 700; }
+/* the gold pill keeps the 48 px touch box of every .pbtn (R04): only its colours change, never its clip */
+.home-mini-bar .pbtn { flex: none; background-color: var(--gold-hi); color: var(--on-gold); padding-inline: 14px; }
+@keyframes home-mini-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .home-mini-bar { animation: none; } }
+
 /* «الآن»: v23's saffron card (reference .ps 464–471, 951–954, 35): the text on the right, two small pills, and the
    big ring low on the left (white track, brown progress, a tick when the time is done) */
 .now-card {
