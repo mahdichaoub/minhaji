@@ -49,7 +49,7 @@ def surahs():
 
 
 def find(s):
-    pat = re.compile(rf"^File:Chapter {s}, .*\(Murattal\)( v(\d+))? - Recitation of the Holy Qur'an\.(mp3|ogg|oga|opus|flac|wav)$")
+    pat = re.compile(rf"^File:Chapter {s}, .*\(Murattal\)( v(\d+))?.*\.(mp3|ogg|oga|opus|flac|wav)$")
     res = api(action='query', list='search', srnamespace=6, srlimit=50,
               srsearch=f'intitle:"Chapter {s}," Murattal "Recitation of the Holy"')
     best = None
@@ -60,6 +60,7 @@ def find(s):
             if best is None or v > best[0]:
                 best = (v, hit['title'])
     if not best:
+        print(f'  no match for {s}: ' + json.dumps([h['title'] for h in res['query']['search']][:15], ensure_ascii=False), flush=True)
         return None
     info = api(action='query', titles=best[1], prop='imageinfo', iiprop='url|size|mime|extmetadata')
     ii = info['query']['pages'][0]['imageinfo'][0]
@@ -92,7 +93,11 @@ def duration(path):
 
 
 def scan():
+    only = os.path.join(HERE, 'scan.txt')  # a second round can name just some surahs
+    pick = {int(x) for x in open(only).read().split()} if os.path.exists(only) else None
     for s, ayahs in sorted(surahs().items()):
+        if pick is not None and s not in pick:
+            continue
         try:
             f = find(s)
         except Exception as e:
@@ -104,7 +109,7 @@ def scan():
         p = audio(s, f)
         out = dict(f, s=s, ayahs=ayahs, seconds=duration(p),
                    sha256=hashlib.sha256(open(p, 'rb').read()).hexdigest(),
-                   p30=pauses(p, -30, 0.3), p35=pauses(p, -35, 0.5))
+                   p30=pauses(p, -30, 0.3), p35=pauses(p, -35, 0.5), p30f=pauses(p, -30, 0.12))
         print('SCAN ' + json.dumps(out, ensure_ascii=False), flush=True)
 
 
