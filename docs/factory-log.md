@@ -212,3 +212,9 @@
 - **Why:** Mahdi, 19 Dec 15:56: the top and bottom were white when he opened the app.
 - **Tests:** tests/unit/bars.test.ts (colour reading, icon choice, Android files); colours read in Chromium on the opening, Home by day and at night.
 - **Rollback:** revert the PR; the bars go back to Android's defaults.
+
+## D-HOME-DUE-1 · Home lists only the times that have come (19 Dec 2026)
+- **What:** `RemainingCard` in `src/screens/home/DayCards.tsx` lists and counts only the current time and the ones before it; a new calm line when all of those are done but later times are open.
+- **Why:** Mahdi, 19 Dec 23:11: at Dhuhr, do not show the Asr, Maghrib and Isha tasks.
+- **Tests:** tests/unit/home-due.dom.test.tsx (9; 6 failed on the old code). check:fast green (832 tests); Playwright 353 passed, 2 failed: the known `nawawi.spec.ts:123` at 360×560, same on main.
+- **Rollback:** revert the PR; nothing saved changes.
