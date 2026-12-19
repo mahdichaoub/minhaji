@@ -110,14 +110,17 @@ def scan():
 
 def cut():
     cuts = json.load(open(os.path.join(HERE, 'cuts.json')))
+    known = json.load(open(os.path.join(HERE, 'files.json')))  # found by scan; no search needed
     files = {}
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode='w:gz') as tar:
         for ref, (b, e) in cuts.items():
             s, a = map(int, ref.split(':'))
             if s not in files:
-                files[s] = find(s)
+                files[s] = known[str(s)]
             p = audio(s, files[s])
+            if hashlib.sha256(open(p, 'rb').read()).hexdigest() != files[s]['sha256']:
+                raise SystemExit(f'surah {s}: the downloaded file differs from the scanned one')
             name = f'{s:03d}{a:03d}.ogg'
             out = os.path.join(WORK, name)
             subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', str(b), '-to', str(e), '-i', p, '-ac', '1', '-c:a', 'libopus',
