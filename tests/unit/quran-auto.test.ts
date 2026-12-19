@@ -75,7 +75,7 @@ describe('D-AUTO-1: the chosen speed is kept with the page options', () => {
     saveQuranOptions(store, { ...DEFAULT_QURAN_OPTIONS, speed: 'slow' });
     expect(loadQuranOptions(store).speed).toBe('slow');
     store.set(QURAN_OPTIONS_KEY, { theme: 'night', red: false, size: 30, days: 60, speed: 'turbo' });
-    expect(loadQuranOptions(store)).toEqual({ theme: 'night', red: false, size: 30, days: 60, speed: 'medium' });
+    expect(loadQuranOptions(store)).toEqual({ theme: 'night', red: false, size: 30, days: 60, speed: 'medium', tafsir: 'muyassar', tafsirSeen: false });
     // options saved before this step (no speed) still load
     store.set(QURAN_OPTIONS_KEY, { theme: 'cream', red: true, size: 26, days: 30 });
     expect(loadQuranOptions(store).speed).toBe('medium');

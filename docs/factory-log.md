@@ -188,3 +188,9 @@
 
 ## S23 merged (15 Dec 2026)
 - PR 25 merged on Mahdi's "Merge it", green first.
+
+## D-TAFSIR-1 · Tafsir from an ayah (19 Dec 2026)
+- **What:** a tap on an ayah opens a sheet with Al-Muyassar or Al-Mukhtasar (copied as they are from QuranEnc.com, source and version shown), Previous / Next ayah, and a default tafsir on the Quran main page; `opt.quran` gains `tafsir` and `tafsirSeen`. Fix after Mahdi's phone test: the sheet opens on the click that follows the touch.
+- **Why:** Mahdi asked for tafsir (18 Dec), OK'd the plan ("Ok do it tafssir first", 19 Dec), then found the tap did nothing on his phone (19 Dec, 04:43).
+- **Tests:** tests/unit/tafsir.test.ts, tests/unit/tafsir.dom.test.tsx, tests/e2e/quran.spec.ts (real touch tap, 3 sizes, day and night); tester and reviewer agents ran the full checks and a Pixel 5 touch check (tap, hold, swipe).
+- **Rollback:** revert PR 68; the saved `tafsir` fields are ignored by the old app.

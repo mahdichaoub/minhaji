@@ -104,6 +104,24 @@ export interface QuranData { s: Surah[]; p: [number, number][]; j: [number, numb
 export const loadQuran = () => import('./quran.json').then((m) => m.default as unknown as QuranData);
 /** The forms of «الله» (and «الرحمن») the Quran page colours red (S07), copied from v23 line 2537. */
 export const allahWords: string[] = (quranWords as { allah_words: string[] }).allah_words;
+/**
+ * Tafsir (D-TAFSIR-1): Arabic tafsir texts copied as they are from QuranEnc.com (their terms: no change, credit the
+ * publisher and QuranEnc, show the version). `s[surah - 1][ayah - 1]` is the tafsir of that ayah. Each file is large,
+ * so it loads only when a tafsir sheet first asks for it.
+ */
+export type TafsirId = 'muyassar' | 'mukhtasar';
+export interface TafsirData { id: TafsirId; name: string; publisher: string; source: string; version: string; needs_review: boolean; s: string[][] }
+export const TAFSIR_IDS: readonly TafsirId[] = ['muyassar', 'mukhtasar'];
+/** The chip names and the source line under each text (the name and publisher are also in each file). */
+export const TAFSIR_INFO: Record<TafsirId, { short: string; name: string; publisher: string }> = {
+  muyassar: { short: 'الميسّر', name: 'التفسير الميسّر', publisher: 'مجمع الملك فهد لطباعة المصحف الشريف' },
+  mukhtasar: { short: 'المختصر', name: 'المختصر في تفسير القرآن الكريم', publisher: 'مركز تفسير للدراسات القرآنية' },
+};
+const tafsirFiles: Record<TafsirId, () => Promise<{ default: unknown }>> = {
+  muyassar: () => import('./tafsir-muyassar.json'),
+  mukhtasar: () => import('./tafsir-mukhtasar.json'),
+};
+export const loadTafsir = (id: TafsirId) => tafsirFiles[id]().then((m) => m.default as TafsirData);
 export const loadNawawi = () => import('./nawawi.json').then((m) => m.default as unknown as Hadith[]);
 
 /** v23 special-day kinds: r Ramadan, e feast, g season, f fasting, w weekday. */

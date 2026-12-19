@@ -269,3 +269,64 @@
 .qr-autospeed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .qr-autospeed > span { font-size: 14px; color: var(--mute); }
 @media (prefers-reduced-motion: reduce) { .qp-ay { transition: none; } }
+
+/* Tafsir (D-TAFSIR-1): a one-line hint until the first tafsir is opened, and the tafsir sheet. Nothing animates the
+   Quran text; the sheet moves as every sheet does. */
+.qr-tip {
+  flex: none;
+  margin: 6px var(--page-pad) 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--head-line);
+  background: var(--head);
+  color: var(--head-ink);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.tf { display: grid; gap: 12px; }
+.tf-ayah {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--paper-frame);
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-quran);
+  font-size: 24px;
+  line-height: 2;
+  text-align: center;
+}
+.tf-num { color: var(--paper-num); white-space: nowrap; }
+.tf-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tf-chips button {
+  min-height: var(--tap);
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.tf-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tf-text { margin: 0; font-size: 17px; line-height: 1.95; color: var(--ink); white-space: pre-line; }
+.tf-wait { margin: 0; font-size: 15px; color: var(--mute); }
+.tf-warn { margin: 0; font-size: 15px; color: var(--danger); }
+.tf-src { margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; color: var(--mute); }
+.tf-nav { display: flex; gap: 10px; }
+.tf-nav button {
+  flex: 1;
+  min-height: var(--tap);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tf-nav button.is-main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.tf-nav button:disabled { opacity: .5; cursor: default; }

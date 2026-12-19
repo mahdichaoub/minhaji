@@ -5,7 +5,8 @@
  * - `quran.last` the last reading `{ pg, s, a, n, t }` (v23 `qlast`, `qlt`, `qln`);
  * - `quran.khatma` `{ b, n, st }` (v23 `qk`);
  * - `quran.day.<YYYY-MM-DD>` per worship day `{ pg, pk }` (v23 `qpg`, `qpk`);
- * - `opt.quran` `{ theme, red, size, days, speed }` (v23 `qth`, `qred`, `qfs`, `cfg.kd`; `speed` = automatic reading, D-AUTO-1).
+ * - `opt.quran` `{ theme, red, size, days, speed, tafsir, tafsirSeen }` (v23 `qth`, `qred`, `qfs`, `cfg.kd`; `speed` = automatic reading,
+ *   D-AUTO-1; `tafsir` = the tafsir a tap on an ayah opens and `tafsirSeen` = a tafsir was opened once, so the hint stops, D-TAFSIR-1).
  * Missing or unreadable = nothing saved, and v23's defaults.
  */
 import {
@@ -14,18 +15,22 @@ import {
 } from '../core/quran';
 import { AUTO_SPEED_DEFAULT, isAutoSpeed, type AutoSpeed } from '../core/quran-auto';
 import { dayKey } from '../core/time';
+import { TAFSIR_IDS, type TafsirId } from '../content';
 import type { SaveResult, Store } from './store';
 
 export interface QuranMark { s: number; a: number; pg: number; t: number }
 export interface QuranLast { pg: number; s: number; a: number; n: string; t: number }
-export interface QuranOptions { theme: 'cream' | 'night'; red: boolean; size: number; days: KhatmaDays; speed: AutoSpeed }
+export interface QuranOptions {
+  theme: 'cream' | 'night'; red: boolean; size: number; days: KhatmaDays; speed: AutoSpeed;
+  tafsir: TafsirId; tafsirSeen: boolean;
+}
 
 export const MARK_KEY = 'quran.mark';
 export const LAST_KEY = 'quran.last';
 export const KHATMA_KEY = 'quran.khatma';
 export const QURAN_OPTIONS_KEY = 'opt.quran';
 export const quranDayKey = (day: Date | string): string => `quran.day.${typeof day === 'string' ? day : dayKey(day)}`;
-export const DEFAULT_QURAN_OPTIONS: QuranOptions = { theme: 'cream', red: true, size: SIZE_DEFAULT, days: 30, speed: AUTO_SPEED_DEFAULT };
+export const DEFAULT_QURAN_OPTIONS: QuranOptions = { theme: 'cream', red: true, size: SIZE_DEFAULT, days: 30, speed: AUTO_SPEED_DEFAULT, tafsir: 'muyassar', tafsirSeen: false };
 
 const int = (x: unknown, min: number, max: number): number | null =>
   typeof x === 'number' && Number.isInteger(x) && x >= min && x <= max ? x : null;
@@ -74,6 +79,8 @@ export function loadQuranOptions(store: Store): QuranOptions {
     size: int(v.size, SIZE_MIN, SIZE_MAX) ?? d.size,
     days: (KHATMA_DAYS as readonly number[]).includes(v.days as number) ? (v.days as KhatmaDays) : d.days,
     speed: isAutoSpeed(v.speed) ? v.speed : d.speed,
+    tafsir: (TAFSIR_IDS as readonly unknown[]).includes(v.tafsir) ? (v.tafsir as TafsirId) : d.tafsir,
+    tafsirSeen: v.tafsirSeen === true,
   };
 }
 export const saveQuranOptions = (store: Store, o: QuranOptions): SaveResult => store.set(QURAN_OPTIONS_KEY, o);

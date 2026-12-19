@@ -1,6 +1,7 @@
 // One mushaf page (S07): its header, surah banners, the basmala, the ayat with their medallions and «الله» in red,
 // and the page number. The text size fits the page; when it cannot, the page scrolls down (v23 `fitPg`).
-// A 2-second hold on an ayah sets the bookmark (MK9.1); a sideways swipe turns the page.
+// A 2-second hold on an ayah sets the bookmark (MK9.1); a sideways swipe turns the page; a short tap on an ayah opens
+// its tafsir (D-TAFSIR-1), except while the automatic reading runs, when a tap pauses it.
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { allahWords, type QuranData } from '../../content';
@@ -8,7 +9,7 @@ import { canAnimate, prefersReducedMotion } from '../../ui';
 import { HOLD_MS, juzOfPage, mushafDigits, pageBlocks, redWords, SIZE_MIN, surahOfPage, type Place } from '../../core/quran';
 
 const SWIPE_PX = 60;
-/** A press shorter than this that does not move is a tap (it pauses the automatic reading). */
+/** A press shorter than this that does not move is a tap (it pauses the automatic reading, or opens the tafsir). */
 const TAP_MS = 400;
 
 export function QuranPage({
@@ -26,6 +27,7 @@ export function QuranPage({
   current = true,
   reading = null,
   onTap,
+  onAyahTap,
 }: {
   q: QuranData;
   page: number;
@@ -50,6 +52,8 @@ export function QuranPage({
   reading?: Place | null;
   /** a short tap on the page (only while the automatic reading runs) */
   onTap?: () => void;
+  /** a short tap on an ayah when `onTap` is not given: opens its tafsir (D-TAFSIR-1) */
+  onAyahTap?: (p: Place) => void;
 }) {
   const blocks = pageBlocks(q, page);
   const body = useRef<HTMLDivElement>(null);
@@ -61,7 +65,9 @@ export function QuranPage({
   const okT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (okT.current) clearTimeout(okT.current); if (hold.current) clearTimeout(hold.current.t); }, []);
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
-  const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
+  const swipe = useRef<{ x: number; y: number; t: number; at: Place | null; held?: boolean } | null>(null);
+  /** a tap on this ayah just ended: its click opens the tafsir (D-TAFSIR-1) */
+  const tapAt = useRef<Place | null>(null);
   const lastPlace = useRef('');
   // A scroll the page made itself (to bring an asked ayah into view) is not reading: the place stays that ayah
   // until the reader's own finger, wheel or key moves the page.
@@ -114,10 +120,11 @@ export function QuranPage({
 
   const onDown = (e: RPointerEvent) => {
     if (e.button > 0) return;
-    swipe.current = { x: e.clientX, y: e.clientY, t: Date.now() };
     const ay = (e.target as Element).closest?.('[data-s]') as HTMLElement | null;
-    if (!ay) return;
-    const p = { s: Number(ay.dataset.s), a: Number(ay.dataset.a) };
+    const p = ay ? { s: Number(ay.dataset.s), a: Number(ay.dataset.a) } : null;
+    swipe.current = { x: e.clientX, y: e.clientY, t: Date.now(), at: p };
+    tapAt.current = null;
+    if (!ay || !p) return;
     const key = `${p.s}:${p.a}`;
     stopHold();
     setHolding(key);
@@ -127,6 +134,8 @@ export function QuranPage({
       key, x: e.clientX, y: e.clientY,
       t: setTimeout(() => {
         hold.current = null;
+        // a finished hold is never also a tap (with a stopped clock the press could look short)
+        if (swipe.current) swipe.current.held = true;
         setHolding(null);
         setRing((r) => r && { ...r, ok: true });
         okT.current = setTimeout(() => setRing(null), 700);
@@ -147,7 +156,12 @@ export function QuranPage({
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
     // Right to left: the next page is on the left, so a finger moving right brings it.
     if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx > 0 ? 1 : -1);
-    else if (onTap && Math.hypot(dx, dy) < 10 && Date.now() - s.t < TAP_MS) onTap();
+    else if (!s.held && Math.hypot(dx, dy) < 10 && Date.now() - s.t < TAP_MS) {
+      if (onTap) onTap();
+      // The tafsir opens on the click that follows (below): opened here, the phone's own click after a touch would
+      // land on the new sheet's dimmed area and close it at once.
+      else if (onAyahTap && s.at) tapAt.current = s.at;
+    }
   };
 
   // The first ayah in view is the exact place to come back to (must-keep gap).
@@ -188,7 +202,8 @@ export function QuranPage({
         onKeyDown={hand}
         onPointerMove={onMove}
         onPointerUp={onUp}
-        onPointerCancel={() => { stopHold(); swipe.current = null; }}
+        onPointerCancel={() => { stopHold(); swipe.current = null; tapAt.current = null; }}
+        onClick={() => { const p = tapAt.current; tapAt.current = null; if (p && onAyahTap) onAyahTap(p); }}
         onContextMenu={(e) => { if ((e.target as Element).closest?.('[data-s]')) e.preventDefault(); }}
         onScroll={onScroll}
       >
