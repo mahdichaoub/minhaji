@@ -16,6 +16,11 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- D-BARS-1: never white around the page. Until the page sends its own colours, the window's ground and the
+             top and bottom bars are the opening's emerald (Android 14 and below use the two bar colours). -->
+        <item name="android:windowBackground">@color/splash_background</item>
+        <item name="android:statusBarColor">@color/splash_background</item>
+        <item name="android:navigationBarColor">@color/splash_background</item>
     </style>
 
 
