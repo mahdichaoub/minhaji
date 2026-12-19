@@ -9,7 +9,7 @@ import { Quran } from './screens/quran/Quran';
 import { Nawawi } from './screens/nawawi/Nawawi';
 import { Calendar } from './screens/calendar/Calendar';
 import { Library } from './screens/library/Library';
-import { Tajwid } from './screens/tajwid/Tajwid';
+import { tajwid } from './tajwid';
 import { Programme } from './screens/programme/Programme';
 import { Progress } from './screens/progress/Progress';
 import { programmeWords } from './content';
@@ -176,8 +176,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
       <Calendar key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
     ) : pageId === 'library' ? (
       <Library key={page} store={store} onNavigate={go} onBack={home} />
-    ) : pageId === 'tajwid' ? (
-      <Tajwid key={page} onNavigate={go} onBack={() => setPage('library')} />
+    ) : tajwid.on && pageId === tajwid.page ? (
+      <tajwid.Page key={page} store={store} onNavigate={go} onBack={() => setPage('library')} />
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
         onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}

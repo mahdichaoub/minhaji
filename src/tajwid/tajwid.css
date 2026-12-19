@@ -1,0 +1,170 @@
+/* «دروس التجويد» (S33): the course page. Only CSS variables (Nour tokens), RTL, 48 px taps, text 13 px or more. */
+.tj { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.tj-sub { padding: 4px var(--page-pad) 6px; font-size: 15px; font-weight: 700; color: var(--ink); }
+.tj-err { padding: 0 var(--page-pad); color: var(--danger); }
+.tj-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* chips */
+.tj-chip {
+  display: inline-block; align-self: flex-start; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  color: var(--ink); border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+}
+.tj-chip-review { color: var(--gold-ink); }
+.tj-chip-rule { margin-inline-end: 6px; }
+
+/* the list */
+.tj-index { flex: 1; min-height: 0; overflow-y: auto; padding: 4px var(--page-pad) 24px; display: flex; flex-direction: column; gap: 10px; }
+.tj-intro { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tj-resume {
+  width: 100%; min-height: var(--tap); display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px;
+  border: 1px solid var(--gold); border-radius: var(--radius-small); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--gold) 16%, var(--surface)), var(--surface) 70%); cursor: pointer; text-align: start;
+}
+.tj-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tj-actions .btn { padding: 0 10px; }
+.tj-hint { margin-top: -4px; }
+.tj-unit { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.tj-uhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.tj-uh { font-size: 17px; font-weight: 700; color: var(--gold-ink); }
+.tj-count { font-size: 14px; color: var(--mute); flex: none; }
+.tj-ud { line-height: 1.6; }
+.tj-rows { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 6px; }
+.tj-row {
+  width: 100%; min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface);
+  color: var(--ink); font: inherit; text-align: start; cursor: pointer;
+}
+.tj-row:active { transform: scale(.98); }
+.tj-rowtx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tj-nm { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.tj-ds { font-size: 13px; line-height: 1.5; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tj-mn2 { font-size: 13px; color: var(--mute); }
+.tj-stars { color: var(--gold-ink); }
+.tj-num {
+  flex: none; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  color: var(--ink); font-size: 14px; font-weight: 700;
+}
+.tj-num.is-done { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+/* a lesson: step bar, the deck, the bottom button */
+.tj-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0 var(--page-pad); }
+.tj-step {
+  min-height: var(--tap); display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 6px 4px 2px;
+  border: 0; background: none; color: var(--ink); font-size: 13px; font-weight: 600; text-align: center; cursor: pointer;
+}
+.tj-step i { display: block; height: 6px; border-radius: 3px; background: var(--line); }
+.tj-step.is-on i { background: var(--gold); }
+.tj-step[aria-current='step'] { font-weight: 800; }
+.tj-step:disabled { cursor: default; opacity: .6; }
+.tj-counter { padding: 0 var(--page-pad); font-size: 13px; color: var(--mute); text-align: center; }
+.tj-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.tj-main .deck { flex: 1; min-height: 0; }
+.tj-single { flex: 1; min-height: 0; padding: 4px var(--page-pad) 8px; }
+.tj-foot { padding: 6px var(--page-pad) calc(10px + env(safe-area-inset-bottom)); }
+.tj-foot .btn { width: 100%; }
+.tj-foot-col { display: grid; gap: 8px; }
+
+/* cards */
+.tj-page, .tj-listen, .tj-q { gap: 12px; }
+.tj-key {
+  border: 1px solid var(--gold); border-inline-start-width: 5px; border-radius: var(--radius-small); padding: 10px 12px;
+  background: color-mix(in srgb, var(--gold) 10%, var(--surface)); line-height: 1.8; font-weight: 600;
+}
+.tj-h { font-size: 17px; font-weight: 700; margin-top: 4px; }
+.tj-p { line-height: 1.85; font-size: 16px; }
+.tj-quote { margin: 0; padding: 6px 12px; border-inline-start: 3px solid var(--line); color: var(--ink); line-height: 1.85; font-size: 16px; }
+.tj-list { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; line-height: 1.8; font-size: 16px; }
+.tj-box { border: 1px solid var(--line); border-inline-start-width: 5px; border-radius: var(--radius-small); padding: 10px 12px; background: var(--soft); display: grid; gap: 6px; }
+.tj-box-h { font-size: 14px; font-weight: 800; color: var(--gold-ink); }
+.tj-rule { border-color: var(--gold); }
+.tj-tip { border-color: var(--accent); }
+.tj-note { border-color: var(--mute); }
+.tj-warning { border-color: var(--danger); }
+.tj-mistake { border: 1px solid var(--line); border-radius: var(--radius-small); display: grid; gap: 6px; padding: 10px 12px; background: var(--surface); }
+.tj-wrong { border-inline-start: 4px solid var(--danger); padding-inline-start: 8px; line-height: 1.8; }
+.tj-right { border-inline-start: 4px solid var(--accent); padding-inline-start: 8px; line-height: 1.8; }
+.tj-mistake .tj-why { line-height: 1.8; color: var(--ink); }
+.tj-letters { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-small); padding: 10px 12px; }
+.tj-lset { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tj-lset li {
+  width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-small); border: 1px solid var(--accent);
+  background: var(--soft); color: var(--ink); font-family: var(--font-quran); font-size: 28px;
+}
+.tj-mn { font-family: var(--font-quran); font-size: 20px; line-height: 2; color: var(--ink); }
+.tj-compare { display: grid; gap: 8px; }
+.tj-col { border: 1px solid var(--line); border-radius: var(--radius-small); padding: 10px 12px; display: grid; gap: 6px; background: var(--soft); }
+.tj-table { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-small); }
+.tj-table table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.7; }
+.tj-table th, .tj-table td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.tj-table th { font-weight: 800; background: var(--soft); }
+.tj-more, .tj-src { display: grid; gap: 6px; }
+
+/* listening and the mushaf paper (the S32 look) */
+.tj-group { font-size: 16px; font-weight: 700; color: var(--ink); }
+.tj-paper {
+  margin: 0; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--paper-frame);
+  outline: 1px solid var(--paper-frame2); outline-offset: 3px;
+  background: var(--paper); color: var(--paper-ink); font-family: var(--font-quran);
+  font-size: 23px; line-height: 2.1; text-align: center;
+}
+.tj-paper-sm { font-size: 20px; line-height: 2; }
+.tj-paper mark {
+  background: color-mix(in srgb, var(--gold) 30%, var(--paper)); color: var(--paper-ink);
+  text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--paper-frame);
+  text-underline-offset: 6px; padding: 0 2px; border-radius: 4px;
+}
+.tj-ref { font-size: 14px; font-weight: 700; color: var(--ink); }
+.tj-names { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* the player: bars lit by progress, play, repeat, slower */
+.tj-player { display: grid; gap: 8px; border: 1px solid var(--line); border-radius: var(--radius-small); padding: 10px 12px; background: var(--soft); }
+.tj-bars { display: flex; align-items: center; justify-content: space-between; height: 36px; gap: 2px; }
+.tj-bars i { flex: 1; max-width: 6px; border-radius: 3px; background: var(--line); height: 40%; }
+.tj-bars i:nth-child(3n) { height: 70%; }
+.tj-bars i:nth-child(4n + 1) { height: 90%; }
+.tj-bars i:nth-child(5n) { height: 55%; }
+.tj-bars i.on { background: var(--gold); }
+.tj-ctl { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.tj-tog {
+  min-width: var(--tap); min-height: var(--tap); padding: 0 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.tj-tog[aria-pressed='true'] { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 20%, var(--surface)); }
+.tj-playcol { display: grid; justify-items: center; gap: 2px; }
+.tj-play {
+  width: 56px; height: 56px; border-radius: 50%; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; padding: 0; cursor: pointer;
+}
+.tj-dots { display: flex; gap: 6px; height: 8px; }
+.tj-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.tj-dots i.on { background: var(--gold); }
+.tj-credit { font-size: 13px; color: var(--mute); text-align: center; }
+.tj-again { align-self: flex-start; }
+
+/* the quiz */
+.tj-qlabel { font-size: 14px; font-weight: 700; color: var(--mute); }
+.tj-qtext { font-size: 19px; font-weight: 700; line-height: 1.7; }
+.tj-opts { display: grid; gap: 8px; }
+.tj-opt {
+  width: 100%; min-height: var(--tap); display: flex; align-items: center; gap: 8px; padding: 8px 14px; text-align: start;
+  border: 2px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink);
+  font: inherit; font-size: 16px; line-height: 1.6; cursor: pointer;
+}
+.tj-opt:disabled { opacity: 1; color: var(--ink); cursor: default; }
+.tj-opt.is-right { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.tj-opt.is-wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
+.tj-mk { font-weight: 800; flex: none; }
+.tj-whybox { border: 1px solid var(--line); border-inline-start: 5px solid var(--gold); border-radius: var(--radius-small); padding: 10px 12px; background: var(--soft); display: grid; gap: 4px; }
+
+/* the done card and the about card */
+.tj-done { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 4px var(--page-pad) 0; }
+.tj-done .card { flex: 1; min-height: 0; }
+.tj-donecard { align-items: stretch; text-align: center; }
+.tj-sub2 { font-size: 16px; font-weight: 700; }
+.tj-bigstars { font-size: 44px; line-height: 1.2; color: var(--gold-ink); letter-spacing: 6px; }
+.tj-off { color: var(--mute); }
+.tj-score { font-size: 20px; font-weight: 800; }
+.tj-donerow { display: flex; align-items: center; gap: 10px; text-align: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-small); }
+.tj-donerow small { font-size: 13px; color: var(--mute); }
+.tj-about { gap: 10px; }

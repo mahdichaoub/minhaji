@@ -2,7 +2,7 @@
 // Kept from v23 (reference/v23/index.html 707–713, 2784–2800). Every text comes from src/content/library.json.
 // Adding saves «برنامجي» (`prog.v1`); the dhikr then shows in «ورد اليوم» at the time chosen.
 import { useState, type ReactNode } from 'react';
-import { periods, libraryCategories, tajwid, type LibraryCategory } from '../../content';
+import { periods, libraryCategories, type LibraryCategory } from '../../content';
 import type { PeriodId } from '../../core/day';
 import {
   addedFor, addedInCategory, addToProgramme, countWords, LIBRARY, periodTab, removeAdded, searchLibrary, type LibraryItem, type Programme,
@@ -10,6 +10,7 @@ import {
 import { loadProgramme, saveProgramme } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
+import { tajwid } from '../../tajwid';
 import './library.css';
 
 /** Categories per card on the first view. */
@@ -86,13 +87,8 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
     );
   };
 
-  // S32 (D-TAJWID-1): «دروس التجويد» is the first tile of the first card on the first view.
-  const tajwidTile = (
-    <button key="tajwid" type="button" className="lib-tile lib-tj" aria-label="دروس التجويد" onClick={() => onNavigate('tajwid')}>
-      <b>دروس التجويد</b>
-      <small>رواية {tajwid.riwaya} · {tajwid.units.reduce((n, u) => n + u.lessons.length, 0)} درساً</small>
-    </button>
-  );
+  // S33 (D-TAJWID-2): «دروس التجويد» is the first tile of the first card on the first view; the tile is the module's own.
+  const tajwidTile = tajwid.on ? <tajwid.Tile key="tajwid" store={store} onOpen={() => onNavigate(tajwid.page)} /> : null;
 
   let cards: ReactNode[];
   let label = 'مكتبة الأذكار';
