@@ -144,7 +144,8 @@ describe('S33 tajwid import: word ranges map to our Quran by letter skeleton', (
     const r = T.matchPhrase(q.s[1]!.v[2]!, 'الصلاة');
     expect(r.count).toBe(1);
     expect(r.range).toEqual([4, 4]);
-    expect(ayahWords(q, 2, 3)[4]).toBe('ٱلصَّلَوٰةَ');
+    // compare in canonical order: the mushaf data writes shadda before fatha, the test string the other way
+    expect(ayahWords(q, 2, 3)[4]!.normalize('NFD')).toBe('ٱلصَّلَوٰةَ'.normalize('NFD'));
   });
 
   it('«القرآن» finds «ٱلۡقُرۡءَانُ» in 2:185 (word 5)', () => {

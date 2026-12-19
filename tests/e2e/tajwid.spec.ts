@@ -289,6 +289,9 @@ test('«دروس التجويد»: the longest rule page and the longest listen 
     if (words > pick.words) pick = { lesson: l, index: i, words };
   });
   expect(pick.index).toBeGreaterThanOrEqual(0);
+  // back out of the lesson and the list to the Library, where openList starts
+  await page.goBack();
+  await page.goBack();
   await openList(page);
   await openLesson(page, pick.lesson.title);
   await stepBtn(page, 'استمع').click();
