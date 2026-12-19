@@ -1,13 +1,23 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { deckDots, nextCard } from './deck';
 import { nightByChoice } from './look';
 
-// S32 (D-TAJWID-1): «دروس التجويد» from the Library. The entry, the list of 23 lessons, a lesson's rule card and its
-// examples on the mushaf paper with the lit words, the back way (lesson → list → Library), and the 2:25 example
-// (the longest ayah) with its lit words in view. Checked at each of the 3 phone sizes, day and night, with reduced
-// motion, with no request leaving the phone, and with screen pictures for Mahdi.
+// S33 (D-TAJWID-2): «دروس التجويد», the stand-alone course, from the Library. Checked at the 3 phone sizes, day and
+// night, with reduced motion, offline (no request leaves the phone), and with screen pictures for Mahdi in
+// test-results/pictures/. The course data is read from the built JSON, so the lesson names, quiz answers and the
+// longest page are the shipped ones.
 
 const TUE = new Date(2026, 11, 15, 14, 30); // Tuesday (Marrakech)
+
+interface Quiz { q: string; options: string[]; answer: number }
+interface Listen { s: number; a: number; lit: [number, number][] }
+interface Lesson { id: string; title: string; order: number; pages: unknown[]; listen: Listen[]; quiz: Quiz[] }
+interface Course { lessons: Lesson[]; units: { title: string }[] }
+
+const course = (): Course => JSON.parse(readFileSync(join(process.cwd(), 'src/tajwid/data/course.json'), 'utf8')) as Course;
+const lessonByOrder = (n: number) => course().lessons.find((l) => l.order === n)!;
 
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(TUE);
@@ -32,17 +42,22 @@ function watchOutside(page: Page) {
   return outside;
 }
 
-/** Opens «دروس التجويد» from the Library, then the lesson by its name. */
-async function openLesson(page: Page, name: string) {
+/** From the Library, opens «دروس التجويد» (the list). */
+async function openList(page: Page) {
   await page.getByRole('button', { name: 'دروس التجويد', exact: true }).click();
-  await expect(page.getByTestId('tajwid')).toBeVisible();
   await expect(page.getByTestId('tajwid-index')).toBeVisible();
+}
+
+/** Opens a lesson from the list by its name. */
+async function openLesson(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
 }
 
 /** The card on show (not aria-hidden) */
 const shown = (page: Page) => page.locator('.deck-card:not([aria-hidden])');
+const stepBtn = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const nextBtn = (page: Page) => page.getByRole('button', { name: /^(التالي|السؤال التالي|النتيجة)/ });
 
 /** The lit words sit inside the box of the card on show, so a reader sees them without scrolling the card. */
 async function litInCard(page: Page) {
@@ -56,13 +71,19 @@ async function litInCard(page: Page) {
   });
 }
 
+/** Waits until the Quran words of the listen step are on the page. */
+async function quranLoaded(page: Page) {
+  await page.waitForFunction(() => !document.body.innerText.includes('جارٍ التحميل…'));
+}
+
 /**
  * Problems on what the user can see now: small taps (R04), small text (R05), low contrast (R06), cut-off (R10).
  * A part that a scrolling box hides can be scrolled to and is not "cut"; what goes past the screen's sides, or is
- * clipped by a box that cannot scroll, is.
+ * clipped by a box that cannot scroll, is. Disabled buttons are checked for size only, unless withDisabled is set
+ * (the quiz after an answer: the locked options keep their text readable).
  */
-async function audit(page: Page) {
-  return page.evaluate(() => {
+async function audit(page: Page, withDisabled = false) {
+  return page.evaluate((withDisabled) => {
     const W = innerWidth, H = innerHeight;
     const hiddenUp = (el: Element | null): boolean => {
       for (let e = el; e; e = e.parentElement) {
@@ -113,7 +134,7 @@ async function audit(page: Page) {
       const s = getComputedStyle(el);
       const text = n.textContent.trim().slice(0, 24);
       if (parseFloat(s.fontSize) < 12.9) tiny.push(`${text} ${s.fontSize}`);
-      if (el.closest('button:disabled')) continue;
+      if (!withDisabled && el.closest('button:disabled')) continue;
       const bg = bgOf(el);
       if (!bg) continue;
       const a = lum(rgb(s.color)), b = lum(bg);
@@ -121,13 +142,36 @@ async function audit(page: Page) {
       if (ratio < 4.5) faint.push(`${text} ${ratio.toFixed(2)}`);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1) cut.push(`text ${text}`);
     }
+    // sideways overflow: a visible box that computes overflow-x auto, scroll, hidden or clip, and holds more than its
+    // width, is cut or sideways-scrolling. An overflow-y:auto box computes overflow-x:auto too, so it is caught here.
+    // Only the deck track (it swipes sideways by design) and the table (.tj-table) are exempt.
+    for (const el of document.querySelectorAll('body *')) {
+      if (el.matches('.deck-track, .tj-table')) continue;
+      const s = getComputedStyle(el);
+      if (!/(auto|scroll|hidden|clip)/.test(s.overflowX)) continue;
+      if (hiddenUp(el)) continue;
+      if (!onScreen(el.getBoundingClientRect())) continue;
+      if (el.scrollWidth > el.clientWidth + 1) {
+        const id = el.getAttribute('data-testid') ?? el.className;
+        cut.push(`sideways ${el.tagName.toLowerCase()} ${String(id).slice(0, 30)} scrollWidth ${el.scrollWidth} > clientWidth ${el.clientWidth}`);
+      }
+    }
+    // every tajwid row lies inside the viewport horizontally (±1px), whatever its scrolling box does
+    for (const el of document.querySelectorAll('[data-testid="tajwid-row"]')) {
+      if (hiddenUp(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (r.left < -1 || r.right > W + 1) {
+        cut.push(`row ${(el.getAttribute('aria-label') ?? '').slice(0, 30)} x ${Math.round(r.left)}…${Math.round(r.right)} outside ${W}px`);
+      }
+    }
     if (document.documentElement.scrollWidth > W + 1) cut.push(`page is ${document.documentElement.scrollWidth}px wide`);
     return { small, tiny, faint, cut };
-  });
+  }, withDisabled);
 }
 
-async function shot(page: Page, name: string, project: string) {
-  await page.screenshot({ path: `test-results/pictures/${project}--tajwid-${name}.jpg`, type: 'jpeg', quality: 80, scale: 'css' });
+async function shot(page: Page, name: string, project: string, look: string) {
+  await page.screenshot({ path: `test-results/pictures/${project}--tajwid-${name}-${look}.jpg`, type: 'jpeg', quality: 80, scale: 'css' });
 }
 
 function expectClean(r: Awaited<ReturnType<typeof audit>>, where: string) {
@@ -137,8 +181,18 @@ function expectClean(r: Awaited<ReturnType<typeof audit>>, where: string) {
   expect(r.cut, `${where}: cut off`).toEqual([]);
 }
 
-test('«دروس التجويد»: the Library entry opens the list and a lesson, the example shows the lit words, and back twice lands on the Library', async ({ page }) => {
+/** Answers the quiz on show: the first question wrong (when asked), the rest right, then the result. */
+async function finishQuiz(page: Page, quiz: Quiz[], firstWrong: boolean) {
+  for (const [i, q] of quiz.entries()) {
+    const pick = i === 0 && firstWrong ? (q.answer + 1) % 4 : q.answer;
+    await page.getByRole('button', { name: q.options[pick]!, exact: true }).click();
+    await nextBtn(page).click();
+  }
+}
+
+test('«دروس التجويد»: the Library entry opens the list and a lesson; rule, listen, your turn, quiz and done card; back twice lands on the Library; the saved done shows after a reload', async ({ page }, info) => {
   const outside = watchOutside(page);
+  const lesson = lessonByOrder(12);
   await open(page, 'light');
   const entry = page.getByRole('button', { name: 'دروس التجويد', exact: true });
   await expect(entry).toBeVisible();
@@ -148,67 +202,154 @@ test('«دروس التجويد»: the Library entry opens the list and a lesson
   await entry.click();
   await expect(page.getByTestId('tajwid')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('دروس التجويد');
-  await page.getByRole('button', { name: 'الإقلاب', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('الإقلاب');
-  // the first card of a lesson is the rule card (R12)
-  await expect(page.getByTestId('tajwid-rule')).toBeVisible();
+  await expect(stepBtn(page, 'تدرّب')).toBeDisabled();
+  await openLesson(page, 'الإقلاب');
+  // the first card of a lesson is its first rule page (R12)
+  await expect(page.getByTestId('tajwid-rule').first()).toBeVisible();
   await expect(deckDots(page).first()).toBeVisible();
-  await nextCard(page).click();
-  await expect(shown(page).locator('mark')).toHaveCount(1);
-  await expect(shown(page).getByTestId('tajwid-ref')).toHaveText('البقرة · 18');
-  expect(await litInCard(page)).toBe(true);
+  await stepBtn(page, 'استمع').click();
+  await quranLoaded(page);
+  await expect(shown(page).getByTestId('tajwid-paper')).toBeVisible();
   // nothing moves with reduced motion (R17)
   await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length)).toBe(0);
-  // phone back: lesson → list → Library; it never quits
+  await stepBtn(page, 'دورك').click();
+  for (let i = 0; i < 5 && (await page.getByRole('button', { name: 'قرأتها ✓', exact: true }).count()) > 0; i++) {
+    await page.getByRole('button', { name: 'قرأتها ✓', exact: true }).click();
+  }
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('اختبار قصير');
+  await finishQuiz(page, lesson.quiz, false);
+  await expect(page.getByTestId('tajwid-done')).toBeVisible();
+  await shot(page, 'done', info.project.name, 'light');
+  // phone back: done → list → Library; it never quits
   await page.goBack();
   await expect(page.getByTestId('tajwid-index')).toBeVisible();
   await page.goBack();
   await expect(page.getByTestId('library')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'دروس التجويد', exact: true })).toContainText('أتممت 1');
+  // after a reload the lesson shows its tick, and the course keeps it
+  await open(page, 'light');
+  await openList(page);
+  await expect(page.getByRole('button', { name: 'الإقلاب', exact: true })).toContainText('✓');
   expect(outside, 'no request leaves the phone').toEqual([]);
 });
 
 for (const look of ['light', 'night'] as const) {
-  test(`«دروس التجويد»: the Library entry, the list and the iqlab example card pass R04, R05, R06 and R10 (${look})`, async ({ page }, info) => {
+  test(`«دروس التجويد»: the library tile, the list, the rule, listen, your turn, quiz, done, practice and about pass R04, R05, R06 and R10 (${look})`, async ({ page }, info) => {
+    const project = info.project.name;
+    const quiz = lessonByOrder(12).quiz;
     await open(page, look);
     expectClean(await audit(page), 'library first view');
-    await shot(page, `library-${look}`, info.project.name);
+    await shot(page, 'library', project, look);
 
-    await page.getByRole('button', { name: 'دروس التجويد', exact: true }).click();
-    await expect(page.getByTestId('tajwid-index')).toBeVisible();
-    expect(await page.getByText('رواية حفص · 23 درساً').count()).toBeGreaterThan(0);
+    await openList(page);
     expectClean(await audit(page), 'list');
-    await shot(page, `list-${look}`, info.project.name);
+    await shot(page, 'list', project, look);
 
-    await page.getByRole('button', { name: 'الإقلاب', exact: true }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('الإقلاب');
-    await nextCard(page).click();
-    await expect(shown(page).locator('mark')).toHaveCount(1);
-    expectClean(await audit(page), 'iqlab example card');
-    await shot(page, `iqlab-card-${look}`, info.project.name);
+    await openLesson(page, 'الإقلاب');
+    expectClean(await audit(page), 'rule page');
+    await shot(page, 'rule', project, look);
+
+    await stepBtn(page, 'استمع').click();
+    await quranLoaded(page);
+    expectClean(await audit(page), 'listen card');
+    await shot(page, 'listen', project, look);
+
+    await stepBtn(page, 'دورك').click();
+    expectClean(await audit(page), 'your turn');
+    await shot(page, 'turn', project, look);
+
+    await stepBtn(page, 'اختبار').click();
+    const wrong = quiz[0]!.options[(quiz[0]!.answer + 1) % 4]!;
+    await page.getByRole('button', { name: wrong, exact: true }).click();
+    expectClean(await audit(page, true), 'quiz after a wrong answer');
+    await shot(page, 'quiz', project, look);
+    await nextBtn(page).click();
+    for (const q of quiz.slice(1)) {
+      await page.getByRole('button', { name: q.options[q.answer]!, exact: true }).click();
+      await nextBtn(page).click();
+    }
+    await expect(page.getByTestId('tajwid-done')).toBeVisible();
+    expectClean(await audit(page), 'done card');
+    await shot(page, 'done', project, look);
     await expect(page.locator('html')).toHaveAttribute('data-look', look);
+
+    await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+    await expect(page.getByTestId('tajwid-index')).toBeVisible();
+    await stepBtn(page, 'تدرّب').click();
+    expectClean(await audit(page), 'practice');
+    await shot(page, 'practice', project, look);
+    await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+
+    await page.getByRole('button', { name: 'عن هذه الدروس', exact: true }).click();
+    expectClean(await audit(page), 'about');
+    await shot(page, 'about', project, look);
   });
 }
 
-test('«دروس التجويد»: the longest ayah (2:25, ikhfa, card 4) has its lit words in view inside the card (R10, R15)', async ({ page }, info) => {
+test('«دروس التجويد»: the longest rule page and the longest listen ayah scroll inside their card, and «التالي» stays in view (R10, R15)', async ({ page }, info) => {
   await open(page, 'light');
-  await openLesson(page, 'الإخفاء الحقيقي');
-  await nextCard(page).click();
-  await nextCard(page).click();
-  await nextCard(page).click();
-  await expect(shown(page).getByTestId('tajwid-ref')).toHaveText('البقرة · 25');
-  await expect(shown(page).locator('mark')).toHaveCount(1);
+  const c = course();
+  // the longest rule page of the course
+  let best = { lesson: c.lessons[0]!, page: 0, size: 0 };
+  for (const l of c.lessons) l.pages.forEach((p, i) => {
+    const size = JSON.stringify(p).length;
+    if (size > best.size) best = { lesson: l, page: i, size };
+  });
+  await openList(page);
+  await openLesson(page, best.lesson.title);
+  for (let i = 0; i < best.page; i++) await nextCard(page).click();
+  await expect(shown(page)).toBeVisible();
+  await expect(nextBtn(page)).toBeInViewport();
+  expectClean(await audit(page), `longest rule page of ${best.lesson.title}`);
+  await shot(page, 'longest-rule', info.project.name, 'light');
+
+  // the longest listen ayah that has lit words
+  const quran = JSON.parse(readFileSync(join(process.cwd(), 'src/content/quran.json'), 'utf8')) as { s: { v: string[] }[] };
+  let pick = { lesson: c.lessons[0]!, index: -1, words: 0 };
+  for (const l of c.lessons) l.listen.forEach((it, i) => {
+    if (it.lit.length === 0) return;
+    const words = quran.s[it.s - 1]!.v[it.a - 1]!.split(' ').length;
+    if (words > pick.words) pick = { lesson: l, index: i, words };
+  });
+  expect(pick.index).toBeGreaterThanOrEqual(0);
+  // back out of the lesson and the list to the Library, where openList starts
+  await page.goBack();
+  await page.goBack();
+  await openList(page);
+  await openLesson(page, pick.lesson.title);
+  await stepBtn(page, 'استمع').click();
+  await quranLoaded(page);
+  for (let i = 0; i < pick.index; i++) await nextCard(page).click();
+  await expect(shown(page).locator('mark').first()).toBeAttached();
   expect(await litInCard(page)).toBe(true);
-  expectClean(await audit(page), '2:25 card');
-  await shot(page, 'ayah-225-card', info.project.name);
+  await expect(nextBtn(page)).toBeInViewport();
+  expectClean(await audit(page), `longest ayah ${pick.words} words`);
+  await shot(page, 'longest-ayah', info.project.name, 'light');
 });
 
-test('«دروس التجويد»: the list scrolls down to the last lesson (R15)', async ({ page }) => {
+test('«دروس التجويد»: no request leaves the phone, and there is no iframe or web link on the course screens (R01)', async ({ page }) => {
+  const outside = watchOutside(page);
   await open(page, 'light');
-  await page.getByRole('button', { name: 'دروس التجويد', exact: true }).click();
-  const last = page.getByRole('button', { name: 'علامات الوقف', exact: true });
-  await last.scrollIntoViewIfNeeded();
-  await expect(last).toBeInViewport();
-  await expect(page.getByRole('heading', { level: 2, name: 'أحكام أخرى' })).toBeVisible();
+  await openList(page);
+  await openLesson(page, 'الإقلاب');
+  await stepBtn(page, 'استمع').click();
+  await quranLoaded(page);
+  await page.getByRole('button', { name: 'رجوع', exact: true }).click();
+  await page.getByRole('button', { name: 'عن هذه الدروس', exact: true }).click();
+  await expect(page.getByTestId('tajwid-about')).toBeVisible();
+  expect(await page.locator('iframe').count()).toBe(0);
+  expect(await page.locator('a[href^="http"]').count()).toBe(0);
+  expect(outside, 'no request leaves the phone').toEqual([]);
+});
+
+test('«دروس التجويد»: the list scrolls down to the last lesson and its unit (R15)', async ({ page }) => {
+  await open(page, 'light');
+  await openList(page);
+  const last = lessonByOrder(34);
+  const lastUnit = course().units.at(-1)!;
+  await page.getByRole('button', { name: last.title, exact: true }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: last.title, exact: true })).toBeInViewport();
+  await expect(page.getByRole('heading', { level: 2, name: lastUnit.title })).toBeVisible();
 });
 
 // Cut-off text inside the Library's first category card. The «دروس التجويد» entry may become one more tile in that

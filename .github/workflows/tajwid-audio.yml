@@ -1,0 +1,26 @@
+name: tajwid-audio
+# One-time job (S33, Mahdi's OK 19 Dec 2026): download Aaqib Azeez's CC0 murattal files from Wikimedia Commons
+# and print the ayah clips for the tajwid course. Runs only when tools/tajwid-audio changes on the S33 branch.
+# Remove this file once the clips are in.
+on:
+  push:
+    branches: [claude/project-thread-kn3rrz]
+    paths: ['tools/tajwid-audio/**']
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - name: scan
+        if: hashFiles('tools/tajwid-audio/cuts.json') == '' || hashFiles('tools/tajwid-audio/scan.txt') != ''
+        run: python3 tools/tajwid-audio/fetch.py scan
+      - name: speech model for the check
+        if: hashFiles('tools/tajwid-audio/cuts.json') != '' && hashFiles('tools/tajwid-audio/scan.txt') == ''
+        run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers
+      - name: cut
+        if: hashFiles('tools/tajwid-audio/cuts.json') != '' && hashFiles('tools/tajwid-audio/scan.txt') == ''
+        run: python3 tools/tajwid-audio/fetch.py cut

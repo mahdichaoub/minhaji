@@ -1,0 +1,57 @@
+{
+  "reciter": "عاقب عزيز",
+  "reciterLatin": "Aaqib Azeez",
+  "riwaya": "حفص",
+  "licence": "CC0 1.0",
+  "from": "Wikimedia Commons",
+  "clips": {
+    "1:1": {
+      "file": "001001.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "64b2f92bbad82ec619ab389d8ce35e0c942b3c6742abd59080bff8383f8dcc0d",
+      "seconds": 6.2
+    },
+    "1:2": {
+      "file": "001002.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "f715a8808ee76b15715a66a1993bf3ddd168ddb2196161f112302bf530a653b0",
+      "seconds": 5.9
+    },
+    "1:5": {
+      "file": "001005.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "a7116924babc3dd94b91d650986c96f67eac55f8ad2eabf170596fe216b8a713",
+      "seconds": 6.3
+    },
+    "1:6": {
+      "file": "001006.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "2e90a2bc9b51a9164889e45504f6f7590952ca326d6ddbc25b5e84e659c67e7c",
+      "seconds": 5.7
+    },
+    "1:7": {
+      "file": "001007.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "ac6634de69a4e4d5063f962586c078b91d1184bca367d7addc43acccb070be48",
+      "seconds": 14.1
+    },
+    "112:2": {
+      "file": "112002.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_112,_Al-Ikhlas_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "fc08c29b5997dac135f6a8d42c06e899f99dd9a697dfd80d74b4af326a4cde46",
+      "seconds": 3.0
+    },
+    "112:3": {
+      "file": "112003.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_112,_Al-Ikhlas_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "59934071d42f0b118a42b675429d20a8f578304006e44c007dab9d05fb0657b9",
+      "seconds": 4.0
+    },
+    "112:4": {
+      "file": "112004.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_112,_Al-Ikhlas_(Murattal)_-_Recitation_of_the_Holy_Qur'an.mp3",
+      "sha256": "43bee41612794b1050972df3b54d7620e5eb822642a1ceae8b2f7035421407d0",
+      "seconds": 5.2
+    }
+  }
+}
