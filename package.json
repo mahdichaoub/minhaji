@@ -16,7 +16,7 @@
     "scope": "node tools/scope-check.mjs",
     "check:fast": "npm run typecheck && npm test && npm run guard:test && npm run reference:check && npm run content:check && npm run build",
     "check": "npm run check:fast && npm run e2e",
-    "content:check": "node tools/extract-content.mjs --check && node tools/data-lint.mjs"
+    "content:check": "node tools/extract-content.mjs --check && node tools/data-lint.mjs && node tools/import-tajwid.mjs --check"
   },
   "dependencies": {
     "@capacitor/android": "~8.7.1",
@@ -24,6 +24,8 @@
     "@capacitor/filesystem": "~8.1.6",
     "@capacitor/local-notifications": "~8.3.1",
     "@capacitor/share": "~8.0.3",
+    "@tilawa/core": "2.5.1",
+    "onnxruntime-web": "1.30.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
