@@ -10,7 +10,7 @@ export const baqaraManifest = baqaraJson as unknown as Manifest;
 
 const files = {
   ...(import.meta.glob('./audio/*.ogg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>),
-  // TEMP light test build: no Al-Baqara voice (reverted next commit)
+  ...(import.meta.glob('./audio-baqara/*.ogg', { eager: true, query: '?url', import: 'default' }) as Record<string, string>),
 };
 
 /** The file's url by its name («002027.ogg»). */
