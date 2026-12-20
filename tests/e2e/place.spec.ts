@@ -24,12 +24,27 @@ async function open(page: Page, where: 'ask' | 'city', at = new Date(2026, 11, 1
   await page.evaluate(() => document.fonts.ready);
 }
 
+/** D-LOC-2: the question never covers the first page; it comes once you open another page (here «تقدّمي»). */
+async function enter(page: Page) {
+  await expect(page.getByTestId('home')).toBeVisible();
+  await expect(page.getByTestId('place-ask')).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'تقدّمي' }).click();
+}
+/** Back to Home from the pull-out menu. */
+async function backHome(page: Page) {
+  await page.getByRole('button', { name: 'القائمة' }).click();
+  await page.getByTestId('pull-menu').getByRole('button', { name: 'الرئيسية' }).click();
+  await expect(page.getByTestId('home')).toBeVisible();
+}
+
 test('asked once: «استعمل موقعي» moves the times to Agadir and says so', async ({ page }, info) => {
   await open(page, 'ask');
-  const ask = page.getByTestId('place-ask');
-  await expect(ask).toBeVisible();
   await expect(page.locator('.home-city')).toHaveText('مراكش');
   const fajrBefore = await page.getByTestId('home').textContent();
+  await shot(page, 'place-first-page-free', info.project.name);
+  await enter(page);
+  const ask = page.getByTestId('place-ask');
+  await expect(ask).toBeVisible();
   for (const b of await ask.getByRole('button').all()) {
     const box = (await b.boundingBox())!;
     expect(box.height, 'tap at least 48 px').toBeGreaterThanOrEqual(48);
@@ -38,12 +53,13 @@ test('asked once: «استعمل موقعي» moves the times to Agadir and says
 
   await ask.getByRole('button', { name: 'استعمل موقعي' }).click();
   await expect(ask).toBeHidden();
+  const toast = page.getByTestId('place-toast');
+  await expect(toast).toContainText('أوقات الصلاة الآن حسب موقعك: أكادير');
+  await backHome(page);
   await expect(page.locator('.home-city')).toHaveText('أكادير · حسب موقعك');
   await expect(page.getByTestId('home-byloc')).toBeVisible();
   // the city and «حسب موقعك» show whole on the smallest phone
   expect(await page.locator('.home-city').evaluate((e) => e.scrollWidth <= e.clientWidth + 1)).toBe(true);
-  const toast = page.getByTestId('place-toast');
-  await expect(toast).toContainText('أوقات الصلاة الآن حسب موقعك: أكادير');
   expect(await page.getByTestId('home').textContent()).not.toBe(fajrBefore);
   await shot(page, 'place-home-agadir', info.project.name);
 
@@ -51,6 +67,7 @@ test('asked once: «استعمل موقعي» moves the times to Agadir and says
   await page.reload();
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('.home-city')).toHaveText('أكادير · حسب موقعك');
+  await enter(page);
   await expect(page.getByTestId('place-ask')).toHaveCount(0);
 });
 
@@ -77,7 +94,10 @@ test('«برنامجي»: the switch «حسب موقعي تلقائياً» find
 // at night with every task done, the bell, the done ring and the whole «الآن» card stay inside the screen.
 test('the longest Home header keeps the bell and the done ring on screen', async ({ page }, info) => {
   await open(page, 'ask', new Date(2026, 11, 17, 22, 21));
+  await enter(page);
   await page.getByTestId('place-ask').getByRole('button', { name: 'استعمل موقعي' }).click();
+  await expect(page.getByTestId('place-ask')).toBeHidden();
+  await backHome(page);
   await expect(page.getByTestId('home-byloc')).toBeVisible();
   await expect(page.getByTestId('place-toast')).toBeHidden({ timeout: 10_000 });
   const W = page.viewportSize()!.width;

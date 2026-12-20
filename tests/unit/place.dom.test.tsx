@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // The city found by location (D-LOC-1): the one-time question, the switch in «برنامجي», and the times following a move.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App } from '../../src/App';
 import { CITIES } from '../../src/core/prayer-times';
 import { DEFAULT_SETTINGS, loadSettings, SETTINGS_KEY, type Settings } from '../../src/storage/programme';
@@ -33,14 +33,34 @@ const seeded = (s: Partial<Settings>) => {
   return be;
 };
 
+/** D-LOC-2: the question waits until you enter the app; opening «تقدّمي» from Home's bar is entering it. */
+const enter = () => {
+  expect(screen.queryByTestId('place-ask')).toBeNull(); // never over the first page
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'الأقسام' })).getByRole('button', { name: 'تقدّمي' }));
+};
+/** Back to Home from the pull-out menu. */
+const backHome = () => fireEvent.click(screen.getAllByRole('button', { name: 'الرئيسية', hidden: true })[0]!);
+
 describe('prayer times by location', () => {
+  it('the question does not cover the first page; it comes once you open another page', () => {
+    const be = seeded({ where: 'ask' });
+    render(<App backend={be} />);
+    expect(screen.getByTestId('home')).toBeTruthy();
+    expect(screen.queryByTestId('place-ask')).toBeNull();
+    enter();
+    expect(screen.getByTestId('place-ask')).toBeTruthy();
+    expect(loadSettings(createStore(be)).where).toBe('ask');
+  });
+
   it('asks once; «استعمل موقعي» moves the times to where you are and says so', async () => {
     const be = seeded({ where: 'ask' });
     render(<App backend={be} />);
+    enter();
     expect(screen.getByTestId('place-ask')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'استعمل موقعي' }));
     await waitFor(() => expect(loadSettings(createStore(be))).toMatchObject({ where: 'auto', city: 'geo:30.428,-9.598' }));
     expect(screen.getByTestId('place-toast').textContent).toContain(CITIES.agadir[0]);
+    backHome();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(`${CITIES.agadir[0]} · حسب موقعك`);
     expect(screen.getByTestId('home-byloc')).toBeTruthy();
   });
@@ -49,18 +69,22 @@ describe('prayer times by location', () => {
     answer = { code: 1 };
     const be = seeded({ where: 'ask', city: 'fes' });
     render(<App backend={be} />);
+    enter();
     fireEvent.click(screen.getByRole('button', { name: 'استعمل موقعي' }));
     await waitFor(() => expect(loadSettings(createStore(be))).toMatchObject({ where: 'city', city: 'fes' }));
     expect(screen.getByTestId('place-toast').textContent).toContain('لم يُسمح');
+    backHome();
     expect(screen.queryByTestId('home-byloc')).toBeNull();
     cleanup();
     render(<App backend={be} />);
+    enter();
     expect(screen.queryByTestId('place-ask')).toBeNull();
   });
 
   it('«اختيار المدينة» keeps the list and opens the city card', () => {
     const be = seeded({ where: 'ask' });
     render(<App backend={be} />);
+    enter();
     fireEvent.click(screen.getByRole('button', { name: 'اختيار المدينة' }));
     expect(loadSettings(createStore(be)).where).toBe('city');
     expect(screen.getByTestId('pg-city')).toBeTruthy();
@@ -69,6 +93,7 @@ describe('prayer times by location', () => {
 
   it('in the browser nobody is asked unless they choose it', () => {
     render(<App backend={memoryBackend()} />);
+    enter();
     expect(screen.queryByTestId('place-ask')).toBeNull();
   });
 
@@ -116,7 +141,10 @@ describe('prayer times by location', () => {
     answer = { lat: 33.6866, lng: -7.383 };
     const be = seeded({ where: 'ask' });
     render(<App backend={be} />);
+    enter();
     fireEvent.click(screen.getByRole('button', { name: 'استعمل موقعي' }));
+    await waitFor(() => expect(loadSettings(createStore(be)).where).toBe('auto'));
+    backHome();
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('المحمدية · حسب موقعك'));
   });
 });

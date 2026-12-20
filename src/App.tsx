@@ -141,6 +141,11 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(() => applyLook(look), [look]);
   const hash = useHash();
   const [page, setPage] = useState('home');
+  // D-LOC-2 (Mahdi, 20 Dec 2026): the location question waits until you have entered the app, so it never covers
+  // the first page. It comes the first time you open any other page, and the adhan setup question waits after it.
+  const [entered, setEntered] = useState(false);
+  useEffect(() => { if (page !== 'home') setEntered(true); }, [page]);
+  const asking = settings.where === 'ask' && entered;
   // Today's minute plan «وقتي» (S30), for the day that began at Fajr; read again on every page change.
   const fajrDay = dayAndPeriod(now, city, off);
   const dayKey = fajrDay.day.toDateString();
@@ -204,7 +209,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
         )}
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} />}
         {hash !== '#gallery' && (
-          <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
+          <PlaceAsk open={asking} busy={where.busy} onUse={() => void where.locate()}
             onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
         )}
         {hash !== '#gallery' && <PlaceToast text={where.toast} />}
