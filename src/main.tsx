@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { installPhoneBars } from './native/bars';
+import { restoreFromPhone } from './native/keep';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
@@ -10,8 +11,11 @@ if (!root) throw new Error('Missing #root element');
 const splash = !navigator.webdriver || new URLSearchParams(location.search).has('splash');
 // The phone's top and bottom bars take the app's colours, not white (D-BARS-1).
 installPhoneBars();
-createRoot(root).render(
-  <StrictMode>
-    <App splash={splash} />
-  </StrictMode>,
-);
+// D-KEEP-1: if Android cleared the web view's storage, the records come back from the phone copy before the app draws.
+void restoreFromPhone().finally(() => {
+  createRoot(root).render(
+    <StrictMode>
+      <App splash={splash} />
+    </StrictMode>,
+  );
+});

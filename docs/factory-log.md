@@ -231,3 +231,15 @@
 - **Why:** Mahdi, 19 Dec 22:43: clearing the qada count showed 1, so typing 5 gave 15; the line kept saying «3 صلوات».
 - **Tests:** tests/unit/programme.test.ts (qada line words), tests/unit/programme-page.dom.test.tsx (empty, 5, empty then leave).
 - **Rollback:** revert the PR; nothing saved changes shape.
+
+## D-HOME-DUE-1 · Home lists only the times that have come (19 Dec 2026)
+- **What:** `RemainingCard` in `src/screens/home/DayCards.tsx` lists and counts only the current time and the ones before it; a new calm line when all of those are done but later times are open.
+- **Why:** Mahdi, 19 Dec 23:11: at Dhuhr, do not show the Asr, Maghrib and Isha tasks.
+- **Tests:** tests/unit/home-due.dom.test.tsx (9; 6 failed on the old code). check:fast green (832 tests); Playwright 353 passed, 2 failed: the known `nawawi.spec.ts:123` at 360×560, same on main.
+- **Rollback:** revert the PR; nothing saved changes.
+
+## D-KEEP-1 · Progress kept safe on the phone (19 Dec 2026)
+- **What:** `src/storage/keep.ts` (copy, read, restore only into empty storage, watched storage), `src/native/keep.ts` (copy written 0.7 s after changes and on hide, restore before the first draw in `main.tsx`, daily backup file), `KeepPlugin.java` (app files copy, Documents/Manhaji via MediaStore, keeps 7), registered in `MainActivity`; a line on the backup card; the check runs on main twice a week to keep the test key.
+- **Why:** Mahdi, 19 Dec: "find a solution about saving the progress"; "Yes all" to the plan.
+- **Tests:** tests/unit/keep.test.ts (12), tests/unit/backup.dom.test.tsx (+1). The Java side is only checked on Mahdi's phone (no Android emulator here).
+- **Rollback:** revert the PR; saving goes back to the web view only. The copy file and the backup files stay on the phone and harm nothing.
