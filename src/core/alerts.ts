@@ -225,3 +225,15 @@ export const QUIET_AFTER_ISHA_MIN = 120;
 export function inQuietNight(at: number, times: PrayerTimes, nextFajr: Date): boolean {
   return at > times.isha.getTime() + QUIET_AFTER_ISHA_MIN * 60000 && at < nextFajr.getTime();
 }
+
+/**
+ * D-ALERTS-2 «جرّب التنبيه»: three sample alerts, worded exactly as the real ones of the day: a prayer not logged,
+ * acts left (`acts`: their titles from the schedule), and the plain test line.
+ */
+export function sampleAlerts(prayer: PrayerName, acts: readonly string[]): { kind: AlertKind; title: string; body: string }[] {
+  return [
+    { kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES[prayer] }), body: W.ends_body },
+    { kind: 'left', title: RW.left_title, body: acts.join(W.list_join) },
+    { kind: 'own', title: RW.test_title, body: RW.test_body },
+  ];
+}

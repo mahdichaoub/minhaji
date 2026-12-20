@@ -5,12 +5,13 @@
 // phone can be checked at once. D-REMIND-3: it says when the next adhan is set and what happened at the last one. `PhoneSetupAsk` is the same check as a sheet when the app opens and the adhan
 // cannot ring (notifications off or not at the exact minute) while a prayer's bell is on.
 import { useEffect, useRef, useState } from 'react';
-import { reminderWords as RW } from '../../content';
+import { periods, reminderWords as RW } from '../../content';
 import { adhanReportLines } from '../../core/adhan';
+import { MORNING_ACTS, sampleAlerts } from '../../core/alerts';
 import { formatTime } from '../../core/time';
 import type { PrayerName } from '../../core/time-words';
-import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, testAdhan, type AdhanPhoneState, type AdhanVoice } from '../../native/adhan';
-import { canAskNotifications, fixReminders, isPhoneApp, reminderState, testReminder, type ReminderState } from '../../native/reminders';
+import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, testAdhan, type AdhanPhoneState, type AdhanVoice, type ReminderChannel } from '../../native/adhan';
+import { canAskNotifications, fixReminders, isPhoneApp, reminderState, testAlerts, testReminder, type ReminderState } from '../../native/reminders';
 import { Button, Sheet } from '../../ui';
 
 const SAYS: Record<Exclude<ReminderState, 'no-app'>, string> = {
@@ -25,6 +26,14 @@ const VOICES: readonly [AdhanVoice, string][] = [['makkah', 'أذان مكة'], 
 /** How long after «جرّب الأذان» the test adhan rings, and the test reminder after it. */
 export const TEST_ADHAN_MS = 60_000;
 export const TEST_REMINDER_MS = 90_000;
+/** D-ALERTS-2: «جرّب التنبيه» sends its sample alerts this long after the tap, then one every `ALERT_GAP_MS`. */
+export const FIRST_ALERT_MS = 5_000;
+export const ALERT_GAP_MS = 10_000;
+
+const TONE_SAYS: Record<ReminderChannel, string> = { rem_chime: 'بنغمة منهاجي', rem_phone: 'بصوت الهاتف', rem_vibrate: 'بالاهتزاز فقط' };
+/** The titles of the morning acts, as the real «لم تُكمل بعد» reminder lists them. */
+const morningActs = (): string[] =>
+  MORNING_ACTS.map((id) => periods.flatMap((p) => p.items).find((it) => it.id === id)?.t).filter((t): t is string => Boolean(t));
 
 /** The phone's switches, read again each time the app comes back to the front (after a phone setting). */
 export function usePhoneSwitches(): [ReminderState | null, AdhanPhoneState | null, () => void] {
@@ -96,7 +105,7 @@ function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
   );
 }
 
-export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }: { prayer?: PrayerName; now?: () => number }) {
+export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), channel = 'rem_chime' }: { prayer?: PrayerName; now?: () => number; channel?: ReminderChannel }) {
   const [state, adhan, again] = usePhoneSwitches();
   const [tested, setTested] = useState<string | null>(null);
   const said = useRef<HTMLParagraphElement>(null);
@@ -121,9 +130,20 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }:
     const t = now();
     say('جارٍ ضبط التجربة…');
     void testAdhan({ at: t + TEST_ADHAN_MS, prayer, title: RW.test_title, body: RW.test_body })
-      .then((exact) => testReminder(t + TEST_REMINDER_MS, RW.test_title, RW.test_body).then(() => exact))
+      .then((exact) => testReminder(t + TEST_REMINDER_MS, RW.test_title, RW.test_body, channel).then(() => exact))
       .then((exact) => say(`سيصدح الأذان بعد دقيقة، الساعة ${formatTime(new Date(t + TEST_ADHAN_MS))}${exact ? '' : ' (وقد يتأخر قليلاً)'}، ثم يصلك تذكير. أقفل الهاتف الآن وانتظر.`))
       .catch(() => say('تعذّر ضبط التجربة على هذا الهاتف.'));
+  };
+  // D-ALERTS-2: three sample reminders in the next half minute, with the chosen sound, and no adhan
+  const tryAlerts = () => {
+    const t = now();
+    say('جارٍ إرسال التنبيهات…');
+    const list = sampleAlerts(prayer, morningActs()).map((a, i) => ({ at: t + FIRST_ALERT_MS + i * ALERT_GAP_MS, title: a.title, body: a.body }));
+    void testAlerts(list, channel)
+      .then((ok) => say(ok
+        ? `تصلك ${list.length} تنبيهات خلال نصف دقيقة، ${TONE_SAYS[channel]}. يمكنك إقفال الهاتف أو الخروج من التطبيق.`
+        : 'التنبيهات متوقفة لهذا التطبيق. فعّلها أولاً ثم أعد المحاولة.'))
+      .catch(() => say('تعذّر إرسال التنبيهات على هذا الهاتف.'));
   };
   return (
     <section className="card pg-card" data-testid="pg-phone" aria-labelledby="pg-phone-h">
@@ -142,6 +162,7 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }:
         </div>
       )}
       <Button kind="primary" onClick={ringNow} data-testid="pg-phone-now">اسمع الأذان الآن</Button>
+      <Button kind="primary" onClick={tryAlerts} data-testid="pg-phone-alerts">جرّب التنبيه (3 تنبيهات الآن)</Button>
       <Button onClick={tryIt} data-testid="pg-phone-test">جرّب الأذان والهاتف مقفل (بعد دقيقة)</Button>
       {tested && <p ref={said} className="note" role="status" data-testid="pg-phone-tested"><b>{tested}</b></p>}
     </section>
