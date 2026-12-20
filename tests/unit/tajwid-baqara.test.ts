@@ -1,3 +1,5 @@
+import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import baqaraJson from '../../src/tajwid/data/baqara.json';
 import courseJson from '../../src/tajwid/data/course.json';
@@ -124,5 +126,31 @@ describe('D-TAJWID-4 ayah plan from the rules found', () => {
     const p = ayahPlan(course, 1, 7);
     expect(p.rules).toContain('izhar');
     expect(p.lessons.every((l) => Object.keys(l.words).length === 0)).toBe(true);
+  });
+});
+
+describe('D-TAJWID-4 Al-Baqara voice', () => {
+  const dir = 'src/tajwid/audio-baqara';
+  const m = JSON.parse(fs.readFileSync(`${dir}/manifest.json`, 'utf8')) as { licence: string; clips: Record<string, { file: string; sha256: string; seconds: number; cut: [number, number] }> };
+
+  it('every ayah has its clip, CC0, named b002AAA.ogg so it never meets a course clip', () => {
+    expect(m.licence).toBe('CC0 1.0');
+    for (let a = 1; a <= 286; a++) expect(m.clips[`2:${a}`]?.file).toBe(`b002${String(a).padStart(3, '0')}.ogg`);
+  });
+
+  it('each file matches its sha256; the folder is at most 20 MB, each clip at most 450 KB', () => {
+    let total = 0;
+    for (const c of Object.values(m.clips)) {
+      const raw = fs.readFileSync(`${dir}/${c.file}`);
+      expect(crypto.createHash('sha256').update(raw).digest('hex')).toBe(c.sha256);
+      expect(raw.length).toBeLessThanOrEqual(450 * 1024);
+      total += raw.length;
+    }
+    expect(total).toBeLessThanOrEqual(20 * 1024 * 1024);
+    expect(fs.readdirSync(dir).filter((f) => f.endsWith('.ogg'))).toHaveLength(286);
+  });
+
+  it('the cuts follow each other without overlap', () => {
+    for (let a = 1; a < 286; a++) expect(m.clips[`2:${a}`]!.cut[1]).toBeLessThanOrEqual(m.clips[`2:${a + 1}`]!.cut[0] + 0.3);
   });
 });
