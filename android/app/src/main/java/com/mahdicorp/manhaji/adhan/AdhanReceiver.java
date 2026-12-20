@@ -21,6 +21,8 @@ public class AdhanReceiver extends BroadcastReceiver {
                 // Android refused to start the adhan sound now: show the adhan page and banner without it
                 AdhanService.notifyOnly(c, i);
             }
+            // D-REMIND-2: the plan is set again after each adhan, so an alarm the phone dropped comes back
+            AdhanScheduler.apply(c);
             return;
         }
         AdhanScheduler.apply(c);

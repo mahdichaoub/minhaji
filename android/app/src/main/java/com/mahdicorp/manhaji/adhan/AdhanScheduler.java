@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import com.mahdicorp.manhaji.MainActivity;
 import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -42,6 +43,21 @@ public final class AdhanScheduler {
         return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /**
+     * Sets one adhan (D-REMIND-2): at its exact minute with Android's alarm clock when the phone allows exact alarms (the
+     * kind of alarm phones trust most, kept through battery saving and shown as the phone's next alarm), otherwise as an
+     * alarm Android may ring a few minutes late.
+     */
+    private static void set(Context c, AlarmManager am, long at, PendingIntent pi, boolean exact) {
+        if (exact) {
+            Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent show = PendingIntent.getActivity(c, 7004, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+        } else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
+
     /** May the adhan ring at its exact minute? */
     static boolean exact(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -59,8 +75,7 @@ public final class AdhanScheduler {
         long at = o.optLong("at", System.currentTimeMillis() + 60000L);
         PendingIntent pi = pending(c, TEST_ID, o);
         try {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            set(c, am, at, pi, exact);
         } catch (SecurityException e) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             return false;
@@ -95,8 +110,7 @@ public final class AdhanScheduler {
                 int id = o.optInt("id", -1);
                 if (at <= now || id < 0) continue;
                 PendingIntent pi = pending(c, id, o);
-                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                set(c, am, at, pi, exact);
                 if (ids.length() > 0) ids.append(',');
                 ids.append(id);
                 count++;

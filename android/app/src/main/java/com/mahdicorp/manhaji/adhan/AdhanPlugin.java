@@ -3,6 +3,7 @@ package com.mahdicorp.manhaji.adhan;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -129,6 +130,7 @@ public class AdhanPlugin extends Plugin {
         r.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         r.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        r.put("autostart", autostartPages().length > 0);
         call.resolve(r);
     }
 
@@ -152,6 +154,53 @@ public class AdhanPlugin extends Plugin {
      */
     @PluginMethod
     public void openBatterySetting(PluginCall call) {
+        open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        call.resolve();
+    }
+
+    /**
+     * D-REMIND-2: the «autostart» pages of the phone makers that stop closed apps from waking (Xiaomi, Redmi, POCO,
+     * Oppo, Realme, OnePlus, Vivo, iQOO, Huawei, Honor). Tried in order; the first that opens wins.
+     */
+    private static String[][] autostartPages() {
+        String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT);
+        if (m.contains("xiaomi") || m.contains("redmi") || m.contains("poco")) return new String[][] {
+            {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+        };
+        if (m.contains("oppo") || m.contains("realme") || m.contains("oneplus")) return new String[][] {
+            {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+            {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+            {"com.oplus.battery", "com.oplus.startupapp.view.StartupAppListActivity"},
+        };
+        if (m.contains("vivo") || m.contains("iqoo")) return new String[][] {
+            {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"},
+        };
+        if (m.contains("huawei")) return new String[][] {
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+        };
+        if (m.contains("honor")) return new String[][] {
+            {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+        };
+        return new String[0][];
+    }
+
+    /** D-REMIND-2: opens the phone maker's autostart page, or the app's page in the settings when none opens. */
+    @PluginMethod
+    public void openAutostartSetting(PluginCall call) {
+        for (String[] page : autostartPages()) {
+            try {
+                Intent i = new Intent().setComponent(new ComponentName(page[0], page[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                call.resolve();
+                return;
+            } catch (RuntimeException e) {
+                // not on this phone's version: try the next page
+            }
+        }
         open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         call.resolve();
     }

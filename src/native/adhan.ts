@@ -13,7 +13,11 @@ export interface AdhanAlarm { id: number; at: number; prayer: PrayerName; title:
  * What the phone allows: the adhan page over the lock screen, the adhan at its exact minute, notifications for the app,
  * and the app left out of the phone's battery saving (D-REMIND-1).
  */
-export interface AdhanPhoneState { fullScreen: boolean; exact: boolean; notifications: boolean; battery: boolean }
+export interface AdhanPhoneState {
+  fullScreen: boolean; exact: boolean; notifications: boolean; battery: boolean;
+  /** D-REMIND-2: the phone's maker has its own «autostart» page (Xiaomi, Oppo, Realme, Vivo, Huawei, Honor…). */
+  autostart?: boolean;
+}
 
 interface AdhanPlugin {
   schedule(o: { items: AdhanAlarm[] }): Promise<{ count: number }>;
@@ -25,6 +29,7 @@ interface AdhanPlugin {
   openExactSetting(): Promise<void>;
   openNotificationSetting(): Promise<void>;
   openBatterySetting(): Promise<void>;
+  openAutostartSetting(): Promise<void>;
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
 }
@@ -73,11 +78,12 @@ export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: Pray
 export type PhoneSwitch = 'notifications' | 'exact' | 'fullScreen' | 'battery';
 
 /** Opens the phone's setting for one switch (notifications are asked through the reminders link first). */
-export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage'): Promise<void> {
+export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart'): Promise<void> {
   if (!isPhoneApp()) return;
   if (k === 'exact') await Adhan.openExactSetting();
   else if (k === 'fullScreen') await Adhan.openFullScreenSetting();
   else if (k === 'battery') await Adhan.openBatterySetting();
+  else if (k === 'autostart') await Adhan.openAutostartSetting();
   else await Adhan.openNotificationSetting();
 }
 

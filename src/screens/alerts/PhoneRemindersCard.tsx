@@ -68,6 +68,13 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
               {ok ? <span className="pg-ok" aria-label="مفعّل">✓</span> : <Button onClick={() => { fix().then(again).catch(() => {}); }}>{act}</Button>}
             </div>
           ))}
+          {adhan?.autostart && (
+            // D-REMIND-2: the phone can't tell the app whether autostart is on, so this row always offers its page.
+            <div className="pg-row" data-testid="pg-phone-autostart">
+              <span className="pg-name"><b>التشغيل التلقائي</b><small>اسمح لمنهاجي بالعمل والتطبيق مغلق</small></span>
+              <Button onClick={() => { openPhoneSetting('autostart').then(again).catch(() => {}); }}>افتح التشغيل التلقائي</Button>
+            </div>
+          )}
         </div>
       )}
     </>
@@ -97,12 +104,13 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }:
 
 /**
  * D-REMIND-1: when the app opens and a prayer's bell is on but the adhan cannot ring (notifications off, or not at
- * its exact minute), a sheet says so with the switches. «لاحقاً» closes it until the app is opened again.
+ * its exact minute, or, D-REMIND-2, battery saving on), a sheet says so with the switches. «لاحقاً» closes it until the app is opened again.
  */
 export function PhoneSetupAsk({ wanted, blocked = false }: { wanted: boolean; blocked?: boolean }) {
   const [state, adhan, again] = usePhoneSwitches();
   const [later, setLater] = useState(false);
-  const open = isPhoneApp() && wanted && !blocked && !later && (state === 'off' || state === 'late');
+  // D-REMIND-2: battery saving that can put the app to sleep asks too.
+  const open = isPhoneApp() && wanted && !blocked && !later && (state === 'off' || state === 'late' || (state === 'on' && adhan?.battery === false));
   return (
     <Sheet open={open} title="ليصلك الأذان في وقته" onClose={() => setLater(true)}>
       <div data-testid="phone-setup-ask">

@@ -7,7 +7,7 @@ import { PhoneRemindersCard, PhoneSetupAsk, TEST_ADHAN_MS, TEST_REMINDER_MS } fr
 import { reminderWords } from '../../src/content';
 import { BackProvider } from '../../src/ui';
 
-const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true };
+const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false };
 const open = vi.fn(async (_k: string) => {});
 const tAdhan = vi.fn(async (_o: unknown) => true);
 const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
@@ -20,14 +20,14 @@ vi.mock('../../src/native/reminders', () => ({
   testReminder: (at: number, t: string, b: string) => tRem(at, t, b),
 }));
 vi.mock('../../src/native/adhan', () => ({
-  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery } : null),
+  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart } : null),
   openPhoneSetting: (k: string) => open(k),
   testAdhan: (o: unknown) => tAdhan(o),
 }));
 
 afterEach(() => {
   cleanup(); vi.clearAllMocks();
-  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true });
+  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false });
 });
 const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
 const wrap = (el: React.ReactNode) => render(<BackProvider browserHistory={false}>{el}</BackProvider>);
@@ -83,6 +83,7 @@ describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
   });
 
   it('the sheet does not ask when all is set, when every bell is off, or while another question is open', async () => {
+    phone.battery = true;
     wrap(<PhoneSetupAsk wanted />);
     await flush();
     expect(screen.queryByTestId('phone-setup-ask')).toBeNull();
@@ -95,5 +96,23 @@ describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
     wrap(<PhoneSetupAsk wanted blocked />);
     await flush();
     expect(screen.queryByTestId('phone-setup-ask')).toBeNull();
+  });
+
+  it('D-REMIND-2: battery saving still on asks at open, even when reminders come on the minute', async () => {
+    wrap(<PhoneSetupAsk wanted />);
+    await flush();
+    expect(screen.getByTestId('phone-setup-ask')).toBeTruthy();
+  });
+
+  it('D-REMIND-2: on a phone maker with its own autostart page, a row opens it; elsewhere there is no row', async () => {
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    expect(screen.queryByTestId('pg-phone-autostart')).toBeNull();
+    cleanup();
+    phone.autostart = true;
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'افتح التشغيل التلقائي' }));
+    expect(open).toHaveBeenCalledWith('autostart');
   });
 });
