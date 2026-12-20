@@ -138,6 +138,12 @@ public class AdhanPlugin extends Plugin {
         r.put("last", sp.getString(AdhanScheduler.KEY_LAST, ""));
         r.put("lastAt", sp.getLong(AdhanScheduler.KEY_LAST_AT, 0));
         r.put("voice", AdhanScheduler.voice(c));
+        // D-ALERTS-3: the alerts the phone holds, the next one, and what happened at the last one
+        r.put("alertCount", sp.getInt(AdhanScheduler.KEY_ALERT_COUNT, 0));
+        r.put("alertNextAt", sp.getLong(AdhanScheduler.KEY_ALERT_NEXT_AT, 0));
+        r.put("alertNextTitle", sp.getString(AdhanScheduler.KEY_ALERT_NEXT_TITLE, ""));
+        r.put("alertLast", sp.getString(AdhanScheduler.KEY_ALERT_LAST, ""));
+        r.put("alertLastAt", sp.getLong(AdhanScheduler.KEY_ALERT_LAST_AT, 0));
         // D-ALERTS-5: may an alert open its full page over other apps (while the phone is in use)?
         r.put("overlay", AlertNotice.overlay(c));
         call.resolve(r);

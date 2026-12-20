@@ -30,6 +30,17 @@ public final class AdhanScheduler {
     static final String KEY_VOICE = "voice";
     /** D-WAKE-1: the alarm's own id, so an alert's notification takes it. */
     static final String KEY_ID = "manhaji.alarm.id";
+    /** D-ALERTS-3: the alerts the phone holds (how many, the next one) and what happened at the last one, for the card. */
+    static final String KEY_ALERT_COUNT = "alertCount";
+    static final String KEY_ALERT_NEXT_AT = "alertNextAt";
+    static final String KEY_ALERT_NEXT_TITLE = "alertNextTitle";
+    static final String KEY_ALERT_LAST = "alertLast";
+    static final String KEY_ALERT_LAST_AT = "alertLastAt";
+
+    /** D-ALERTS-3: "shown" (posted with notifications on), "off" (notifications or its sound channel are off), "error". */
+    static void noteAlert(Context c, String what) {
+        prefs(c).edit().putString(KEY_ALERT_LAST, what).putLong(KEY_ALERT_LAST_AT, System.currentTimeMillis()).apply();
+    }
 
     static String voice(Context c) {
         return "aaqib".equals(prefs(c).getString(KEY_VOICE, "makkah")) ? "aaqib" : "makkah";
@@ -173,6 +184,9 @@ public final class AdhanScheduler {
         String nextPrayer = "";
         long now = System.currentTimeMillis();
         boolean exact = exact(c);
+        int alerts = 0;
+        long alertNextAt = 0;
+        String alertNextTitle = "";
         try {
             JSONArray plan = new JSONArray(sp.getString(KEY_PLAN, "[]"));
             for (int k = 0; k < plan.length(); k++) {
@@ -183,6 +197,13 @@ public final class AdhanScheduler {
                 PendingIntent pi = pending(c, id, o);
                 boolean alert = AdhanActivity.KIND_ALERT.equals(o.optString("kind", ""));
                 set(c, am, at, pi, exact, alert);
+                if (alert) {
+                    alerts++;
+                    if (alertNextAt == 0 || at < alertNextAt) {
+                        alertNextAt = at;
+                        alertNextTitle = o.optString("title", "");
+                    }
+                }
                 if (!alert && (nextAt == 0 || at < nextAt)) {
                     nextAt = at;
                     nextPrayer = o.optString("prayer", "");
@@ -194,7 +215,8 @@ public final class AdhanScheduler {
         } catch (JSONException | SecurityException e) {
             // a broken plan or a refused alarm: the app sends a new plan the next time it opens
         }
-        sp.edit().putString(KEY_IDS, ids.toString()).putLong(KEY_NEXT_AT, nextAt).putString(KEY_NEXT_PRAYER, nextPrayer).apply();
+        sp.edit().putString(KEY_IDS, ids.toString()).putLong(KEY_NEXT_AT, nextAt).putString(KEY_NEXT_PRAYER, nextPrayer)
+            .putInt(KEY_ALERT_COUNT, alerts).putLong(KEY_ALERT_NEXT_AT, alertNextAt).putString(KEY_ALERT_NEXT_TITLE, alertNextTitle).apply();
         return count;
     }
 }
