@@ -176,6 +176,7 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
 /**
  * D-REMIND-1: when the app opens and a prayer's bell is on but the adhan cannot ring (notifications off, or not at
  * its exact minute, or, D-REMIND-2, battery saving on), a sheet says so with the switches. «لاحقاً» closes it until the app is opened again.
+ * D-HOME-CLEAN-1 (Mahdi, 20 Dec): no longer opened over Home; the same switches stay on «التنبيهات على الهاتف».
  */
 export function PhoneSetupAsk({ wanted, blocked = false }: { wanted: boolean; blocked?: boolean }) {
   const [state, adhan, again] = usePhoneSwitches();

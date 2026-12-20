@@ -262,3 +262,9 @@
 - Why: Mahdi 20 Dec 20:07 "the sound and the way it should be intrusive take in charge all the screen"; "Build it" 20:14.
 - Tests: tests/unit/alert-overlay.dom.test.tsx (3); android-shell and play-pack permission lists updated with the two new permissions. Java side checked on the phone (and the emulator workflow when needed).
 - Rollback: revert the commit; alerts come as banners with their channel sound again.
+
+## D-HOME-CLEAN-1 · No notification sheet over Home · 20 Dec 2026
+- What: `src/App.tsx` no longer renders `PhoneSetupAsk`.
+- Why: Mahdi 20 Dec 22:32: notification setting must not be on Home.
+- Tests: tests/unit/home-clean.test.ts (2); full unit suite green.
+- Rollback: put the `PhoneSetupAsk` line back in App.tsx.
