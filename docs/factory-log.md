@@ -250,3 +250,10 @@
 - New: src/tajwid/data/baqara.json (cpfair/quran-tajweed, CC BY 4.0) from tools/tajwid-rules/build.py; one-time voice job (Mahdi's OK 12:35).
 - Tests: tajwid-baqara.test.ts (data, pages, plan, word question), Al-Baqara DOM tests, e2e Al-Baqara pages and 2:255 at 3 sizes.
 - Rollback: SURAHS without Al-Baqara hides it; or revert the commits.
+
+## S33d · Learn tajwid by rule with short ayahs (D-TAJWID-5) · 20 Dec 2026
+- What: «تعلّم القواعد بالأمثلة» on the tajwid list: rules map, each rule with its rule card, 3 Juz Amma examples with voice, a 3-question quiz on other ayahs, your turn, done.
+- Why: Mahdi 20 Dec 20:37 and 20:53 (approved the mock-ups).
+- New: src/tajwid/ByRule.tsx, data/by-rule.json (tools/tajwid-rules/by-rule.py), data/rules.json replaces baqara.json (adds Juz Amma), audio-juz clips from a one-time job.
+- Tests: tajwid-by-rule.test.ts (data), tajwid-by-rule.dom.test.tsx (steps and saving), e2e by rule at 3 sizes day and night.
+- Rollback: remove RuleEntry from the list (Course.tsx), or revert the commits; saved «rule:*» entries are harmless.

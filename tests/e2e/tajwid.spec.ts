@@ -459,3 +459,49 @@ test('«التجويد بالسور»: Al-Baqara pages, then Ayat al-Kursi: list
   expectClean(await audit(page), 'baqara your turn 255');
   expect(outside, 'no request leaves the phone before the user asks for the checker').toEqual([]);
 });
+
+// D-TAJWID-5: «تعلّم القواعد بالأمثلة». The rules list, then the first rule through its steps (rule, 3 examples with
+// voice, quiz, your turn, done), inside the phone and offline, day and night, with pictures for Mahdi.
+for (const look of ['light', 'night'] as const) {
+  test(`«تعلّم القواعد بالأمثلة»: rules list, rule, examples, quiz, your turn and done, inside the screen and offline (R01, R10) (${look})`, async ({ page }, info) => {
+    const outside = watchOutside(page);
+    await open(page, look);
+    await openList(page);
+    await expect(page.getByTestId('tajwid-rule-next')).toBeVisible();
+    await shot(page, 'rules-entry', info.project.name, look);
+    await page.getByRole('button', { name: /كل القواعد/ }).click();
+    await expect(page.getByTestId('tajwid-rule')).toHaveCount(15);
+    await expect(page.locator('.tj-rw')).toHaveCount(15); // an example word on each row once the Quran is in
+    expectClean(await audit(page), `rules list ${look}`);
+    await shot(page, 'rules-map', info.project.name, look);
+    await page.getByTestId('tajwid-rule').first().click();
+    await expect(page.getByTestId('tajwid-r-rule')).toBeVisible();
+    expectClean(await audit(page), `rule ${look}`);
+    await shot(page, 'rule-1', info.project.name, look);
+    await page.locator('.tj-next').click();
+    await expect(page.getByTestId('tajwid-r-example')).toBeVisible();
+    await expect(page.getByTestId('tajwid-r-example').locator('mark')).toHaveCount(1);
+    expectClean(await audit(page), `example ${look}`);
+    await shot(page, 'rule-example', info.project.name, look);
+    await page.locator('.tj-next').click();
+    await page.locator('.tj-next').click();
+    await page.locator('.tj-next').click();
+    await expect(page.getByTestId('tajwid-question')).toBeVisible();
+    for (let i = 0; i < 3; i++) {
+      await page.getByTestId('tajwid-option').first().click();
+      if (i === 0) {
+        expectClean(await audit(page, true), `rule quiz ${look}`);
+        await shot(page, 'rule-quiz', info.project.name, look);
+      }
+      await page.locator('.tj-next').click();
+    }
+    await expect(page.getByTestId('tajwid-recite')).toBeVisible();
+    expectClean(await audit(page), `rule your turn ${look}`);
+    await shot(page, 'rule-turn', info.project.name, look);
+    await page.locator('.tj-next').click();
+    await expect(page.getByTestId('tajwid-r-done')).toBeVisible();
+    expectClean(await audit(page), `rule done ${look}`);
+    await shot(page, 'rule-done', info.project.name, look);
+    expect(outside, 'no request leaves the phone').toEqual([]);
+  });
+}
