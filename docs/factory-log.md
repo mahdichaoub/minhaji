@@ -250,3 +250,15 @@
 - New: src/tajwid/data/baqara.json (cpfair/quran-tajweed, CC BY 4.0) from tools/tajwid-rules/build.py; one-time voice job (Mahdi's OK 12:35).
 - Tests: tajwid-baqara.test.ts (data, pages, plan, word question), Al-Baqara DOM tests, e2e Al-Baqara pages and 2:255 at 3 sizes.
 - Rollback: SURAHS without Al-Baqara hides it; or revert the commits.
+
+## D-ALERTS-4 · Reminders crashed before being set · 20 Dec 2026
+- What: `src/native/reminders.ts` no longer resolves a promise to the Capacitor plugin (a proxy whose «then» throws on Android); the plugin comes back inside `{ ln }`.
+- Why: Mahdi: only the adhan comes, no other alert, «جرّب التنبيه» shows nothing. Cause found by running the app in an Android 14 emulator (GitHub runner): `"LocalNotifications.then()" is not implemented on android`.
+- Tests: tests/unit/reminders-proxy.test.ts (3, all fail on the old code); full unit suite green.
+- Rollback: revert the PR (alerts stop again).
+
+## D-ALERTS-5 · Full-screen ringing alerts · 20 Dec 2026
+- What: AlertNotice opens the alert page over other apps when allowed and keeps the banner silent when the page shows; AdhanActivity rings alerts (alarm sound, looping, vibration, 30 s max); plugin state `overlay` and `openOverlaySetting`; card row «التنبيه بملء الشاشة»; privacy page line in 3 languages.
+- Why: Mahdi 20 Dec 20:07 "the sound and the way it should be intrusive take in charge all the screen"; "Build it" 20:14.
+- Tests: tests/unit/alert-overlay.dom.test.tsx (3); android-shell and play-pack permission lists updated with the two new permissions. Java side checked on the phone (and the emulator workflow when needed).
+- Rollback: revert the commit; alerts come as banners with their channel sound again.

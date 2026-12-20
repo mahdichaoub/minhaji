@@ -29,6 +29,8 @@ export interface AdhanPhoneState {
   lastAt?: number;
   /** D-ADHAN-3: the adhan voice kept on the phone. */
   voice?: AdhanVoice;
+  /** D-ALERTS-5: an alert may open its full page over other apps («الظهور فوق التطبيقات»). */
+  overlay?: boolean;
 }
 
 /** D-ADHAN-3: the adhan recordings: Makkah (Mahdi's recording, the default) or Aaqib Azeez (D-ADHAN-2). */
@@ -46,6 +48,7 @@ interface AdhanPlugin {
   openNotificationSetting(): Promise<void>;
   openBatterySetting(): Promise<void>;
   openAutostartSetting(): Promise<void>;
+  openOverlaySetting(): Promise<void>;
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
   ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
   setVoice(o: { voice: AdhanVoice }): Promise<void>;
@@ -102,12 +105,13 @@ export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: Pray
 export type PhoneSwitch = 'notifications' | 'exact' | 'fullScreen' | 'battery';
 
 /** Opens the phone's setting for one switch (notifications are asked through the reminders link first). */
-export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart'): Promise<void> {
+export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart' | 'overlay'): Promise<void> {
   if (!isPhoneApp()) return;
   if (k === 'exact') await Adhan.openExactSetting();
   else if (k === 'fullScreen') await Adhan.openFullScreenSetting();
   else if (k === 'battery') await Adhan.openBatterySetting();
   else if (k === 'autostart') await Adhan.openAutostartSetting();
+  else if (k === 'overlay') await Adhan.openOverlaySetting();
   else await Adhan.openNotificationSetting();
 }
 
