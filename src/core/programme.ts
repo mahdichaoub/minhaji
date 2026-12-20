@@ -7,7 +7,7 @@
  */
 import { libraryCategories, periods, type Dhikr, type LibraryCategory, type Period, type ScheduleItem } from '../content';
 import { PERIODS, type PeriodId } from './day';
-import { PRAYER_NAMES } from './time-words';
+import { PRAYER_NAMES, qadaWord } from './time-words';
 
 export type MyWhen = 'after' | 'time' | 'morning' | 'evening' | 'sleep';
 export type PrayerKey5 = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -92,6 +92,10 @@ function myItems(prog: Programme, pid: PeriodId, periodOfTime: (at: string) => P
   return out;
 }
 
+/** A qada act's line follows its count, as v23 `itemsOf` writes it: «5 صلوات», «… بعد الفجر» for Fajr's. */
+const qadaLine = (it: ScheduleItem): ScheduleItem =>
+  it.qd && it.n ? { ...it, s: qadaWord(it.n) + (it.id === 'fqd' ? ' بعد الفجر' : '') } : it;
+
 /**
  * The day's schedule with your programme: hidden acts left out (never a fard), your counts, then your own dhikr,
  * then the library adhkar you added, in each period (v23 `itemsOf`).
@@ -107,7 +111,8 @@ export function personalSchedule(
     items: [
       ...p.items
         .filter((it) => !it.fard ? !prog.hidden.includes(it.id) : true)
-        .map((it) => (it.n && prog.n[it.id] ? { ...it, n: prog.n[it.id]! } : it)),
+        .map((it) => (it.n && prog.n[it.id] ? { ...it, n: prog.n[it.id]! } : it))
+        .map(qadaLine),
       ...myItems(prog, p.id, periodOfTime, words),
       ...prog.added.filter((a) => a.pid === p.id).map(addedItem).filter((x): x is ScheduleItem => x !== null),
     ],
