@@ -13,7 +13,7 @@ const at = (ayah: number, word: number, s = 1): CheckPosition => ({ state: 'lock
 
 describe('D-TAJWID-3 ayah plan', () => {
   it('Al-Fatiha is the first surah, 7 ayahs', () => {
-    expect(SURAHS[0]).toEqual({ s: 1, ayahs: 7 });
+    expect(SURAHS[0]).toEqual({ s: 1, ayahs: 7, pages: false });
   });
 
   it('1:7 is used by the izhar lesson: its lit word and rule come from the course data', () => {

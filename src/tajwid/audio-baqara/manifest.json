@@ -1,0 +1,3155 @@
+{
+  "reciter": "عاقب عزيز",
+  "reciterLatin": "Aaqib Azeez",
+  "riwaya": "حفص",
+  "licence": "CC0 1.0",
+  "from": "Wikimedia Commons",
+  "clips": {
+    "2:1": {
+      "file": "b002001.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "71c9b5461f4dd119c4e10a7ad0b862f54472ca4a5db5722fe173a37dd0fe60c0",
+      "seconds": 8.7,
+      "cut": [
+        6.46,
+        15.17
+      ],
+      "score": 1.0
+    },
+    "2:2": {
+      "file": "b002002.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "af86f75d4dcf23f40d4a61e6585581b25fb760025be88c2c5decb740aa4f0f06",
+      "seconds": 10.0,
+      "cut": [
+        15.49,
+        25.5
+      ],
+      "score": 0.98
+    },
+    "2:3": {
+      "file": "b002003.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d183e1dadd8859a4b8f3b45f25e0d2c43fb830f61835599bf92f1f5cbcbd3266",
+      "seconds": 14.2,
+      "cut": [
+        26.69,
+        40.86
+      ],
+      "score": 0.97
+    },
+    "2:4": {
+      "file": "b002004.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9d08da643675b1b518de0e4c56bd5484e1149fd8c9e58d3cd46d9f547eddbc2b",
+      "seconds": 16.2,
+      "cut": [
+        41.89,
+        58.11
+      ],
+      "score": 0.94
+    },
+    "2:5": {
+      "file": "b002005.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "58f1d69dae73755a5ee9827ddecc89fa7d12676229c0be76abc6debf7e949d76",
+      "seconds": 12.8,
+      "cut": [
+        58.97,
+        71.74
+      ],
+      "score": 1.0
+    },
+    "2:6": {
+      "file": "b002006.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8bcab0554f79b912e2a8720bccaa1aef0e15828e0b0731dbbc31e4c55bd002fd",
+      "seconds": 16.5,
+      "cut": [
+        72.97,
+        89.51
+      ],
+      "score": 0.96
+    },
+    "2:7": {
+      "file": "b002007.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ab98c59690629a2eca6512b80e742aee45d5ad78cace1348e72166207b878c71",
+      "seconds": 16.1,
+      "cut": [
+        90.33,
+        106.4
+      ],
+      "score": 0.92
+    },
+    "2:8": {
+      "file": "b002008.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "59e9a45d512d0abda7bb108abeede743d8ab85299521c85e4798695c4cce7c12",
+      "seconds": 15.9,
+      "cut": [
+        107.68,
+        123.54
+      ],
+      "score": 0.99
+    },
+    "2:9": {
+      "file": "b002009.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bc18b3769384508a4abc61dc806f5eb1ae6f36a737dad2504db557ee62490af0",
+      "seconds": 14.5,
+      "cut": [
+        124.14,
+        138.67
+      ],
+      "score": 0.98
+    },
+    "2:10": {
+      "file": "b002010.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ef1088953c0d0beb818bb6d303279f562ca7cdb3f715c90abb31f1bb667e5693",
+      "seconds": 17.0,
+      "cut": [
+        139.97,
+        156.99
+      ],
+      "score": 0.99
+    },
+    "2:11": {
+      "file": "b002011.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "72697034e512cf8ef8a909d5395e65713610d8d68c1d76634723fae4632b8df1",
+      "seconds": 12.3,
+      "cut": [
+        157.63,
+        169.96
+      ],
+      "score": 1.0
+    },
+    "2:12": {
+      "file": "b002012.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1697df19033fafd422d8badb914aab8405fe416fc10506964336b703e1563f2b",
+      "seconds": 9.6,
+      "cut": [
+        171.15,
+        180.79
+      ],
+      "score": 1.0
+    },
+    "2:13": {
+      "file": "b002013.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d3e8d208a1f5f99af75b02e5e7a4f24a9870a13125ad04cdea47a98701a558f9",
+      "seconds": 26.3,
+      "cut": [
+        182.41,
+        208.72
+      ],
+      "score": 0.98
+    },
+    "2:14": {
+      "file": "b002014.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b7da0ba5ba19739fc5d9860118db4252ff4b4533ab9af33b01201d420acf67c4",
+      "seconds": 22.1,
+      "cut": [
+        210.16,
+        232.26
+      ],
+      "score": 0.85
+    },
+    "2:15": {
+      "file": "b002015.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "031b64ac7020e1d6b4c80716a902b360c2f8aa89f0a3fc04022495c73bab9b4e",
+      "seconds": 11.0,
+      "cut": [
+        233.5,
+        244.49
+      ],
+      "score": 0.99
+    },
+    "2:16": {
+      "file": "b002016.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8b24cc749d625f4a08e80310a17b9ccaf95506833dd0e3116b0e13c04f3a014a",
+      "seconds": 15.8,
+      "cut": [
+        246.21,
+        262.01
+      ],
+      "score": 0.94
+    },
+    "2:17": {
+      "file": "b002017.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "994e0f7cf9eab3e6708e40b1b5e88dbcce32a17b2ba489a75cd89e40a4006c41",
+      "seconds": 20.5,
+      "cut": [
+        264.92,
+        285.45
+      ],
+      "score": 0.82
+    },
+    "2:18": {
+      "file": "b002018.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cf8fa54088f32b82285b6d251fb073d9b0e7cb28181fc74c0800db86241bded8",
+      "seconds": 8.1,
+      "cut": [
+        286.6,
+        294.73
+      ],
+      "score": 0.95
+    },
+    "2:19": {
+      "file": "b002019.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "84ff97b5897d4f5d4c02893c437de4cb8ef1a7c0d7a61bcd82e2199a227e9d58",
+      "seconds": 29.4,
+      "cut": [
+        295.66,
+        325.05
+      ],
+      "score": 0.84
+    },
+    "2:20": {
+      "file": "b002020.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "410e1a14744a53e14092dae45de2b7297a19d11040e8e870d4564157f53af203",
+      "seconds": 32.7,
+      "cut": [
+        326.22,
+        358.88
+      ],
+      "score": 0.94
+    },
+    "2:21": {
+      "file": "b002021.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fe34d67d6d5d951eb1ea61cbcc7804cc34bea6b9baf1bf7fa01b6bc3d4410a79",
+      "seconds": 15.8,
+      "cut": [
+        360.41,
+        376.2
+      ],
+      "score": 0.94
+    },
+    "2:22": {
+      "file": "b002022.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ffcaeb2fa8a53e15cdfa913a99fcc6993a1af7450ca51643ebe16a740d39aae3",
+      "seconds": 36.2,
+      "cut": [
+        377.72,
+        413.96
+      ],
+      "score": 0.89
+    },
+    "2:23": {
+      "file": "b002023.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "71677b1c41d528ce795d69a990249b5fd23423b5d0b7e52107cdd68954ee3517",
+      "seconds": 34.9,
+      "cut": [
+        415.49,
+        450.38
+      ],
+      "score": 0.9
+    },
+    "2:24": {
+      "file": "b002024.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "97660384401cdf35c3b1c6a3b62456650b7a17cd25448202b50cd893483d73d4",
+      "seconds": 17.8,
+      "cut": [
+        451.38,
+        469.19
+      ],
+      "score": 0.99
+    },
+    "2:25": {
+      "file": "b002025.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ebf9de1b157cd21cf2091cc5d15277ca86d903572c276bdcede51cffab1ed47d",
+      "seconds": 43.3,
+      "cut": [
+        472.36,
+        515.68
+      ],
+      "score": 0.96
+    },
+    "2:26": {
+      "file": "b002026.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1767efd7ec85f312e82cb09388e66d645fdba446417e2853eb1499d57137cb61",
+      "seconds": 48.7,
+      "cut": [
+        516.95,
+        565.65
+      ],
+      "score": 0.99
+    },
+    "2:27": {
+      "file": "b002027.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "51f815e87fea25f86a27515720f55f12b592425abb448fca2b275411e1a7e018",
+      "seconds": 24.0,
+      "cut": [
+        566.72,
+        590.75
+      ],
+      "score": 0.86
+    },
+    "2:28": {
+      "file": "b002028.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2ae9767e9da69c537fcca54c43cb2fd8caad87fb95f0f122763f9abf0ed32239",
+      "seconds": 19.3,
+      "cut": [
+        592.32,
+        611.65
+      ],
+      "score": 0.83
+    },
+    "2:29": {
+      "file": "b002029.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "732af55ab840a87d2bc8f41ff1eea827cd6720426b7664a992204c7de2da84f0",
+      "seconds": 23.1,
+      "cut": [
+        612.95,
+        636.09
+      ],
+      "score": 0.95
+    },
+    "2:30": {
+      "file": "b002030.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c3bd4507d01fed853b48c1cf1a6c4df8325f51eb284e497cfe50f673874c541d",
+      "seconds": 35.3,
+      "cut": [
+        637.9,
+        673.21
+      ],
+      "score": 0.96
+    },
+    "2:31": {
+      "file": "b002031.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c584d1f9f17fc7425eca1768dc2ec9c18c2036a4bfe5b5b7d87eaba44182cb63",
+      "seconds": 32.1,
+      "cut": [
+        674.63,
+        706.71
+      ],
+      "score": 0.9
+    },
+    "2:32": {
+      "file": "b002032.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "801de5b4c3a04708a2ceab04d51e6cb9775a6195e2effbedd4537018c1edc5b1",
+      "seconds": 14.7,
+      "cut": [
+        708.33,
+        723.07
+      ],
+      "score": 0.99
+    },
+    "2:33": {
+      "file": "b002033.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "eff720b8dc371cd06df0059c3420ddd6db69e3a94acbde9321a4854ad35b1089",
+      "seconds": 34.9,
+      "cut": [
+        725.05,
+        759.94
+      ],
+      "score": 0.8
+    },
+    "2:34": {
+      "file": "b002034.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "156a64707e57f2ee96579f7412314e6c43518d0711a33e6e2f53d23c347b1517",
+      "seconds": 16.8,
+      "cut": [
+        761.08,
+        777.9
+      ],
+      "score": 0.87
+    },
+    "2:35": {
+      "file": "b002035.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cf8b7548d40afb6ff8d7867d666b682d2c842afe26b25066b82c9af3d91a5a1b",
+      "seconds": 22.2,
+      "cut": [
+        779.85,
+        802.01
+      ],
+      "score": 0.73
+    },
+    "2:36": {
+      "file": "b002036.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7949b5e4256dc5b4ec7cecbf3fd646abbd016246e8d8a68144255ff313f812a4",
+      "seconds": 27.0,
+      "cut": [
+        804.25,
+        831.23
+      ],
+      "score": 0.99
+    },
+    "2:37": {
+      "file": "b002037.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6216e51c6810efa393edd5850d90cf1cd830909318f539b54e295771a444b277",
+      "seconds": 16.4,
+      "cut": [
+        832.15,
+        848.56
+      ],
+      "score": 0.98
+    },
+    "2:38": {
+      "file": "b002038.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9f7d638e91730ef0d3fd39a6670de804887731d8a735703097c133345167c514",
+      "seconds": 21.6,
+      "cut": [
+        851.92,
+        873.5
+      ],
+      "score": 0.82
+    },
+    "2:39": {
+      "file": "b002039.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "35fe5939a549691b739eb62fba9239b2c37dda9aacfcc20f93c4e1f624a2e018",
+      "seconds": 14.9,
+      "cut": [
+        875.06,
+        889.93
+      ],
+      "score": 0.97
+    },
+    "2:40": {
+      "file": "b002040.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bb842abbeda4e6d4bb6a89ae3ac478a4559384798b959bba8fca088b01cb8e9f",
+      "seconds": 17.1,
+      "cut": [
+        891.6,
+        908.73
+      ],
+      "score": 0.8
+    },
+    "2:41": {
+      "file": "b002041.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1bea6bd47ed89730679f2ecd289fcf923c30d452281b924b67a58488118b5579",
+      "seconds": 23.6,
+      "cut": [
+        909.97,
+        933.57
+      ],
+      "score": 0.98
+    },
+    "2:42": {
+      "file": "b002042.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "5ce384386a52df042df120e885ebd6fa1280a58d5d17ddbc118dccfa2fe700f1",
+      "seconds": 10.5,
+      "cut": [
+        935.11,
+        945.58
+      ],
+      "score": 0.99
+    },
+    "2:43": {
+      "file": "b002043.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6c0acb5b1acfbc297a204506b89d9603f93935217401d056b7fa0ae00c365a7f",
+      "seconds": 9.0,
+      "cut": [
+        946.66,
+        955.64
+      ],
+      "score": 0.9
+    },
+    "2:44": {
+      "file": "b002044.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "76e017263faa9f7b62189076a3f64666e2a4b09f3c5cd6b8ba141d6d3094ee75",
+      "seconds": 17.3,
+      "cut": [
+        956.68,
+        973.95
+      ],
+      "score": 0.99
+    },
+    "2:45": {
+      "file": "b002045.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c0c4ffc4497efcccbb7db42c628389c19edf244dfcd89196e2c8c0e717a469c5",
+      "seconds": 13.1,
+      "cut": [
+        974.96,
+        988.07
+      ],
+      "score": 0.97
+    },
+    "2:46": {
+      "file": "b002046.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4d004e5021f652a6c7ce471a8de38620750748c9e18a2bead76c7db28b4be113",
+      "seconds": 13.7,
+      "cut": [
+        989.23,
+        1002.93
+      ],
+      "score": 0.96
+    },
+    "2:47": {
+      "file": "b002047.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bf58f9b5a978c12145288b58328074d38f4c66f04d834b81819b1e3fc88189aa",
+      "seconds": 16.4,
+      "cut": [
+        1003.99,
+        1020.34
+      ],
+      "score": 0.86
+    },
+    "2:48": {
+      "file": "b002048.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "146457609830dc60afaf94de78a7c5515997b335c7f18eb7c616350489b0cc9d",
+      "seconds": 21.9,
+      "cut": [
+        1022.03,
+        1043.89
+      ],
+      "score": 0.8
+    },
+    "2:49": {
+      "file": "b002049.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "82f897e3e43cd067dd2c9376d24ca580375f3b3a0c3753ba2020cbf67ffbb518",
+      "seconds": 30.4,
+      "cut": [
+        1045.64,
+        1076.03
+      ],
+      "score": 0.89
+    },
+    "2:50": {
+      "file": "b002050.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9194b0eafb5725ce092b3c77c4903655b20e041bb5392cb0291e161a5d8b295f",
+      "seconds": 14.6,
+      "cut": [
+        1077.2,
+        1091.78
+      ],
+      "score": 0.91
+    },
+    "2:51": {
+      "file": "b002051.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e52e00fe070bf91e0718abf47c2d49cb3e83ca2e6da234213e0172231ef530df",
+      "seconds": 16.2,
+      "cut": [
+        1093.27,
+        1109.45
+      ],
+      "score": 0.93
+    },
+    "2:52": {
+      "file": "b002052.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cad0a52f1a1eccfc65f2b901203f424bda3c461b452da77ada06fb1c020e9d9a",
+      "seconds": 11.2,
+      "cut": [
+        1110.64,
+        1121.82
+      ],
+      "score": 1.0
+    },
+    "2:53": {
+      "file": "b002053.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "414e10238e368ef1750340a377b62538713099b69ee92587e66fdddeb7da4677",
+      "seconds": 9.9,
+      "cut": [
+        1123.05,
+        1132.97
+      ],
+      "score": 0.97
+    },
+    "2:54": {
+      "file": "b002054.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "95c6762959e52748540fccc7190994470b484c2eba4bc160242634f05fa50b27",
+      "seconds": 34.6,
+      "cut": [
+        1134.4,
+        1169.01
+      ],
+      "score": 0.95
+    },
+    "2:55": {
+      "file": "b002055.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a23130ebce080027a90b29a2cc4928380c86c5ab0058c98c2f240718aff58f95",
+      "seconds": 17.2,
+      "cut": [
+        1170.83,
+        1188.02
+      ],
+      "score": 0.87
+    },
+    "2:56": {
+      "file": "b002056.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b8e55e0b8a0edfa975d7f2ae9ba679068df828c152fab7965d0a5ff4464ab0b2",
+      "seconds": 10.5,
+      "cut": [
+        1189.91,
+        1200.45
+      ],
+      "score": 0.95
+    },
+    "2:57": {
+      "file": "b002057.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e643b5596bf3034a6b1d7d19cdb1fe2fcfa2d5fb3bba7e85447288140125220a",
+      "seconds": 27.2,
+      "cut": [
+        1201.77,
+        1228.97
+      ],
+      "score": 0.97
+    },
+    "2:58": {
+      "file": "b002058.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f5bee90b34f151187367a0cd71b4efa99353bb4e235de9ecc2ad02276be91df0",
+      "seconds": 24.7,
+      "cut": [
+        1230.45,
+        1255.1
+      ],
+      "score": 0.82
+    },
+    "2:59": {
+      "file": "b002059.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ede4df7c6888d5a21f48386f673327cc48f7b9b5c6e750fe026b685759819b60",
+      "seconds": 20.8,
+      "cut": [
+        1256.38,
+        1277.15
+      ],
+      "score": 0.77
+    },
+    "2:60": {
+      "file": "b002060.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cfaf5fdd06a2e806b178ca7686a8d6e2e87b8f3de2f3f37e4e85b2429983ec88",
+      "seconds": 30.5,
+      "cut": [
+        1278.5,
+        1309.03
+      ],
+      "score": 0.95
+    },
+    "2:61": {
+      "file": "b002061.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cf02c383fd9f73787a0242ef1d3a39ef84f507aa513ad9ea6e13b479240e6506",
+      "seconds": 94.6,
+      "cut": [
+        1310.22,
+        1404.83
+      ],
+      "score": 0.94
+    },
+    "2:62": {
+      "file": "b002062.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a4c9a4955c35a8be7f3cefdb6b362450c7ee4db248d85bafcba73fe02befc7c2",
+      "seconds": 30.9,
+      "cut": [
+        1406.41,
+        1437.31
+      ],
+      "score": 0.93
+    },
+    "2:63": {
+      "file": "b002063.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ccc5acab552248482e65bc44a4ec70c9e4e128c2c422acbc5fde0eee7b5adec6",
+      "seconds": 18.1,
+      "cut": [
+        1439.38,
+        1457.47
+      ],
+      "score": 0.77
+    },
+    "2:64": {
+      "file": "b002064.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9e17d1fb3f833c93925762e61e44f9b4af56af6ed7b4955c0072ea6b0ed5328b",
+      "seconds": 17.2,
+      "cut": [
+        1459.69,
+        1476.85
+      ],
+      "score": 0.88
+    },
+    "2:65": {
+      "file": "b002065.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "dbcc36da57765f449fe3db1b5110325d3bb822e80a76c3784740b92b4f504090",
+      "seconds": 13.4,
+      "cut": [
+        1478.18,
+        1491.61
+      ],
+      "score": 0.97
+    },
+    "2:66": {
+      "file": "b002066.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ac41dc3302fc4d1ecb550d4509147d056f9147e2249dca6cac1b9932ee46dff4",
+      "seconds": 12.1,
+      "cut": [
+        1492.72,
+        1504.84
+      ],
+      "score": 0.98
+    },
+    "2:67": {
+      "file": "b002067.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c07e6f29763b13637b549b8306509f17756c8057596eedfeff7b33fe4b532c57",
+      "seconds": 23.9,
+      "cut": [
+        1507.17,
+        1531.07
+      ],
+      "score": 0.95
+    },
+    "2:68": {
+      "file": "b002068.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9d715dfb0fe6449b358df428b56d57505ec6b5aad41c102621607afaa1be3999",
+      "seconds": 24.6,
+      "cut": [
+        1532.36,
+        1557.0
+      ],
+      "score": 0.95
+    },
+    "2:69": {
+      "file": "b002069.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8592fcf682d3c050ec8c8de6f579ceb332a9b5aa2e2cb42a0f54952121c36313",
+      "seconds": 23.2,
+      "cut": [
+        1558.57,
+        1581.74
+      ],
+      "score": 0.98
+    },
+    "2:70": {
+      "file": "b002070.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "dd7c1c2d464f3e6ed6dfc46ec0003bbde2f2ee516f961602b7753a7239bba6f9",
+      "seconds": 19.1,
+      "cut": [
+        1585.05,
+        1604.1
+      ],
+      "score": 0.85
+    },
+    "2:71": {
+      "file": "b002071.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "df04beaadc429c7cdc93cf80f31d767cda32f0ac70a6624106f8e2416dd209fd",
+      "seconds": 28.4,
+      "cut": [
+        1605.65,
+        1634.02
+      ],
+      "score": 0.91
+    },
+    "2:72": {
+      "file": "b002072.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e6a170093f17b681d76a8407ec182d760e11d9ce9baf336cbd17c1c717949c1e",
+      "seconds": 14.7,
+      "cut": [
+        1635.39,
+        1650.06
+      ],
+      "score": 0.98
+    },
+    "2:73": {
+      "file": "b002073.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e4ae4bf4216c6d04f31f0c2ad3c2267c20d876825be4911567a83856e80cfdb6",
+      "seconds": 15.5,
+      "cut": [
+        1651.35,
+        1666.85
+      ],
+      "score": 0.9
+    },
+    "2:74": {
+      "file": "b002074.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4b2c596a4ed22916e3b2dbc35685fe525f9839dd3be24925a73721ad6a48d727",
+      "seconds": 47.0,
+      "cut": [
+        1668.2,
+        1715.15
+      ],
+      "score": 0.99
+    },
+    "2:75": {
+      "file": "b002075.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "41bacee5fafbf901d40f04daa423d11298e0f65635c2c9e387af7df83b266e09",
+      "seconds": 23.0,
+      "cut": [
+        1717.12,
+        1740.12
+      ],
+      "score": 0.77
+    },
+    "2:76": {
+      "file": "b002076.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6f94bbf9859a470b965f59966005791331867f48a9dc5a6d7bbda8521d474112",
+      "seconds": 33.1,
+      "cut": [
+        1742.34,
+        1775.47
+      ],
+      "score": 0.8
+    },
+    "2:77": {
+      "file": "b002077.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ef400434548869eada394bc838bc0870c497f189e0dca7c95b5243e0a636a138",
+      "seconds": 10.8,
+      "cut": [
+        1778.6,
+        1789.39
+      ],
+      "score": 1.0
+    },
+    "2:78": {
+      "file": "b002078.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "3368e11e1b8a4d70e4e54e565955d4dd52273ace64a06863110fc84b08792c75",
+      "seconds": 14.2,
+      "cut": [
+        1789.89,
+        1804.13
+      ],
+      "score": 0.99
+    },
+    "2:79": {
+      "file": "b002079.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d566272b1c9577566e0657c83c0990246a059166b868db7e6762bcdc68b843ba",
+      "seconds": 32.9,
+      "cut": [
+        1805.3,
+        1838.17
+      ],
+      "score": 0.89
+    },
+    "2:80": {
+      "file": "b002080.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1483e0f0eda2bd481ff793898322b0dfedabda7f8131e1a548e1a56c5880690e",
+      "seconds": 29.7,
+      "cut": [
+        1839.13,
+        1868.8
+      ],
+      "score": 1.0
+    },
+    "2:81": {
+      "file": "b002081.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2546456631ba250ff78f3fea7780d46a076e7cf1b6df80dd9b66eef3e43a1cda",
+      "seconds": 19.3,
+      "cut": [
+        1870.81,
+        1890.13
+      ],
+      "score": 0.92
+    },
+    "2:82": {
+      "file": "b002082.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "297603957af2e43cf3dc2417eafacc2e40f0f2ca90b1d36b8e703608f5fc9513",
+      "seconds": 15.6,
+      "cut": [
+        1892.35,
+        1907.93
+      ],
+      "score": 0.95
+    },
+    "2:83": {
+      "file": "b002083.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "417f160dbe754e81fb82222644c18e831d04a91de93c959d3b44fa9ed023e183",
+      "seconds": 49.9,
+      "cut": [
+        1909.84,
+        1959.76
+      ],
+      "score": 0.92
+    },
+    "2:84": {
+      "file": "b002084.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "808a344bb2b484a8c3a0b56624d0f2e14867be3f532c85c9ebba64d253eda65c",
+      "seconds": 21.9,
+      "cut": [
+        1963.64,
+        1985.51
+      ],
+      "score": 0.79
+    },
+    "2:85": {
+      "file": "b002085.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7830e4edc3567227c6bebe0982a89d1393c45c4619a5a4feade0d154b4669a46",
+      "seconds": 88.8,
+      "cut": [
+        1987.92,
+        2076.67
+      ],
+      "score": 0.93
+    },
+    "2:86": {
+      "file": "b002086.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6a46cf8fb476bddd44ddc9abad16b4f949536737da08655a1e6629e3ee047031",
+      "seconds": 15.9,
+      "cut": [
+        2079.17,
+        2095.04
+      ],
+      "score": 0.87
+    },
+    "2:87": {
+      "file": "b002087.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "def40aadeba40527ed4bd4c2b5afcdd3cba082252c3b251b147ff172e11a2fbb",
+      "seconds": 42.6,
+      "cut": [
+        2097.24,
+        2139.84
+      ],
+      "score": 0.92
+    },
+    "2:88": {
+      "file": "b002088.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "5a20455625a2e7b1bcbd8c1c221aa0c475349ec9f9f64d9bceb56d8a7c12dd20",
+      "seconds": 13.1,
+      "cut": [
+        2141.57,
+        2154.65
+      ],
+      "score": 1.0
+    },
+    "2:89": {
+      "file": "b002089.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "70ba05f92082f1d9284625f8353a2ebfc514f6bd30331c46b5576e47667cf8aa",
+      "seconds": 39.8,
+      "cut": [
+        2157.1,
+        2196.91
+      ],
+      "score": 0.91
+    },
+    "2:90": {
+      "file": "b002090.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1f3d6fe7c13e3340cfe471bde6fc8afc5cd178e988bd67409fceae0c32589517",
+      "seconds": 41.4,
+      "cut": [
+        2198.14,
+        2239.55
+      ],
+      "score": 0.96
+    },
+    "2:91": {
+      "file": "b002091.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6927098692a684a5ef39c7ac1b2c26d289c6c9e8e4620ee255924d393862258f",
+      "seconds": 39.8,
+      "cut": [
+        2241.07,
+        2280.84
+      ],
+      "score": 0.85
+    },
+    "2:92": {
+      "file": "b002092.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4736d8fea825958d3644c1578a82992b85245173945535af596d0af613deca72",
+      "seconds": 17.0,
+      "cut": [
+        2282.51,
+        2299.52
+      ],
+      "score": 0.94
+    },
+    "2:93": {
+      "file": "b002093.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7cc12789f0a85e238f0f899039509888e28f2ed735f87ade7c0499d940ae7cb7",
+      "seconds": 39.5,
+      "cut": [
+        2301.14,
+        2340.68
+      ],
+      "score": 0.94
+    },
+    "2:94": {
+      "file": "b002094.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "210ea6e7016bfe6026266aa1692e37fb840ab9cae08f45128ed801507fd41f32",
+      "seconds": 20.7,
+      "cut": [
+        2342.34,
+        2363.08
+      ],
+      "score": 0.89
+    },
+    "2:95": {
+      "file": "b002095.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "50732fee500f5aece95eab3cf0778c74a2320aedaf9c3e48913befa3524736d0",
+      "seconds": 15.0,
+      "cut": [
+        2364.05,
+        2379.08
+      ],
+      "score": 0.99
+    },
+    "2:96": {
+      "file": "b002096.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0e584e472e713e994c8724022cc067dd2f3952dc0c70e41dea2ea4bf8e0c3cca",
+      "seconds": 35.0,
+      "cut": [
+        2380.76,
+        2415.76
+      ],
+      "score": 0.98
+    },
+    "2:97": {
+      "file": "b002097.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "60fa23fe8f96caa5bc5e90d480ae13d51bcb4bda55e5679c010f089be8121692",
+      "seconds": 22.0,
+      "cut": [
+        2418.12,
+        2440.09
+      ],
+      "score": 0.76
+    },
+    "2:98": {
+      "file": "b002098.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b4ceea8057eb696acc4b39b60137dde3e7d783dbacbf54bd7b113336077262d9",
+      "seconds": 18.7,
+      "cut": [
+        2442.6,
+        2461.3
+      ],
+      "score": 0.89
+    },
+    "2:99": {
+      "file": "b002099.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c13d3f53591ddf73f345e6a6601876806d70e16777348a6141a03ef9d0057c57",
+      "seconds": 14.4,
+      "cut": [
+        2463.01,
+        2477.45
+      ],
+      "score": 0.95
+    },
+    "2:100": {
+      "file": "b002100.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1681da1c7480de7ba86639b1101c52bc79af085ad1d294a31746aa16291e9ea7",
+      "seconds": 15.8,
+      "cut": [
+        2479.2,
+        2494.96
+      ],
+      "score": 0.99
+    },
+    "2:101": {
+      "file": "b002101.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d2e4f2c705364ec8a748921c417a1ba4b9ed171e6303630ca311e92b624eefe1",
+      "seconds": 37.6,
+      "cut": [
+        2497.24,
+        2534.88
+      ],
+      "score": 0.87
+    },
+    "2:102": {
+      "file": "b002102.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d4afd50380f58ffaa0172eab2da30c1e8ebc2f17f5570a747d6f3f9489de97cd",
+      "seconds": 95.8,
+      "cut": [
+        2538.67,
+        2634.42
+      ],
+      "score": 0.94
+    },
+    "2:103": {
+      "file": "b002103.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "3b3880715bb1b2ebdfcdd89a9b0061681f325410b71c7823b7c7d465730fb6ea",
+      "seconds": 15.0,
+      "cut": [
+        2635.91,
+        2650.89
+      ],
+      "score": 0.99
+    },
+    "2:104": {
+      "file": "b002104.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "dc4f446a5280ceed3140a13a56a75fbf5632f796bd7d1825b600bc087ba961e8",
+      "seconds": 17.5,
+      "cut": [
+        2653.98,
+        2671.46
+      ],
+      "score": 0.97
+    },
+    "2:105": {
+      "file": "b002105.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4911a84792d74af29995917cf4bb5515c6d864da9a29d4ac6024a0213544753c",
+      "seconds": 29.8,
+      "cut": [
+        2674.25,
+        2704.04
+      ],
+      "score": 0.93
+    },
+    "2:106": {
+      "file": "b002106.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fcdfe50c9a5eacb96396e86adbe00e0a656daa23bd78ec742b48d6cd172ce51a",
+      "seconds": 21.0,
+      "cut": [
+        2706.52,
+        2727.47
+      ],
+      "score": 0.99
+    },
+    "2:107": {
+      "file": "b002107.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b6a906411060b6fc4809ecb9c2ffa16b8105e88f94d07eab76c22f314587abf7",
+      "seconds": 20.2,
+      "cut": [
+        2729.2,
+        2749.35
+      ],
+      "score": 0.98
+    },
+    "2:108": {
+      "file": "b002108.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2dffb3b9ca414b3c60cd8c12070486f0d63f1c00db0e6f1b6f1a6744f76c4220",
+      "seconds": 22.2,
+      "cut": [
+        2751.45,
+        2773.64
+      ],
+      "score": 0.99
+    },
+    "2:109": {
+      "file": "b002109.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "40313bb83feaf95d6ed62a296695459fbc9930613739f3d860b056d3f303bac8",
+      "seconds": 40.4,
+      "cut": [
+        2776.42,
+        2816.85
+      ],
+      "score": 0.86
+    },
+    "2:110": {
+      "file": "b002110.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f703949822b7d9909cb93e6da268d03ed680e38b7a49f0f940e5a0f1289ee1ab",
+      "seconds": 25.1,
+      "cut": [
+        2818.23,
+        2843.35
+      ],
+      "score": 0.97
+    },
+    "2:111": {
+      "file": "b002111.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d82a227c96989cabb4446af31260c598f0caf8aa350eddda6c1e8691f3e7beb7",
+      "seconds": 22.8,
+      "cut": [
+        2844.62,
+        2867.39
+      ],
+      "score": 0.98
+    },
+    "2:112": {
+      "file": "b002112.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c9288a88a796b4d784ebbee6847e2279aba3480b20c5d56bc998fa0493bb3816",
+      "seconds": 18.6,
+      "cut": [
+        2869.31,
+        2887.94
+      ],
+      "score": 0.79
+    },
+    "2:113": {
+      "file": "b002113.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "61d7b8ca0cdd93cd0d9e9fd04edaa5e04ced4fce0e35cab145e9c0defb964a91",
+      "seconds": 39.6,
+      "cut": [
+        2889.82,
+        2929.39
+      ],
+      "score": 0.93
+    },
+    "2:114": {
+      "file": "b002114.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d88f90166a7f5ad82392c8314fc57e5ae336d283b18362798548c729629ec6ac",
+      "seconds": 39.0,
+      "cut": [
+        2932.68,
+        2971.63
+      ],
+      "score": 0.99
+    },
+    "2:115": {
+      "file": "b002115.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "93aa9dd5b0fe1d74e781d948d8c921fd8ba0feff19df64892be9ff3e985cec88",
+      "seconds": 15.8,
+      "cut": [
+        2973.06,
+        2988.81
+      ],
+      "score": 0.94
+    },
+    "2:116": {
+      "file": "b002116.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0e5fcbda14c2288818529f01eee7a454482b43109561823c97d2e1ac1249069c",
+      "seconds": 16.0,
+      "cut": [
+        2990.42,
+        3006.37
+      ],
+      "score": 0.96
+    },
+    "2:117": {
+      "file": "b002117.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "239144be42ddc01d8a565d899112d27c150afb9b8515c0835ff55364ef9cd1cd",
+      "seconds": 14.7,
+      "cut": [
+        3007.9,
+        3022.61
+      ],
+      "score": 0.98
+    },
+    "2:118": {
+      "file": "b002118.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b7cd7b1ad45f8ce3e1262e5d1e6f4d2d801e1f7ffde1ffda7b1fea1d3aa3a8d4",
+      "seconds": 32.3,
+      "cut": [
+        3024.88,
+        3057.2
+      ],
+      "score": 0.97
+    },
+    "2:119": {
+      "file": "b002119.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9209ee084483929ae26f52536a26010023124c98a79af0a546e63185645b142e",
+      "seconds": 14.7,
+      "cut": [
+        3059.29,
+        3073.98
+      ],
+      "score": 0.97
+    },
+    "2:120": {
+      "file": "b002120.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "28da5dedcb913e70d351b9bfa8300a8ab6b12c821dea22c5c45eacb44fa7073a",
+      "seconds": 37.3,
+      "cut": [
+        3076.54,
+        3113.86
+      ],
+      "score": 0.95
+    },
+    "2:121": {
+      "file": "b002121.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4b78c10dbc1873fe1cbc3428ee7e2ef44cb74287b2c4e7ed6bbfbe98837b60c9",
+      "seconds": 23.6,
+      "cut": [
+        3116.18,
+        3139.8
+      ],
+      "score": 0.97
+    },
+    "2:122": {
+      "file": "b002122.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b9bfd63152cf08c885c39154c5089af6e0d6d353c5cfbab5548782d9fc77a33d",
+      "seconds": 16.8,
+      "cut": [
+        3141.21,
+        3157.98
+      ],
+      "score": 0.86
+    },
+    "2:123": {
+      "file": "b002123.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0d5ac650b9545885216e68b00cea3582528ed7569d1d28d9446e98f8e700bee3",
+      "seconds": 22.2,
+      "cut": [
+        3159.96,
+        3182.14
+      ],
+      "score": 0.82
+    },
+    "2:124": {
+      "file": "b002124.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e417d5ebec3ef482ab2d8b1ebaad7b0f7f6e37c3ae73c4dc12e4586ab2e13333",
+      "seconds": 27.7,
+      "cut": [
+        3183.96,
+        3211.67
+      ],
+      "score": 0.94
+    },
+    "2:125": {
+      "file": "b002125.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b80e91d94447f577e5dea9b2f80ddcac61b630a1ab6ed6ffc6c58c0973cbba29",
+      "seconds": 36.2,
+      "cut": [
+        3214.1,
+        3250.25
+      ],
+      "score": 0.89
+    },
+    "2:126": {
+      "file": "b002126.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8fbc32b3d2e0c2adec1827a3afbbd82b0e1277ec210bae2848eb43a60f6bb135",
+      "seconds": 38.2,
+      "cut": [
+        3251.54,
+        3289.78
+      ],
+      "score": 0.86
+    },
+    "2:127": {
+      "file": "b002127.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e2814b9da61f2319c573e28394d9f6bd35451f1c558923f80ea2516b20ff7848",
+      "seconds": 19.0,
+      "cut": [
+        3292.86,
+        3311.84
+      ],
+      "score": 0.82
+    },
+    "2:128": {
+      "file": "b002128.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "24797049a3b9cd6d0a5112a53276851579c73758590484df036a41bf5e225b8e",
+      "seconds": 24.6,
+      "cut": [
+        3313.82,
+        3338.44
+      ],
+      "score": 0.71
+    },
+    "2:129": {
+      "file": "b002129.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "66ed50a24b5246cf8fe47a9f19e06a8bf3cf67e264e0acc496fcae5a5fca5bfb",
+      "seconds": 24.1,
+      "cut": [
+        3340.97,
+        3365.07
+      ],
+      "score": 0.88
+    },
+    "2:130": {
+      "file": "b002130.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ec5a432dc9e65d3fed45334a614ee59f02a2e7ca45385c4febaac6674d21951a",
+      "seconds": 22.6,
+      "cut": [
+        3368.01,
+        3390.62
+      ],
+      "score": 0.97
+    },
+    "2:131": {
+      "file": "b002131.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2a9829af381a3b7c0637e4801e194b372a0913a407f0132c2936e14d9752a76b",
+      "seconds": 10.3,
+      "cut": [
+        3392.2,
+        3402.47
+      ],
+      "score": 0.98
+    },
+    "2:132": {
+      "file": "b002132.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f0355d46d5a714d6f6a1ba3e61f237baac0af165d48184eacfee667a88e3f874",
+      "seconds": 21.1,
+      "cut": [
+        3404.16,
+        3425.3
+      ],
+      "score": 0.8
+    },
+    "2:133": {
+      "file": "b002133.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ee57d04432a44ea95298a132c169ce787d814399d68904e95b65f31def75a568",
+      "seconds": 43.8,
+      "cut": [
+        3427.69,
+        3471.47
+      ],
+      "score": 0.93
+    },
+    "2:134": {
+      "file": "b002134.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e5544591984810b35b39ecd893d512a57df40e1f02aea89d1012e4a6d2f6452e",
+      "seconds": 17.1,
+      "cut": [
+        3473.53,
+        3490.62
+      ],
+      "score": 0.89
+    },
+    "2:135": {
+      "file": "b002135.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a3cf59541a1095c33811ba788864f22e85f9c1a050745ddf702285e125fbea0d",
+      "seconds": 17.0,
+      "cut": [
+        3493.15,
+        3510.11
+      ],
+      "score": 0.98
+    },
+    "2:136": {
+      "file": "b002136.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c56e2b63e053cd8031b7304477e61ea4f6f9af6846fa02a8c8b7b9dd172609b9",
+      "seconds": 48.6,
+      "cut": [
+        3512.08,
+        3560.69
+      ],
+      "score": 0.91
+    },
+    "2:137": {
+      "file": "b002137.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0dee44f525a8db5b9d88866012f127d256a04048a03c46f7f43b7ed5bf7e5fdb",
+      "seconds": 28.0,
+      "cut": [
+        3562.58,
+        3590.56
+      ],
+      "score": 0.95
+    },
+    "2:138": {
+      "file": "b002138.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "688515480952eebd0b645171def4aeb2ee791cf59588791d72b6fb8158c96087",
+      "seconds": 11.3,
+      "cut": [
+        3593.46,
+        3604.75
+      ],
+      "score": 0.99
+    },
+    "2:139": {
+      "file": "b002139.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a7c27ad38b2c6750370783277a7687b30effda7ede998a03de11834758295cd4",
+      "seconds": 20.9,
+      "cut": [
+        3608.18,
+        3629.1
+      ],
+      "score": 0.85
+    },
+    "2:140": {
+      "file": "b002140.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "071f953a3df4e9a4a633b0781e531a494b27b9a26c111be31cd7921eb8600b16",
+      "seconds": 40.8,
+      "cut": [
+        3630.55,
+        3671.35
+      ],
+      "score": 0.94
+    },
+    "2:141": {
+      "file": "b002141.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f555007c0fddd408c7bdc8b88d4cb8ea643431b4386344b0b7d30f2cf3fde944",
+      "seconds": 16.8,
+      "cut": [
+        3673.39,
+        3690.21
+      ],
+      "score": 0.89
+    },
+    "2:142": {
+      "file": "b002142.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "664b9e498963a25fe69409f666ef76ffb9c38d617c7c65d02b32cf95f6ae59d6",
+      "seconds": 29.4,
+      "cut": [
+        3692.31,
+        3721.73
+      ],
+      "score": 0.97
+    },
+    "2:143": {
+      "file": "b002143.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0fbb3220b88e79ade645450cdc762c347cbd5c21027c6b8d2e58ed6397407fa0",
+      "seconds": 62.3,
+      "cut": [
+        3723.56,
+        3785.88
+      ],
+      "score": 0.93
+    },
+    "2:144": {
+      "file": "b002144.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2053371e16c6f73233345f9f877a9cdfc0451921b96042ec18346213c20abe3d",
+      "seconds": 45.2,
+      "cut": [
+        3787.0,
+        3832.21
+      ],
+      "score": 0.98
+    },
+    "2:145": {
+      "file": "b002145.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1874d4d11f7ac657dd32c4d659e2a2b2b832c45ee4d0f3e05b6f83600f0537ed",
+      "seconds": 43.8,
+      "cut": [
+        3833.33,
+        3877.11
+      ],
+      "score": 0.96
+    },
+    "2:146": {
+      "file": "b002146.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ecebefa2954bb80f310a28bde585a84d11c2a7d0f9c7ed9fedee422d609d00ad",
+      "seconds": 24.1,
+      "cut": [
+        3878.43,
+        3902.57
+      ],
+      "score": 0.98
+    },
+    "2:147": {
+      "file": "b002147.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fdfa6060d8446da807315ce88132b22fdb79ad6b6c605dd0a98598fddd0756b3",
+      "seconds": 8.4,
+      "cut": [
+        3904.06,
+        3912.44
+      ],
+      "score": 1.0
+    },
+    "2:148": {
+      "file": "b002148.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b715414481c2366cf4a7b50423bc966ebe3cde4213a888d710b2c58302317b21",
+      "seconds": 24.0,
+      "cut": [
+        3913.65,
+        3937.6
+      ],
+      "score": 0.98
+    },
+    "2:149": {
+      "file": "b002149.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "58e2bc4ec16b4e3c628131a930ad9c987acb9237f137969db7d99315b2854701",
+      "seconds": 20.6,
+      "cut": [
+        3938.82,
+        3959.39
+      ],
+      "score": 0.98
+    },
+    "2:150": {
+      "file": "b002150.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4a612dbede4715df7e7c683208b9fa9517bbd4e85e63b19bb21e012d5587a6a7",
+      "seconds": 47.5,
+      "cut": [
+        3960.87,
+        4008.39
+      ],
+      "score": 0.9
+    },
+    "2:151": {
+      "file": "b002151.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1f461ac8c7552dcb4c8b02d4b9bfa865d4fffbfdaebdc2c526ac24151ebc7d58",
+      "seconds": 28.0,
+      "cut": [
+        4010.2,
+        4038.22
+      ],
+      "score": 0.96
+    },
+    "2:152": {
+      "file": "b002152.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f19d3169435d6c5622c5fee37dd703000237e06a8940262d844b01a1df5d3bb0",
+      "seconds": 7.8,
+      "cut": [
+        4039.49,
+        4047.29
+      ],
+      "score": 1.0
+    },
+    "2:153": {
+      "file": "b002153.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f0a0bc0c47e7b2edfb998028cfbcb3439796295f188499f6cefaa6603bd5ec3e",
+      "seconds": 12.8,
+      "cut": [
+        4048.16,
+        4060.98
+      ],
+      "score": 0.95
+    },
+    "2:154": {
+      "file": "b002154.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7336199a02edff42a9b60814602ac05f8fc8d04ea977c1046d74ba68a76f1aca",
+      "seconds": 16.3,
+      "cut": [
+        4062.37,
+        4078.66
+      ],
+      "score": 0.95
+    },
+    "2:155": {
+      "file": "b002155.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6265ce215affdf44b25212eff2cfff8ba1a40d40f5855f2048ae54810447d65a",
+      "seconds": 20.7,
+      "cut": [
+        4079.48,
+        4100.13
+      ],
+      "score": 0.92
+    },
+    "2:156": {
+      "file": "b002156.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f3f8797c52916e40c9b344b71798e0f03619326787b674d8b1916a4aa93b923d",
+      "seconds": 15.0,
+      "cut": [
+        4101.35,
+        4116.38
+      ],
+      "score": 0.98
+    },
+    "2:157": {
+      "file": "b002157.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8a5f2a5dd6c362e8ad359a075ac96d375a3bb2ef97fbe976bb26a9f4b455fd95",
+      "seconds": 14.4,
+      "cut": [
+        4118.46,
+        4132.86
+      ],
+      "score": 0.99
+    },
+    "2:158": {
+      "file": "b002158.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "85fd6b86f63ec6870d507a3d08f74d758f47a76bd73f3f72598bff80cdb63184",
+      "seconds": 30.7,
+      "cut": [
+        4134.47,
+        4165.14
+      ],
+      "score": 1.0
+    },
+    "2:159": {
+      "file": "b002159.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "462bae7effb43f76e5b76b56ed0662fb96c251ab573dae80598137aebae2fc47",
+      "seconds": 25.9,
+      "cut": [
+        4167.05,
+        4192.9
+      ],
+      "score": 0.69
+    },
+    "2:160": {
+      "file": "b002160.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "52e6235594090b588efaa4c3601cbce54a491c555ec726593a72bb2652ee6b10",
+      "seconds": 15.8,
+      "cut": [
+        4194.69,
+        4210.45
+      ],
+      "score": 1.0
+    },
+    "2:161": {
+      "file": "b002161.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bcbb26e15243411cece607f7c2884e373b1e89c0b46143a0b6a2a68fbbc83225",
+      "seconds": 19.6,
+      "cut": [
+        4211.68,
+        4231.32
+      ],
+      "score": 0.88
+    },
+    "2:162": {
+      "file": "b002162.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "099d98cc2a46b8ec2b6690b59d09f6ee64baafd032b50f1d0e620a8e683c13a0",
+      "seconds": 9.8,
+      "cut": [
+        4232.77,
+        4242.6
+      ],
+      "score": 0.99
+    },
+    "2:163": {
+      "file": "b002163.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2b507f92de4560d845deb62c0f60caf2a53611f2be50bfeae16cf29a80b9ae97",
+      "seconds": 10.7,
+      "cut": [
+        4243.7,
+        4254.4
+      ],
+      "score": 0.99
+    },
+    "2:164": {
+      "file": "b002164.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a8cfc39a144a03b6f83154ea0bc3a234d9561933fc871bfe07532dcc8b94a6f3",
+      "seconds": 66.2,
+      "cut": [
+        4255.78,
+        4321.94
+      ],
+      "score": 0.9
+    },
+    "2:165": {
+      "file": "b002165.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "01714d3c2be810bf80aebd500056725ad6bc43e987c983c67a9cf70c807592b8",
+      "seconds": 38.1,
+      "cut": [
+        4323.32,
+        4361.38
+      ],
+      "score": 0.95
+    },
+    "2:166": {
+      "file": "b002166.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f513c759b0d00cf68d1bebf3516400f6edf5edcfdcd58d01c001303610661748",
+      "seconds": 13.5,
+      "cut": [
+        4362.3,
+        4375.82
+      ],
+      "score": 0.92
+    },
+    "2:167": {
+      "file": "b002167.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6033ecfbdabcee4d068c4924759423a0b91ca3d730dad19a0a4cfe656f01d30e",
+      "seconds": 27.0,
+      "cut": [
+        4376.77,
+        4403.77
+      ],
+      "score": 0.98
+    },
+    "2:168": {
+      "file": "b002168.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b51ef08cdb4b5a4c239da1e216312c2db07d74a54163553fddd9fc4a92ca9511",
+      "seconds": 22.6,
+      "cut": [
+        4404.95,
+        4427.59
+      ],
+      "score": 0.94
+    },
+    "2:169": {
+      "file": "b002169.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d258b62fd6e45da96d379a9b68986e64c5b8ea9b3ba07b117f203c1558e49fa1",
+      "seconds": 15.9,
+      "cut": [
+        4428.53,
+        4444.45
+      ],
+      "score": 1.0
+    },
+    "2:170": {
+      "file": "b002170.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2536c829ad023e40f4eae6f5ed977bcedcb0b181d8e8ada3ad2c501143ff1911",
+      "seconds": 25.7,
+      "cut": [
+        4445.86,
+        4471.59
+      ],
+      "score": 0.95
+    },
+    "2:171": {
+      "file": "b002171.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9c4e67b9a9f8e1e218ff64d7e9b0c5559baf1049b06c27f22033c7e83a94f203",
+      "seconds": 21.1,
+      "cut": [
+        4472.65,
+        4493.7
+      ],
+      "score": 1.0
+    },
+    "2:172": {
+      "file": "b002172.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "59f783dc6c62117a64f7d2e55685946df329b5c213a4686866f8cb3acf2520cf",
+      "seconds": 15.4,
+      "cut": [
+        4494.44,
+        4509.83
+      ],
+      "score": 0.85
+    },
+    "2:173": {
+      "file": "b002173.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "ef2e0592d82699cb033b49a5cd1dd0ae70ad4cb286dc7e4f1256362e23833637",
+      "seconds": 26.1,
+      "cut": [
+        4511.08,
+        4537.19
+      ],
+      "score": 0.97
+    },
+    "2:174": {
+      "file": "b002174.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "914fab332860efd8d5730a8a735441f4e3a2ad98f22562950719ef114bdc593f",
+      "seconds": 37.3,
+      "cut": [
+        4538.38,
+        4575.69
+      ],
+      "score": 0.9
+    },
+    "2:175": {
+      "file": "b002175.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6f789277f9f586995b8796ec90015d468de4189cfcdb9ca6effc12cf90329c13",
+      "seconds": 14.6,
+      "cut": [
+        4577.1,
+        4591.71
+      ],
+      "score": 0.99
+    },
+    "2:176": {
+      "file": "b002176.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c08bbd5833fd49dc0ad38f6bdf61350d0b874bf87d15c7bbb28275397f732568",
+      "seconds": 16.1,
+      "cut": [
+        4592.67,
+        4608.79
+      ],
+      "score": 0.98
+    },
+    "2:177": {
+      "file": "b002177.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "3d2e752b57d2708793d15a092b7364ee39d6444f3137332383257efdf102494e",
+      "seconds": 80.6,
+      "cut": [
+        4611.08,
+        4691.69
+      ],
+      "score": 0.94
+    },
+    "2:178": {
+      "file": "b002178.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "917ffe43bdc8ee731cfd25c9f3444ad6151099d9fda9f5cbd6713d19144a24e9",
+      "seconds": 42.9,
+      "cut": [
+        4692.8,
+        4735.66
+      ],
+      "score": 0.9
+    },
+    "2:179": {
+      "file": "b002179.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "eedd3c8057e54364c58f044dbde54c17bab2a833a402a1d504bca7f86d94cb41",
+      "seconds": 9.5,
+      "cut": [
+        4737.1,
+        4746.56
+      ],
+      "score": 0.95
+    },
+    "2:180": {
+      "file": "b002180.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7b2da885afc464f79bd849c42f8fb6e8d6e70a6d69cca48edd0a7f8760e8cc7e",
+      "seconds": 17.1,
+      "cut": [
+        4748.19,
+        4765.3
+      ],
+      "score": 0.73
+    },
+    "2:181": {
+      "file": "b002181.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "37f2995d8c00a99992c6b97f5db09f763ee45ac214f8c9eb64b2dd55baa8ede5",
+      "seconds": 16.0,
+      "cut": [
+        4766.52,
+        4782.52
+      ],
+      "score": 1.0
+    },
+    "2:182": {
+      "file": "b002182.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7271cb4addaa7ae3d4bc64f35e0e00bc02c3d19ed9186b4408538a2b2aac0e2f",
+      "seconds": 17.0,
+      "cut": [
+        4784.66,
+        4801.66
+      ],
+      "score": 1.0
+    },
+    "2:183": {
+      "file": "b002183.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "af5812cbe317d0e06cd2672bee707a3debda27a8135d4b605d5dba04fb19e79e",
+      "seconds": 14.4,
+      "cut": [
+        4802.8,
+        4817.24
+      ],
+      "score": 0.88
+    },
+    "2:184": {
+      "file": "b002184.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "11af15d8a412e02e70b7f1352d3e595c9c6c175988bb44f6bac6f93d3f9fef2d",
+      "seconds": 41.5,
+      "cut": [
+        4818.16,
+        4859.62
+      ],
+      "score": 0.99
+    },
+    "2:185": {
+      "file": "b002185.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6631644136405f981361ecc2a6e838df13f38668ee81bb46cbf76f0549d5ff94",
+      "seconds": 49.0,
+      "cut": [
+        4861.33,
+        4910.31
+      ],
+      "score": 0.85
+    },
+    "2:186": {
+      "file": "b002186.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "09679a633a8f7813b42b780bf8caf2faa0441ba3111980111e500729a24834a9",
+      "seconds": 19.7,
+      "cut": [
+        4911.5,
+        4931.2
+      ],
+      "score": 0.77
+    },
+    "2:187": {
+      "file": "b002187.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "501e8d96a78589c383a22549e1b69bc7b2843d23c3e4173ec94c43966cd9bd79",
+      "seconds": 80.9,
+      "cut": [
+        4933.66,
+        5014.53
+      ],
+      "score": 0.86
+    },
+    "2:188": {
+      "file": "b002188.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9718f15ebdace21b404bcb422a3ffa56ebdc6acff26e29b090e12cf9eca9d4a1",
+      "seconds": 22.7,
+      "cut": [
+        5016.12,
+        5038.81
+      ],
+      "score": 0.72
+    },
+    "2:189": {
+      "file": "b002189.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6a2d507fbf7862655698209ade465df09690bc0ca84b350e7e4483eb7d5ddc70",
+      "seconds": 32.0,
+      "cut": [
+        5039.77,
+        5071.75
+      ],
+      "score": 0.97
+    },
+    "2:190": {
+      "file": "b002190.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cee9f327523b1eb16c1ed0804ef6936b4c5ad89ea6908bd9bcd1248248c01baf",
+      "seconds": 15.5,
+      "cut": [
+        5072.95,
+        5088.41
+      ],
+      "score": 0.94
+    },
+    "2:191": {
+      "file": "b002191.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0a73918f9f2227d02c8c4723ca7e97cdaa7730d0cc38bc43c5fa243987453972",
+      "seconds": 37.0,
+      "cut": [
+        5089.62,
+        5126.59
+      ],
+      "score": 0.98
+    },
+    "2:192": {
+      "file": "b002192.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b15fb50bb86693a1d82039e09443ed783a412927cb0ca0e46fced2ac4fb76b0d",
+      "seconds": 7.4,
+      "cut": [
+        5127.53,
+        5134.91
+      ],
+      "score": 1.0
+    },
+    "2:193": {
+      "file": "b002193.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f8fcdb43fea8117dd49296dc68d3ea90f9b7ae769ae1be26589796210236cecc",
+      "seconds": 16.9,
+      "cut": [
+        5136.07,
+        5152.98
+      ],
+      "score": 0.86
+    },
+    "2:194": {
+      "file": "b002194.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6a86fad45501dc9047d96675d3bf0b7c604c422068f675ba4c063ae0eacca2aa",
+      "seconds": 26.4,
+      "cut": [
+        5154.65,
+        5181.02
+      ],
+      "score": 1.0
+    },
+    "2:195": {
+      "file": "b002195.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b1e0a0d79f3f668e0a78f7cdaad97e46cb229be9b36c525fe3da0d3c3960d674",
+      "seconds": 17.6,
+      "cut": [
+        5182.4,
+        5199.95
+      ],
+      "score": 1.0
+    },
+    "2:196": {
+      "file": "b002196.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c9cb85ca134a559c7fdb2879300e99d04c5c87b2be609cc78777f2bf3d7c5287",
+      "seconds": 81.6,
+      "cut": [
+        5201.47,
+        5283.05
+      ],
+      "score": 0.89
+    },
+    "2:197": {
+      "file": "b002197.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0480e4b6b2132c7e2cc7191dee6e8fbd76d236cfdb0e46894de77aa5daeee24d",
+      "seconds": 35.5,
+      "cut": [
+        5284.5,
+        5319.97
+      ],
+      "score": 0.98
+    },
+    "2:198": {
+      "file": "b002198.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2a4a1aea26e1194a7e05f831985416ae59d61a9a0cf5c194ff50ff088a1ed640",
+      "seconds": 36.7,
+      "cut": [
+        5320.88,
+        5357.53
+      ],
+      "score": 0.98
+    },
+    "2:199": {
+      "file": "b002199.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "827ad8ab47fcc0a32cd119143ed7d85b5ed409d4f7377eb8781a53ef11a24d63",
+      "seconds": 14.1,
+      "cut": [
+        5359.03,
+        5373.1
+      ],
+      "score": 1.0
+    },
+    "2:200": {
+      "file": "b002200.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "276d4cdbcba423c89154dcb15481dec0bdac7d93a39c761d602eb6688ee44fdd",
+      "seconds": 28.2,
+      "cut": [
+        5374.64,
+        5402.87
+      ],
+      "score": 0.98
+    },
+    "2:201": {
+      "file": "b002201.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7b063fe03c183180a8feef5f856e6d7963e834c1e49c0f2d344e7e9b7af32a25",
+      "seconds": 17.7,
+      "cut": [
+        5404.39,
+        5422.12
+      ],
+      "score": 0.9
+    },
+    "2:202": {
+      "file": "b002202.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7eb31717b3e67e065140e5d072d6df7e6990e6a77ea0f6bca1771d83f8df1abf",
+      "seconds": 13.9,
+      "cut": [
+        5423.39,
+        5437.31
+      ],
+      "score": 1.0
+    },
+    "2:203": {
+      "file": "b002203.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f2904c5c8e08de450256514622b3e2324e35332ab34ad159a2e04ededeb4ee14",
+      "seconds": 29.7,
+      "cut": [
+        5440.12,
+        5469.86
+      ],
+      "score": 0.77
+    },
+    "2:204": {
+      "file": "b002204.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "10924961e83602a1a7272c8817075ea686f4cebc7b717733c8b67d912b49f910",
+      "seconds": 17.2,
+      "cut": [
+        5471.8,
+        5489.02
+      ],
+      "score": 0.86
+    },
+    "2:205": {
+      "file": "b002205.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4a693ec3556543e2f9dba59e9af75ba00354953b51d7aaa9fc67d306f68e81db",
+      "seconds": 15.5,
+      "cut": [
+        5491.18,
+        5506.66
+      ],
+      "score": 0.9
+    },
+    "2:206": {
+      "file": "b002206.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fbfd34c752ae4e8edf11ffc1d520990cefc8f82bdd98109d1ff66e014c750d0e",
+      "seconds": 15.0,
+      "cut": [
+        5507.5,
+        5522.52
+      ],
+      "score": 1.0
+    },
+    "2:207": {
+      "file": "b002207.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "60e558d7daa92c9a8ec40ae8696c114d599269b5f6e80db8962d4762b53af456",
+      "seconds": 15.5,
+      "cut": [
+        5522.74,
+        5538.27
+      ],
+      "score": 1.0
+    },
+    "2:208": {
+      "file": "b002208.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b98e8d04f2cd7defaa0cd2742d4cb3adc39ac29ec937f4a9cecbaa6448d50d7a",
+      "seconds": 23.6,
+      "cut": [
+        5539.04,
+        5562.62
+      ],
+      "score": 0.87
+    },
+    "2:209": {
+      "file": "b002209.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "3eab1330f9997d8ca3c797696fb3f108de1f63485765a4f2cd2af7b5231d0beb",
+      "seconds": 16.5,
+      "cut": [
+        5564.33,
+        5580.85
+      ],
+      "score": 0.99
+    },
+    "2:210": {
+      "file": "b002210.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "06fdea876434f2284d7d0e4dacb86226cf4905a1530b747f771fbae7cac18755",
+      "seconds": 22.0,
+      "cut": [
+        5582.59,
+        5604.58
+      ],
+      "score": 0.95
+    },
+    "2:211": {
+      "file": "b002211.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "204f33a2357e9e3214e8013c1b4139f14a907d0ee0975b1121d57a4989207311",
+      "seconds": 27.5,
+      "cut": [
+        5605.61,
+        5633.11
+      ],
+      "score": 0.96
+    },
+    "2:212": {
+      "file": "b002212.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "051305a30c2418696028d4cef6a5e12eefe42fcae04abbfc30d93fddb23ff9e1",
+      "seconds": 27.3,
+      "cut": [
+        5633.83,
+        5661.17
+      ],
+      "score": 0.98
+    },
+    "2:213": {
+      "file": "b002213.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1e0a3ae4635a4ffc6d0635116e292df9a935635904b21733ccf374290d0fc773",
+      "seconds": 63.4,
+      "cut": [
+        5663.11,
+        5726.5
+      ],
+      "score": 0.87
+    },
+    "2:214": {
+      "file": "b002214.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f174d74419b2af7067fe6622c9a70673505a0cb1f60a319150861dacb71392b4",
+      "seconds": 41.1,
+      "cut": [
+        5728.16,
+        5769.27
+      ],
+      "score": 0.93
+    },
+    "2:215": {
+      "file": "b002215.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "187c1132792e30554f65a401f3d40d69781b89dab311c9c7e07cc95189d4c9f3",
+      "seconds": 32.1,
+      "cut": [
+        5770.59,
+        5802.71
+      ],
+      "score": 0.83
+    },
+    "2:216": {
+      "file": "b002216.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d6cc1735a935264cb77d1204d2c3516b342a598a7918c0405a8bf62eca3a0077",
+      "seconds": 28.5,
+      "cut": [
+        5803.86,
+        5832.31
+      ],
+      "score": 0.98
+    },
+    "2:217": {
+      "file": "b002217.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1048a779dcc99fe7d044dd01a6a3e135e3ac94f446587cd4e0abb308ba2ebaa5",
+      "seconds": 74.9,
+      "cut": [
+        5833.58,
+        5908.47
+      ],
+      "score": 0.87
+    },
+    "2:218": {
+      "file": "b002218.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4deeacf2e14bad9e631f63d33e5f72ceb56dab72fead26d680dcb4e55ef30494",
+      "seconds": 22.0,
+      "cut": [
+        5909.64,
+        5931.62
+      ],
+      "score": 0.95
+    },
+    "2:219": {
+      "file": "b002219.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bbcfe75ce85785b4b023d287f93555a60e624b35dab63ab621224135b014a713",
+      "seconds": 35.8,
+      "cut": [
+        5933.32,
+        5969.12
+      ],
+      "score": 0.9
+    },
+    "2:220": {
+      "file": "b002220.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "7f506cec12653f74a33f7fb3975601b9b9b6471732991103e8657c3480a5ea37",
+      "seconds": 35.4,
+      "cut": [
+        5970.76,
+        6006.16
+      ],
+      "score": 0.98
+    },
+    "2:221": {
+      "file": "b002221.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "998f361802de6a7601a4e272f33b50bf5440068ef6c422ef8ab4d0aba45ba289",
+      "seconds": 60.2,
+      "cut": [
+        6007.8,
+        6067.99
+      ],
+      "score": 0.92
+    },
+    "2:222": {
+      "file": "b002222.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "82af8575808eaab0a3feac5ed00a6760aa095842d1dcc4b4df0955aafd222991",
+      "seconds": 41.9,
+      "cut": [
+        6069.24,
+        6111.15
+      ],
+      "score": 0.96
+    },
+    "2:223": {
+      "file": "b002223.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a973df3989fdcb4ac40edf24a20e616f7575135000707a3de4d17eb73868a739",
+      "seconds": 26.6,
+      "cut": [
+        6113.57,
+        6140.14
+      ],
+      "score": 0.99
+    },
+    "2:224": {
+      "file": "b002224.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "89f46ab82a7120d77c3fead346163e1587769702092c8f13fd81b17e29c2ed8f",
+      "seconds": 18.5,
+      "cut": [
+        6141.67,
+        6160.15
+      ],
+      "score": 0.98
+    },
+    "2:225": {
+      "file": "b002225.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f16dc4fa22fa4a785c182cb55b1798c9336048efcb78503bb52d7ec2b19e5395",
+      "seconds": 18.7,
+      "cut": [
+        6161.56,
+        6180.24
+      ],
+      "score": 0.96
+    },
+    "2:226": {
+      "file": "b002226.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "5ca2779607d357ca6ece44c4eee11c955259f59f9e011e5d61558ba83a6cad24",
+      "seconds": 19.5,
+      "cut": [
+        6180.8,
+        6200.29
+      ],
+      "score": 0.92
+    },
+    "2:227": {
+      "file": "b002227.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "df69ed2a1c28a3cbb3f8cce06127e5122dcd4f0561da0ddfd6a07d675d29fed2",
+      "seconds": 7.1,
+      "cut": [
+        6201.81,
+        6208.89
+      ],
+      "score": 0.98
+    },
+    "2:228": {
+      "file": "b002228.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "dfd5821262bfe27639ce392a4f8327bcaa8addeb6b06ecc5da14c145df9a84c4",
+      "seconds": 55.4,
+      "cut": [
+        6209.87,
+        6265.22
+      ],
+      "score": 0.82
+    },
+    "2:229": {
+      "file": "b002229.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fc38558a885806b7f0f8646997b809ae2c359ee33cc22d133d06df73cbb650e7",
+      "seconds": 57.1,
+      "cut": [
+        6267.1,
+        6324.15
+      ],
+      "score": 0.95
+    },
+    "2:230": {
+      "file": "b002230.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "e8ae57e87b7e5c0c145a7badea7027e979d9465187accbfdbc945a6b4e537579",
+      "seconds": 37.3,
+      "cut": [
+        6325.33,
+        6362.65
+      ],
+      "score": 1.0
+    },
+    "2:231": {
+      "file": "b002231.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f792f8f29ff93ac9acda3b5db77cf4bed92ce6a72cb079e1993d8eec8227f563",
+      "seconds": 61.6,
+      "cut": [
+        6364.84,
+        6426.4
+      ],
+      "score": 0.95
+    },
+    "2:232": {
+      "file": "b002232.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bd2ad8bff49b6a70d8562f27464e6cee01393b67f01667dc43f62559483a860a",
+      "seconds": 46.0,
+      "cut": [
+        6427.52,
+        6473.52
+      ],
+      "score": 0.89
+    },
+    "2:233": {
+      "file": "b002233.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "36734b8931c4934bc383f7c9a48da1f493d219f41049d2792fd64ef7c988dda5",
+      "seconds": 82.6,
+      "cut": [
+        6474.25,
+        6556.89
+      ],
+      "score": 0.93
+    },
+    "2:234": {
+      "file": "b002234.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1c989e1a2bbd58c3ac6d606a987949a45beea352671dccd10252ab4928139491",
+      "seconds": 34.1,
+      "cut": [
+        6558.76,
+        6592.9
+      ],
+      "score": 0.93
+    },
+    "2:235": {
+      "file": "b002235.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4dce85470e95c2f51c930aca6156552ca6f56a7e5736db1c757f109191bbe85a",
+      "seconds": 58.3,
+      "cut": [
+        6593.91,
+        6652.18
+      ],
+      "score": 0.93
+    },
+    "2:236": {
+      "file": "b002236.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8827a8dd5cd3883e1bfdd265e07431107a833ce410582343d11f917ffa189cc6",
+      "seconds": 32.2,
+      "cut": [
+        6654.22,
+        6686.45
+      ],
+      "score": 0.95
+    },
+    "2:237": {
+      "file": "b002237.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f9d25514041f71ad080b5bca45d9f551eea8e1b1b49de00a6db6c5b858327f10",
+      "seconds": 45.9,
+      "cut": [
+        6687.86,
+        6733.77
+      ],
+      "score": 0.79
+    },
+    "2:238": {
+      "file": "b002238.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9c1f4cfde783191921f337497edc791f0930d71f333991ff2db4a6235ccc4b8e",
+      "seconds": 10.3,
+      "cut": [
+        6736.52,
+        6746.82
+      ],
+      "score": 0.94
+    },
+    "2:239": {
+      "file": "b002239.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "21693759354ddeeb352bbffa64ff6f62f24e71abed1f0a1697a4c42ff92998db",
+      "seconds": 17.0,
+      "cut": [
+        6747.57,
+        6764.61
+      ],
+      "score": 0.86
+    },
+    "2:240": {
+      "file": "b002240.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "5656aa1a82608b74c5d3eefb4225352c915ea981c1d080d12165e8bbc447101b",
+      "seconds": 34.7,
+      "cut": [
+        6765.41,
+        6800.08
+      ],
+      "score": 0.92
+    },
+    "2:241": {
+      "file": "b002241.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a5be600d261e85518431396b450a3d83c2446d108355d6022bbb0601631ae43b",
+      "seconds": 9.5,
+      "cut": [
+        6801.28,
+        6810.8
+      ],
+      "score": 0.97
+    },
+    "2:242": {
+      "file": "b002242.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "b1da7364db4d355d9a10825d51de3b06a37b13874c18ff6cfb5c0d3a6a0e519b",
+      "seconds": 9.7,
+      "cut": [
+        6811.81,
+        6821.47
+      ],
+      "score": 0.97
+    },
+    "2:243": {
+      "file": "b002243.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "af8f89346e2b479f86cc2f13c40c39f71ef29ff7729360d9f83c4716964fac6b",
+      "seconds": 29.9,
+      "cut": [
+        6822.68,
+        6852.59
+      ],
+      "score": 0.93
+    },
+    "2:244": {
+      "file": "b002244.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9ed2ee57ce6963f6da9fd140c10de9dd449bf553672a9959189331beeb9e3342",
+      "seconds": 10.2,
+      "cut": [
+        6853.44,
+        6863.66
+      ],
+      "score": 0.99
+    },
+    "2:245": {
+      "file": "b002245.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "67a23044a25dcb871b0a96cb0adbce45b40c87e99293be6de32ad4462438054e",
+      "seconds": 20.1,
+      "cut": [
+        6864.66,
+        6884.73
+      ],
+      "score": 0.98
+    },
+    "2:246": {
+      "file": "b002246.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "33fb29905a63e053bb2d72b7c4e2c0c5c366516e4db49efb843dd41f576f3a12",
+      "seconds": 62.4,
+      "cut": [
+        6885.85,
+        6948.24
+      ],
+      "score": 0.91
+    },
+    "2:247": {
+      "file": "b002247.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f306649677a50f246e022566095d794abd533d95feea3b4e389553119bb9c3cc",
+      "seconds": 49.7,
+      "cut": [
+        6949.09,
+        6998.74
+      ],
+      "score": 0.96
+    },
+    "2:248": {
+      "file": "b002248.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "5de93af4c02baf5812fe83efb7e7af4dcc18b3eea8b0996d6bcf7aea55ecc1d7",
+      "seconds": 42.3,
+      "cut": [
+        7000.25,
+        7042.51
+      ],
+      "score": 0.96
+    },
+    "2:249": {
+      "file": "b002249.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "6530bcc413d1277dae0da388e14a7ec04c104482ac7fd7815f0009ce17f43575",
+      "seconds": 85.7,
+      "cut": [
+        7043.8,
+        7129.52
+      ],
+      "score": 0.92
+    },
+    "2:250": {
+      "file": "b002250.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "01cf8ef339047bb45bd1427683a90879c184659ddac57e08013e433005514031",
+      "seconds": 21.9,
+      "cut": [
+        7130.55,
+        7152.47
+      ],
+      "score": 0.78
+    },
+    "2:251": {
+      "file": "b002251.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bb53b0c508fe1e718e9f5992b744546a29caeb74672f4d49ff6b6f6abe508849",
+      "seconds": 37.6,
+      "cut": [
+        7153.57,
+        7191.15
+      ],
+      "score": 0.88
+    },
+    "2:252": {
+      "file": "b002252.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "bcd923d9dfa1daa5040c848168426e4d6958888afbd6c2473f273642f8ba8569",
+      "seconds": 14.1,
+      "cut": [
+        7191.98,
+        7206.03
+      ],
+      "score": 0.98
+    },
+    "2:253": {
+      "file": "b002253.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8295ad392a4344c23fdf310f575afd3e1dbe0e2c43e54a865a8a261f8789434e",
+      "seconds": 72.0,
+      "cut": [
+        7207.66,
+        7279.68
+      ],
+      "score": 0.96
+    },
+    "2:254": {
+      "file": "b002254.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "1bf06d52ac37d6376683407c327296216d7c81b162d6f99a9494b84734418fbc",
+      "seconds": 28.3,
+      "cut": [
+        7280.34,
+        7308.66
+      ],
+      "score": 0.83
+    },
+    "2:255": {
+      "file": "b002255.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "10bf95bd7da14c6ceb57180581ccc074a2e0d53adbcce09a328fd3497d2169b3",
+      "seconds": 60.7,
+      "cut": [
+        7309.4,
+        7370.05
+      ],
+      "score": 0.96
+    },
+    "2:256": {
+      "file": "b002256.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "09f0bae036b035038e9be7bf8b931a436be6fd59a4dd8f490f614c4716a9565f",
+      "seconds": 26.6,
+      "cut": [
+        7371.75,
+        7398.31
+      ],
+      "score": 0.76
+    },
+    "2:257": {
+      "file": "b002257.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2082610ba7c73d9737c48983a0c02abdf6602a7755a211e0c4a680675d8e9603",
+      "seconds": 37.6,
+      "cut": [
+        7399.29,
+        7436.93
+      ],
+      "score": 0.97
+    },
+    "2:258": {
+      "file": "b002258.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2e63708ee3616679ee26fa79c6a552ff70481fedba13417bf37f15f6371a3a0b",
+      "seconds": 53.9,
+      "cut": [
+        7438.21,
+        7492.09
+      ],
+      "score": 0.87
+    },
+    "2:259": {
+      "file": "b002259.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f89be82f4050a33415519aa69a4db437675d09b7340bcb75e5f4b81bd6b112e5",
+      "seconds": 86.3,
+      "cut": [
+        7493.01,
+        7579.31
+      ],
+      "score": 0.95
+    },
+    "2:260": {
+      "file": "b002260.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2623b3b230c3c2476248725ae7b93324b10d939d6276a31510544b76204ce97d",
+      "seconds": 47.9,
+      "cut": [
+        7581.16,
+        7629.06
+      ],
+      "score": 0.84
+    },
+    "2:261": {
+      "file": "b002261.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "620ae15522adeb31246f7801bf7ebc498a071eb5901f4228c830c6ea71a09c68",
+      "seconds": 32.9,
+      "cut": [
+        7630.16,
+        7663.07
+      ],
+      "score": 0.87
+    },
+    "2:262": {
+      "file": "b002262.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "0dbe88703196f678e0427c1cdfcf5944735584cda0d808b8fa3a07eb8da1e084",
+      "seconds": 33.2,
+      "cut": [
+        7664.25,
+        7697.43
+      ],
+      "score": 0.88
+    },
+    "2:263": {
+      "file": "b002263.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "f7053d50ff7d41447ba6caacccd465dab048e14ce92de263912b8caaa31e8f92",
+      "seconds": 18.2,
+      "cut": [
+        7698.8,
+        7717.03
+      ],
+      "score": 0.98
+    },
+    "2:264": {
+      "file": "b002264.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a90288bdc57dc6e39506b7d03b5548882d0ee3c57a918d54b5db13a625b79386",
+      "seconds": 56.5,
+      "cut": [
+        7717.91,
+        7774.44
+      ],
+      "score": 0.86
+    },
+    "2:265": {
+      "file": "b002265.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d0418e27b08d1060d31aa6f51386bd21a608da89f14d0579a784f55f71e447dc",
+      "seconds": 43.9,
+      "cut": [
+        7776.35,
+        7820.23
+      ],
+      "score": 0.84
+    },
+    "2:266": {
+      "file": "b002266.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c76c2ce2638d8f284f864372dd730e08738b28c01aa3ed97d69d284bd0d6133c",
+      "seconds": 59.3,
+      "cut": [
+        7820.87,
+        7880.12
+      ],
+      "score": 0.91
+    },
+    "2:267": {
+      "file": "b002267.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fd0baad0e7767e141ae930f7ab51f51dd3f79f954176b10906eb72489fd3bd39",
+      "seconds": 40.5,
+      "cut": [
+        7881.78,
+        7922.26
+      ],
+      "score": 0.92
+    },
+    "2:268": {
+      "file": "b002268.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4a428b8e6c34709d06c0cf11df8dbe990eebafebec312d91ce25d8ef99261be7",
+      "seconds": 22.6,
+      "cut": [
+        7924.12,
+        7946.69
+      ],
+      "score": 0.92
+    },
+    "2:269": {
+      "file": "b002269.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "4e56d20e5154f8d3d5779105c649c6796a95bf73c982cd89aecbfce602ce5cd4",
+      "seconds": 21.9,
+      "cut": [
+        7947.24,
+        7969.14
+      ],
+      "score": 0.98
+    },
+    "2:270": {
+      "file": "b002270.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "91fdf558b40dc3e8bdbf24f27148f9aafbdce8566e239e1d65fa78da83ec61ae",
+      "seconds": 21.1,
+      "cut": [
+        7970.44,
+        7991.57
+      ],
+      "score": 0.99
+    },
+    "2:271": {
+      "file": "b002271.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "fa059e41c35ebc7ada48421ca12280062a4defa45588ba0bbfbdcec254911671",
+      "seconds": 31.6,
+      "cut": [
+        7991.86,
+        8023.46
+      ],
+      "score": 0.97
+    },
+    "2:272": {
+      "file": "b002272.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "276066822008fe643ae2fc74c9e0f750a746a7b282ac82c505dd62e074e2235e",
+      "seconds": 41.3,
+      "cut": [
+        8025.04,
+        8066.33
+      ],
+      "score": 0.99
+    },
+    "2:273": {
+      "file": "b002273.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "53912e1c19a448d887f54938bd2a0344cd825f9ee2c7aaface80afed1c7d9690",
+      "seconds": 48.2,
+      "cut": [
+        8067.91,
+        8116.07
+      ],
+      "score": 0.94
+    },
+    "2:274": {
+      "file": "b002274.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9383302ed1996c677bc01099bf76992217b9273ce2742670b902bdc9a0ee2496",
+      "seconds": 25.1,
+      "cut": [
+        8118.24,
+        8143.37
+      ],
+      "score": 0.75
+    },
+    "2:275": {
+      "file": "b002275.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "8b7f7110932463cb2d3d8190f1e5798c7951d9d65f6265c9e15f47111398ae06",
+      "seconds": 62.4,
+      "cut": [
+        8145.14,
+        8207.52
+      ],
+      "score": 0.95
+    },
+    "2:276": {
+      "file": "b002276.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "9cfe777b8f95ced68798ffc7357fbaf709ad39d9d27f2a1b5ba002e147c8a08a",
+      "seconds": 15.3,
+      "cut": [
+        8209.41,
+        8224.7
+      ],
+      "score": 0.98
+    },
+    "2:277": {
+      "file": "b002277.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d221f172813bb33dc498c7afa1cfdb102c200332f96eb6b0ee62dedd34b0b3f4",
+      "seconds": 23.8,
+      "cut": [
+        8226.66,
+        8250.43
+      ],
+      "score": 0.73
+    },
+    "2:278": {
+      "file": "b002278.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "d3e1f65d6708f5dfaa394bbcf5b229e961ff74829329fbb43022c406616448bb",
+      "seconds": 15.1,
+      "cut": [
+        8252.11,
+        8267.19
+      ],
+      "score": 0.95
+    },
+    "2:279": {
+      "file": "b002279.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "2e197a092a04999a7de75d906fb36c46b65aaa3ee1e1b75f0de901ff80b3b175",
+      "seconds": 21.9,
+      "cut": [
+        8268.87,
+        8290.8
+      ],
+      "score": 0.99
+    },
+    "2:280": {
+      "file": "b002280.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "939e4f9f90cd7be4b9f1998c304c4c74ac127c16b275fb440af46cb57182a0c2",
+      "seconds": 19.9,
+      "cut": [
+        8292.2,
+        8312.06
+      ],
+      "score": 1.0
+    },
+    "2:281": {
+      "file": "b002281.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c20ed87fb7e2eee6fd8ac0344bd1600fa39f334008a96849be004770c850fff1",
+      "seconds": 17.3,
+      "cut": [
+        8313.34,
+        8330.62
+      ],
+      "score": 0.93
+    },
+    "2:282": {
+      "file": "b002282.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "10cb34b3924a80d5dc5ccb8fd2fef74052536912a37e81b1713ed906c45f8fa7",
+      "seconds": 185.2,
+      "cut": [
+        8332.25,
+        8517.4
+      ],
+      "score": 0.93
+    },
+    "2:283": {
+      "file": "b002283.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "a165f0cc344c426dff5b83f2e6ed158825d676aca0dd5c0e126e3b5786f3b6fe",
+      "seconds": 48.2,
+      "cut": [
+        8519.85,
+        8568.05
+      ],
+      "score": 0.97
+    },
+    "2:284": {
+      "file": "b002284.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "c8c3f629d1de252beb4efda5174d56f198c719b41cdd36150f323e8265cb0d88",
+      "seconds": 38.0,
+      "cut": [
+        8569.66,
+        8607.63
+      ],
+      "score": 0.99
+    },
+    "2:285": {
+      "file": "b002285.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "cbf2f09ae7abddbd394632785f36ae2523b8fc3f34a79462ce22038f53066e3c",
+      "seconds": 36.9,
+      "cut": [
+        8608.95,
+        8645.81
+      ],
+      "score": 0.99
+    },
+    "2:286": {
+      "file": "b002286.ogg",
+      "url": "https://commons.wikimedia.org/wiki/File:Chapter_2,_Al-Baqarah_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3",
+      "sha256": "55c8dd12425276bea010a02682ce6bebaa2a1882e76e809f6c8d3a79bf4dab8b",
+      "seconds": 60.1,
+      "cut": [
+        8647.54,
+        8707.66
+      ],
+      "score": 0.99
+    }
+  }
+}

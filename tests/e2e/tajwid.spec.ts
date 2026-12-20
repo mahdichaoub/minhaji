@@ -419,3 +419,43 @@ test('«التجويد بالسور»: Al-Fatiha ayah 7: listen, rule, quiz, you
   await shot(page, 'surah-turn-7', info.project.name, 'light');
   expect(outside, 'no request leaves the phone before the user asks for the checker').toEqual([]);
 });
+
+// D-TAJWID-4: Al-Baqara by mushaf pages. The page list and ayah 255 (a long ayah with many rules) through its steps,
+// inside the phone and offline, with pictures for Mahdi.
+test('«التجويد بالسور»: Al-Baqara pages, then Ayat al-Kursi: listen, rule, quiz, your turn, inside the screen and offline (R01, R10)', async ({ page }, info) => {
+  const outside = watchOutside(page);
+  await open(page, 'light');
+  await openList(page);
+  await page.getByTestId('tajwid-surah-2').click();
+  await expect(page.getByTestId('tajwid-pages')).toBeVisible();
+  await expect(page.getByTestId('tajwid-page')).toHaveCount(48);
+  expectClean(await audit(page), 'baqara pages');
+  await shot(page, 'baqara-pages', info.project.name, 'light');
+  await page.getByTestId('tajwid-page').filter({ hasText: 'صفحة 42' }).click(); // 2:253–256
+  await expect(page.getByTestId('tajwid-s-listen')).toBeVisible();
+  for (let a = 253; a < 255; a++) {
+    await page.getByRole('button', { name: 'دورك', exact: true }).click();
+    await page.getByRole('button', { name: /^الآية التالية/ }).click();
+  }
+  await expect(page.getByText(/الآية 255 من 286/)).toBeVisible();
+  await quranLoaded(page);
+  expectClean(await audit(page), 'baqara listen 255');
+  await shot(page, 'baqara-listen-255', info.project.name, 'light');
+  await page.locator('.tj-next').click();
+  await expect(page.getByTestId('tajwid-s-rule')).toBeVisible();
+  await expect(page.getByTestId('tajwid-where').first()).toBeVisible();
+  expectClean(await audit(page), 'baqara rule 255');
+  await shot(page, 'baqara-rule-255', info.project.name, 'light');
+  await page.locator('.tj-next').click();
+  await page.getByTestId('tajwid-option').first().click();
+  expectClean(await audit(page), 'baqara quiz 255');
+  await shot(page, 'baqara-quiz-255', info.project.name, 'light');
+  while (await page.getByTestId('tajwid-recite').count() === 0) {
+    await page.locator('.tj-next').click();
+    const opt = page.getByTestId('tajwid-option').first();
+    if (await opt.count() && await opt.isEnabled()) await opt.click();
+  }
+  await expect(page.getByRole('button', { name: 'ابدأ الفحص' })).toBeVisible();
+  expectClean(await audit(page), 'baqara your turn 255');
+  expect(outside, 'no request leaves the phone before the user asks for the checker').toEqual([]);
+});
