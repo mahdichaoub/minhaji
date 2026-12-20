@@ -43,6 +43,7 @@ interface AdhanPlugin {
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
   ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
   setVoice(o: { voice: AdhanVoice }): Promise<void>;
+  reminderChannels(): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -113,4 +114,12 @@ export async function ringAdhanNow(o: { prayer: PrayerName; title: string; body:
 /** D-ADHAN-3: chooses the adhan voice; every adhan after this rings with it. */
 export async function setAdhanVoice(voice: AdhanVoice): Promise<void> {
   if (isPhoneApp()) await Adhan.setVoice({ voice });
+}
+
+/** D-ALERTS-1: the reminder channels: the app's chime, the phone's sound, or vibrate only. */
+export type ReminderChannel = 'rem_chime' | 'rem_phone' | 'rem_vibrate';
+
+/** D-ALERTS-1: makes the three reminder channels (once; Android keeps them). */
+export async function makeReminderChannels(): Promise<void> {
+  if (isPhoneApp()) await Adhan.reminderChannels();
 }

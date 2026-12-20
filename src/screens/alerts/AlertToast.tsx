@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { adhkarLists, alertWords, type Period } from '../../content';
 import { adhanOn } from '../../core/adhan';
-import { dueMessage, messagesOn, type TimedMessage } from '../../core/alerts';
+import { alertKindOn, dueMessage, messagesOn, type TimedMessage } from '../../core/alerts';
 import { dayAndPeriod } from '../../core/day';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { addHour, hourDhikrOf, hourSlot } from '../../core/tasbih';
@@ -76,9 +76,11 @@ export function AlertToast({
     const marks = loadMarks(store, day);
     const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at }));
     // The adhan bells and the sound are read at each check, so a change on Home or in the settings counts at once (S24).
-    const rem = loadSettings(store).rem;
+    const { rem, alerts } = loadSettings(store);
     const ring = () => { if (rem.sound) chime(); };
-    const msg = dueMessage(messagesOn(day, times, unitsOn(day, hijriOffset, schedule), marks, own, (p) => adhanOn(rem, p)), last.current, now.getTime());
+    // D-ALERTS-1: an alert switched off on «التنبيهات» does not show in the app either
+    const all = messagesOn(day, times, unitsOn(day, hijriOffset, schedule), marks, own, (p) => adhanOn(rem, p)).filter((m) => alertKindOn(alerts, m.kind));
+    const msg = dueMessage(all, last.current, now.getTime());
     last.current = now.getTime();
     // A new hour of the hour dhikr, seen while the app is open (not the first hour seen after it opens).
     const slot = hourSlot(now, times);
@@ -88,7 +90,7 @@ export function AlertToast({
       setShown(msg);
       buzz([40, 60, 40]);
       ring();
-    } else if (newHour) {
+    } else if (newHour && alerts.hour) {
       const z = hourDhikrOf(slot, adhkarLists.hour_dhikr);
       if (z?.t) {
         setShown({ at: now.getTime(), title: alertWords.hour_title, body: z.t, hour: slot });

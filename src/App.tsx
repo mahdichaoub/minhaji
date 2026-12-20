@@ -156,7 +156,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     return planSchedule(personalSchedule(loadProgramme(store), periodOfTime, programmeWords.when), plan, fajrDay.day);
   }, [store, page, city, off, plan]);
   const place = { city, hijriOffset: hoff, offsets: off };
-  usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem);
+  usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
   const go = (id: string) => setPage(id);
   // v23's tap bounce and the tapped box that screens open from (S21)

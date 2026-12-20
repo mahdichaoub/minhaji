@@ -232,6 +232,38 @@ public class AdhanPlugin extends Plugin {
         }
     }
 
+    /**
+     * D-ALERTS-1: the three reminder channels the app's reminders can use: «نغمة منهاجي» (the app's own two-note chime,
+     * res/raw/manhaji_chime), «صوت الهاتف» (the phone's notification sound) and «اهتزاز فقط» (no sound). A channel's
+     * sound cannot change once made, so each choice is its own channel.
+     */
+    @PluginMethod
+    public void reminderChannels(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Context c = getContext();
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null) {
+                android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+                android.app.NotificationChannel chime = new android.app.NotificationChannel("rem_chime", "تذكيرات منهاجي (نغمة منهاجي)", NotificationManager.IMPORTANCE_HIGH);
+                chime.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/manhaji_chime"), attrs);
+                chime.enableVibration(true);
+                android.app.NotificationChannel phone = new android.app.NotificationChannel("rem_phone", "تذكيرات منهاجي (صوت الهاتف)", NotificationManager.IMPORTANCE_HIGH);
+                phone.enableVibration(true);
+                android.app.NotificationChannel quiet = new android.app.NotificationChannel("rem_vibrate", "تذكيرات منهاجي (اهتزاز فقط)", NotificationManager.IMPORTANCE_HIGH);
+                quiet.setSound(null, null);
+                quiet.enableVibration(true);
+                quiet.setVibrationPattern(new long[] {0, 300, 150, 300});
+                nm.createNotificationChannel(chime);
+                nm.createNotificationChannel(phone);
+                nm.createNotificationChannel(quiet);
+            }
+        }
+        call.resolve();
+    }
+
     /** D-ADHAN-3: the adhan voice, kept on the phone: "makkah" or "aaqib". */
     @PluginMethod
     public void setVoice(PluginCall call) {

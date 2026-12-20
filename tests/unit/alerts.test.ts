@@ -100,7 +100,7 @@ describe('timed messages (S12)', () => {
 
   it('at your own dhikr\'s hour, and half an hour before a prayer ends when not logged', () => {
     const list = messagesOn(day, times, units, { ff: true }, [{ t: 'سبحان الله', n: 1, at: '10:30' }]);
-    expect(list.find((m) => m.at === at(day, 10, 30).getTime())).toEqual({ at: at(day, 10, 30).getTime(), title: alertWords.own_title, body: 'سبحان الله' });
+    expect(list.find((m) => m.at === at(day, 10, 30).getTime())).toEqual({ at: at(day, 10, 30).getTime(), kind: 'own', title: alertWords.own_title, body: 'سبحان الله' });
     expect(list.some((m) => m.at === times.sunrise.getTime() - 30 * 60000)).toBe(false); // Fajr logged
     expect(list.find((m) => m.at === times.asr.getTime() - 30 * 60000)?.body).toBe(alertWords.ends_body);
   });
