@@ -24,6 +24,17 @@
 
         </activity>
 
+        <!-- D-WAKE-1: the full-screen adhan and alert page: lights the screen and shows over the lock screen. -->
+        <activity
+            android:name=".adhan.AdhanActivity"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.NoActionBar" />
+
         <!-- The adhan (D-ADHAN-1): rings at each prayer with the app closed, set again after a restart. -->
         <service
             android:name=".adhan.AdhanService"

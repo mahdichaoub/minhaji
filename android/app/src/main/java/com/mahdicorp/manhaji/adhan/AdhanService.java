@@ -79,6 +79,8 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             return START_NOT_STICKY;
         }
         running = true;
+        // D-WAKE-1: a dark screen lights up for the adhan, also when the phone does not allow full-screen pages
+        AlertNotice.wakeScreen(this, 15000L);
         AdhanPlugin.emit("adhanStarted", prayer, at);
         handler.postDelayed(timeUp, MAX_MS);
         if (!play()) finish(true);
@@ -178,6 +180,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             // notifications are off for the app
         }
         stopSelf();
+        if (!keepNotice) AdhanActivity.closeAdhan();
         if (running) AdhanPlugin.emit("adhanEnded", prayer, at);
         running = false;
     }
@@ -226,6 +229,14 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .putExtra(EXTRA_AT, at);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         PendingIntent page = PendingIntent.getActivity(c, 7002, open, flags);
+        // D-WAKE-1: over a locked or dark phone, the adhan's own native page (lights the screen at once)
+        Intent full = new Intent(c, AdhanActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            .putExtra(EXTRA_PRAYER, prayer)
+            .putExtra(EXTRA_AT, at)
+            .putExtra(EXTRA_TITLE, title)
+            .putExtra(EXTRA_BODY, body);
+        PendingIntent fullPage = PendingIntent.getActivity(c, 7005, full, flags);
         PendingIntent stop = PendingIntent.getService(c, 7003, new Intent(c, AdhanService.class).setAction(STOP), flags);
         return new NotificationCompat.Builder(c, sound ? CHANNEL_SOUND : CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_star)
@@ -239,7 +250,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .setSilent(!sound)
             .setWhen(at)
             .setContentIntent(page)
-            .setFullScreenIntent(page, true)
+            .setFullScreenIntent(fullPage, true)
             .setDeleteIntent(stop)
             .addAction(0, "إيقاف", stop)
             .build();
@@ -253,6 +264,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         try {
             NotificationManagerCompat.from(c).notify(NOTIF, build(c, str(i, EXTRA_PRAYER),
                 i.getLongExtra(EXTRA_AT, System.currentTimeMillis()), str(i, EXTRA_TITLE), str(i, EXTRA_BODY), false, true));
+            AlertNotice.wakeScreen(c, 15000L);
         } catch (SecurityException e) {
             // notifications are off for the app: nothing can be shown
         }
