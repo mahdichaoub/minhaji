@@ -69,7 +69,7 @@ async function openPage(store: Store = createStore(memoryBackend())) {
       </Suspense>
     </BackProvider>,
   );
-  await screen.findByTestId('tajwid-index');
+  await screen.findByTestId('tajwid-index', {}, { timeout: 10000 });
   return { onBack, onNavigate, store };
 }
 

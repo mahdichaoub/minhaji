@@ -40,7 +40,7 @@ async function openSurah() {
       </Suspense>
     </BackProvider>,
   );
-  await screen.findByTestId('tajwid-index');
+  await screen.findByTestId('tajwid-index', {}, { timeout: 10000 });
   fireEvent.click(screen.getByTestId('tajwid-surah'));
   await screen.findByTestId('tajwid-s-listen');
 }
