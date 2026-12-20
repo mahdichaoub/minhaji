@@ -92,6 +92,43 @@ public final class AlertNotice {
         return locked && full;
     }
 
+    /**
+     * D-ALERTS-5: opens the alert page over the app in use. Android 15 lets an app with «الظهور فوق التطبيقات» start a
+     * page from the background only while one of its overlay windows is visible, so a tiny see-through one is shown
+     * for a moment first, then removed.
+     */
+    private static void openOver(Context c, Intent page) {
+        android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
+        android.view.View dot = null;
+        if (wm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(
+                    1, 1, android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                    android.view.WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                    android.graphics.PixelFormat.TRANSLUCENT);
+                dot = new android.view.View(c.getApplicationContext());
+                wm.addView(dot, lp);
+            } catch (RuntimeException e) {
+                dot = null; // no overlay window: try to open the page anyway
+            }
+        }
+        try {
+            c.startActivity(page);
+        } catch (RuntimeException ignored) {
+            // refused: the banner (and the full-screen intent on a locked phone) still show it
+        }
+        if (dot != null) {
+            final android.view.View gone = dot;
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                try {
+                    wm.removeView(gone);
+                } catch (RuntimeException ignored) {
+                    // already removed
+                }
+            }, 3000L);
+        }
+    }
+
     private static String str(Intent i, String k) {
         String v = i.getStringExtra(k);
         return v == null ? "" : v;
@@ -138,12 +175,6 @@ public final class AlertNotice {
         }
         wakeScreen(c, 8000L);
         // D-ALERTS-5: while the phone is in use the full page opens over the other apps, when the app may do so
-        if (overlay(c)) {
-            try {
-                c.startActivity(full);
-            } catch (RuntimeException ignored) {
-                // refused: the banner (and the full-screen intent on a locked phone) still show it
-            }
-        }
+        if (overlay(c)) openOver(c, full);
     }
 }
