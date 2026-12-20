@@ -3,8 +3,8 @@
 // adhan a minute later and one reminder after it; the sheet at open asks only when the adhan cannot ring.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { PhoneRemindersCard, PhoneSetupAsk, TEST_ADHAN_MS, TEST_REMINDER_MS } from '../../src/screens/alerts/PhoneRemindersCard';
-import { reminderWords } from '../../src/content';
+import { ALERT_GAP_MS, FIRST_ALERT_MS, PhoneRemindersCard, PhoneSetupAsk, TEST_ADHAN_MS, TEST_REMINDER_MS } from '../../src/screens/alerts/PhoneRemindersCard';
+import { alertWords, reminderWords } from '../../src/content';
 import { BackProvider } from '../../src/ui';
 
 const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah' };
@@ -14,12 +14,14 @@ const ring = vi.fn(async (_o: unknown) => {});
 const voice = vi.fn(async (v: string) => { phone.voice = v; });
 const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
 const fix = vi.fn(async (_s: string) => {});
+const tAlerts = vi.fn(async (_l: { at: number; title: string; body: string }[], _c?: string) => phone.state !== 'off');
 vi.mock('../../src/native/reminders', () => ({
   isPhoneApp: () => phone.app,
   reminderState: async () => (phone.app ? phone.state : 'no-app'),
   fixReminders: (s: string) => fix(s),
   canAskNotifications: async () => phone.ask,
   testReminder: (at: number, t: string, b: string) => tRem(at, t, b),
+  testAlerts: (l: { at: number; title: string; body: string }[], c?: string) => tAlerts(l, c),
 }));
 vi.mock('../../src/native/adhan', () => ({
   adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart, nextAt: phone.next, nextPrayer: 'asr', voice: phone.voice } : null),
@@ -155,4 +157,33 @@ describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
     expect(voice).toHaveBeenCalledWith('aaqib');
     expect(screen.getByRole('button', { name: 'عاقب عزيز' }).getAttribute('aria-pressed')).toBe('true');
   });
+});
+
+describe('D-ALERTS-2: «جرّب التنبيه» sends sample alerts now', () => {
+  it('sends 3 alerts worded like the real ones, a few seconds apart, with the chosen sound, and no adhan', async () => {
+    wrap(<PhoneRemindersCard prayer="asr" now={() => 1_000_000} channel="rem_phone" />);
+    await flush();
+    fireEvent.click(screen.getByTestId('pg-phone-alerts'));
+    await flush();
+    expect(tAdhan).not.toHaveBeenCalled();
+    expect(ring).not.toHaveBeenCalled();
+    const [list, channel] = tAlerts.mock.calls[0]!;
+    expect(channel).toBe('rem_phone');
+    expect(list.map((a) => a.at)).toEqual([0, 1, 2].map((i) => 1_000_000 + FIRST_ALERT_MS + i * ALERT_GAP_MS));
+    expect(list[0]!.title).toBe(alertWords.ends_title.replace('{name}', 'العصر'));
+    expect(list[1]!.title).toBe(reminderWords.left_title);
+    expect(list[1]!.body).toContain('أذكار الصباح');
+    expect(list[2]!.title).toBe(reminderWords.test_title);
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('بصوت الهاتف');
+  });
+
+  it('with notifications off it says to turn them on first', async () => {
+    phone.state = 'off';
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    fireEvent.click(screen.getByTestId('pg-phone-alerts'));
+    await flush();
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('فعّلها أولاً');
+  });
+
 });

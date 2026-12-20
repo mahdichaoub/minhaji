@@ -14,7 +14,7 @@ const ln = {
 vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => true }, registerPlugin: () => ({}) }));
 vi.mock('@capacitor/local-notifications', () => ({ LocalNotifications: ln }));
 
-import { askNotifications, syncReminders, TEST_REMINDER_ID, testReminder } from '../../src/native/reminders';
+import { askNotifications, syncReminders, TEST_ALERT_IDS, TEST_REMINDER_ID, testAlerts, testReminder } from '../../src/native/reminders';
 
 beforeEach(() => { vi.clearAllMocks(); ln.display = 'granted'; });
 
@@ -39,5 +39,33 @@ describe('D-REMIND-1: phone reminders link', () => {
     const o = ln.schedule.mock.calls[0]![0] as { notifications: { id: number; schedule: { at: Date } }[] };
     expect(o.notifications[0]!.id).toBe(99);
     expect(o.notifications[0]!.schedule.at.getTime()).toBe(5_000_000);
+  });
+});
+
+describe('D-ALERTS-2: «جرّب التنبيه» on the phone', () => {
+  it('sets each sample alert with its own id below the planned ones, on the chosen sound channel', async () => {
+    expect(await testAlerts([{ at: 1, title: 'a', body: 'b' }, { at: 2, title: 'c', body: 'd' }, { at: 3, title: 'e', body: 'f' }], 'rem_chime')).toBe(true);
+    const o = ln.schedule.mock.calls[0]![0] as { notifications: { id: number; channelId?: string }[] };
+    expect(o.notifications.map((n) => n.id)).toEqual([...TEST_ALERT_IDS]);
+    expect(o.notifications.every((n) => n.channelId === 'rem_chime' && n.id < 100)).toBe(true);
+  });
+
+  it('a new plan does not cancel the sample alerts', async () => {
+    ln.pending = [{ id: 96 }, { id: 97 }, { id: 98 }, { id: 99 }, { id: 101 }];
+    await syncReminders([{ id: 101, at: Date.now() + 60000, title: 't', body: 'b' }]);
+    expect(ln.cancel).toHaveBeenCalledWith({ notifications: [{ id: 101 }] });
+    ln.pending = [{ id: 99 }, { id: 101 }, { id: 205 }];
+  });
+
+  it('with notifications refused nothing is set', async () => {
+    ln.display = 'denied';
+    expect(await testAlerts([{ at: 1, title: 'a', body: 'b' }])).toBe(false);
+    expect(ln.schedule).not.toHaveBeenCalled();
+  });
+
+  it('the 1-minute test reminder takes the chosen sound channel', async () => {
+    await testReminder(5_000_000, 'a', 'b', 'rem_vibrate');
+    const o = ln.schedule.mock.calls[0]![0] as { notifications: { channelId?: string }[] };
+    expect(o.notifications[0]!.channelId).toBe('rem_vibrate');
   });
 });

@@ -36,13 +36,34 @@ export async function canAskNotifications(): Promise<boolean> {
 }
 
 /** «جرّب الأذان» (D-REMIND-1): one plain reminder at `at`, shown exactly as the day's reminders are. */
-export async function testReminder(at: number, title: string, body: string): Promise<void> {
+export async function testReminder(at: number, title: string, body: string, channelId?: string): Promise<void> {
   if (!isPhoneApp()) return;
   if (!(await askNotifications())) return;
   const ln = await plugin();
   await ln.schedule({
-    notifications: [{ id: TEST_REMINDER_ID, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold }],
+    notifications: [{ id: TEST_REMINDER_ID, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}) }],
   });
+}
+
+/** D-ALERTS-2: ids of the sample alerts of «جرّب التنبيه» (below every planned reminder, which start at 100). */
+export const TEST_ALERT_IDS = [98, 97, 96] as const;
+const KEEP = new Set<number>([TEST_REMINDER_ID, ...TEST_ALERT_IDS]);
+
+/**
+ * D-ALERTS-2 «جرّب التنبيه»: sample alerts a few seconds apart, with the sound chosen on «التنبيهات» (its channel), so
+ * the person sees and hears what the day's reminders look like. Returns false when notifications are not allowed.
+ */
+export async function testAlerts(list: readonly { at: number; title: string; body: string }[], channelId?: string): Promise<boolean> {
+  if (!isPhoneApp()) return false;
+  if (!(await askNotifications())) return false;
+  const ln = await plugin();
+  await ln.schedule({
+    notifications: list.slice(0, TEST_ALERT_IDS.length).map((r, i) => ({
+      id: TEST_ALERT_IDS[i]!, title: r.title, body: r.body, schedule: { at: new Date(r.at), allowWhileIdle: true },
+      smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}),
+    })),
+  });
+  return true;
 }
 
 /**
@@ -54,8 +75,8 @@ export async function syncReminders(list: readonly Reminder[], channelId?: strin
   if (!(await askNotifications())) return 0;
   const ln = await plugin();
   const pending = await ln.getPending();
-  // the test reminder of «جرّب الأذان» (D-REMIND-1) stays: a new plan must not cancel it
-  const old = pending.notifications.filter((n) => n.id !== TEST_REMINDER_ID);
+  // the test reminders of «جرّب الأذان» (D-REMIND-1) and «جرّب التنبيه» (D-ALERTS-2) stay: a new plan must not cancel them
+  const old = pending.notifications.filter((n) => !KEEP.has(n.id));
   if (old.length) await ln.cancel({ notifications: old.map((n) => ({ id: n.id })) });
   if (!list.length) return 0;
   await ln.schedule({

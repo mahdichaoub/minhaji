@@ -21,6 +21,7 @@ import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '
 import { nextPrayer } from '../../core/adhan';
 import type { AlertSettings } from '../../core/alerts';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
+import { reminderChannel } from '../alerts/usePhoneReminders';
 import { BackupCard } from './BackupCard';
 import { TimeTab } from './TimeTab';
 import { isPhoneApp } from '../../native/reminders';
@@ -358,7 +359,7 @@ export function Programme({
         ))}
       </div>
     </section>,
-    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} />] : []),
+    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} channel={reminderChannel(settings.rem, settings.alerts)} />] : []),
     <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
       <h2 id="pg-look-h" className="title">المظهر</h2>
       <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>
