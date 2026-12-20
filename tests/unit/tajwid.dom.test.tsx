@@ -127,7 +127,8 @@ describe('S33: the course list', () => {
     expect(screen.getByText('رواية حفص · 34 درساً')).toBeTruthy();
     expect(screen.getByText('قيد مراجعة معلّم')).toBeTruthy();
     expect(screen.getByText('من دورة «تعلَّم التجويد» المجّانية')).toBeTruthy();
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(course().units.map((u) => u.title));
+    // D-TAJWID-3: «التجويد بالسور» comes first, then the 11 units
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['التجويد بالسور', ...course().units.map((u) => u.title)]);
     const rows = screen.getAllByTestId('tajwid-row');
     expect(rows).toHaveLength(34);
     const lessons = [...course().lessons].sort((a, b) => a.order - b.order);

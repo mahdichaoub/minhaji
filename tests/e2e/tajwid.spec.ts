@@ -385,3 +385,37 @@ test('«دروس التجويد»: on the Library first view every tile of the f
   });
   expect(problems, 'text cut off or outside its tile in the first category card').toEqual([]);
 });
+
+// D-TAJWID-3: «التجويد بالسور». Al-Fatiha ayah 7 through its 4 steps; nothing leaves the phone until the user asks for
+// the checker (the download is not tapped here), every screen stays inside the phone, with pictures for Mahdi.
+test('«التجويد بالسور»: Al-Fatiha ayah 7: listen, rule, quiz, your turn, all inside the screen and offline (R01, R10)', async ({ page }, info) => {
+  const outside = watchOutside(page);
+  await open(page, 'light');
+  await openList(page);
+  await page.getByTestId('tajwid-surah').click();
+  await expect(page.getByTestId('tajwid-s-listen')).toBeVisible();
+  await shot(page, 'surah-listen-1', info.project.name, 'light');
+  for (let a = 1; a < 7; a++) {
+    await page.getByRole('button', { name: 'دورك', exact: true }).click();
+    await page.getByRole('button', { name: /^الآية التالية/ }).click();
+  }
+  await expect(page.getByText('الآية 7 من 7')).toBeVisible();
+  await quranLoaded(page);
+  expectClean(await audit(page), 'surah listen 7');
+  await page.locator('.tj-next').click();
+  await expect(page.getByTestId('tajwid-s-rule')).toBeVisible();
+  expectClean(await audit(page), 'surah rule 7');
+  await shot(page, 'surah-rule-7', info.project.name, 'light');
+  await page.locator('.tj-next').click();
+  await page.getByTestId('tajwid-option').first().click();
+  await shot(page, 'surah-quiz-7', info.project.name, 'light');
+  while (await page.getByTestId('tajwid-recite').count() === 0) {
+    await page.locator('.tj-next').click();
+    const opt = page.getByTestId('tajwid-option').first();
+    if (await opt.count() && await opt.isEnabled()) await opt.click();
+  }
+  await expect(page.getByRole('button', { name: 'ابدأ الفحص' })).toBeVisible();
+  expectClean(await audit(page), 'surah your turn 7');
+  await shot(page, 'surah-turn-7', info.project.name, 'light');
+  expect(outside, 'no request leaves the phone before the user asks for the checker').toEqual([]);
+});

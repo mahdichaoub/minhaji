@@ -12,6 +12,7 @@ import { ListenCard, REVIEW, RuleCard, TurnCard } from './Cards';
 import { dayKey, digitsLatin, nextLesson, practicePick, stars, type PracticeItem } from './logic';
 import { QuizQuestion } from './Quiz';
 import { readTajwid, recordResult, setLast } from './progress';
+import { SurahEntry, SurahView, surahStart, type SurahState } from './Surah';
 import type { Course as CourseData, Lesson, Quiz, Summary } from './types';
 import './tajwid.css';
 
@@ -21,7 +22,7 @@ const TITLE = 'دروس التجويد';
 const STEPS = ['القاعدة', 'استمع', 'دورك', 'اختبار'] as const;
 const MAX_TURNS = 3;
 
-type View = 'list' | 'lesson' | 'done' | 'practice' | 'about';
+type View = 'list' | 'lesson' | 'done' | 'practice' | 'about' | 'surah';
 
 interface LessonState {
   id: string;
@@ -51,6 +52,7 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   const [quran, setQuran] = useState<QuranData | null>(null);
   const [failed, setFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
+  const [sv, setSv] = useState<SurahState | null>(null);
 
   useBackLayer(true, onBack);
   // lesson, done, practice and about → the list, then the list → the Library (R14)
@@ -62,7 +64,8 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   // The Quran loads only when a step that shows its words opens.
   const needsQuran =
     (view === 'lesson' && !!lesson && !!ls && ls.step >= 1 && (lesson.listen.length > 0 || lesson.quiz.some((q) => q.w))) ||
-    (view === 'practice' && !!practice && practice.items.some((p) => p.q.w));
+    (view === 'practice' && !!practice && practice.items.some((p) => p.q.w)) ||
+    view === 'surah';
   useEffect(() => {
     if (!needsQuran || quran) return;
     let live = true;
@@ -105,6 +108,10 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
     title = stars(result.correct, result.of) === 3 ? 'أحسنت!' : 'أتممت الدرس';
   } else if (view === 'practice') title = 'تدرّب';
   else if (view === 'about') title = 'عن هذه الدروس';
+  else if (view === 'surah' && sv) {
+    title = quran?.s[sv.s - 1]?.n ?? 'التجويد بالسور';
+    sub = `الآية ${sv.a} من 7`;
+  }
   else sub = `رواية ${course.riwaya} · ${summary.lessons} درساً`;
 
   return (
@@ -112,7 +119,8 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
       <div className="tj" data-testid="tajwid">
         {sub && <p className="tj-sub">{sub}</p>}
         {saveFailed && <p className="note tj-err" role="alert">لم يُحفظ التغيير على هذا الهاتف. حاول مرة أخرى.</p>}
-        {view === 'list' && <ListView prog={prog} doneIds={doneIds} onOpen={openLesson} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} onAbout={() => setView('about')} />}
+        {view === 'surah' && sv && <SurahView st={sv} set={(p) => setSv((x) => (x ? { ...x, ...p } : x))} quran={quran} failed={failed} onDone={() => setView('list')} onLesson={openLesson} />}
+        {view === 'list' && <ListView onSurah={(n) => { setSv(surahStart(n)); setView('surah'); }} prog={prog} doneIds={doneIds} onOpen={openLesson} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} onAbout={() => setView('about')} />}
         {view === 'lesson' && lesson && ls && <LessonView lesson={lesson} ls={ls} patch={patch} goStep={goStep} quran={quran} failed={failed} onNavigate={onNavigate} onFinish={finishLesson} />}
         {view === 'done' && result && <DoneView result={result} onOpen={openLesson} onList={() => setView('list')} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} />}
         {view === 'practice' && practice && <PracticeView practice={practice} setPractice={setPractice} doneIds={doneIds} quran={quran} onList={() => setView('list')} />}
@@ -126,7 +134,8 @@ const newPractice = (done: string[], seed: string): PracticeState => ({ seed, it
 
 // ---------- the list ----------
 
-function ListView({ prog, doneIds, onOpen, onPractice, onAbout }: {
+function ListView({ prog, doneIds, onOpen, onPractice, onAbout, onSurah }: {
+  onSurah: (s: number) => void;
   prog: ReturnType<typeof readTajwid>;
   doneIds: string[];
   onOpen: (id: string) => void;
@@ -154,6 +163,7 @@ function ListView({ prog, doneIds, onOpen, onPractice, onAbout }: {
         <Button icon="list" onClick={onAbout}>عن هذه الدروس</Button>
       </div>
       {none && <p className="note tj-hint">أتمم درساً واحداً لتتدرّب</p>}
+      <SurahEntry onOpen={onSurah} />
       {course.units.map((u) => {
         const mine = lessons.filter((l) => l.unit === u.id);
         const n = mine.filter((l) => prog.done[l.id]).length;

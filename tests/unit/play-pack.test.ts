@@ -36,6 +36,8 @@ describe('D-PLAY-1: privacy page', () => {
       USE_FULL_SCREEN_INTENT: /Adhan page:.*even when the phone is locked/,
       FOREGROUND_SERVICE: /plays the adhan recording stored inside it/,
       FOREGROUND_SERVICE_MEDIA_PLAYBACK: /plays the adhan recording stored inside it/,
+      RECORD_AUDIO: /Recitation check \(optional\):.*microphone only while you recite/,
+      MODIFY_AUDIO_SETTINGS: /Recitation check \(optional\):.*microphone only while you recite/,
     };
     for (const p of perms) {
       expect(explained[p], `permission ${p} is not covered by the privacy page`).toBeDefined();

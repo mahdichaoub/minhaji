@@ -168,3 +168,24 @@
 .tj-donerow { display: flex; align-items: center; gap: 10px; text-align: start; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius-small); }
 .tj-donerow small { font-size: 13px; color: var(--mute); }
 .tj-about { gap: 10px; }
+
+/* ---------- «التجويد بالسور» (D-TAJWID-3) ---------- */
+.tj-bysurah { border: 1px solid var(--gold); border-radius: var(--radius-small); padding: 10px 12px; background: var(--surface); }
+.tj-srule { display: grid; gap: 8px; padding-block: 8px; border-block-end: 1px solid var(--line); }
+.tj-srule:last-child { border-block-end: 0; }
+.tj-bar { block-size: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.tj-bar i { display: block; block-size: 100%; background: var(--gold); }
+.tj-rec { display: grid; justify-items: center; gap: 10px; }
+.tj-mic { inline-size: 64px; block-size: 64px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 18%, transparent); }
+.tj-verdict { font-weight: 700; font-size: 17px; color: var(--danger); margin-block: 6px; }
+.tj-verdict.is-ok { color: var(--accent); }
+.tj-lines { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 15px; line-height: 1.6; }
+.tj-lines .is-hint { color: var(--gold-ink); }
+.tj-ab { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-block: 8px; }
+.tj-honest { font-size: 14px; margin-block-start: 8px; }
+.tj-w { border-radius: 6px; padding-inline: 2px; }
+.tj-w-wrong { color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, transparent); text-decoration: underline wavy var(--danger); }
+.tj-w-missing { color: var(--mute); background: color-mix(in srgb, var(--mute) 14%, transparent); text-decoration: line-through; }
+.tj-w-hint { background: color-mix(in srgb, var(--gold) 22%, transparent); }
+.tj-w-todo { color: var(--mute); }
+@media (prefers-reduced-motion: no-preference) { .tj-mic { transition: box-shadow 0.3s; } }
