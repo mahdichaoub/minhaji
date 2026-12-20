@@ -3,6 +3,7 @@ package com.mahdicorp.manhaji.adhan;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.KeyguardManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -10,6 +11,7 @@ import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
+import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import com.mahdicorp.manhaji.MainActivity;
@@ -71,6 +73,25 @@ public final class AlertNotice {
         }
     }
 
+    /** D-ALERTS-5: the app may open a page over other apps («الظهور فوق التطبيقات»). */
+    static boolean overlay(Context c) {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(c);
+    }
+
+    /**
+     * D-ALERTS-5: will the alert's full page show? Over other apps when allowed; otherwise Android opens it only on a
+     * locked or dark phone, and only when full-screen pages are allowed. When it shows, the page rings, not the banner.
+     */
+    private static boolean pageShows(Context c) {
+        if (overlay(c)) return true;
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
+        boolean locked = (pm != null && !pm.isInteractive()) || (km != null && km.isKeyguardLocked());
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        boolean full = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
+        return locked && full;
+    }
+
     private static String str(Intent i, String k) {
         String v = i.getStringExtra(k);
         return v == null ? "" : v;
@@ -90,7 +111,10 @@ public final class AlertNotice {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
             .putExtra(AdhanActivity.EXTRA_KIND, AdhanActivity.KIND_ALERT)
             .putExtra(AdhanService.EXTRA_TITLE, title)
-            .putExtra(AdhanService.EXTRA_BODY, body);
+            .putExtra(AdhanService.EXTRA_BODY, body)
+            .putExtra(EXTRA_CHANNEL, ch)
+            .putExtra(AdhanScheduler.KEY_ID, id);
+        boolean onPage = pageShows(c);
         PendingIntent page = PendingIntent.getActivity(c, 7900 + (id % 800), full, flags);
         Notification n = new NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_star)
@@ -104,6 +128,8 @@ public final class AlertNotice {
             .setAutoCancel(true)
             .setContentIntent(app)
             .setFullScreenIntent(page, true)
+            // D-ALERTS-5: the full page rings the alert itself (as an alarm, until «حسناً»), so the banner stays quiet
+            .setSilent(onPage)
             .build();
         try {
             NotificationManagerCompat.from(c).notify(id, n);
@@ -111,5 +137,13 @@ public final class AlertNotice {
             return; // notifications are off for the app: nothing can be shown
         }
         wakeScreen(c, 8000L);
+        // D-ALERTS-5: while the phone is in use the full page opens over the other apps, when the app may do so
+        if (overlay(c)) {
+            try {
+                c.startActivity(full);
+            } catch (RuntimeException ignored) {
+                // refused: the banner (and the full-screen intent on a locked phone) still show it
+            }
+        }
     }
 }

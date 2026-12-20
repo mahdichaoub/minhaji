@@ -1,12 +1,20 @@
 package com.mahdicorp.manhaji.adhan;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -28,10 +36,17 @@ public class AdhanActivity extends Activity {
     static final String EXTRA_KIND = "manhaji.adhan.kind";
     static final String KIND_ALERT = "alert";
     private static final long ALERT_SHOW_MS = 60_000L;
+    /** D-ALERTS-5: an alert rings this long at most (until «حسناً» or «افتح منهاجي»). */
+    private static final long ALERT_RING_MS = 30_000L;
+    private static final long[] ALERT_BUZZ = {0, 500, 400, 500, 1200};
     private static WeakReference<AdhanActivity> shown = new WeakReference<>(null);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable close = this::finish;
+    private final Runnable hush = this::quiet;
+    private MediaPlayer player;
+    private Vibrator buzzer;
+    private int ringingId = -1;
 
     /** Closes the adhan page when the adhan ends (called by AdhanService). */
     static void closeAdhan() {
@@ -107,9 +122,17 @@ public class AdhanActivity extends Activity {
         boolean alert = isAlert();
         handler.removeCallbacks(close);
         if (alert) {
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            // D-ALERTS-5: the page stays lit and rings the alert like an alarm (the same alert opened twice rings once)
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             handler.postDelayed(close, ALERT_SHOW_MS);
+            int id = i.getIntExtra(AdhanScheduler.KEY_ID, 0);
+            if (id != ringingId || player == null && buzzer == null) {
+                quiet();
+                ringingId = id;
+                ring(str(i, AlertNotice.EXTRA_CHANNEL));
+            }
         } else {
+            quiet();
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
         shown = new WeakReference<>(this);
@@ -124,15 +147,82 @@ public class AdhanActivity extends Activity {
         page.addView(text(str(i, AdhanService.EXTRA_BODY), 19, getColor(R.color.adhan_page_text), false));
         page.addView(button(alert ? "حسناً" : "إيقاف", true, v -> {
             if (!alert) stopAdhan();
+            quiet();
             finish();
         }));
         page.addView(button("افتح منهاجي", false, v -> {
             Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             if (!alert) open.putExtra(AdhanService.EXTRA_PRAYER, str(i, AdhanService.EXTRA_PRAYER)).putExtra(AdhanService.EXTRA_AT, i.getLongExtra(AdhanService.EXTRA_AT, System.currentTimeMillis()));
             startActivity(open);
+            quiet();
             finish();
         }));
         setContentView(page);
+    }
+
+    /**
+     * D-ALERTS-5: rings the alert as an alarm: «نغمة منهاجي» or the phone's own sound, looping, with vibration («اهتزاز
+     * فقط»: vibration only). On vibrate mode it rings too, like the adhan; on silent it stays quiet.
+     */
+    private void ring(String channel) {
+        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        int mode = am == null ? AudioManager.RINGER_MODE_NORMAL : am.getRingerMode();
+        if (mode == AudioManager.RINGER_MODE_SILENT) return;
+        buzz();
+        if (AlertNotice.VIBRATE.equals(channel)) {
+            handler.postDelayed(hush, ALERT_RING_MS);
+            return;
+        }
+        Uri sound = AlertNotice.PHONE.equals(channel)
+            ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            : Uri.parse("android.resource://" + getPackageName() + "/raw/manhaji_chime");
+        try {
+            MediaPlayer p = new MediaPlayer();
+            p.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build());
+            p.setDataSource(this, sound);
+            p.setLooping(true);
+            p.prepare();
+            p.start();
+            player = p;
+        } catch (Exception e) {
+            // the sound could not start: the vibration still calls
+        }
+        handler.postDelayed(hush, ALERT_RING_MS);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void buzz() {
+        Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        if (v == null || !v.hasVibrator()) return;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) v.vibrate(VibrationEffect.createWaveform(ALERT_BUZZ, 0));
+            else v.vibrate(ALERT_BUZZ, 0);
+            buzzer = v;
+        } catch (RuntimeException ignored) {
+            // no vibration on this phone
+        }
+    }
+
+    /** Stops the alert's sound and vibration (the page may stay a little longer, lit no more). */
+    private void quiet() {
+        handler.removeCallbacks(hush);
+        if (player != null) {
+            try {
+                player.stop();
+            } catch (RuntimeException ignored) {
+                // already stopped
+            }
+            player.release();
+            player = null;
+        }
+        if (buzzer != null) {
+            buzzer.cancel();
+            buzzer = null;
+        }
+        if (!isFinishing()) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
 
     private void stopAdhan() {
@@ -146,6 +236,7 @@ public class AdhanActivity extends Activity {
     @Override
     protected void onDestroy() {
         handler.removeCallbacks(close);
+        quiet();
         if (shown.get() == this) shown = new WeakReference<>(null);
         super.onDestroy();
     }
