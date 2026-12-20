@@ -102,16 +102,17 @@ def hear(shard, of):
     json.dump(out, open(os.path.join(WORK, f'heard-{shard}.json'), 'w'), ensure_ascii=False)
 
 
-def plan(words, verses, quiet):
-    """[begin, end] seconds per ayah from the heard words and their times. The heard letters are lined up with the
-    ayahs (edlib, infix, so the basmala before ayah 1 is skipped); an ayah ends after the word of its last letter and
-    the next starts before the word of its first letter, at a short pause (`quiet`) between the two when there is one."""
+def plan(pieces, heard, verses, quiet):
+    """[begin, end] seconds per ayah. The heard text of each piece (between pauses) is lined up with the ayahs (edlib,
+    infix, so the basmala before ayah 1 is skipped). Two ayahs in different pieces: cut at the pause between them.
+    Two ayahs inside one piece (the reciter did not pause): at the share of the piece's letters heard before the next
+    ayah, moved to the longest short pause (`quiet`, silencedetect -30 dB 0.12 s) within 2.5 s."""
     import edlib
-    htext, ht0, ht1 = [], [], []
-    for w, s, e in words:
-        htext.append(w)
-        ht0 += [s] * len(w)
-        ht1 += [e] * len(w)
+    htext, hpiece, hoff = [], [], []
+    for k, h in enumerate(heard):
+        htext.append(h)
+        hpiece += [k] * len(h)
+        hoff += list(range(len(h)))
     htext = ''.join(htext)
     ref = ''.join(verses)
     starts, n = [], 0
@@ -133,37 +134,51 @@ def plan(words, verses, quiet):
     def near(i, step):
         while i not in r2h and 0 <= i < len(ref):
             i += step
-        return r2h.get(i)
+        return r2h[i]
 
-    first = [ht0[near(starts[a], 1)] for a in range(len(verses))]
-    last = [ht1[near(starts[a] + len(verses[a]) - 1, -1)] for a in range(len(verses))]
-    cuts = [[first[0] - 0.2, None]]
+    first = [near(starts[a], 1) for a in range(len(verses))]
+    last = [near(starts[a] + len(verses[a]) - 1, -1) for a in range(len(verses))]
+    cuts = [[pieces[hpiece[first[0]]][0] - 0.15, None]]
+    inside = 0
     for a in range(len(verses) - 1):
-        lo, hi_ = last[a], first[a + 1]
-        if hi_ < lo:
-            lo, hi_ = hi_, lo
-        gap = [(y - x, (x + y) / 2) for x, y in quiet if lo - 0.4 <= (x + y) / 2 <= hi_ + 0.4]
-        t = max(gap)[1] if gap else (lo + hi_) / 2
+        pl, pf = hpiece[last[a]], hpiece[first[a + 1]]
+        if pl >= pf:
+            # the reciter pauses at the end of almost every ayah, and the model sometimes drops the last words of a
+            # long piece or hears a repeat, so an ayah start is taken to the nearer edge of its piece
+            share = hoff[first[a + 1]] / max(1, len(heard[pf]))
+            print('BAQARA-EDGE ' + json.dumps({'a': a + 2, 'piece': pf, 'share': round(share, 2), 'heard': heard[pf]}, ensure_ascii=False), flush=True)
+            if share < 0.5 and pf > 0:
+                pl, pf = pf - 1, pf
+            elif pf + 1 < len(pieces):
+                pl, pf = pf, pf + 1
+        if pl < pf:
+            cuts[-1][1] = pieces[pl][1] + 0.3
+            cuts.append([pieces[pf][0] - 0.15, None])
+            continue
+        inside += 1
+        b, e = pieces[pf]
+        t = b + (e - b) * hoff[first[a + 1]] / max(1, len(heard[pf]))
+        gap = [(y - x, (x + y) / 2) for x, y in quiet if b < (x + y) / 2 < e and abs((x + y) / 2 - t) <= 2.5]
+        if gap:
+            t = max(gap)[1]
         cuts[-1][1] = t + 0.1
         cuts.append([t - 0.1, None])
-    cuts[-1][1] = last[-1] + 0.4
+    cuts[-1][1] = pieces[hpiece[last[-1]]][1] + 0.3
+    print(f'BAQARA {inside} ayah starts inside a piece', flush=True)
     return [[round(max(0.0, x), 2), round(y, 2)] for x, y in cuts]
 
 
 def cut():
     src, audio, sr, total, pieces, _ = prepare(model=False)
-    got = {}
-    for name in os.listdir(WORK):
-        if name.startswith('heard-'):
-            got.update({int(k): v for k, v in json.load(open(os.path.join(WORK, name))).items()})
-    print(f'BAQARA heard {len(got)} of {len(pieces)} pieces', flush=True)
-    words = [w for k in sorted(got) for w in got[k][2]]
-    heard = [''.join(w[0] for w in got[k][2]) if k in got else '' for k in range(len(pieces))]
+    # what the model heard in each piece (the first run's `hear`, kept from its log)
+    saved = json.load(open(os.path.join(HERE, 'baqara-heard.json'), encoding='utf-8'))
+    if [[round(b, 2), round(e, 2)] for b, e in pieces] != [[b, e] for b, e, _ in saved]:
+        raise SystemExit('the pieces differ from the ones heard before')
+    heard = [h for _, _, h in saved]
     quran = json.load(open(os.path.join(HERE, '../../src/content/quran.json')))
     verses = [norm(v) for v in quran['s'][1]['v']]
-    verses[0] = 'الم'  # recited as the letter names; the model writes what it reads in the mushaf
     quiet = pauses(os.path.join(WORK, '2.wav'), -30, 0.12)
-    cuts = plan(words, verses, quiet)
+    cuts = plan(pieces, heard, verses, quiet)
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode='w:gz') as tar:
         for a, (b, e) in enumerate(cuts, 1):
