@@ -49,9 +49,8 @@ def pauses(path, noise=-30, d=0.3):
     return list(zip(st, en))
 
 
-def main():
-    import edlib, numpy as np, soundfile as sf
-    from transformers import pipeline
+def prepare(model=True):
+    import soundfile as sf
 
     f = json.load(open(os.path.join(HERE, 'files.json')))['2']
     src = os.path.join(WORK, '2.mp3')
@@ -75,15 +74,42 @@ def main():
         while e - b > 0.25:
             pieces.append((b, min(e, b + 28)))
             b += 28
-    asr = pipeline('automatic-speech-recognition', model='tarteel-ai/whisper-base-ar-quran', device='cpu')
-    heard = []
-    batch = 16
-    for i in range(0, len(pieces), batch):
-        chunk = [audio[int(b * sr):int(e * sr)] for b, e in pieces[i:i + batch]]
-        out = asr([{'raw': c, 'sampling_rate': sr} for c in chunk], batch_size=batch)
-        heard += [norm(o['text']) for o in out]
-        if i % (batch * 20) == 0:
-            print(f'  heard {i + len(chunk)}/{len(pieces)}', flush=True)
+    if not model:
+        return src, audio, sr, total, pieces, None
+    # the same model, converted for CTranslate2 (int8 on the CPU, several times faster than transformers)
+    from faster_whisper import WhisperModel
+    ct2 = os.path.join(WORK, 'ct2')
+    if not os.path.exists(ct2):
+        subprocess.run(['ct2-transformers-converter', '--model', 'tarteel-ai/whisper-base-ar-quran', '--output_dir', ct2,
+                        '--quantization', 'int8'], check=True)
+    model = WhisperModel(ct2, device='cpu', compute_type='int8', cpu_threads=os.cpu_count() or 4)
+    return src, audio, sr, total, pieces, model
+
+
+def hear(shard, of):
+    src, audio, sr, total, pieces, model = prepare()
+    out = {}
+    t0 = time.time()
+    for i, (b, e) in enumerate(pieces):
+        if i % of != shard:
+            continue
+        segs, _ = model.transcribe(audio[int(b * sr):int(e * sr)], language='ar', beam_size=1, without_timestamps=True,
+                                   condition_on_previous_text=False, vad_filter=False, max_new_tokens=160)
+        out[i] = norm(''.join(s.text for s in segs))
+        print('HEARD ' + json.dumps([i, round(b, 2), round(e, 2), out[i]], ensure_ascii=False), flush=True)
+        print(f'  {len(out)} pieces in {time.time() - t0:.0f} s', flush=True)
+    json.dump(out, open(os.path.join(WORK, f'heard-{shard}.json'), 'w'), ensure_ascii=False)
+
+
+def cut():
+    import edlib
+    src, audio, sr, total, pieces, _ = prepare(model=False)
+    heard = [''] * len(pieces)
+    for name in os.listdir(WORK):
+        if name.startswith('heard-'):
+            for k, v in json.load(open(os.path.join(WORK, name))).items():
+                heard[int(k)] = v
+    print(f'BAQARA heard {sum(1 for h in heard if h)} of {len(pieces)} pieces', flush=True)
 
     # the heard text, with the piece each letter came from
     htext, hpiece = [], []
@@ -146,4 +172,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1] == 'hear':
+        hear(int(sys.argv[2]), int(sys.argv[3]))
+    else:
+        cut()

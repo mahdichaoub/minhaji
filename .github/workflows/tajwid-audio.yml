@@ -9,11 +9,48 @@ on:
 permissions:
   contents: read
 jobs:
-  baqara:
+  fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 170
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: download the recording once (checked by sha256 against files.json)
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, 'tools/tajwid-audio')
+          import baqara
+          f = json.load(open('tools/tajwid-audio/files.json'))['2']
+          baqara.get(f['url'], 'tools/tajwid-audio/.work/2.mp3')
+          PY
+          sha256sum tools/tajwid-audio/.work/2.mp3
+      - uses: actions/upload-artifact@v4
+        with: { name: baqara-mp3, path: tools/tajwid-audio/.work/2.mp3, retention-days: 2 }
+  hear:
+    needs: fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3, 4, 5, 6, 7] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: baqara-mp3, path: tools/tajwid-audio/.work }
       - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
-      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers edlib soundfile numpy
-      - run: python3 tools/tajwid-audio/baqara.py
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers soundfile numpy faster-whisper ctranslate2
+      - run: python3 tools/tajwid-audio/baqara.py hear ${{ matrix.shard }} 8
+      - uses: actions/upload-artifact@v4
+        with: { name: 'heard-${{ matrix.shard }}', path: 'tools/tajwid-audio/.work/heard-${{ matrix.shard }}.json', retention-days: 2 }
+  cut:
+    needs: [fetch, hear]
+    if: always() && needs.fetch.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: tools/tajwid-audio/.work, merge-multiple: true }
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -q edlib soundfile numpy
+      - run: python3 tools/tajwid-audio/baqara.py cut
