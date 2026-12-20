@@ -219,3 +219,9 @@
 - New: @tilawa/core 2.5.1, onnxruntime-web 1.30.0 (MIT); RECORD_AUDIO + MODIFY_AUDIO_SETTINGS; privacy page line in 3 languages; the 28 MB ONNX WebGPU file is not shipped (vite plugin), the checker fetches its runtime with the model.
 - Tests: tests/unit/tajwid-surah.test.ts (plan, reading the check), tests/unit/tajwid-surah.dom.test.tsx (the 4 steps, checker loads only on tap, marked result), e2e «التجويد بالسور» at 3 sizes (inside the screen, offline before the tap). Tilawa itself tried in node on Al-Fatiha: clean → 0 mistakes, a skipped ayah → skipped_passage, the wrong ayah → seen as the other ayah.
 - Rollback: tajwid.on = false hides the whole course; or revert the S33b commits.
+
+## D-BARS-1 · No white bars at the top and bottom (19 Dec 2026)
+- **What:** `BarsPlugin.java` (registered in `MainActivity`) paints the window ground, the status bar, the 3-button bar and their icons; `src/native/bars.ts` sends the header green and the page's bottom colour, again on every page or look change; `styles.xml` starts the window and bars in emerald instead of white.
+- **Why:** Mahdi, 19 Dec 15:56: the top and bottom were white when he opened the app.
+- **Tests:** tests/unit/bars.test.ts (colour reading, icon choice, Android files); colours read in Chromium on the opening, Home by day and at night.
+- **Rollback:** revert the PR; the bars go back to Android's defaults.
