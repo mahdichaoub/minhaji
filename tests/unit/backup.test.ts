@@ -1,4 +1,5 @@
 // S15: the backup file, restore with one undo, and the import of a v23 backup file into the new records.
+import { DEFAULT_ALERTS } from '../../src/core/alerts';
 import { describe, expect, it } from 'vitest';
 import {
   backupName, backupText, currentRecords, fromV23, makeBackup, MAX_BYTES, readBackup, restoreRecords, UNDO_KEY,
@@ -161,7 +162,7 @@ describe('v23 import (S15)', () => {
     expect(prog.n).toEqual({ sabah_x: 7 });
     expect(prog.added).toEqual([{ id: 'c_s1_fajr', lid: 's1', pid: 'fajr' }]);
     expect(prog.my.map((m) => [m.t, m.n, m.w, m.p])).toEqual([['سبحان الله', 33, 'after', ['asr']]]);
-    expect(loadSettings(store)).toEqual({ city: 'rabat', hoff: -1, off: { fajr: 2, isha: -3 }, look: 'night', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true }, where: 'city' });
+    expect(loadSettings(store)).toEqual({ city: 'rabat', hoff: -1, off: { fajr: 2, isha: -3 }, look: 'night', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true }, where: 'city', alerts: DEFAULT_ALERTS });
     // Parts with no screen yet are kept, unchanged.
     expect(store.get(V23_REST_KEY)).toEqual({
       'cfg.sleep': '23:00', 'cfg.work': V23.cfg.work, 'cfg.tgt': { quran: 20 }, 'cfg.rem': { on: true, every: 60 },
@@ -173,7 +174,7 @@ describe('v23 import (S15)', () => {
     expect((fromV23({ d: {}, cfg: { look: 'claude' } })['settings.v1'] as { look: string }).look).toBe('auto');
     const store = createStore(memoryBackend(), () => NOW);
     restoreRecords(store, fromV23({ d: {} }), NOW);
-    expect(loadSettings(store)).toEqual({ city: 'marrakech', hoff: loadSettings(createStore(memoryBackend())).hoff, off: {}, look: 'auto', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true }, where: 'city' });
+    expect(loadSettings(store)).toEqual({ city: 'marrakech', hoff: loadSettings(createStore(memoryBackend())).hoff, off: {}, look: 'auto', rem: { adhan: true, ap: { fajr: true, dhuhr: true, asr: true, maghrib: true, isha: true }, sound: true }, where: 'city', alerts: DEFAULT_ALERTS });
     expect(loadProgramme(store)).toEqual({ hidden: [], n: {}, added: [], my: [] });
     expect(store.get(V23_REST_KEY)).toBeUndefined();
   });

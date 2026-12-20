@@ -49,7 +49,7 @@ export async function testReminder(at: number, title: string, body: string): Pro
  * Replaces every reminder the phone holds with this list. Asks once for permission to show notifications; if the
  * answer is no, nothing is set. Returns how many reminders the phone now holds.
  */
-export async function syncReminders(list: readonly Reminder[]): Promise<number> {
+export async function syncReminders(list: readonly Reminder[], channelId?: string): Promise<number> {
   if (!isPhoneApp()) return 0;
   if (!(await askNotifications())) return 0;
   const ln = await plugin();
@@ -63,6 +63,8 @@ export async function syncReminders(list: readonly Reminder[]): Promise<number> 
       id: r.id, title: r.title, body: r.body,
       schedule: { at: new Date(r.at), allowWhileIdle: true },
       smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold,
+      // D-ALERTS-1: the sound chosen on «التنبيهات» (its channel); none given, the plugin's default as before
+      ...(channelId ? { channelId } : {}),
     })),
   });
   return list.length;
