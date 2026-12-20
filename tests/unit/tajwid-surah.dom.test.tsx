@@ -119,3 +119,52 @@ describe('D-TAJWID-3 surah view', () => {
     expect((await screen.findByTestId('tajwid-result')).textContent).toContain('أحسنت، قراءتك للكلمات صحيحة.');
   });
 });
+
+// D-TAJWID-4: Al-Baqara by mushaf pages, the rules found on its words.
+describe('D-TAJWID-4 Al-Baqara by pages', () => {
+  async function openBaqara() {
+    render(
+      <BackProvider browserHistory={false}>
+        <Suspense fallback={null}>
+          <tajwid.Page store={createStore(memoryBackend())} onNavigate={vi.fn()} onBack={vi.fn()} />
+        </Suspense>
+      </BackProvider>,
+    );
+    await screen.findByTestId('tajwid-index', {}, { timeout: 10000 });
+    fireEvent.click(screen.getByTestId('tajwid-surah-2'));
+    await screen.findByTestId('tajwid-pages', {}, { timeout: 10000 });
+  }
+
+  it('the course list offers Al-Baqara; it opens on its 48 pages', async () => {
+    await openBaqara();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('البقرة');
+    expect(screen.getByText('48 صفحة · 286 آية')).toBeTruthy();
+    const pages = screen.getAllByTestId('tajwid-page');
+    expect(pages).toHaveLength(48);
+    expect(pages[0]!.textContent).toContain('صفحة 2');
+    expect(pages[0]!.textContent).toContain('الآيات 1–5');
+  });
+
+  it('page 2: ayah by ayah; the rule card names the words; the last ayah leads to page 3', async () => {
+    await openBaqara();
+    fireEvent.click(screen.getAllByTestId('tajwid-page')[0]!);
+    await screen.findByTestId('tajwid-s-listen');
+    expect(screen.getByText('صفحة 2 · الآية 1 من 286')).toBeTruthy();
+    for (let a = 1; a < 5; a++) {
+      fireEvent.click(screen.getByRole('button', { name: 'دورك' }));
+      await screen.findByTestId('tajwid-recite');
+      next();
+      await screen.findByTestId('tajwid-s-listen');
+    }
+    expect(screen.getByText('صفحة 2 · الآية 5 من 286')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'القاعدة' }));
+    expect(screen.getAllByTestId('tajwid-where').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'دورك' }));
+    await screen.findByTestId('tajwid-recite');
+    expect(document.querySelector('.tj-next')!.textContent).toBe('الصفحة التالية (3)');
+    next();
+    await screen.findByTestId('tajwid-s-listen');
+    expect(screen.getByText('صفحة 3 · الآية 6 من 286')).toBeTruthy();
+    expect(fake.loads).toBe(0);
+  });
+});

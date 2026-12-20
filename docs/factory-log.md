@@ -243,3 +243,10 @@
 - **Why:** Mahdi, 19 Dec: "find a solution about saving the progress"; "Yes all" to the plan.
 - **Tests:** tests/unit/keep.test.ts (12), tests/unit/backup.dom.test.tsx (+1). The Java side is only checked on Mahdi's phone (no Android emulator here).
 - **Rollback:** revert the PR; saving goes back to the web view only. The copy file and the backup files stay on the phone and harm nothing.
+
+## S33c · Al-Baqara in tajwid by surah (D-TAJWID-4) · 20 Dec 2026
+- What: «سورة البقرة» under «التجويد بالسور»: 48 mushaf pages, each ayah with listen, rule (the rules found on its words, under their lessons), quiz, your turn (Tilawa check as for Al-Fatiha).
+- Why: Mahdi 20 Dec 12:27 asked for Al-Baqara, not only Al-Fatiha.
+- New: src/tajwid/data/baqara.json (cpfair/quran-tajweed, CC BY 4.0) from tools/tajwid-rules/build.py; one-time voice job (Mahdi's OK 12:35).
+- Tests: tajwid-baqara.test.ts (data, pages, plan, word question), Al-Baqara DOM tests, e2e Al-Baqara pages and 2:255 at 3 sizes.
+- Rollback: SURAHS without Al-Baqara hides it; or revert the commits.

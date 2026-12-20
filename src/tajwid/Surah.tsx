@@ -8,20 +8,32 @@ import { Button, Icon } from '../ui';
 import { clipUrl } from './audio';
 import { Inline } from './Blocks';
 import { CHECKER_MB, loadChecker, MicError, prepareMic, startTake, type Take } from './check';
+import baqaraJson from './data/baqara.json';
 import courseJson from './data/course.json';
 import { refLabel } from './logic';
 import { Paper } from './Paper';
 import { Player } from './Player';
 import { QuizQuestion } from './Quiz';
-import { ayahPlan, ayahSteps, ayahWords, readCheck, SURAHS, type CheckResult } from './surah';
+import { ayahPlan, ayahSteps, ayahWords, readCheck, SURAHS, surahPages, type CheckResult, type Found, type SurahPage } from './surah';
 import type { Course } from './types';
 
 const course = courseJson as unknown as Course;
+const baqara = baqaraJson as unknown as { credit: string; ayahs: Record<string, Found> };
+/** The rules found on the words of an ayah (Al-Baqara only; Al-Fatiha uses the course's own examples). */
+export const foundFor = (s: number, a: number): Found => (s === 2 ? baqara.ayahs[String(a)] ?? [] : []);
+export const BAQARA_CREDIT = baqara.credit;
+const SURAH_NAME: Record<number, string> = { 1: 'سورة الفاتحة', 2: 'سورة البقرة' };
+/** The pages of a surah that goes by pages, or null. */
+export function pagesOf(quran: QuranData | null, s: number): SurahPage[] | null {
+  const x = SURAHS.find((y) => y.s === s);
+  if (!x?.pages || !quran) return null;
+  return surahPages(quran.p, s, x.ayahs);
+}
 const STEP_NAME = { listen: 'استمع', rule: 'القاعدة', quiz: 'اختبار', turn: 'دورك' } as const;
 export const HONEST = 'الفحص الآلي يتأكد من الكلمات. أما دقائق التجويد (طول الغنّة والمدّ، الإخفاء، القلقلة) فقارن تلاوتك بتلاوة القارئ بأذنك، واعرضها على معلّم.';
 
 /** The entry on the course list. */
-export function SurahEntry({ quranName, onOpen }: { quranName?: string; onOpen: (s: number) => void }) {
+export function SurahEntry({ onOpen }: { onOpen: (s: number) => void }) {
   return (
     <section className="tj-unit tj-bysurah" aria-labelledby="tj-bys">
       <div className="tj-uhead">
@@ -29,9 +41,9 @@ export function SurahEntry({ quranName, onOpen }: { quranName?: string; onOpen: 
         <span className="tj-count">جديد</span>
       </div>
       <p className="mute small tj-ud">تعلّم الأحكام وأنت تقرأ سورةً، آيةً بعد آية: استمع، القاعدة، اختبار، ثم اقرأ أنت ويُفحص نطقك للكلمات.</p>
-      {SURAHS.map(({ s, ayahs }) => (
-        <button key={s} type="button" className="tj-resume" data-testid="tajwid-surah" onClick={() => onOpen(s)}>
-          <span>{quranName ?? 'سورة الفاتحة'} · {ayahs} آيات</span>
+      {SURAHS.map(({ s, ayahs, pages }) => (
+        <button key={s} type="button" className="tj-resume" data-testid={s === 1 ? 'tajwid-surah' : `tajwid-surah-${s}`} onClick={() => onOpen(s)}>
+          <span>{SURAH_NAME[s]} · {ayahs} {ayahs > 10 ? 'آية' : 'آيات'}{pages ? ' · صفحةً صفحة' : ''}</span>
           <Icon name="next" size={20} />
         </button>
       ))}
@@ -39,8 +51,31 @@ export function SurahEntry({ quranName, onOpen }: { quranName?: string; onOpen: 
   );
 }
 
-export interface SurahState { s: number; a: number; step: number; qi: number; pick: number | null; slow: boolean }
-export const surahStart = (s: number): SurahState => ({ s, a: 1, step: 0, qi: 0, pick: null, slow: false });
+/** page: the mushaf page open (a surah by pages), or null for its page list. */
+export interface SurahState { s: number; a: number; step: number; qi: number; pick: number | null; slow: boolean; page: number | null }
+export const surahStart = (s: number): SurahState => ({ s, a: 1, step: 0, qi: 0, pick: null, slow: false, page: null });
+
+/** The page list of a surah by pages: each page with its ayahs. */
+export function PageList({ pages, onOpen }: { pages: SurahPage[]; onOpen: (p: SurahPage) => void }) {
+  return (
+    <div className="tj-main tj-single" data-testid="tajwid-pages">
+      <section className="card tj-page" aria-label="الصفحات">
+        <p className="mute small">اختر صفحةً من المصحف، ثم تعلّم آياتها آيةً بعد آية.</p>
+        <ul className="tj-pages">
+          {pages.map((p) => (
+            <li key={p.page}>
+              <button type="button" className="tj-pagebtn" data-testid="tajwid-page" onClick={() => onOpen(p)}>
+                <b>صفحة {p.page}</b>
+                <span>{p.from === p.to ? `الآية ${p.from}` : `الآيات ${p.from}–${p.to}`}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="tj-credit">{BAQARA_CREDIT}</p>
+      </section>
+    </div>
+  );
+}
 
 export function SurahView({ st, set, quran, failed, onDone, onLesson }: {
   st: SurahState;
@@ -51,12 +86,21 @@ export function SurahView({ st, set, quran, failed, onDone, onLesson }: {
   onLesson: (id: string) => void;
 }) {
   const total = SURAHS.find((x) => x.s === st.s)?.ayahs ?? 1;
-  const plan = ayahPlan(course, st.s, st.a);
+  const tokens = quran?.s[st.s - 1]?.v[st.a - 1]?.split(' ') ?? [];
+  const plan = ayahPlan(course, st.s, st.a, foundFor(st.s, st.a), tokens);
+  const pages = pagesOf(quran, st.s);
+  const page = pages?.find((p) => p.page === st.page) ?? null;
   const steps = ayahSteps(plan);
   const step = steps[st.step] ?? 'listen';
   const url = clipUrl(`${st.s}:${st.a}`);
   const lastAyah = st.a >= total;
-  const nextAyah = () => (lastAyah ? onDone() : set({ a: st.a + 1, step: 0, qi: 0, pick: null }));
+  const pageEnd = !!page && st.a >= page.to && !lastAyah;
+  const nextPage = page ? pages?.find((p) => p.page === page.page + 1) : undefined;
+  const nextAyah = () => {
+    if (lastAyah) onDone();
+    else if (pageEnd && nextPage) set({ page: nextPage.page, a: nextPage.from, step: 0, qi: 0, pick: null });
+    else set({ a: st.a + 1, step: 0, qi: 0, pick: null });
+  };
   const goStep = (i: number) => set({ step: i, qi: 0, pick: null });
 
   let body: React.ReactNode;
@@ -80,6 +124,12 @@ export function SurahView({ st, set, quran, failed, onDone, onLesson }: {
         {plan.lessons.map((l) => (
           <div key={l.id} className="tj-srule">
             <p className="tj-names">{(l.rules.length ? l.rules : [l.id]).map((r) => <span key={r} className="tj-chip tj-chip-rule">{course.rules[r] ?? l.title}</span>)}</p>
+            {l.rules.filter((r) => l.words[r]?.length).map((r) => (
+              <p key={r} className="tj-where" data-testid="tajwid-where">
+                <span className="mute">{course.rules[r]} في: </span>
+                <span lang="ar" className="tj-where-w">{l.words[r]!.slice(0, 3).map((w) => `«${w}»`).join('، ')}</span>
+              </p>
+            ))}
             <div className="tj-key"><Inline t={l.key} /></div>
             <Button icon="list" onClick={() => onLesson(l.id)}>الدرس كاملاً: {l.title}</Button>
           </div>
@@ -94,7 +144,7 @@ export function SurahView({ st, set, quran, failed, onDone, onLesson }: {
     foot = { label: lastQ ? 'التالي: دورك' : 'السؤال التالي', disabled: st.pick === null, onClick: () => (lastQ ? goStep(st.step + 1) : set({ qi: st.qi + 1, pick: null })) };
   } else {
     body = <Recite key={`${st.s}:${st.a}`} quran={quran} s={st.s} a={st.a} url={url} />;
-    foot = { label: lastAyah ? 'أتممت السورة' : `الآية التالية (${st.a + 1})`, kind: 'gold', onClick: nextAyah };
+    foot = { label: lastAyah ? 'أتممت السورة' : pageEnd ? `الصفحة التالية (${page!.page + 1})` : `الآية التالية (${st.a + 1})`, kind: 'gold', onClick: nextAyah };
   }
 
   return (

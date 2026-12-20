@@ -12,7 +12,7 @@ import { ListenCard, REVIEW, RuleCard, TurnCard } from './Cards';
 import { dayKey, digitsLatin, nextLesson, practicePick, stars, type PracticeItem } from './logic';
 import { QuizQuestion } from './Quiz';
 import { readTajwid, recordResult, setLast } from './progress';
-import { SurahEntry, SurahView, surahStart, type SurahState } from './Surah';
+import { PageList, pagesOf, SurahEntry, SurahView, surahStart, type SurahState } from './Surah';
 import type { Course as CourseData, Lesson, Quiz, Summary } from './types';
 import './tajwid.css';
 
@@ -57,6 +57,8 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   useBackLayer(true, onBack);
   // lesson, done, practice and about → the list, then the list → the Library (R14)
   useBackLayer(view !== 'list', () => setView('list'));
+  // an Al-Baqara page → its page list
+  useBackLayer(view === 'surah' && !!sv && sv.page !== null, () => setSv((x) => (x ? { ...x, page: null } : x)));
 
   const lesson = ls ? lessonOf(ls.id) : null;
   const doneIds = useMemo(() => course.lessons.filter((l) => prog.done[l.id]).map((l) => l.id), [prog]);
@@ -110,7 +112,11 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   else if (view === 'about') title = 'عن هذه الدروس';
   else if (view === 'surah' && sv) {
     title = quran?.s[sv.s - 1]?.n ?? 'التجويد بالسور';
-    sub = `الآية ${sv.a} من 7`;
+    const pages = pagesOf(quran, sv.s);
+    const total = quran?.s[sv.s - 1]?.v.length ?? 0;
+    if (!pages) sub = `الآية ${sv.a} من ${total || 7}`;
+    else if (sv.page === null) sub = `${pages.length} صفحة · ${total} آية`;
+    else sub = `صفحة ${sv.page} · الآية ${sv.a} من ${total}`;
   }
   else sub = `رواية ${course.riwaya} · ${summary.lessons} درساً`;
 
@@ -119,7 +125,10 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
       <div className="tj" data-testid="tajwid">
         {sub && <p className="tj-sub">{sub}</p>}
         {saveFailed && <p className="note tj-err" role="alert">لم يُحفظ التغيير على هذا الهاتف. حاول مرة أخرى.</p>}
-        {view === 'surah' && sv && <SurahView st={sv} set={(p) => setSv((x) => (x ? { ...x, ...p } : x))} quran={quran} failed={failed} onDone={() => setView('list')} onLesson={openLesson} />}
+        {view === 'surah' && sv && sv.page === null && pagesOf(quran, sv.s) && (
+          <PageList pages={pagesOf(quran, sv.s)!} onOpen={(p) => setSv((x) => (x ? { ...x, page: p.page, a: p.from, step: 0, qi: 0, pick: null } : x))} />
+        )}
+        {view === 'surah' && sv && !(sv.page === null && pagesOf(quran, sv.s)) && <SurahView st={sv} set={(p) => setSv((x) => (x ? { ...x, ...p } : x))} quran={quran} failed={failed} onDone={() => setView('list')} onLesson={openLesson} />}
         {view === 'list' && <ListView onSurah={(n) => { setSv(surahStart(n)); setView('surah'); }} prog={prog} doneIds={doneIds} onOpen={openLesson} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} onAbout={() => setView('about')} />}
         {view === 'lesson' && lesson && ls && <LessonView lesson={lesson} ls={ls} patch={patch} goStep={goStep} quran={quran} failed={failed} onNavigate={onNavigate} onFinish={finishLesson} />}
         {view === 'done' && result && <DoneView result={result} onOpen={openLesson} onList={() => setView('list')} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} />}

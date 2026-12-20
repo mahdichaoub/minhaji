@@ -189,3 +189,15 @@
 .tj-w-hint { background: color-mix(in srgb, var(--gold) 22%, transparent); }
 .tj-w-todo { color: var(--mute); }
 @media (prefers-reduced-motion: no-preference) { .tj-mic { transition: box-shadow 0.3s; } }
+/* Al-Baqara by pages (D-TAJWID-4) */
+.tj-pages { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tj-pagebtn {
+  width: 100%; min-height: 56px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 6px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); font: inherit; text-align: start; cursor: pointer;
+}
+.tj-pagebtn b { font-size: 16px; }
+.tj-pagebtn span { font-size: 13px; color: var(--mute); }
+.tj-pagebtn:active { transform: scale(.98); }
+.tj-where { line-height: 1.9; font-size: 15px; }
+.tj-where-w { font-family: var(--font-quran); font-size: 18px; }
+.tj-credit { font-size: 13px; color: var(--mute); line-height: 1.6; margin-top: 10px; }
