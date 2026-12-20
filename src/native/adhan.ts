@@ -29,6 +29,12 @@ export interface AdhanPhoneState {
   lastAt?: number;
   /** D-ADHAN-3: the adhan voice kept on the phone. */
   voice?: AdhanVoice;
+  /** D-ALERTS-3: the alerts the phone holds, the next one, and what happened at the last one and when. */
+  alertCount?: number;
+  alertNextAt?: number;
+  alertNextTitle?: string;
+  alertLast?: '' | 'shown' | 'off' | 'error';
+  alertLastAt?: number;
 }
 
 /** D-ADHAN-3: the adhan recordings: Makkah (Mahdi's recording, the default) or Aaqib Azeez (D-ADHAN-2). */

@@ -80,4 +80,24 @@ export function adhanReportLines(r: AdhanReport, now: Date, words: Record<string
   return { next, last };
 }
 
+/** D-ALERTS-3: what the phone holds and what happened at the last alert, for «التنبيهات على الهاتف». */
+export interface AlertReport { alertCount?: number; alertNextAt?: number; alertNextTitle?: string; alertLast?: string; alertLastAt?: number }
+
+/**
+ * D-ALERTS-3: the two alert lines on «التنبيهات على الهاتف»: how many alerts the phone holds and the next one, and what
+ * happened at the last one (shown, blocked by the phone, or none yet), so a screenshot tells why an alert did not come.
+ */
+export function alertReportLines(r: AlertReport, now: Date, words: Record<string, string>): { next: string; last: string } {
+  const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
+  let next = words.alert_none ?? '';
+  if (r.alertCount && r.alertNextAt && r.alertNextAt > now.getTime()) {
+    const at = new Date(r.alertNextAt);
+    const today = at.toDateString() === now.toDateString();
+    next = fill(words.alert_next ?? '', { count: String(r.alertCount), title: r.alertNextTitle ?? '', day: (today ? words.today : words.tomorrow) ?? '', time: formatTime(at) });
+  }
+  const lastWord = r.alertLast ? words['alert_last_' + r.alertLast] : undefined;
+  const last = lastWord && r.alertLastAt ? fill(lastWord, { time: formatTime(new Date(r.alertLastAt)) }) : words.alert_last_never ?? '';
+  return { next, last };
+}
+
 const isPrayerName = (p: unknown): p is PrayerName => typeof p === 'string' && (PK as readonly string[]).includes(p);

@@ -202,4 +202,11 @@ describe('D-ALERTS-2: «جرّب التنبيه» sends sample alerts now', () =
     expect(tAlerts.mock.calls[0]![1]).toBe('rem_chime');
     expect(screen.getByTestId('pg-phone-tested').textContent).toContain('بنغمة منهاجي');
   });
+
+  it('D-ALERTS-3: the card shows the alert lines (none yet on a fresh phone)', async () => {
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    expect(screen.getByTestId('pg-alert-next').textContent).toBe(reminderWords.alert_none);
+    expect(screen.getByTestId('pg-alert-last').textContent).toBe(reminderWords.alert_last_never);
+  });
 });

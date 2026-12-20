@@ -6,7 +6,7 @@
 // cannot ring (notifications off or not at the exact minute) while a prayer's bell is on.
 import { useEffect, useRef, useState } from 'react';
 import { periods, reminderWords as RW } from '../../content';
-import { adhanReportLines } from '../../core/adhan';
+import { adhanReportLines, alertReportLines } from '../../core/adhan';
 import { MORNING_ACTS, sampleAlerts } from '../../core/alerts';
 import { formatTime } from '../../core/time';
 import type { PrayerName } from '../../core/time-words';
@@ -97,10 +97,14 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
 /** D-REMIND-3: when the next adhan is set on the phone, and what happened at the last one. */
 function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
   const { next, last } = adhanReportLines(adhan, now, RW);
+  // D-ALERTS-3: the same two lines for the alerts
+  const al = alertReportLines(adhan, now, RW);
   return (
     <>
       <p className="note" data-testid="pg-phone-next"><b>{next}</b></p>
       {last && <p className="note" data-testid="pg-phone-last">{last}</p>}
+      <p className="note" data-testid="pg-alert-next"><b>{al.next}</b></p>
+      <p className="note" data-testid="pg-alert-last">{al.last}</p>
     </>
   );
 }
@@ -142,9 +146,13 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
     // D-WAKE-1: through the phone's alarm plan, as the real alerts now come; the notifications plugin if that fails
     void askNotifications()
       .then((ok) => (ok ? testAlertAlarms(list, channel).then((n) => n > 0, () => testAlerts(list, channel)) : false))
-      .then((ok) => say(ok
-        ? `تصلك ${list.length} تنبيهات خلال نصف دقيقة، ${TONE_SAYS[channel]}. أقفل الهاتف الآن لترى الشاشة تضيء بها.`
-        : 'التنبيهات متوقفة لهذا التطبيق. فعّلها أولاً ثم أعد المحاولة.'))
+      .then((ok) => {
+        say(ok
+          ? `تصلك ${list.length} تنبيهات خلال نصف دقيقة، ${TONE_SAYS[channel]}. أقفل الهاتف الآن لترى الشاشة تضيء بها.`
+          : 'التنبيهات متوقفة لهذا التطبيق. فعّلها أولاً ثم أعد المحاولة.');
+        // D-ALERTS-3: once the samples are due, the card reads the phone again and says what happened at the last one
+        if (ok) setTimeout(again, FIRST_ALERT_MS + list.length * ALERT_GAP_MS + 2000);
+      })
       .catch(() => say('تعذّر إرسال التنبيهات على هذا الهاتف.'));
   };
   return (

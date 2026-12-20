@@ -71,6 +71,15 @@ public final class AlertNotice {
         }
     }
 
+    /** D-ALERTS-3: notifications on for the app and the reminder's own channel not switched off in the phone settings. */
+    static boolean shownOn(Context c, String ch) {
+        if (!NotificationManagerCompat.from(c).areNotificationsEnabled()) return false;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationChannel x = nm == null ? null : nm.getNotificationChannel(ch);
+        return x == null || x.getImportance() != NotificationManager.IMPORTANCE_NONE;
+    }
+
     private static String str(Intent i, String k) {
         String v = i.getStringExtra(k);
         return v == null ? "" : v;
@@ -107,8 +116,13 @@ public final class AlertNotice {
             .build();
         try {
             NotificationManagerCompat.from(c).notify(id, n);
+            AdhanScheduler.noteAlert(c, shownOn(c, ch) ? "shown" : "off");
         } catch (SecurityException e) {
+            AdhanScheduler.noteAlert(c, "off");
             return; // notifications are off for the app: nothing can be shown
+        } catch (RuntimeException e) {
+            AdhanScheduler.noteAlert(c, "error");
+            return;
         }
         wakeScreen(c, 8000L);
     }
