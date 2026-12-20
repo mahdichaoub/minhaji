@@ -138,15 +138,19 @@ describe('D-ADHAN-1 the adhan on Android', () => {
     expect(man).toMatch(/android:name="\.adhan\.AdhanReceiver"[\s\S]*?BOOT_COMPLETED[\s\S]*?MY_PACKAGE_REPLACED/);
     expect(read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java')).toMatch(/registerPlugin\(AdhanPlugin\.class\);\s*super\.onCreate/);
   });
-  it('shows the page full screen with «إيقاف», plays the recording, keeps silent phones silent and stops after 6 minutes', () => {
+  it('shows the page full screen with «إيقاف», plays the recording, keeps silent phones silent (vibrate rings, D-REMIND-2) and stops after 6 minutes', () => {
     const svc = read(dir + 'AdhanService.java');
     expect(svc).toMatch(/setFullScreenIntent\(page, true\)/);
     expect(svc).toMatch(/addAction\(0, "إيقاف", stop\)/);
     expect(svc).toMatch(/"adhan_fajr" : "adhan_main"/);
-    expect(svc).toMatch(/getRingerMode\(\) != AudioManager\.RINGER_MODE_NORMAL\) return false/);
+    // D-REMIND-2: silent mode stays silent; a phone on vibrate now hears the adhan, as an alarm clock does
+    expect(svc).toMatch(/getRingerMode\(\) == AudioManager\.RINGER_MODE_SILENT\) return false/);
     expect(svc).toMatch(/MAX_MS = 6 \* 60 \* 1000L/);
     expect(read(dir + 'AdhanPlugin.java')).toMatch(/@CapacitorPlugin\(name = "Adhan"\)/);
-    expect(read(dir + 'AdhanScheduler.java')).toMatch(/setExactAndAllowWhileIdle[\s\S]*setAndAllowWhileIdle/);
+    // D-REMIND-2: at the exact minute with Android's alarm clock, otherwise an alarm that may come a little late
+    expect(read(dir + 'AdhanScheduler.java')).toMatch(/if \(exact\) \{[\s\S]*?setAlarmClock[\s\S]*?\} else \{\s*am\.setAndAllowWhileIdle/);
+    // D-REMIND-2: the plan is set again after each adhan
+    expect(read(dir + 'AdhanReceiver.java')).toMatch(/notifyOnly\(c, i\);\s*\}[\s\S]*?AdhanScheduler\.apply\(c\);\s*return;/);
   });
   it('carries recording B (Aaqib Azeez) as the adhan for Dhuhr, Asr, Maghrib and Isha (Mahdi 19 Dec)', () => {
     const p = 'android/app/src/main/res/raw/adhan_main.ogg';
