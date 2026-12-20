@@ -33,6 +33,22 @@ describe('«برنامجي» (S10)', () => {
     expect(screen.getAllByTestId('pg-period-fajr').length).toBeGreaterThan(1);
   });
 
+  it('a count box can be emptied and typed again: 5 stays 5, and an empty box goes back to the saved count', () => {
+    const { store } = show();
+    // The first qada box is Fajr's (fqd); every prayer time has one.
+    const box = () => screen.getAllByRole('spinbutton', { name: 'عدد قضاء الفوائت', hidden: true })[0] as HTMLInputElement;
+    fireEvent.change(box(), { target: { value: '' } });
+    expect(box().value).toBe('');
+    expect(loadProgramme(store).n.fqd).toBeUndefined();
+    fireEvent.change(box(), { target: { value: '5' } });
+    expect(box().value).toBe('5');
+    expect(loadProgramme(store).n.fqd).toBe(5);
+    fireEvent.change(box(), { target: { value: '' } });
+    fireEvent.blur(box());
+    expect(box().value).toBe('5');
+    expect(loadProgramme(store).n.fqd).toBe(5);
+  });
+
   it('switches an act off and saves it; an obligatory prayer has no switch to turn', () => {
     const { store } = show();
     const asr = screen.getAllByTestId('pg-period-asr');
