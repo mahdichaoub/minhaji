@@ -9,6 +9,7 @@
  */
 import { PERIODS, type PeriodId } from '../core/day';
 import { cleanAdhan, DEFAULT_ADHAN, type AdhanSetting } from '../core/adhan';
+import { cleanAlerts, DEFAULT_ALERTS, type AlertSettings } from '../core/alerts';
 import { DEFAULT_HIJRI_OFFSET } from '../core/hijri';
 import { cleanPlace, type CityId, type PrayerKey, type PrayerOffsets } from '../core/prayer-times';
 import { EMPTY_PROGRAMME, LIBRARY, PRAYER_KEYS, type MyDhikr, type MyWhen, type Programme } from '../core/programme';
@@ -52,8 +53,9 @@ export const saveProgramme = (store: Store, p: Programme): SaveResult => store.s
  */
 export type WhereSetting = 'ask' | 'auto' | 'city';
 /** `rem`: the adhan alerts (S24, v23 `S.cfg.rem`): on or off, each prayer's bell, and the alert sound. */
-export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting; rem: AdhanSetting; where: WhereSetting }
-export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto', rem: DEFAULT_ADHAN, where: 'city' };
+/** `alerts` (D-ALERTS-1): «التنبيهات»; settings saved before it load with its defaults. */
+export interface Settings { city: CityId; hoff: number; off: PrayerOffsets; look: LookSetting; rem: AdhanSetting; where: WhereSetting; alerts: AlertSettings }
+export const DEFAULT_SETTINGS: Settings = { city: 'marrakech', hoff: DEFAULT_HIJRI_OFFSET, off: {}, look: 'auto', rem: DEFAULT_ADHAN, where: 'city', alerts: DEFAULT_ALERTS };
 const WHERES: readonly WhereSetting[] = ['ask', 'auto', 'city'];
 const OFF_KEYS: readonly PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const LOOKS: readonly LookSetting[] = ['auto', 'light', 'night'];
@@ -62,7 +64,7 @@ const LOOKS: readonly LookSetting[] = ['auto', 'light', 'night'];
 export function loadSettings(store: Store, askFirst = false): Settings {
   const v = store.get<unknown>(SETTINGS_KEY);
   const firstWhere: WhereSetting = askFirst ? 'ask' : 'city';
-  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {}, rem: cleanAdhan(undefined), where: firstWhere };
+  if (!isObj(v)) return { ...DEFAULT_SETTINGS, off: {}, rem: cleanAdhan(undefined), where: firstWhere, alerts: cleanAlerts(undefined) };
   const city = cleanPlace(v.city) ?? DEFAULT_SETTINGS.city;
   // A saved choice stands; only someone who never chose is asked, and only on the phone app.
   const where: WhereSetting = WHERES.includes(v.where as WhereSetting) ? (v.where as WhereSetting) : firstWhere;
@@ -75,6 +77,7 @@ export function loadSettings(store: Store, askFirst = false): Settings {
     look: LOOKS.includes(v.look as LookSetting) ? (v.look as LookSetting) : DEFAULT_SETTINGS.look,
     rem: cleanAdhan(v.rem),
     where,
+    alerts: cleanAlerts(v.alerts),
   };
 }
 export const saveSettings = (store: Store, s: Settings): SaveResult => store.set(SETTINGS_KEY, s);

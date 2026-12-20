@@ -94,6 +94,8 @@ export interface TimedMessage {
   at: number;
   title: string;
   body: string;
+  /** D-ALERTS-1: which alert this is, so each can be switched off on «التنبيهات». */
+  kind?: AlertKind;
   /** set on the message at a prayer's adhan (D-ADHAN-1: on the phone it rings the adhan itself) */
   prayer?: PrayerName;
 }
@@ -122,12 +124,13 @@ export function messagesOn(
       .map((u) => withCount(u.title, u.target));
     if (!adhan(p)) {
       // D-REMIND-1: the bell is off, so no adhan; your own acts after that prayer still get their reminder.
-      if (left.length) out.push({ at: times[p].getTime(), title: fill(RW.tasks_title, { name: PRAYER_NAMES[p] }), body: fill(W.adhan_after, { list: left.join(W.list_join) }) });
+      if (left.length) out.push({ at: times[p].getTime(), kind: 'own', title: fill(RW.tasks_title, { name: PRAYER_NAMES[p] }), body: fill(W.adhan_after, { list: left.join(W.list_join) }) });
       continue;
     }
     out.push({
       at: times[p].getTime(),
       prayer: p,
+      kind: 'adhan',
       title: fill(W.adhan_title, { name: PRAYER_NAMES[p] }),
       body: left.length ? fill(W.adhan_after, { list: left.join(W.list_join) }) : W.adhan_default,
     });
@@ -136,24 +139,24 @@ export function messagesOn(
     const [h, mi] = m.at.split(':').map(Number);
     const d = new Date(day);
     d.setHours(h ?? 0, mi ?? 0, 0, 0);
-    out.push({ at: d.getTime(), title: W.own_title, body: withCount(m.t, m.n) });
+    out.push({ at: d.getTime(), kind: 'own', title: W.own_title, body: withCount(m.t, m.n) });
   }
   const ends: [PrayerName, keyof PrayerTimes][] = [['fajr', 'sunrise'], ['dhuhr', 'asr'], ['asr', 'maghrib'], ['maghrib', 'isha']];
   for (const [p, next] of ends) {
     if (!marked(marks, FARD_OF[p])) {
-      out.push({ at: times[next].getTime() - 30 * 60000, title: fill(W.ends_title, { name: PRAYER_NAMES[p] }), body: W.ends_body });
+      out.push({ at: times[next].getTime() - 30 * 60000, kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES[p] }), body: W.ends_body });
     }
   }
   // D-REMIND-1: Isha not logged two hours after its adhan; morning and evening acts not done before their time runs out.
   if (!marked(marks, FARD_OF.isha)) {
-    out.push({ at: times.isha.getTime() + ISHA_LEFT_AFTER_MIN * 60000, title: fill(W.ends_title, { name: PRAYER_NAMES.isha }), body: RW.isha_body });
+    out.push({ at: times.isha.getTime() + ISHA_LEFT_AFTER_MIN * 60000, kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES.isha }), body: RW.isha_body });
   }
   for (const [ids, at] of [[MORNING_ACTS, times.sunrise.getTime() + MORNING_LEFT_AFTER_SUNRISE_MIN * 60000], [EVENING_ACTS, times.isha.getTime() - EVENING_LEFT_BEFORE_ISHA_MIN * 60000]] as const) {
     const left = ids
       .map((id) => units.filter((u) => u.id === id || u.parentId === id))
       .filter((us) => us.length && us.some((u) => doneCount(u, marks) < u.target))
       .map((us) => us[0]!.parentTitle ?? us[0]!.title);
-    if (left.length) out.push({ at, title: RW.left_title, body: left.join(W.list_join) });
+    if (left.length) out.push({ at, kind: 'left', title: RW.left_title, body: left.join(W.list_join) });
   }
   return out;
 }
@@ -177,4 +180,60 @@ export function dueMessage(list: readonly TimedMessage[], lastCheck: number, now
   let last: TimedMessage | null = null;
   for (const m of list) if (m.at > from && m.at <= now && (!last || m.at > last.at)) last = m;
   return last;
+}
+
+/**
+ * D-ALERTS-1: the kinds of alert, each with its own switch on «التنبيهات» (the adhan keeps its bells): «لم تسجّل
+ * الصلاة», «الأذكار والورد», «ذكرك وأعمالك في وقتها», «ذكر الساعة», «ليلة الجمعة والصيام».
+ */
+export type AlertKind = 'adhan' | 'ends' | 'left' | 'own' | 'hour' | 'eve';
+
+/** D-ALERTS-1: what «التنبيهات» keeps: a switch for each kind, the reminder tone, and the quiet night. */
+export interface AlertSettings {
+  ends: boolean;
+  left: boolean;
+  own: boolean;
+  hour: boolean;
+  eve: boolean;
+  /** «نغمة منهاجي» or «صوت الهاتف» (with «صوت التنبيه» off, reminders only vibrate). */
+  tone: 'chime' | 'phone';
+  /** No reminder from two hours after Isha until Fajr; the adhan still rings. */
+  quiet: boolean;
+}
+
+export const DEFAULT_ALERTS: AlertSettings = { ends: true, left: true, own: true, hour: true, eve: true, tone: 'chime', quiet: true };
+
+/** Cleans a saved value (unknown shape) back to alert settings; anything missing or wrong takes the default. */
+export function cleanAlerts(v: unknown): AlertSettings {
+  const o = v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  const flag = (k: keyof AlertSettings) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : (DEFAULT_ALERTS[k] as boolean));
+  return {
+    ends: flag('ends'), left: flag('left'), own: flag('own'), hour: flag('hour'), eve: flag('eve'),
+    tone: o.tone === 'phone' ? 'phone' : 'chime',
+    quiet: flag('quiet'),
+  };
+}
+
+/** Whether an alert of this kind comes (the adhan is decided by its bells, not here). */
+export const alertKindOn = (a: AlertSettings, k: AlertKind | undefined): boolean =>
+  k === undefined || k === 'adhan' ? true : a[k];
+
+/** D-ALERTS-1: the quiet night of a worship day: from two hours after Isha until that day's Fajr is over… */
+export const QUIET_AFTER_ISHA_MIN = 120;
+
+/** …so a reminder (not the adhan) at `at` is held back when the quiet night is on. */
+export function inQuietNight(at: number, times: PrayerTimes, nextFajr: Date): boolean {
+  return at > times.isha.getTime() + QUIET_AFTER_ISHA_MIN * 60000 && at < nextFajr.getTime();
+}
+
+/**
+ * D-ALERTS-2 «جرّب التنبيه»: three sample alerts, worded exactly as the real ones of the day: a prayer not logged,
+ * acts left (`acts`: their titles from the schedule), and the plain test line.
+ */
+export function sampleAlerts(prayer: PrayerName, acts: readonly string[]): { kind: AlertKind; title: string; body: string }[] {
+  return [
+    { kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES[prayer] }), body: W.ends_body },
+    { kind: 'left', title: RW.left_title, body: acts.join(W.list_join) },
+    { kind: 'own', title: RW.test_title, body: RW.test_body },
+  ];
 }

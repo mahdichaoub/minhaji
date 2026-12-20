@@ -3,6 +3,7 @@ package com.mahdicorp.manhaji.adhan;
 import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -129,6 +130,14 @@ public class AdhanPlugin extends Plugin {
         r.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         r.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        r.put("autostart", autostartPages().length > 0);
+        // D-REMIND-3: the next adhan the phone holds, and what happened at the last one
+        android.content.SharedPreferences sp = AdhanScheduler.read(c);
+        r.put("nextAt", sp.getLong(AdhanScheduler.KEY_NEXT_AT, 0));
+        r.put("nextPrayer", sp.getString(AdhanScheduler.KEY_NEXT_PRAYER, ""));
+        r.put("last", sp.getString(AdhanScheduler.KEY_LAST, ""));
+        r.put("lastAt", sp.getLong(AdhanScheduler.KEY_LAST_AT, 0));
+        r.put("voice", AdhanScheduler.voice(c));
         call.resolve(r);
     }
 
@@ -154,6 +163,104 @@ public class AdhanPlugin extends Plugin {
     public void openBatterySetting(PluginCall call) {
         open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
         call.resolve();
+    }
+
+    /**
+     * D-REMIND-2: the «autostart» pages of the phone makers that stop closed apps from waking (Xiaomi, Redmi, POCO,
+     * Oppo, Realme, OnePlus, Vivo, iQOO, Huawei, Honor). Tried in order; the first that opens wins.
+     */
+    private static String[][] autostartPages() {
+        String m = Build.MANUFACTURER == null ? "" : Build.MANUFACTURER.toLowerCase(java.util.Locale.ROOT);
+        if (m.contains("xiaomi") || m.contains("redmi") || m.contains("poco")) return new String[][] {
+            {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+        };
+        if (m.contains("oppo") || m.contains("realme") || m.contains("oneplus")) return new String[][] {
+            {"com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"},
+            {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+            {"com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"},
+            {"com.oplus.battery", "com.oplus.startupapp.view.StartupAppListActivity"},
+        };
+        if (m.contains("vivo") || m.contains("iqoo")) return new String[][] {
+            {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"},
+            {"com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager"},
+        };
+        if (m.contains("huawei")) return new String[][] {
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.optimize.process.ProtectActivity"},
+        };
+        if (m.contains("honor")) return new String[][] {
+            {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+        };
+        return new String[0][];
+    }
+
+    /** D-REMIND-2: opens the phone maker's autostart page, or the app's page in the settings when none opens. */
+    @PluginMethod
+    public void openAutostartSetting(PluginCall call) {
+        for (String[] page : autostartPages()) {
+            try {
+                Intent i = new Intent().setComponent(new ComponentName(page[0], page[1])).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(i);
+                call.resolve();
+                return;
+            } catch (RuntimeException e) {
+                // not on this phone's version: try the next page
+            }
+        }
+        open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        call.resolve();
+    }
+
+    /**
+     * D-REMIND-4: «اسمع الأذان الآن» rings the adhan at once, through the same service as a real adhan (sound, adhan page,
+     * «إيقاف»). Started while the app is open, which Android always allows.
+     */
+    @PluginMethod
+    public void ringNow(PluginCall call) {
+        Context c = getContext();
+        Intent s = new Intent(c, AdhanService.class)
+            .putExtra(AdhanService.EXTRA_PRAYER, call.getString("prayer", "dhuhr"))
+            .putExtra(AdhanService.EXTRA_AT, System.currentTimeMillis())
+            .putExtra(AdhanService.EXTRA_TITLE, call.getString("title", ""))
+            .putExtra(AdhanService.EXTRA_BODY, call.getString("body", ""));
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(c, s);
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("could not start the adhan");
+        }
+    }
+
+    /**
+     * D-ALERTS-1: the three reminder channels the app's reminders can use: «نغمة منهاجي» (the app's own two-note chime,
+     * res/raw/manhaji_chime), «صوت الهاتف» (the phone's notification sound) and «اهتزاز فقط» (no sound). A channel's
+     * sound cannot change once made, so each choice is its own channel.
+     */
+    @PluginMethod
+    public void reminderChannels(PluginCall call) {
+        AlertNotice.channels(getContext());
+        call.resolve();
+    }
+
+    /** D-ADHAN-3: the adhan voice, kept on the phone: "makkah" or "aaqib". */
+    @PluginMethod
+    public void setVoice(PluginCall call) {
+        AdhanScheduler.setVoice(getContext(), call.getString("voice", "makkah"));
+        call.resolve();
+    }
+
+    /** D-WAKE-1: «جرّب التنبيه» sets sample alerts that ring exactly as the day's alerts do. */
+    @PluginMethod
+    public void testAlerts(PluginCall call) {
+        JSArray items = call.getArray("items");
+        if (items == null) {
+            call.reject("no items");
+            return;
+        }
+        JSObject r = new JSObject();
+        r.put("count", AdhanScheduler.testAlerts(getContext(), items));
+        call.resolve(r);
     }
 
     /** D-REMIND-1: «جرّب الأذان» rings one adhan at `at`, the same way a real one rings, without touching the plan. */

@@ -35,11 +35,11 @@ describe('S13 Android project', () => {
     expect(strings).toMatch(/name="app_name">منهاجي</);
     expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:supportsRtl="true"/);
   });
-  it('asks for no permission beyond the internet one the app shell needs, location for prayer times (D-LOC-1, Mahdi OK 13:02) the adhan page (D-ADHAN-1, Mahdi "Build it" 16 Dec 20:58) and the tajwid recitation check (D-TAJWID-3, Mahdi «Yes, use Tilawa» 19 Dec 22:34)', () => {
+  it('asks for no permission beyond the internet one the app shell needs, location for prayer times (D-LOC-1, Mahdi OK 13:02) the adhan page (D-ADHAN-1, Mahdi "Build it" 16 Dec 20:58) the tajwid recitation check (D-TAJWID-3, Mahdi «Yes, use Tilawa» 19 Dec 22:34) and exact alarms for the adhan (D-REMIND-3, Mahdi «What ever make it work» 20 Dec 07:52)', () => {
     const perms = [...read('android/app/src/main/AndroidManifest.xml').matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]);
     expect(perms).toEqual([
       'android.permission.INTERNET', 'android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SETTINGS', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION',
-      'android.permission.USE_FULL_SCREEN_INTENT', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+      'android.permission.USE_FULL_SCREEN_INTENT', 'android.permission.USE_EXACT_ALARM', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
     ]);
   });
   it('R14: the phone back button goes back in the app first and leaves only when nothing is open', () => {
@@ -138,15 +138,23 @@ describe('D-ADHAN-1 the adhan on Android', () => {
     expect(man).toMatch(/android:name="\.adhan\.AdhanReceiver"[\s\S]*?BOOT_COMPLETED[\s\S]*?MY_PACKAGE_REPLACED/);
     expect(read('android/app/src/main/java/com/mahdicorp/manhaji/MainActivity.java')).toMatch(/registerPlugin\(AdhanPlugin\.class\);\s*super\.onCreate/);
   });
-  it('shows the page full screen with «إيقاف», plays the recording, keeps silent phones silent and stops after 6 minutes', () => {
+  it('shows the page full screen with «إيقاف», plays the recording, keeps silent phones silent (vibrate rings, D-REMIND-2) and stops after 6 minutes', () => {
     const svc = read(dir + 'AdhanService.java');
-    expect(svc).toMatch(/setFullScreenIntent\(page, true\)/);
+    // D-WAKE-1: the full-screen page is the adhan's own native page (it lights the screen over the lock screen)
+    expect(svc).toMatch(/new Intent\(c, AdhanActivity\.class\)[\s\S]*?setFullScreenIntent\(fullPage, true\)/);
     expect(svc).toMatch(/addAction\(0, "إيقاف", stop\)/);
     expect(svc).toMatch(/"adhan_fajr" : "adhan_main"/);
-    expect(svc).toMatch(/getRingerMode\(\) != AudioManager\.RINGER_MODE_NORMAL\) return false/);
+    // D-ADHAN-3: the Makkah recording when it is the chosen voice (the default)
+    expect(svc).toMatch(/"makkah"\.equals\(AdhanScheduler\.voice\(this\)\)[\s\S]*?"adhan_makkah"/);
+    expect(existsSync('android/app/src/main/res/raw/adhan_makkah.mp3')).toBe(true);
+    // D-REMIND-2: silent mode stays silent; a phone on vibrate now hears the adhan, as an alarm clock does
+    expect(svc).toMatch(/getRingerMode\(\) == AudioManager\.RINGER_MODE_SILENT\) \{\s*AdhanScheduler\.note\(this, "silent"\);\s*return false;/);
     expect(svc).toMatch(/MAX_MS = 6 \* 60 \* 1000L/);
     expect(read(dir + 'AdhanPlugin.java')).toMatch(/@CapacitorPlugin\(name = "Adhan"\)/);
-    expect(read(dir + 'AdhanScheduler.java')).toMatch(/setExactAndAllowWhileIdle[\s\S]*setAndAllowWhileIdle/);
+    // D-REMIND-2: at the exact minute with Android's alarm clock, otherwise an alarm that may come a little late
+    expect(read(dir + 'AdhanScheduler.java')).toMatch(/if \(exact\) \{[\s\S]*?setAlarmClock[\s\S]*?\} else \{\s*am\.setAndAllowWhileIdle/);
+    // D-REMIND-2: the plan is set again after each adhan
+    expect(read(dir + 'AdhanReceiver.java')).toMatch(/notifyOnly\(c, i\);\s*AdhanScheduler\.note\(c, "blocked"\);\s*\}[\s\S]*?AdhanScheduler\.apply\(c\);\s*return;/);
   });
   it('carries recording B (Aaqib Azeez) as the adhan for Dhuhr, Asr, Maghrib and Isha (Mahdi 19 Dec)', () => {
     const p = 'android/app/src/main/res/raw/adhan_main.ogg';
@@ -155,6 +163,33 @@ describe('D-ADHAN-1 the adhan on Android', () => {
     expect(String.fromCharCode(...bytes.subarray(0, 4))).toBe('OggS');
     expect(bytes.length).toBeGreaterThan(500_000);
     expect(bytes.length).toBeLessThan(2_000_000);
+  });
+});
+
+describe('D-WAKE-1 the adhan and alerts wake the phone', () => {
+  const dir = 'android/app/src/main/java/com/mahdicorp/manhaji/adhan/';
+  it('has a native full-screen page that lights the screen and shows over the lock screen', () => {
+    const man = read('android/app/src/main/AndroidManifest.xml');
+    expect(man).toMatch(/android:name="\.adhan\.AdhanActivity"[\s\S]*?android:exported="false"[\s\S]*?android:showWhenLocked="true"[\s\S]*?android:turnScreenOn="true"/);
+    const page = read(dir + 'AdhanActivity.java');
+    expect(page).toMatch(/setShowWhenLocked\(true\);\s*setTurnScreenOn\(true\);/);
+    expect(page).toMatch(/"إيقاف"/);
+    expect(page).toMatch(/"حسناً"/);
+    expect(page).toMatch(/AdhanService\.STOP/);
+  });
+  it('lights a dark screen at the adhan and at each alert, even without the full-screen switch', () => {
+    const notice = read(dir + 'AlertNotice.java');
+    expect(notice).toMatch(/ACQUIRE_CAUSES_WAKEUP/);
+    expect(notice).toMatch(/pm\.isInteractive\(\)\) return;/);
+    expect(read(dir + 'AdhanService.java')).toMatch(/AlertNotice\.wakeScreen\(this, \d+L\)/);
+    expect(notice).toMatch(/new Intent\(c, AdhanActivity\.class\)[\s\S]*?KIND_ALERT[\s\S]*?setFullScreenIntent\(page, true\)/);
+  });
+  it('rings an alert through the adhan plan with its chosen sound channel; only the adhan is the phone\'s «next alarm»', () => {
+    expect(read(dir + 'AdhanReceiver.java')).toMatch(/KIND_ALERT\.equals\(i\.getStringExtra\(AdhanActivity\.EXTRA_KIND\)\)\) \{\s*[\s\S]*?AlertNotice\.show\(c, i,/);
+    const sch = read(dir + 'AdhanScheduler.java');
+    expect(sch).toMatch(/if \(exact && alert\) \{\s*am\.setExactAndAllowWhileIdle/);
+    expect(sch).toMatch(/if \(!alert && \(nextAt == 0/);
+    expect(read(dir + 'AlertNotice.java')).toMatch(/if \(!PHONE\.equals\(ch\) && !VIBRATE\.equals\(ch\)\) ch = CHIME;/);
   });
 });
 

@@ -31,6 +31,7 @@ describe('D-PLAY-1: privacy page', () => {
       ACCESS_FINE_LOCATION: /Location:/,
       POST_NOTIFICATIONS: /Notifications:/,
       SCHEDULE_EXACT_ALARM: /adhan and dhikr reminders/,
+      USE_EXACT_ALARM: /adhan and dhikr reminders/, // D-REMIND-3
       RECEIVE_BOOT_COMPLETED: /adhan and dhikr reminders/,
       WAKE_LOCK: /adhan and dhikr reminders/,
       USE_FULL_SCREEN_INTENT: /Adhan page:.*even when the phone is locked/,

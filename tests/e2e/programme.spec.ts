@@ -150,8 +150,8 @@ for (const look of ['light', 'night'] as const) {
     await shot(page, `programme-${look}-fajr`, info.project.name);
 
     await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-    // city, times 1, times 2, alerts (S24), look, backup
-    for (let i = 0; i < 6; i++) {
+    // city, times 1, times 2, alerts (S24), alert kinds (D-ALERTS-1), look, backup
+    for (let i = 0; i < 7; i++) {
       if (i) await next(page).click();
       expectClean(await audit(page), `settings card ${i + 1}`);
       await shot(page, `programme-${look}-salat-${i + 1}`, info.project.name);
@@ -173,7 +173,7 @@ test('the hijri correction set in «الصلاة والتنبيهات» moves th
 test('S15: a backup file downloads in the browser, and a v23 backup file is read back after its date and days', async ({ page }, info) => {
   await open(page);
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  for (let i = 0; i < 5; i++) await next(page).click(); // the backup card is sixth since S24 added «التنبيهات»
+  for (let i = 0; i < 6; i++) await next(page).click(); // the backup card is seventh since D-ALERTS-1 added «أنواع التنبيهات»
   const card = page.getByTestId('pg-backup');
   await expect(card).toBeVisible();
 
@@ -203,7 +203,7 @@ test('S15: a backup file downloads in the browser, and a v23 backup file is read
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('rabat');
-  for (let i = 0; i < 5; i++) await next(page).click();
+  for (let i = 0; i < 6; i++) await next(page).click();
   await expect(page.getByRole('button', { name: 'تراجع عن آخر استرجاع' })).toBeVisible();
 });
 

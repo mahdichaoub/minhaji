@@ -27,8 +27,8 @@ import com.mahdicorp.manhaji.R;
 /**
  * Rings the adhan (D-ADHAN-1). It plays the recorded adhan (res/raw/adhan_fajr for Fajr, res/raw/adhan_main for the
  * others; the phone's alarm sound while no recording is in the app) and shows the adhan notification: full screen
- * over a locked phone, a banner with «إيقاف» on a phone in use. A phone set to silent or vibrate shows it with no
- * sound. It ends when the adhan ends, on «إيقاف», or after 6 minutes at most.
+ * over a locked phone, a banner with «إيقاف» on a phone in use. A phone set to silent shows it with no sound (on
+ * vibrate the adhan sounds, D-REMIND-2). It ends when the adhan ends, on «إيقاف», or after 6 minutes at most.
  */
 public class AdhanService extends Service implements MediaPlayer.OnCompletionListener {
     static final String STOP = "com.mahdicorp.manhaji.ADHAN_STOP";
@@ -74,10 +74,13 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             else startForeground(NOTIF, n);
         } catch (RuntimeException e) {
             notifyOnly(this, intent);
+            AdhanScheduler.note(this, "blocked");
             stopSelf();
             return START_NOT_STICKY;
         }
         running = true;
+        // D-WAKE-1: a dark screen lights up for the adhan, also when the phone does not allow full-screen pages
+        AlertNotice.wakeScreen(this, 15000L);
         AdhanPlugin.emit("adhanStarted", prayer, at);
         handler.postDelayed(timeUp, MAX_MS);
         if (!play()) finish(true);
@@ -89,10 +92,16 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         return v == null ? "" : v;
     }
 
-    /** Starts the sound; false when the phone is on silent or the sound could not start. */
+    /**
+     * Starts the sound; false when the phone is on silent or the sound could not start. D-REMIND-2: a phone set to
+     * vibrate still hears the adhan (as an alarm clock does); only silent mode keeps it quiet.
+     */
     private boolean play() {
         AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return false;
+        if (am == null || am.getRingerMode() == AudioManager.RINGER_MODE_SILENT) {
+            AdhanScheduler.note(this, "silent");
+            return false;
+        }
         AudioAttributes attrs = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -100,7 +109,10 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(attrs);
-            int res = getResources().getIdentifier("fajr".equals(prayer) ? "adhan_fajr" : "adhan_main", "raw", getPackageName());
+            // D-ADHAN-3: the Makkah recording for every prayer when it is the chosen voice; otherwise as before
+            int res = "makkah".equals(AdhanScheduler.voice(this))
+                ? getResources().getIdentifier("adhan_makkah", "raw", getPackageName())
+                : getResources().getIdentifier("fajr".equals(prayer) ? "adhan_fajr" : "adhan_main", "raw", getPackageName());
             if (res == 0) res = getResources().getIdentifier("adhan_main", "raw", getPackageName());
             if (res != 0) {
                 try (AssetFileDescriptor afd = getResources().openRawResourceFd(res)) {
@@ -119,9 +131,11 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
                 am.requestAudioFocus(focus);
             }
             player.start();
+            AdhanScheduler.note(this, "played");
             return true;
         } catch (Exception e) {
             release();
+            AdhanScheduler.note(this, "error");
             return false;
         }
     }
@@ -166,6 +180,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             // notifications are off for the app
         }
         stopSelf();
+        if (!keepNotice) AdhanActivity.closeAdhan();
         if (running) AdhanPlugin.emit("adhanEnded", prayer, at);
         running = false;
     }
@@ -214,6 +229,14 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .putExtra(EXTRA_AT, at);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
         PendingIntent page = PendingIntent.getActivity(c, 7002, open, flags);
+        // D-WAKE-1: over a locked or dark phone, the adhan's own native page (lights the screen at once)
+        Intent full = new Intent(c, AdhanActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            .putExtra(EXTRA_PRAYER, prayer)
+            .putExtra(EXTRA_AT, at)
+            .putExtra(EXTRA_TITLE, title)
+            .putExtra(EXTRA_BODY, body);
+        PendingIntent fullPage = PendingIntent.getActivity(c, 7005, full, flags);
         PendingIntent stop = PendingIntent.getService(c, 7003, new Intent(c, AdhanService.class).setAction(STOP), flags);
         return new NotificationCompat.Builder(c, sound ? CHANNEL_SOUND : CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_star)
@@ -227,7 +250,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .setSilent(!sound)
             .setWhen(at)
             .setContentIntent(page)
-            .setFullScreenIntent(page, true)
+            .setFullScreenIntent(fullPage, true)
             .setDeleteIntent(stop)
             .addAction(0, "إيقاف", stop)
             .build();
@@ -241,6 +264,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         try {
             NotificationManagerCompat.from(c).notify(NOTIF, build(c, str(i, EXTRA_PRAYER),
                 i.getLongExtra(EXTRA_AT, System.currentTimeMillis()), str(i, EXTRA_TITLE), str(i, EXTRA_BODY), false, true));
+            AlertNotice.wakeScreen(c, 15000L);
         } catch (SecurityException e) {
             // notifications are off for the app: nothing can be shown
         }

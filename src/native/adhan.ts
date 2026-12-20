@@ -8,15 +8,35 @@ import { isPhoneApp } from './reminders';
 
 /** One adhan for the phone to ring. */
 export interface AdhanAlarm { id: number; at: number; prayer: PrayerName; title: string; body: string }
+/**
+ * D-WAKE-1: one reminder rung through the same alarm plan as the adhan: at its minute, screen lit, full screen over a
+ * locked phone, with the sound channel chosen on «التنبيهات».
+ */
+export interface AlertAlarm { id: number; at: number; title: string; body: string; kind: 'alert'; channel: ReminderChannel }
 
 /**
  * What the phone allows: the adhan page over the lock screen, the adhan at its exact minute, notifications for the app,
  * and the app left out of the phone's battery saving (D-REMIND-1).
  */
-export interface AdhanPhoneState { fullScreen: boolean; exact: boolean; notifications: boolean; battery: boolean }
+export interface AdhanPhoneState {
+  fullScreen: boolean; exact: boolean; notifications: boolean; battery: boolean;
+  /** D-REMIND-2: the phone's maker has its own «autostart» page (Xiaomi, Oppo, Realme, Vivo, Huawei, Honor…). */
+  autostart?: boolean;
+  /** D-REMIND-3: the next adhan the phone holds (0 when none), and what happened at the last one and when. */
+  nextAt?: number;
+  nextPrayer?: string;
+  last?: '' | 'played' | 'silent' | 'error' | 'blocked';
+  lastAt?: number;
+  /** D-ADHAN-3: the adhan voice kept on the phone. */
+  voice?: AdhanVoice;
+}
+
+/** D-ADHAN-3: the adhan recordings: Makkah (Mahdi's recording, the default) or Aaqib Azeez (D-ADHAN-2). */
+export type AdhanVoice = 'makkah' | 'aaqib';
 
 interface AdhanPlugin {
-  schedule(o: { items: AdhanAlarm[] }): Promise<{ count: number }>;
+  schedule(o: { items: (AdhanAlarm | AlertAlarm)[] }): Promise<{ count: number }>;
+  testAlerts(o: { items: { at: number; title: string; body: string; channel: ReminderChannel }[] }): Promise<{ count: number }>;
   stop(): Promise<void>;
   /** The prayer whose adhan opened the app (once; then empty). */
   launched(): Promise<{ prayer?: PrayerName; at?: number }>;
@@ -25,7 +45,11 @@ interface AdhanPlugin {
   openExactSetting(): Promise<void>;
   openNotificationSetting(): Promise<void>;
   openBatterySetting(): Promise<void>;
+  openAutostartSetting(): Promise<void>;
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
+  ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
+  setVoice(o: { voice: AdhanVoice }): Promise<void>;
+  reminderChannels(): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -42,8 +66,13 @@ export function splitAdhan(list: readonly Reminder[]): { alarms: AdhanAlarm[]; r
   return { alarms, rest };
 }
 
-/** Replaces every adhan the phone holds with this list. */
-export async function syncAdhan(items: readonly AdhanAlarm[]): Promise<number> {
+/** D-WAKE-1: the reminders as alerts of the phone's alarm plan, each with the chosen sound. */
+export function alertAlarms(list: readonly Reminder[], channel: ReminderChannel): AlertAlarm[] {
+  return list.map((r) => ({ id: r.id, at: r.at, title: r.title, body: r.body, kind: 'alert', channel }));
+}
+
+/** Replaces every adhan (and, D-WAKE-1, every alert) the phone holds with this list. */
+export async function syncAdhan(items: readonly (AdhanAlarm | AlertAlarm)[]): Promise<number> {
   if (!isPhoneApp()) return 0;
   return (await Adhan.schedule({ items: [...items] })).count;
 }
@@ -73,11 +102,12 @@ export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: Pray
 export type PhoneSwitch = 'notifications' | 'exact' | 'fullScreen' | 'battery';
 
 /** Opens the phone's setting for one switch (notifications are asked through the reminders link first). */
-export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage'): Promise<void> {
+export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart'): Promise<void> {
   if (!isPhoneApp()) return;
   if (k === 'exact') await Adhan.openExactSetting();
   else if (k === 'fullScreen') await Adhan.openFullScreenSetting();
   else if (k === 'battery') await Adhan.openBatterySetting();
+  else if (k === 'autostart') await Adhan.openAutostartSetting();
   else await Adhan.openNotificationSetting();
 }
 
@@ -85,4 +115,28 @@ export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> 
 export async function testAdhan(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<boolean> {
   if (!isPhoneApp()) return false;
   return (await Adhan.test(o)).exact;
+}
+
+/** D-REMIND-4: «اسمع الأذان الآن» rings the adhan at once, as a real one rings (sound, adhan page, «إيقاف»). */
+export async function ringAdhanNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void> {
+  if (isPhoneApp()) await Adhan.ringNow(o);
+}
+
+/** D-ADHAN-3: chooses the adhan voice; every adhan after this rings with it. */
+export async function setAdhanVoice(voice: AdhanVoice): Promise<void> {
+  if (isPhoneApp()) await Adhan.setVoice({ voice });
+}
+
+/** D-ALERTS-1: the reminder channels: the app's chime, the phone's sound, or vibrate only. */
+export type ReminderChannel = 'rem_chime' | 'rem_phone' | 'rem_vibrate';
+
+/** D-ALERTS-1: makes the three reminder channels (once; Android keeps them). */
+export async function makeReminderChannels(): Promise<void> {
+  if (isPhoneApp()) await Adhan.reminderChannels();
+}
+
+/** D-WAKE-1 «جرّب التنبيه»: sample alerts rung exactly as the day's alerts (screen lit, full screen when locked). */
+export async function testAlertAlarms(items: readonly { at: number; title: string; body: string }[], channel: ReminderChannel): Promise<number> {
+  if (!isPhoneApp()) return 0;
+  return (await Adhan.testAlerts({ items: items.map((x) => ({ ...x, channel })) })).count;
 }

@@ -19,7 +19,9 @@ import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '.
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import { nextPrayer } from '../../core/adhan';
+import type { AlertSettings } from '../../core/alerts';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
+import { reminderChannel } from '../alerts/usePhoneReminders';
 import { BackupCard } from './BackupCard';
 import { TimeTab } from './TimeTab';
 import { isPhoneApp } from '../../native/reminders';
@@ -36,6 +38,17 @@ const LOOKS: [LookSetting, string][] = [['auto', 'تلقائي: نهار ولي�
 type Draft = Omit<MyDhikr, 'id'> & { id?: string };
 const NEW: Draft = { t: '', n: 1, w: 'after', p: [], at: '10:00', on: true };
 const newId = () => 'm' + Date.now().toString(36);
+
+/** D-ALERTS-1: the alerts that can be switched off on «أنواع التنبيهات» (the adhan keeps its bells), and the quiet night. */
+const KINDS: readonly [Exclude<keyof AlertSettings, 'tone'>, string, string][] = [
+  ['ends', 'لم تسجّل الصلاة', 'قبل خروج وقتها بنصف ساعة، والعشاء بعد ساعتين'],
+  ['left', 'الأذكار والورد', 'إن بقيت أذكار الصباح أو المساء أو الورد'],
+  ['own', 'ذكرك وأعمالك في وقتها', 'ما اخترته في «برنامجي» بساعة أو بعد صلاة'],
+  ['hour', 'ذكر الساعة', 'عند كل ساعة جديدة من الفجر إلى العاشرة والنصف ليلاً'],
+  ['eve', 'ليلة الجمعة والصيام', 'بعد العشاء بنصف ساعة'],
+  ['quiet', 'ليلة هادئة', 'لا تذكير من بعد العشاء بساعتين إلى الفجر، ويبقى الأذان'],
+];
+const TONES: readonly [AlertSettings['tone'], string][] = [['chime', 'نغمة منهاجي'], ['phone', 'صوت الهاتف']];
 
 function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: () => void }) {
   return (
@@ -320,13 +333,33 @@ export function Programme({
           <Switch on={settings.rem.adhan} label="تنبيه عند الأذان" onChange={() => onSettings({ ...settings, rem: { ...settings.rem, adhan: !settings.rem.adhan } })} />
         </div>
         <div className="pg-row">
-          <span className="pg-name"><b>صوت التنبيه</b></span>
+          <span className="pg-name"><b>صوت التنبيه</b><small>{settings.rem.sound ? 'للتذكيرات، والأذان بصوته' : 'التذكيرات بالاهتزاز فقط'}</small></span>
           <Switch on={settings.rem.sound} label="صوت التنبيه" onChange={() => onSettings({ ...settings, rem: { ...settings.rem, sound: !settings.rem.sound } })} />
         </div>
       </div>
+      {settings.rem.sound && (
+        // D-ALERTS-1: the reminders' sound (the adhan keeps its own voice)
+        <div className="pg-chips" role="group" aria-label="نغمة التذكيرات" data-testid="pg-alert-tone">
+          {TONES.map(([v, n]) => (
+            <button key={v} type="button" aria-pressed={settings.alerts.tone === v} onClick={() => onSettings({ ...settings, alerts: { ...settings.alerts, tone: v } })}>{n}</button>
+          ))}
+        </div>
+      )}
       <p className="note">ومن الصفحة الرئيسية: اضغط 🔔 بجانب كل صلاة لتشغيل تنبيه أذانها أو إيقافه.</p>
     </section>,
-    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} />] : []),
+    <section key="kinds" className="card pg-card" data-testid="pg-alert-kinds" aria-labelledby="pg-kinds-h">
+      <h2 id="pg-kinds-h" className="title">أنواع التنبيهات</h2>
+      <p className="note">اختر ما يصلك، في التطبيق وعلى الهاتف والتطبيق مغلق.</p>
+      <div className="pg-rows">
+        {KINDS.map(([k, name, small]) => (
+          <div key={k} className="pg-row">
+            <span className="pg-name"><b>{name}</b><small>{small}</small></span>
+            <Switch on={settings.alerts[k]} label={name} onChange={() => onSettings({ ...settings, alerts: { ...settings.alerts, [k]: !settings.alerts[k] } })} />
+          </div>
+        ))}
+      </div>
+    </section>,
+    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} channel={reminderChannel(settings.rem, settings.alerts)} />] : []),
     <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
       <h2 id="pg-look-h" className="title">المظهر</h2>
       <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>
