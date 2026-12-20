@@ -93,32 +93,26 @@ def hear(shard, of):
     for i, (b, e) in enumerate(pieces):
         if i % of != shard:
             continue
-        segs, _ = model.transcribe(audio[int(b * sr):int(e * sr)], language='ar', beam_size=1, without_timestamps=True,
+        segs, _ = model.transcribe(audio[int(b * sr):int(e * sr)], language='ar', beam_size=1, word_timestamps=True,
                                    condition_on_previous_text=False, vad_filter=False, max_new_tokens=160)
-        out[i] = norm(''.join(s.text for s in segs))
-        print('HEARD ' + json.dumps([i, round(b, 2), round(e, 2), out[i]], ensure_ascii=False), flush=True)
+        words = [[norm(w.word), round(b + w.start, 2), round(b + w.end, 2)] for s in segs for w in (s.words or [])]
+        out[i] = [round(b, 2), round(e, 2), [w for w in words if w[0]]]
+        print('HEARD ' + json.dumps([i] + out[i], ensure_ascii=False), flush=True)
         print(f'  {len(out)} pieces in {time.time() - t0:.0f} s', flush=True)
     json.dump(out, open(os.path.join(WORK, f'heard-{shard}.json'), 'w'), ensure_ascii=False)
 
 
-def cut():
+def plan(words, verses, quiet):
+    """[begin, end] seconds per ayah from the heard words and their times. The heard letters are lined up with the
+    ayahs (edlib, infix, so the basmala before ayah 1 is skipped); an ayah ends after the word of its last letter and
+    the next starts before the word of its first letter, at a short pause (`quiet`) between the two when there is one."""
     import edlib
-    src, audio, sr, total, pieces, _ = prepare(model=False)
-    heard = [''] * len(pieces)
-    for name in os.listdir(WORK):
-        if name.startswith('heard-'):
-            for k, v in json.load(open(os.path.join(WORK, name))).items():
-                heard[int(k)] = v
-    print(f'BAQARA heard {sum(1 for h in heard if h)} of {len(pieces)} pieces', flush=True)
-
-    # the heard text, with the piece each letter came from
-    htext, hpiece = [], []
-    for k, h in enumerate(heard):
-        htext.append(h)
-        hpiece += [k] * len(h)
+    htext, ht0, ht1 = [], [], []
+    for w, s, e in words:
+        htext.append(w)
+        ht0 += [s] * len(w)
+        ht1 += [e] * len(w)
     htext = ''.join(htext)
-    quran = json.load(open(os.path.join(HERE, '../../src/content/quran.json')))
-    verses = [norm(v) for v in quran['s'][1]['v']]
     ref = ''.join(verses)
     starts, n = [], 0
     for v in verses:
@@ -127,7 +121,6 @@ def cut():
     res = edlib.align(ref, htext, mode='HW', task='path')
     print(f'BAQARA align distance={res["editDistance"]} of {len(ref)} letters', flush=True)
     nice = edlib.getNiceAlignment(res, ref, htext)
-    # map each reference letter to a heard letter
     r2h, ri, hi = {}, 0, res['locations'][0][0]
     for qa, ta in zip(nice['query_aligned'], nice['target_aligned']):
         if qa != '-' and ta != '-':
@@ -142,18 +135,39 @@ def cut():
             i += step
         return r2h.get(i)
 
-    cuts, buf = {}, io.BytesIO()
+    first = [ht0[near(starts[a], 1)] for a in range(len(verses))]
+    last = [ht1[near(starts[a] + len(verses[a]) - 1, -1)] for a in range(len(verses))]
+    cuts = [[first[0] - 0.2, None]]
+    for a in range(len(verses) - 1):
+        lo, hi_ = last[a], first[a + 1]
+        if hi_ < lo:
+            lo, hi_ = hi_, lo
+        gap = [(y - x, (x + y) / 2) for x, y in quiet if lo - 0.4 <= (x + y) / 2 <= hi_ + 0.4]
+        t = max(gap)[1] if gap else (lo + hi_) / 2
+        cuts[-1][1] = t + 0.1
+        cuts.append([t - 0.1, None])
+    cuts[-1][1] = last[-1] + 0.4
+    return [[round(max(0.0, x), 2), round(y, 2)] for x, y in cuts]
+
+
+def cut():
+    src, audio, sr, total, pieces, _ = prepare(model=False)
+    got = {}
+    for name in os.listdir(WORK):
+        if name.startswith('heard-'):
+            got.update({int(k): v for k, v in json.load(open(os.path.join(WORK, name))).items()})
+    print(f'BAQARA heard {len(got)} of {len(pieces)} pieces', flush=True)
+    words = [w for k in sorted(got) for w in got[k][2]]
+    heard = [''.join(w[0] for w in got[k][2]) if k in got else '' for k in range(len(pieces))]
+    quran = json.load(open(os.path.join(HERE, '../../src/content/quran.json')))
+    verses = [norm(v) for v in quran['s'][1]['v']]
+    verses[0] = 'الم'  # recited as the letter names; the model writes what it reads in the mushaf
+    quiet = pauses(os.path.join(WORK, '2.wav'), -30, 0.12)
+    cuts = plan(words, verses, quiet)
+    buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode='w:gz') as tar:
-        for a in range(1, 287):
-            first = near(starts[a - 1], 1)
-            last = near(starts[a - 1] + len(verses[a - 1]) - 1, -1)
-            if first is None or last is None:
-                print('BAQARA-CUT ' + json.dumps({'a': a, 'missing': True}), flush=True)
-                continue
-            p0, p1 = hpiece[first], hpiece[last]
-            b = max(0.0, pieces[p0][0] - 0.15)
-            e = min(total, pieces[p1][1] + 0.3)
-            said = ''.join(heard[p0:p1 + 1])
+        for a, (b, e) in enumerate(cuts, 1):
+            said = ''.join(h for (pb, pe), h in zip(pieces, heard) if pb < e and pe > b)
             score = round(difflib.SequenceMatcher(None, said, verses[a - 1], autojunk=False).ratio(), 2)
             name = f'002{a:03d}.ogg'
             out = os.path.join(WORK, name)
@@ -161,8 +175,7 @@ def cut():
                             '-c:a', 'libopus', '-b:a', BITRATE, '-map_metadata', '-1', '-fflags', '+bitexact',
                             '-flags:a', '+bitexact', out], check=True)
             tar.add(out, arcname=name)
-            cuts[a] = [round(b, 2), round(e, 2)]
-            print('BAQARA-CUT ' + json.dumps({'a': a, 'cut': cuts[a], 'score': score, 'kb': os.path.getsize(out) // 1024}), flush=True)
+            print('BAQARA-CUT ' + json.dumps({'a': a, 'cut': [b, e], 'score': score, 'kb': os.path.getsize(out) // 1024}), flush=True)
     data = base64.b64encode(buf.getvalue()).decode()
     print('TAJWID-BAQARA-BEGIN')
     for i in range(0, len(data), 76):
