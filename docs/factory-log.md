@@ -269,6 +269,11 @@
 - Tests: tests/unit/alert-overlay.dom.test.tsx (3); android-shell and play-pack permission lists updated with the two new permissions. Java side checked on the phone (and the emulator workflow when needed).
 - Rollback: revert the commit; alerts come as banners with their channel sound again.
 
+## D-PAGER-1 · Al-Mulk link opened Al-Baqara · 20 Dec 2026
+- What: `src/screens/quran/QuranPager.tsx` jumps by setting the track's scroll position from the page width (no scrollIntoView), and ignores the observer unless the scroll position shows that page.
+- Why: Mahdi 20 Dec 22:35: tapping Surah Al-Mulk in the tasks goes to Al-Baqara. Reproduced with the opening animation on (page 2, then 1).
+- Tests: e2e quran.spec.ts D-PAGER-1 at 3 sizes with motion on (fails on the old code); quran.spec all green.
+- Rollback: revert the commit.
 ## D-HOME-CLEAN-1 · No notification sheet over Home · 20 Dec 2026
 - What: `src/App.tsx` no longer renders `PhoneSetupAsk`.
 - Why: Mahdi 20 Dec 22:32: notification setting must not be on Home.
