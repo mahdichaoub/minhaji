@@ -5,7 +5,7 @@ name: tajwid-audio
 on:
   push:
     branches: [claude/project-thread-kn3rrz]
-    paths: ['tools/tajwid-audio/juz.py', '.github/workflows/tajwid-audio.yml']
+    paths: ['tools/tajwid-audio/juz.py', '.github/workflows/tajwid-audio.yml', 'tools/tajwid-audio/files.json']
 permissions:
   contents: read
 jobs:
