@@ -26,8 +26,9 @@ export function clipUrl(ref: string): string | undefined {
   // Juz Amma (78–114): its own clips first, the same way
   const s = Number(ref.split(':')[0]);
   const own = s === 2 ? baqaraManifest.clips[ref] : s >= 78 ? juzManifest.clips[ref] : undefined;
-  const clip = own ?? manifest.clips[ref];
-  return clip ? byName.get(clip.file) : undefined;
+  // when a build leaves a folder out, the course's clip of the same ayah is used
+  const course = manifest.clips[ref];
+  return (own && byName.get(own.file)) || (course && byName.get(course.file)) || undefined;
 }
 
 /** How many ayahs have a clip. */
