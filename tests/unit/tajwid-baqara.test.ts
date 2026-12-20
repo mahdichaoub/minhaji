@@ -1,7 +1,7 @@
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import baqaraJson from '../../src/tajwid/data/baqara.json';
+import rulesJson from '../../src/tajwid/data/rules.json';
 import courseJson from '../../src/tajwid/data/course.json';
 import quran from '../../src/content/quran.json';
 import { ayahPlan, ayahSteps, SURAHS, surahPages, wordQuestion, type Found } from '../../src/tajwid/surah';
@@ -11,7 +11,8 @@ import type { Course } from '../../src/tajwid/types';
 // (CC BY 4.0) placed on our text by tools/tajwid-rules/build.py; each rule is taught by the course lesson that owns it.
 
 const course = courseJson as unknown as Course;
-const baqara = baqaraJson as unknown as { src: string; credit: string; needs_review: boolean; missed: number; ayahs: Record<string, Found> };
+const rulesData = rulesJson as unknown as { src: string; credit: string; needs_review: boolean; missed: number; surahs: Record<string, Record<string, Found>> };
+const baqara = { ...rulesData, ayahs: rulesData.surahs['2']! };
 const Q = quran as unknown as { s: { v: string[] }[]; p: [number, number][] };
 const tokens = (a: number) => Q.s[1]!.v[a - 1]!.split(' ');
 const wordsWith = (a: number, rule: string) => baqara.ayahs[String(a)]!.filter(([, r]) => r === rule).map(([w]) => tokens(a)[w]);

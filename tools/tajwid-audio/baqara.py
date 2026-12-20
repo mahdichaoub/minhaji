@@ -102,7 +102,7 @@ def hear(shard, of):
     json.dump(out, open(os.path.join(WORK, f'heard-{shard}.json'), 'w'), ensure_ascii=False)
 
 
-def plan(pieces, heard, verses, quiet):
+def plan(pieces, heard, verses, quiet, split_inside=False):
     """[begin, end] seconds per ayah. The heard text of each piece (between pauses) is lined up with the ayahs (edlib,
     infix, so the basmala before ayah 1 is skipped). Two ayahs in different pieces: cut at the pause between them.
     Two ayahs inside one piece (the reciter did not pause): at the share of the piece's letters heard before the next
@@ -146,10 +146,14 @@ def plan(pieces, heard, verses, quiet):
             # the reciter pauses at the end of almost every ayah, and the model sometimes drops the last words of a
             # long piece or hears a repeat, so an ayah start is taken to the nearer edge of its piece
             share = hoff[first[a + 1]] / max(1, len(heard[pf]))
+            if split_inside and 0.25 <= share <= 0.75 and pieces[pf][1] - pieces[pf][0] > 3:
+                pl = pf  # short surahs: two short ayahs often share one breath, so cut inside the piece
+            else:
+                share = -1 if share < 0.5 else 2
             print('BAQARA-EDGE ' + json.dumps({'a': a + 2, 'piece': pf, 'share': round(share, 2), 'heard': heard[pf]}, ensure_ascii=False), flush=True)
-            if share < 0.5 and pf > 0:
+            if share == -1 and pf > 0:
                 pl, pf = pf - 1, pf
-            elif pf + 1 < len(pieces):
+            elif share == 2 and pf + 1 < len(pieces):
                 pl, pf = pf, pf + 1
         if pl < pf:
             cuts[-1][1] = pieces[pl][1] + 0.3

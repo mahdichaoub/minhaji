@@ -6,7 +6,7 @@ import type { Course, Lesson, Quiz } from './types';
 /** The surahs offered, in order. Al-Baqara goes by mushaf pages. */
 export const SURAHS = [{ s: 1, ayahs: 7, pages: false }, { s: 2, ayahs: 286, pages: true }] as const;
 
-/** The rules found on the words of an ayah (data/baqara.json): [word index in text.split(' '), course rule id]. */
+/** The rules found on the words of an ayah (data/rules.json): [word index in text.split(' '), course rule id]. */
 export type Found = [number, string][];
 
 export interface SurahPage { page: number; from: number; to: number }

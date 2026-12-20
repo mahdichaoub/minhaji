@@ -13,6 +13,7 @@ import { dayKey, digitsLatin, nextLesson, practicePick, stars, type PracticeItem
 import { QuizQuestion } from './Quiz';
 import { readTajwid, recordResult, setLast } from './progress';
 import { PageList, pagesOf, SurahEntry, SurahView, surahStart, type SurahState } from './Surah';
+import { byRule, ruleKey, RuleEntry, RuleMap, ruleName, ruleStart, RuleView, type RuleState } from './ByRule';
 import type { Course as CourseData, Lesson, Quiz, Summary } from './types';
 import './tajwid.css';
 
@@ -22,7 +23,7 @@ const TITLE = 'دروس التجويد';
 const STEPS = ['القاعدة', 'استمع', 'دورك', 'اختبار'] as const;
 const MAX_TURNS = 3;
 
-type View = 'list' | 'lesson' | 'done' | 'practice' | 'about' | 'surah';
+type View = 'list' | 'lesson' | 'done' | 'practice' | 'about' | 'surah' | 'rules' | 'rule';
 
 interface LessonState {
   id: string;
@@ -53,10 +54,13 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   const [failed, setFailed] = useState(false);
   const [saveFailed, setSaveFailed] = useState(false);
   const [sv, setSv] = useState<SurahState | null>(null);
+  const [rs, setRs] = useState<RuleState | null>(null);
 
   useBackLayer(true, onBack);
   // lesson, done, practice and about → the list, then the list → the Library (R14)
   useBackLayer(view !== 'list', () => setView('list'));
+  // a rule → all the rules
+  useBackLayer(view === 'rule', () => setView('rules'));
   // an Al-Baqara page → its page list
   useBackLayer(view === 'surah' && !!sv && sv.page !== null, () => setSv((x) => (x ? { ...x, page: null } : x)));
 
@@ -67,7 +71,7 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   const needsQuran =
     (view === 'lesson' && !!lesson && !!ls && ls.step >= 1 && (lesson.listen.length > 0 || lesson.quiz.some((q) => q.w))) ||
     (view === 'practice' && !!practice && practice.items.some((p) => p.q.w)) ||
-    view === 'surah';
+    view === 'surah' || view === 'rules' || view === 'rule';
   useEffect(() => {
     if (!needsQuran || quran) return;
     let live = true;
@@ -82,6 +86,13 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
     setProg(readTajwid(store));
     setLs(startState(id));
     setView('lesson');
+  };
+  const openRule = (id: string) => { setRs(ruleStart(id)); setView('rule'); };
+  const finishRule = (correct: number, of: number) => {
+    if (!rs) return;
+    noteSave(recordResult(store, { lesson: ruleKey(rs.id), correct, of, at: dayKey(new Date()) }).ok);
+    setProg(readTajwid(store));
+    setRs({ ...rs, step: 'done', correct });
   };
   const patch = (p: Partial<LessonState>) => setLs((s) => (s ? { ...s, ...p } : s));
   const goStep = (step: number) => patch({ step, listen: 0, turn: 0, qi: 0, pick: null, correct: 0 });
@@ -110,7 +121,14 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
     title = stars(result.correct, result.of) === 3 ? 'أحسنت!' : 'أتممت الدرس';
   } else if (view === 'practice') title = 'تدرّب';
   else if (view === 'about') title = 'عن هذه الدروس';
-  else if (view === 'surah' && sv) {
+  else if (view === 'rules') {
+    title = 'تعلّم القواعد بالأمثلة';
+    sub = `${byRule.rules.length} قاعدة · لكلّ قاعدة مثال بصوت القارئ`;
+  } else if (view === 'rule' && rs) {
+    title = rs.step === 'done' ? 'أحسنت!' : ruleName(rs.id);
+    const n = byRule.rules.findIndex((r) => r.id === rs.id) + 1;
+    sub = rs.step === 'done' ? null : `القاعدة ${n} من ${byRule.rules.length}`;
+  } else if (view === 'surah' && sv) {
     title = quran?.s[sv.s - 1]?.n ?? 'التجويد بالسور';
     const pages = pagesOf(quran, sv.s);
     const total = quran?.s[sv.s - 1]?.v.length ?? 0;
@@ -129,7 +147,9 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
           <PageList pages={pagesOf(quran, sv.s)!} onOpen={(p) => setSv((x) => (x ? { ...x, page: p.page, a: p.from, step: 0, qi: 0, pick: null } : x))} />
         )}
         {view === 'surah' && sv && !(sv.page === null && pagesOf(quran, sv.s)) && <SurahView st={sv} set={(p) => setSv((x) => (x ? { ...x, ...p } : x))} quran={quran} failed={failed} onDone={() => setView('list')} onLesson={openLesson} />}
-        {view === 'list' && <ListView onSurah={(n) => { setSv(surahStart(n)); setView('surah'); }} prog={prog} doneIds={doneIds} onOpen={openLesson} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} onAbout={() => setView('about')} />}
+        {view === 'rules' && <RuleMap store={store} quran={quran} onOpen={openRule} />}
+        {view === 'rule' && rs && <RuleView st={rs} set={(p) => setRs((x) => (x ? { ...x, ...p } : x))} quran={quran} failed={failed} onFinish={finishRule} onNext={openRule} onMap={() => setView('rules')} onLesson={openLesson} />}
+        {view === 'list' && <ListView store={store} onRules={() => setView('rules')} onRule={openRule} onSurah={(n) => { setSv(surahStart(n)); setView('surah'); }} prog={prog} doneIds={doneIds} onOpen={openLesson} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} onAbout={() => setView('about')} />}
         {view === 'lesson' && lesson && ls && <LessonView lesson={lesson} ls={ls} patch={patch} goStep={goStep} quran={quran} failed={failed} onNavigate={onNavigate} onFinish={finishLesson} />}
         {view === 'done' && result && <DoneView result={result} onOpen={openLesson} onList={() => setView('list')} onPractice={() => { setPractice(newPractice(doneIds, freshSeed())); setView('practice'); }} />}
         {view === 'practice' && practice && <PracticeView practice={practice} setPractice={setPractice} doneIds={doneIds} quran={quran} onList={() => setView('list')} />}
@@ -143,7 +163,10 @@ const newPractice = (done: string[], seed: string): PracticeState => ({ seed, it
 
 // ---------- the list ----------
 
-function ListView({ prog, doneIds, onOpen, onPractice, onAbout, onSurah }: {
+function ListView({ store, onRules, onRule, prog, doneIds, onOpen, onPractice, onAbout, onSurah }: {
+  store: Store;
+  onRules: () => void;
+  onRule: (id: string) => void;
   onSurah: (s: number) => void;
   prog: ReturnType<typeof readTajwid>;
   doneIds: string[];
@@ -172,6 +195,7 @@ function ListView({ prog, doneIds, onOpen, onPractice, onAbout, onSurah }: {
         <Button icon="list" onClick={onAbout}>عن هذه الدروس</Button>
       </div>
       {none && <p className="note tj-hint">أتمم درساً واحداً لتتدرّب</p>}
+      <RuleEntry store={store} onMap={onRules} onOpen={onRule} />
       <SurahEntry onOpen={onSurah} />
       {course.units.map((u) => {
         const mine = lessons.filter((l) => l.unit === u.id);

@@ -251,6 +251,12 @@
 - Tests: tajwid-baqara.test.ts (data, pages, plan, word question), Al-Baqara DOM tests, e2e Al-Baqara pages and 2:255 at 3 sizes.
 - Rollback: SURAHS without Al-Baqara hides it; or revert the commits.
 
+## S33d · Learn tajwid by rule with short ayahs (D-TAJWID-5) · 20 Dec 2026
+- What: «تعلّم القواعد بالأمثلة» on the tajwid list: rules map, each rule with its rule card, 3 Juz Amma examples with voice, a 3-question quiz on other ayahs, your turn, done.
+- Why: Mahdi 20 Dec 20:37 and 20:53 (approved the mock-ups).
+- New: src/tajwid/ByRule.tsx, data/by-rule.json (tools/tajwid-rules/by-rule.py), data/rules.json replaces baqara.json (adds Juz Amma), audio-juz clips from a one-time job.
+- Tests: tajwid-by-rule.test.ts (data), tajwid-by-rule.dom.test.tsx (steps and saving), e2e by rule at 3 sizes day and night.
+- Rollback: remove RuleEntry from the list (Course.tsx), or revert the commits; saved «rule:*» entries are harmless.
 ## D-ALERTS-4 · Reminders crashed before being set · 20 Dec 2026
 - What: `src/native/reminders.ts` no longer resolves a promise to the Capacitor plugin (a proxy whose «then» throws on Android); the plugin comes back inside `{ ln }`.
 - Why: Mahdi: only the adhan comes, no other alert, «جرّب التنبيه» shows nothing. Cause found by running the app in an Android 14 emulator (GitHub runner): `"LocalNotifications.then()" is not implemented on android`.
@@ -268,3 +274,8 @@
 - Why: Mahdi 20 Dec 22:35: tapping Surah Al-Mulk in the tasks goes to Al-Baqara. Reproduced with the opening animation on (page 2, then 1).
 - Tests: e2e quran.spec.ts D-PAGER-1 at 3 sizes with motion on (fails on the old code); quran.spec all green.
 - Rollback: revert the commit.
+## D-HOME-CLEAN-1 · No notification sheet over Home · 20 Dec 2026
+- What: `src/App.tsx` no longer renders `PhoneSetupAsk`.
+- Why: Mahdi 20 Dec 22:32: notification setting must not be on Home.
+- Tests: tests/unit/home-clean.test.ts (2); full unit suite green.
+- Rollback: put the `PhoneSetupAsk` line back in App.tsx.

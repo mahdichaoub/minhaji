@@ -7,6 +7,9 @@ import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend } from '../../src/storage/store';
 import { HONEST } from '../../src/tajwid/Surah';
 
+// The course chunk loads lazily and cold on the first test (the page waits up to 10 s for it): give each test 15 s.
+vi.setConfig({ testTimeout: 15000 });
+
 // D-TAJWID-3: «التجويد بالسور». Al-Fatiha ayah by ayah: listen (reciter + lit words), the rule (the lessons' key
 // lines), the quiz (as written), your turn (the checker loads only on the tap; the result marks the words).
 // The checker module is replaced here: no download and no microphone in a unit test.
