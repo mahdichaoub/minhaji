@@ -7,14 +7,18 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.WindowManager;
+import androidx.core.app.NotificationManagerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * The app's link to the adhan (D-ADHAN-1), used by src/native/adhan.ts: hands over the adhan plan, stops the adhan,
@@ -121,7 +125,52 @@ public class AdhanPlugin extends Plugin {
         JSObject r = new JSObject();
         r.put("fullScreen", full);
         r.put("exact", AdhanScheduler.exact(c));
+        // D-REMIND-1: notifications on for the app, and the app left out of the phone's battery saving
+        r.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        r.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
         call.resolve(r);
+    }
+
+    /** D-REMIND-1: the app's notification page in the phone's settings (when the permission window no longer shows). */
+    @PluginMethod
+    public void openNotificationSetting(PluginCall call) {
+        try {
+            Intent i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, getContext().getPackageName())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (RuntimeException e) {
+            open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        }
+        call.resolve();
+    }
+
+    /**
+     * D-REMIND-1: the app's page in the phone's settings, where «البطارية» can be set to «بلا قيود» (unrestricted), so the
+     * phone does not put the app to sleep and drop the adhan. No special permission is asked for this.
+     */
+    @PluginMethod
+    public void openBatterySetting(PluginCall call) {
+        open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+        call.resolve();
+    }
+
+    /** D-REMIND-1: «جرّب الأذان» rings one adhan at `at`, the same way a real one rings, without touching the plan. */
+    @PluginMethod
+    public void test(PluginCall call) {
+        try {
+            JSONObject o = new JSONObject()
+                .put("at", call.getLong("at", System.currentTimeMillis() + 60000L))
+                .put("prayer", call.getString("prayer", "dhuhr"))
+                .put("title", call.getString("title", ""))
+                .put("body", call.getString("body", ""));
+            JSObject r = new JSObject();
+            r.put("exact", AdhanScheduler.test(getContext(), o));
+            call.resolve(r);
+        } catch (JSONException e) {
+            call.reject("bad test");
+        }
     }
 
     @PluginMethod

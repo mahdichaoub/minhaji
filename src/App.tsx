@@ -27,6 +27,7 @@ import { Splash } from './ui/Splash';
 import { AdhanScreen, useAdhanNow } from './screens/adhan/AdhanScreen';
 import { AlertToast } from './screens/alerts/AlertToast';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
+import { PhoneSetupAsk } from './screens/alerts/PhoneRemindersCard';
 import { PlaceAsk, PlaceToast, usePlace } from './screens/place/usePlace';
 import { isPhoneApp } from './native/reminders';
 
@@ -203,6 +204,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
             onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
         )}
         {hash !== '#gallery' && <PlaceToast text={where.toast} />}
+        {hash !== '#gallery' && <PhoneSetupAsk wanted={settings.rem.adhan} blocked={settings.where === 'ask' || Boolean(adhanNow)} />}
         {hash !== '#gallery' && adhanNow && <AdhanScreen now={adhanNow} city={city} onClose={closeAdhan} />}
         {splash && hash !== '#gallery' && <Splash />}
       </div>

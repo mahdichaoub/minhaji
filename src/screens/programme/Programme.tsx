@@ -18,6 +18,7 @@ import { PRAYER_NAMES } from '../../core/time-words';
 import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
+import { nextPrayer } from '../../core/adhan';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
 import { BackupCard } from './BackupCard';
 import { TimeTab } from './TimeTab';
@@ -325,7 +326,7 @@ export function Programme({
       </div>
       <p className="note">ومن الصفحة الرئيسية: اضغط 🔔 بجانب كل صلاة لتشغيل تنبيه أذانها أو إيقافه.</p>
     </section>,
-    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" />] : []),
+    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} />] : []),
     <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
       <h2 id="pg-look-h" className="title">المظهر</h2>
       <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>

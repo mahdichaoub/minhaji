@@ -7,7 +7,7 @@ import { adhanOn, DEFAULT_ADHAN, type AdhanSetting } from '../../core/adhan';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { planReminders } from '../../core/reminders';
 import { unitsOn } from '../../core/today';
-import { isPhoneApp, syncReminders } from '../../native/reminders';
+import { askNotifications, isPhoneApp, syncReminders } from '../../native/reminders';
 import { splitAdhan, syncAdhan } from '../../native/adhan';
 import { loadMarks } from '../../storage/day-marks';
 import { loadProgramme } from '../../storage/programme';
@@ -40,7 +40,10 @@ export function usePhoneReminders(
         // If the phone cannot ring it, the adhan stays a plain reminder as before.
         const all = remindersNow(store, new Date(), city, offsets, hijriOffset, schedule, rem);
         const { alarms, rest } = splitAdhan(all);
-        syncAdhan(alarms)
+        // D-REMIND-1: notifications are asked for first, so the adhan's own banner can show too.
+        askNotifications()
+          .catch(() => false)
+          .then(() => syncAdhan(alarms))
           .then(() => syncReminders(rest), () => syncReminders(all))
           .catch(() => { /* try again next time */ });
       }, 1500);
