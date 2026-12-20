@@ -65,6 +65,8 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
     ? [
         ['pg-phone-lock', 'الأذان على شاشة القفل', adhan.fullScreen, () => openPhoneSetting('fullScreen'), 'اسمح بالأذان على الشاشة'],
         ['pg-phone-battery', 'البطارية بلا قيود', adhan.battery, () => openPhoneSetting('battery'), 'افتح إعدادات البطارية'],
+        // D-ALERTS-5: with this the alert takes the whole screen and rings even while the phone is in use
+        ...(adhan.overlay === undefined ? [] : [['pg-phone-overlay', 'التنبيه بملء الشاشة', adhan.overlay, () => openPhoneSetting('overlay'), 'اسمح بالظهور فوق التطبيقات'] as [string, string, boolean, () => Promise<void>, string]]),
       ]
     : [];
   return (
@@ -77,7 +79,7 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
         <div className="pg-rows">
           {rows.map(([id, name, ok, fix, act]) => (
             <div key={id} className="pg-row" data-testid={id} data-ok={ok}>
-              <span className="pg-name"><b>{name}</b>{!ok && id === 'pg-phone-battery' && <small>في صفحة التطبيق: البطارية ← بلا قيود</small>}</span>
+              <span className="pg-name"><b>{name}</b>{!ok && id === 'pg-phone-battery' && <small>في صفحة التطبيق: البطارية ← بلا قيود</small>}{!ok && id === 'pg-phone-overlay' && <small>ولو كنت تستعمل الهاتف</small>}</span>
               {ok ? <span className="pg-ok" aria-label="مفعّل">✓</span> : <Button onClick={() => { fix().then(again).catch(() => {}); }}>{act}</Button>}
             </div>
           ))}
