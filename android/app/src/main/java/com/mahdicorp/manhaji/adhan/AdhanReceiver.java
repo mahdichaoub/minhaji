@@ -13,6 +13,11 @@ public class AdhanReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
+        if (AdhanScheduler.ACTION.equals(a) && AdhanActivity.KIND_ALERT.equals(i.getStringExtra(AdhanActivity.EXTRA_KIND))) {
+            // D-WAKE-1: a reminder: banner with its sound, full-screen page over a locked phone, screen lit
+            AlertNotice.show(c, i, i.getIntExtra(AdhanScheduler.KEY_ID, 0));
+            return;
+        }
         if (AdhanScheduler.ACTION.equals(a)) {
             Intent s = new Intent(c, AdhanService.class).putExtras(i);
             try {

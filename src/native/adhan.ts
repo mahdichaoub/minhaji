@@ -8,6 +8,11 @@ import { isPhoneApp } from './reminders';
 
 /** One adhan for the phone to ring. */
 export interface AdhanAlarm { id: number; at: number; prayer: PrayerName; title: string; body: string }
+/**
+ * D-WAKE-1: one reminder rung through the same alarm plan as the adhan: at its minute, screen lit, full screen over a
+ * locked phone, with the sound channel chosen on «التنبيهات».
+ */
+export interface AlertAlarm { id: number; at: number; title: string; body: string; kind: 'alert'; channel: ReminderChannel }
 
 /**
  * What the phone allows: the adhan page over the lock screen, the adhan at its exact minute, notifications for the app,
@@ -30,7 +35,8 @@ export interface AdhanPhoneState {
 export type AdhanVoice = 'makkah' | 'aaqib';
 
 interface AdhanPlugin {
-  schedule(o: { items: AdhanAlarm[] }): Promise<{ count: number }>;
+  schedule(o: { items: (AdhanAlarm | AlertAlarm)[] }): Promise<{ count: number }>;
+  testAlerts(o: { items: { at: number; title: string; body: string; channel: ReminderChannel }[] }): Promise<{ count: number }>;
   stop(): Promise<void>;
   /** The prayer whose adhan opened the app (once; then empty). */
   launched(): Promise<{ prayer?: PrayerName; at?: number }>;
@@ -60,8 +66,13 @@ export function splitAdhan(list: readonly Reminder[]): { alarms: AdhanAlarm[]; r
   return { alarms, rest };
 }
 
-/** Replaces every adhan the phone holds with this list. */
-export async function syncAdhan(items: readonly AdhanAlarm[]): Promise<number> {
+/** D-WAKE-1: the reminders as alerts of the phone's alarm plan, each with the chosen sound. */
+export function alertAlarms(list: readonly Reminder[], channel: ReminderChannel): AlertAlarm[] {
+  return list.map((r) => ({ id: r.id, at: r.at, title: r.title, body: r.body, kind: 'alert', channel }));
+}
+
+/** Replaces every adhan (and, D-WAKE-1, every alert) the phone holds with this list. */
+export async function syncAdhan(items: readonly (AdhanAlarm | AlertAlarm)[]): Promise<number> {
   if (!isPhoneApp()) return 0;
   return (await Adhan.schedule({ items: [...items] })).count;
 }
@@ -122,4 +133,10 @@ export type ReminderChannel = 'rem_chime' | 'rem_phone' | 'rem_vibrate';
 /** D-ALERTS-1: makes the three reminder channels (once; Android keeps them). */
 export async function makeReminderChannels(): Promise<void> {
   if (isPhoneApp()) await Adhan.reminderChannels();
+}
+
+/** D-WAKE-1 «جرّب التنبيه»: sample alerts rung exactly as the day's alerts (screen lit, full screen when locked). */
+export async function testAlertAlarms(items: readonly { at: number; title: string; body: string }[], channel: ReminderChannel): Promise<number> {
+  if (!isPhoneApp()) return 0;
+  return (await Adhan.testAlerts({ items: items.map((x) => ({ ...x, channel })) })).count;
 }

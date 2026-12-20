@@ -7,13 +7,14 @@ import { ALERT_GAP_MS, FIRST_ALERT_MS, PhoneRemindersCard, PhoneSetupAsk, TEST_A
 import { alertWords, reminderWords } from '../../src/content';
 import { BackProvider } from '../../src/ui';
 
-const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah' };
+const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah', nativeFails: false };
 const open = vi.fn(async (_k: string) => {});
 const tAdhan = vi.fn(async (_o: unknown) => true);
 const ring = vi.fn(async (_o: unknown) => {});
 const voice = vi.fn(async (v: string) => { phone.voice = v; });
 const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
 const fix = vi.fn(async (_s: string) => {});
+const tNative = vi.fn(async (l: { at: number; title: string; body: string }[], _c: string) => (phone.nativeFails ? Promise.reject(new Error('no')) : l.length));
 const tAlerts = vi.fn(async (_l: { at: number; title: string; body: string }[], _c?: string) => phone.state !== 'off');
 vi.mock('../../src/native/reminders', () => ({
   isPhoneApp: () => phone.app,
@@ -22,6 +23,7 @@ vi.mock('../../src/native/reminders', () => ({
   canAskNotifications: async () => phone.ask,
   testReminder: (at: number, t: string, b: string) => tRem(at, t, b),
   testAlerts: (l: { at: number; title: string; body: string }[], c?: string) => tAlerts(l, c),
+  askNotifications: async () => phone.state !== 'off',
 }));
 vi.mock('../../src/native/adhan', () => ({
   adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart, nextAt: phone.next, nextPrayer: 'asr', voice: phone.voice } : null),
@@ -29,11 +31,12 @@ vi.mock('../../src/native/adhan', () => ({
   testAdhan: (o: unknown) => tAdhan(o),
   ringAdhanNow: (o: unknown) => ring(o),
   setAdhanVoice: (v: string) => voice(v),
+  testAlertAlarms: (l: { at: number; title: string; body: string }[], c: string) => tNative(l, c),
 }));
 
 afterEach(() => {
   cleanup(); vi.clearAllMocks();
-  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah' });
+  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah', nativeFails: false });
 });
 const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
 const wrap = (el: React.ReactNode) => render(<BackProvider browserHistory={false}>{el}</BackProvider>);
@@ -167,7 +170,9 @@ describe('D-ALERTS-2: «جرّب التنبيه» sends sample alerts now', () =
     await flush();
     expect(tAdhan).not.toHaveBeenCalled();
     expect(ring).not.toHaveBeenCalled();
-    const [list, channel] = tAlerts.mock.calls[0]!;
+    // D-WAKE-1: through the phone's alarm plan (screen lit, full screen when locked), not the notifications plugin
+    expect(tAlerts).not.toHaveBeenCalled();
+    const [list, channel] = tNative.mock.calls[0]!;
     expect(channel).toBe('rem_phone');
     expect(list.map((a) => a.at)).toEqual([0, 1, 2].map((i) => 1_000_000 + FIRST_ALERT_MS + i * ALERT_GAP_MS));
     expect(list[0]!.title).toBe(alertWords.ends_title.replace('{name}', 'العصر'));
@@ -186,4 +191,15 @@ describe('D-ALERTS-2: «جرّب التنبيه» sends sample alerts now', () =
     expect(screen.getByTestId('pg-phone-tested').textContent).toContain('فعّلها أولاً');
   });
 
+
+  it('D-WAKE-1: if the phone\'s alarm link fails, the sample alerts still come as plain notifications', async () => {
+    phone.nativeFails = true;
+    wrap(<PhoneRemindersCard channel="rem_chime" />);
+    await flush();
+    fireEvent.click(screen.getByTestId('pg-phone-alerts'));
+    await flush();
+    expect(tAlerts).toHaveBeenCalledTimes(1);
+    expect(tAlerts.mock.calls[0]![1]).toBe('rem_chime');
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('بنغمة منهاجي');
+  });
 });

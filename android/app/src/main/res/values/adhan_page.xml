@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- D-WAKE-1: the full-screen adhan and alert page (AdhanActivity), on the opening's emerald (Nour tokens: gold #c6a66a, paper #f6eed8, src/ui/tokens.ts). -->
+    <color name="adhan_page_gold">#C6A66A</color>
+    <color name="adhan_page_text">#F6EED8</color>
+    <color name="adhan_page_soft">#0B5446</color>
+</resources>

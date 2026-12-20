@@ -10,8 +10,8 @@ import { adhanReportLines } from '../../core/adhan';
 import { MORNING_ACTS, sampleAlerts } from '../../core/alerts';
 import { formatTime } from '../../core/time';
 import type { PrayerName } from '../../core/time-words';
-import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, testAdhan, type AdhanPhoneState, type AdhanVoice, type ReminderChannel } from '../../native/adhan';
-import { canAskNotifications, fixReminders, isPhoneApp, reminderState, testAlerts, testReminder, type ReminderState } from '../../native/reminders';
+import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, testAdhan, testAlertAlarms, type AdhanPhoneState, type AdhanVoice, type ReminderChannel } from '../../native/adhan';
+import { askNotifications, canAskNotifications, fixReminders, isPhoneApp, reminderState, testAlerts, testReminder, type ReminderState } from '../../native/reminders';
 import { Button, Sheet } from '../../ui';
 
 const SAYS: Record<Exclude<ReminderState, 'no-app'>, string> = {
@@ -139,9 +139,11 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
     const t = now();
     say('جارٍ إرسال التنبيهات…');
     const list = sampleAlerts(prayer, morningActs()).map((a, i) => ({ at: t + FIRST_ALERT_MS + i * ALERT_GAP_MS, title: a.title, body: a.body }));
-    void testAlerts(list, channel)
+    // D-WAKE-1: through the phone's alarm plan, as the real alerts now come; the notifications plugin if that fails
+    void askNotifications()
+      .then((ok) => (ok ? testAlertAlarms(list, channel).then((n) => n > 0, () => testAlerts(list, channel)) : false))
       .then((ok) => say(ok
-        ? `تصلك ${list.length} تنبيهات خلال نصف دقيقة، ${TONE_SAYS[channel]}. يمكنك إقفال الهاتف أو الخروج من التطبيق.`
+        ? `تصلك ${list.length} تنبيهات خلال نصف دقيقة، ${TONE_SAYS[channel]}. أقفل الهاتف الآن لترى الشاشة تضيء بها.`
         : 'التنبيهات متوقفة لهذا التطبيق. فعّلها أولاً ثم أعد المحاولة.'))
       .catch(() => say('تعذّر إرسال التنبيهات على هذا الهاتف.'));
   };

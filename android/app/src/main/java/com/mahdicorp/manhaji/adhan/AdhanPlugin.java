@@ -239,28 +239,7 @@ public class AdhanPlugin extends Plugin {
      */
     @PluginMethod
     public void reminderChannels(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Context c = getContext();
-            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) {
-                android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
-                    .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build();
-                android.app.NotificationChannel chime = new android.app.NotificationChannel("rem_chime", "تذكيرات منهاجي (نغمة منهاجي)", NotificationManager.IMPORTANCE_HIGH);
-                chime.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/manhaji_chime"), attrs);
-                chime.enableVibration(true);
-                android.app.NotificationChannel phone = new android.app.NotificationChannel("rem_phone", "تذكيرات منهاجي (صوت الهاتف)", NotificationManager.IMPORTANCE_HIGH);
-                phone.enableVibration(true);
-                android.app.NotificationChannel quiet = new android.app.NotificationChannel("rem_vibrate", "تذكيرات منهاجي (اهتزاز فقط)", NotificationManager.IMPORTANCE_HIGH);
-                quiet.setSound(null, null);
-                quiet.enableVibration(true);
-                quiet.setVibrationPattern(new long[] {0, 300, 150, 300});
-                nm.createNotificationChannel(chime);
-                nm.createNotificationChannel(phone);
-                nm.createNotificationChannel(quiet);
-            }
-        }
+        AlertNotice.channels(getContext());
         call.resolve();
     }
 
@@ -269,6 +248,19 @@ public class AdhanPlugin extends Plugin {
     public void setVoice(PluginCall call) {
         AdhanScheduler.setVoice(getContext(), call.getString("voice", "makkah"));
         call.resolve();
+    }
+
+    /** D-WAKE-1: «جرّب التنبيه» sets sample alerts that ring exactly as the day's alerts do. */
+    @PluginMethod
+    public void testAlerts(PluginCall call) {
+        JSArray items = call.getArray("items");
+        if (items == null) {
+            call.reject("no items");
+            return;
+        }
+        JSObject r = new JSObject();
+        r.put("count", AdhanScheduler.testAlerts(getContext(), items));
+        call.resolve(r);
     }
 
     /** D-REMIND-1: «جرّب الأذان» rings one adhan at `at`, the same way a real one rings, without touching the plan. */
