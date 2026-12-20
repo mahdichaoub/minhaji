@@ -319,3 +319,21 @@ test('tafsir: a finger press of 0.1 s or 0.7 s on an ayah opens its tafsir; 1.5 
   await page.waitForTimeout(600);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+// Mahdi, 20 Dec 2026: «سورة الملك» on the tasks opened Al-Baqara. With the screen's opening animation running, the
+// pager's jump landed on page 2 (or 1), not the asked page. Checked with the animation on, as on his phone.
+test('D-PAGER-1: «افتح سورة الملك» on the tasks opens Al-Mulk (page 562), with the opening animation on', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 15, 23, 0)); // bedtime: Al-Mulk is on the list
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.getByTestId('home')).toBeVisible();
+  await page.getByRole('button', { name: 'المهام' }).click();
+  await expect(page.getByTestId('today')).toBeVisible();
+  await page.getByRole('button', { name: /^سورة الملك/ }).click();
+  await page.getByRole('button', { name: /افتح سورة الملك/ }).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '562');
+  await page.waitForTimeout(1200); // the animation is over; the page must not have moved
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '562');
+  await expect(page.getByRole('button', { name: /^صفحة 562، الجزء 29/ })).toBeVisible();
+  await expect(ayah(page, 67, 1)).toBeInViewport();
+});
