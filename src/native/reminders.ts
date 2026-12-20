@@ -8,7 +8,12 @@ import { PALETTES } from '../ui/tokens';
 /** True inside the Android app, false in a browser. */
 export const isPhoneApp = (): boolean => Capacitor.isNativePlatform();
 
-const plugin = () => import('@capacitor/local-notifications').then((m) => m.LocalNotifications);
+// D-ALERTS-4: never let a promise resolve to the plugin itself. Capacitor's plugin is a proxy that answers every name,
+// «then» too, so awaiting it called LocalNotifications.then() and threw "not implemented on android": every reminder
+// and «جرّب التنبيه» failed on the phone while the adhan (its own plugin, never awaited) worked. The plugin goes back
+// wrapped in a plain object, and only its methods are awaited.
+const plugin = (): Promise<{ ln: typeof import('@capacitor/local-notifications').LocalNotifications }> =>
+  import('@capacitor/local-notifications').then((m) => ({ ln: m.LocalNotifications }));
 
 /** Small white star in the phone's top bar (android/app/src/main/res/drawable/ic_stat_star.xml), amber in the list. */
 const SMALL_ICON = 'ic_stat_star';
@@ -22,7 +27,7 @@ export const TEST_REMINDER_ID = 99;
  */
 export async function askNotifications(): Promise<boolean> {
   if (!isPhoneApp()) return false;
-  const ln = await plugin();
+  const { ln } = await plugin();
   let perm = await ln.checkPermissions();
   if (perm.display === 'prompt' || perm.display === 'prompt-with-rationale') perm = await ln.requestPermissions();
   return perm.display === 'granted';
@@ -31,7 +36,7 @@ export async function askNotifications(): Promise<boolean> {
 /** Whether the phone would still show its own permission window for notifications. */
 export async function canAskNotifications(): Promise<boolean> {
   if (!isPhoneApp()) return false;
-  const perm = await (await plugin()).checkPermissions();
+  const perm = await (await plugin()).ln.checkPermissions();
   return perm.display === 'prompt' || perm.display === 'prompt-with-rationale';
 }
 
@@ -39,7 +44,7 @@ export async function canAskNotifications(): Promise<boolean> {
 export async function testReminder(at: number, title: string, body: string, channelId?: string): Promise<void> {
   if (!isPhoneApp()) return;
   if (!(await askNotifications())) return;
-  const ln = await plugin();
+  const { ln } = await plugin();
   await ln.schedule({
     notifications: [{ id: TEST_REMINDER_ID, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}) }],
   });
@@ -56,7 +61,7 @@ const KEEP = new Set<number>([TEST_REMINDER_ID, ...TEST_ALERT_IDS]);
 export async function testAlerts(list: readonly { at: number; title: string; body: string }[], channelId?: string): Promise<boolean> {
   if (!isPhoneApp()) return false;
   if (!(await askNotifications())) return false;
-  const ln = await plugin();
+  const { ln } = await plugin();
   await ln.schedule({
     notifications: list.slice(0, TEST_ALERT_IDS.length).map((r, i) => ({
       id: TEST_ALERT_IDS[i]!, title: r.title, body: r.body, schedule: { at: new Date(r.at), allowWhileIdle: true },
@@ -73,7 +78,7 @@ export async function testAlerts(list: readonly { at: number; title: string; bod
 export async function syncReminders(list: readonly Reminder[], channelId?: string): Promise<number> {
   if (!isPhoneApp()) return 0;
   if (!(await askNotifications())) return 0;
-  const ln = await plugin();
+  const { ln } = await plugin();
   const pending = await ln.getPending();
   // the test reminders of «جرّب الأذان» (D-REMIND-1) and «جرّب التنبيه» (D-ALERTS-2) stay: a new plan must not cancel them
   const old = pending.notifications.filter((n) => !KEEP.has(n.id));
@@ -97,7 +102,7 @@ export type ReminderState = 'on' | 'late' | 'off' | 'no-app';
 /** How the phone will show the reminders now. */
 export async function reminderState(): Promise<ReminderState> {
   if (!isPhoneApp()) return 'no-app';
-  const ln = await plugin();
+  const { ln } = await plugin();
   const perm = await ln.checkPermissions();
   if (perm.display === 'denied') return 'off';
   try {
@@ -113,7 +118,7 @@ export async function reminderState(): Promise<ReminderState> {
  */
 export async function fixReminders(state: ReminderState): Promise<void> {
   if (!isPhoneApp()) return;
-  const ln = await plugin();
+  const { ln } = await plugin();
   if (state === 'off') await ln.requestPermissions();
   else if (state === 'late') await ln.changeExactNotificationSetting();
 }

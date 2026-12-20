@@ -144,6 +144,8 @@ public class AdhanPlugin extends Plugin {
         r.put("alertNextTitle", sp.getString(AdhanScheduler.KEY_ALERT_NEXT_TITLE, ""));
         r.put("alertLast", sp.getString(AdhanScheduler.KEY_ALERT_LAST, ""));
         r.put("alertLastAt", sp.getLong(AdhanScheduler.KEY_ALERT_LAST_AT, 0));
+        // D-ALERTS-5: may an alert open its full page over other apps (while the phone is in use)?
+        r.put("overlay", AlertNotice.overlay(c));
         call.resolve(r);
     }
 
@@ -289,6 +291,13 @@ public class AdhanPlugin extends Plugin {
     @PluginMethod
     public void openFullScreenSetting(PluginCall call) {
         if (Build.VERSION.SDK_INT >= 34) open(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT);
+        call.resolve();
+    }
+
+    /** D-ALERTS-5: the phone's «الظهور فوق التطبيقات» page for the app. */
+    @PluginMethod
+    public void openOverlaySetting(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) open(Settings.ACTION_MANAGE_OVERLAY_PERMISSION);
         call.resolve();
     }
 

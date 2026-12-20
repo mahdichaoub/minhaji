@@ -65,6 +65,8 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
     ? [
         ['pg-phone-lock', 'الأذان على شاشة القفل', adhan.fullScreen, () => openPhoneSetting('fullScreen'), 'اسمح بالأذان على الشاشة'],
         ['pg-phone-battery', 'البطارية بلا قيود', adhan.battery, () => openPhoneSetting('battery'), 'افتح إعدادات البطارية'],
+        // D-ALERTS-5: with this the alert takes the whole screen and rings even while the phone is in use
+        ...(adhan.overlay === undefined ? [] : [['pg-phone-overlay', 'التنبيه بملء الشاشة', adhan.overlay, () => openPhoneSetting('overlay'), 'اسمح بالظهور فوق التطبيقات'] as [string, string, boolean, () => Promise<void>, string]]),
       ]
     : [];
   return (
@@ -77,7 +79,7 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
         <div className="pg-rows">
           {rows.map(([id, name, ok, fix, act]) => (
             <div key={id} className="pg-row" data-testid={id} data-ok={ok}>
-              <span className="pg-name"><b>{name}</b>{!ok && id === 'pg-phone-battery' && <small>في صفحة التطبيق: البطارية ← بلا قيود</small>}</span>
+              <span className="pg-name"><b>{name}</b>{!ok && id === 'pg-phone-battery' && <small>في صفحة التطبيق: البطارية ← بلا قيود</small>}{!ok && id === 'pg-phone-overlay' && <small>ولو كنت تستعمل الهاتف</small>}</span>
               {ok ? <span className="pg-ok" aria-label="مفعّل">✓</span> : <Button onClick={() => { fix().then(again).catch(() => {}); }}>{act}</Button>}
             </div>
           ))}
@@ -182,6 +184,7 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
 /**
  * D-REMIND-1: when the app opens and a prayer's bell is on but the adhan cannot ring (notifications off, or not at
  * its exact minute, or, D-REMIND-2, battery saving on), a sheet says so with the switches. «لاحقاً» closes it until the app is opened again.
+ * D-HOME-CLEAN-1 (Mahdi, 20 Dec): no longer opened over Home; the same switches stay on «التنبيهات على الهاتف».
  */
 export function PhoneSetupAsk({ wanted, blocked = false }: { wanted: boolean; blocked?: boolean }) {
   const [state, adhan, again] = usePhoneSwitches();

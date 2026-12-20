@@ -1,0 +1,1805 @@
+{
+ "src": "cpfair/quran-tajweed (github.com/cpfair/quran-tajweed) · commit 496f71c · CC BY 4.0",
+ "credit": "أحكام التجويد على كلمات السور: مشروع quran-tajweed (cpfair)، برخصة CC BY 4.0، مُطابَقةً على نصّ المصحف في التطبيق.",
+ "needs_review": true,
+ "groups": [
+  {
+   "id": "nun",
+   "title": "النون الساكنة والتنوين"
+  },
+  {
+   "id": "meem",
+   "title": "الميم الساكنة"
+  },
+  {
+   "id": "ghunnah",
+   "title": "الغنّة واللام"
+  },
+  {
+   "id": "ra",
+   "title": "التفخيم والترقيق"
+  },
+  {
+   "id": "qalqalah",
+   "title": "القلقلة"
+  },
+  {
+   "id": "madd",
+   "title": "المدود"
+  },
+  {
+   "id": "mithl",
+   "title": "المتماثلان والمتجانسان والمتقاربان"
+  },
+  {
+   "id": "hafs",
+   "title": "مواضع خاصّة في رواية حفص"
+  }
+ ],
+ "rules": [
+  {
+   "id": "izhar",
+   "group": "nun",
+   "from": "course",
+   "examples": [
+    {
+     "s": 1,
+     "a": 7,
+     "w": 2
+    },
+    {
+     "s": 2,
+     "a": 62,
+     "w": 7
+    },
+    {
+     "s": 59,
+     "a": 9,
+     "w": 7
+    }
+   ],
+   "quiz": [
+    {
+     "s": 17,
+     "a": 51,
+     "w": 14,
+     "options": [
+      "iqlab",
+      "izhar",
+      "ikhfa",
+      "idgham-ghunnah"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 99,
+     "a": 7,
+     "w": 0,
+     "options": [
+      "ikhfa",
+      "izhar",
+      "idgham-ghunnah",
+      "iqlab"
+     ],
+     "answer": 2,
+     "w2": 1
+    },
+    {
+     "s": 108,
+     "a": 2,
+     "w": 2,
+     "options": [
+      "idgham-ghunnah",
+      "iqlab",
+      "ikhfa",
+      "izhar"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 1,
+    "a": 7
+   }
+  },
+  {
+   "id": "idgham-ghunnah",
+   "group": "nun",
+   "examples": [
+    {
+     "s": 78,
+     "a": 26,
+     "w": 0
+    },
+    {
+     "s": 80,
+     "a": 14,
+     "w": 0
+    },
+    {
+     "s": 83,
+     "a": 9,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 83,
+     "a": 20,
+     "w": 0,
+     "options": [
+      "idgham-ghunnah",
+      "idgham-no-ghunnah",
+      "iqlab",
+      "ikhfa"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 83,
+     "a": 1,
+     "w": 0,
+     "options": [
+      "iqlab",
+      "idgham-no-ghunnah",
+      "ikhfa",
+      "izhar"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 80,
+     "a": 28,
+     "w": 0,
+     "options": [
+      "ikhfa",
+      "izhar",
+      "idgham-ghunnah",
+      "idgham-no-ghunnah"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 26
+   }
+  },
+  {
+   "id": "idgham-no-ghunnah",
+   "group": "nun",
+   "examples": [
+    {
+     "s": 83,
+     "a": 1,
+     "w": 0
+    },
+    {
+     "s": 107,
+     "a": 4,
+     "w": 0
+    },
+    {
+     "s": 79,
+     "a": 33,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 83,
+     "a": 10,
+     "w": 1,
+     "options": [
+      "izhar",
+      "idgham-ghunnah",
+      "iqlab",
+      "idgham-no-ghunnah"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 78,
+     "a": 26,
+     "w": 0,
+     "options": [
+      "idgham-ghunnah",
+      "idgham-no-ghunnah",
+      "iqlab",
+      "ikhfa"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 80,
+     "a": 32,
+     "w": 0,
+     "options": [
+      "iqlab",
+      "idgham-no-ghunnah",
+      "ikhfa",
+      "izhar"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 83,
+    "a": 1
+   }
+  },
+  {
+   "id": "iqlab",
+   "group": "nun",
+   "examples": [
+    {
+     "s": 80,
+     "a": 27,
+     "w": 0
+    },
+    {
+     "s": 81,
+     "a": 9,
+     "w": 1
+    },
+    {
+     "s": 91,
+     "a": 12,
+     "w": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 104,
+     "a": 4,
+     "w": 1,
+     "options": [
+      "ikhfa",
+      "izhar",
+      "iqlab",
+      "idgham-ghunnah"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 78,
+     "a": 26,
+     "w": 0,
+     "options": [
+      "izhar",
+      "idgham-no-ghunnah",
+      "iqlab",
+      "idgham-ghunnah"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 92,
+     "a": 8,
+     "w": 1,
+     "options": [
+      "iqlab",
+      "idgham-ghunnah",
+      "idgham-no-ghunnah",
+      "ikhfa"
+     ],
+     "answer": 0
+    }
+   ],
+   "turn": {
+    "s": 80,
+    "a": 27
+   }
+  },
+  {
+   "id": "ikhfa",
+   "group": "nun",
+   "examples": [
+    {
+     "s": 78,
+     "a": 34,
+     "w": 0
+    },
+    {
+     "s": 82,
+     "a": 11,
+     "w": 0
+    },
+    {
+     "s": 79,
+     "a": 37,
+     "w": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 80,
+     "a": 2,
+     "w": 0,
+     "options": [
+      "idgham-no-ghunnah",
+      "ikhfa",
+      "iqlab",
+      "izhar"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 78,
+     "a": 26,
+     "w": 0,
+     "options": [
+      "ikhfa",
+      "izhar",
+      "idgham-ghunnah",
+      "idgham-no-ghunnah"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 79,
+     "a": 44,
+     "w": 2,
+     "options": [
+      "izhar",
+      "idgham-ghunnah",
+      "idgham-no-ghunnah",
+      "ikhfa"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 34
+   }
+  },
+  {
+   "id": "ikhfa-shafawi",
+   "group": "meem",
+   "examples": [
+    {
+     "s": 79,
+     "a": 14,
+     "w": 1
+    },
+    {
+     "s": 81,
+     "a": 22,
+     "w": 1
+    },
+    {
+     "s": 84,
+     "a": 24,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 105,
+     "a": 4,
+     "w": 0,
+     "options": [
+      "ikhfa-shafawi",
+      "izhar-shafawi",
+      "ikhfa",
+      "idgham-shafawi"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 104,
+     "a": 8,
+     "w": 1,
+     "options": [
+      "ikhfa",
+      "idgham-shafawi",
+      "ikhfa-shafawi",
+      "izhar-shafawi"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 88,
+     "a": 22,
+     "w": 1,
+     "options": [
+      "idgham-shafawi",
+      "izhar-shafawi",
+      "ikhfa-shafawi",
+      "ikhfa"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 79,
+    "a": 14
+   }
+  },
+  {
+   "id": "idgham-shafawi",
+   "group": "meem",
+   "examples": [
+    {
+     "s": 104,
+     "a": 8,
+     "w": 1
+    },
+    {
+     "s": 85,
+     "a": 20,
+     "w": 2
+    },
+    {
+     "s": 83,
+     "a": 4,
+     "w": 3
+    }
+   ],
+   "quiz": [
+    {
+     "s": 83,
+     "a": 14,
+     "w": 4,
+     "options": [
+      "izhar-shafawi",
+      "ikhfa",
+      "ikhfa-shafawi",
+      "idgham-shafawi"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 79,
+     "a": 14,
+     "w": 1,
+     "options": [
+      "ikhfa-shafawi",
+      "ikhfa",
+      "idgham-shafawi",
+      "izhar-shafawi"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 106,
+     "a": 4,
+     "w": 1,
+     "options": [
+      "ikhfa-shafawi",
+      "idgham-shafawi",
+      "izhar-shafawi",
+      "ikhfa"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 104,
+    "a": 8
+   }
+  },
+  {
+   "id": "izhar-shafawi",
+   "group": "meem",
+   "from": "course",
+   "examples": [
+    {
+     "s": 2,
+     "a": 243,
+     "w": 0
+    },
+    {
+     "s": 2,
+     "a": 25,
+     "w": 31,
+     "w2": 32
+    },
+    {
+     "s": 1,
+     "a": 7,
+     "w": 3,
+     "w2": 4
+    }
+   ],
+   "quiz": [
+    {
+     "s": 105,
+     "a": 4,
+     "w": 0,
+     "options": [
+      "izhar-shafawi",
+      "ikhfa-shafawi",
+      "idgham-shafawi"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 2,
+     "a": 243,
+     "w": 0,
+     "options": [
+      "idgham-shafawi",
+      "ikhfa-shafawi",
+      "izhar-shafawi"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 2,
+    "a": 243
+   }
+  },
+  {
+   "id": "ghunnah",
+   "group": "ghunnah",
+   "examples": [
+    {
+     "s": 78,
+     "a": 1,
+     "w": 0
+    },
+    {
+     "s": 79,
+     "a": 1,
+     "w": 0
+    },
+    {
+     "s": 80,
+     "a": 35,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 79,
+     "a": 2,
+     "w": 0,
+     "options": [
+      "ghunnah",
+      "lam-qamariyyah",
+      "idgham-ghunnah"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 93,
+     "a": 1,
+     "w": 0,
+     "options": [
+      "lam-qamariyyah",
+      "lam-shamsiyyah",
+      "idgham-ghunnah",
+      "ghunnah"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 78,
+     "a": 16,
+     "w": 0,
+     "options": [
+      "idgham-ghunnah",
+      "lam-shamsiyyah",
+      "ghunnah",
+      "lam-qamariyyah"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 1
+   }
+  },
+  {
+   "id": "lam-shamsiyyah",
+   "group": "ghunnah",
+   "examples": [
+    {
+     "s": 93,
+     "a": 1,
+     "w": 0
+    },
+    {
+     "s": 78,
+     "a": 22,
+     "w": 0
+    },
+    {
+     "s": 79,
+     "a": 1,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 86,
+     "a": 1,
+     "w": 0,
+     "options": [
+      "ghunnah",
+      "lam-qamariyyah",
+      "idgham-ghunnah",
+      "lam-shamsiyyah"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 78,
+     "a": 1,
+     "w": 0,
+     "options": [
+      "ghunnah",
+      "lam-qamariyyah",
+      "idgham-ghunnah",
+      "lam-shamsiyyah"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 79,
+     "a": 2,
+     "w": 0,
+     "options": [
+      "idgham-ghunnah",
+      "lam-qamariyyah",
+      "lam-shamsiyyah"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 93,
+    "a": 1
+   }
+  },
+  {
+   "id": "lam-qamariyyah",
+   "group": "ghunnah",
+   "from": "course",
+   "examples": [
+    {
+     "s": 1,
+     "a": 2,
+     "w": 0
+    },
+    {
+     "s": 103,
+     "a": 2,
+     "w": 1
+    },
+    {
+     "s": 6,
+     "a": 77,
+     "w": 2
+    }
+   ],
+   "quiz": [
+    {
+     "s": 112,
+     "a": 2,
+     "w": 1,
+     "options": [
+      "lam-shamsiyyah",
+      "lam-qamariyyah"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 2,
+     "a": 11,
+     "w": 6,
+     "options": [
+      "lam-shamsiyyah",
+      "lam-qamariyyah"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 1,
+    "a": 2
+   }
+  },
+  {
+   "id": "tafkheem",
+   "group": "ra",
+   "from": "course",
+   "examples": [
+    {
+     "s": 1,
+     "a": 7,
+     "w": 8
+    },
+    {
+     "s": 2,
+     "a": 153,
+     "w": 9
+    },
+    {
+     "s": 11,
+     "a": 11,
+     "w": 2
+    }
+   ],
+   "quiz": [
+    {
+     "s": 15,
+     "a": 66,
+     "w": 8,
+     "options": [
+      "tafkheem",
+      "tarqeeq"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 1,
+     "a": 1,
+     "w": 0,
+     "options": [
+      "tafkheem",
+      "tarqeeq"
+     ],
+     "answer": 1,
+     "w2": 1
+    },
+    {
+     "s": 3,
+     "a": 119,
+     "w": 26,
+     "options": [
+      "tafkheem",
+      "tarqeeq"
+     ],
+     "answer": 0
+    }
+   ],
+   "turn": {
+    "s": 1,
+    "a": 7
+   }
+  },
+  {
+   "id": "tarqeeq",
+   "group": "ra",
+   "from": "course",
+   "examples": [
+    {
+     "s": 1,
+     "a": 1,
+     "w": 0,
+     "w2": 1
+    },
+    {
+     "s": 2,
+     "a": 8,
+     "w": 5
+    },
+    {
+     "s": 1,
+     "a": 2,
+     "w": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 49,
+     "w": 4,
+     "options": [
+      "tafkheem",
+      "tarqeeq"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 1,
+     "a": 7,
+     "w": 8,
+     "options": [
+      "tafkheem",
+      "tarqeeq"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 2,
+     "a": 22,
+     "w": 15,
+     "options": [
+      "tafkheem",
+      "tarqeeq"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 1,
+    "a": 1
+   }
+  },
+  {
+   "id": "qalqalah",
+   "group": "qalqalah",
+   "examples": [
+    {
+     "s": 89,
+     "a": 1,
+     "w": 0
+    },
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0
+    },
+    {
+     "s": 79,
+     "a": 3,
+     "w": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 80,
+     "a": 39,
+     "w": 1,
+     "options": [
+      "madd-tabee3i",
+      "ghunnah",
+      "qalqalah",
+      "tafkheem"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 78,
+     "a": 1,
+     "w": 0,
+     "options": [
+      "qalqalah",
+      "tafkheem",
+      "madd-tabee3i",
+      "ghunnah"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 79,
+     "a": 4,
+     "w": 1,
+     "options": [
+      "qalqalah",
+      "tafkheem",
+      "madd-tabee3i",
+      "ghunnah"
+     ],
+     "answer": 0
+    }
+   ],
+   "turn": {
+    "s": 89,
+    "a": 1
+   }
+  },
+  {
+   "id": "madd-tabee3i",
+   "group": "madd",
+   "examples": [
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0
+    },
+    {
+     "s": 79,
+     "a": 1,
+     "w": 0
+    },
+    {
+     "s": 80,
+     "a": 31,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 79,
+     "a": 2,
+     "w": 0,
+     "options": [
+      "madd-munfasil",
+      "madd-tabee3i",
+      "madd-lazim",
+      "madd-arid"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 78,
+     "a": 1,
+     "w": 1,
+     "options": [
+      "madd-lazim",
+      "madd-leen",
+      "madd-muttasil",
+      "madd-tabee3i"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 78,
+     "a": 16,
+     "w": 0,
+     "options": [
+      "madd-arid",
+      "madd-leen",
+      "madd-muttasil",
+      "madd-tabee3i"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 8
+   }
+  },
+  {
+   "id": "madd-muttasil",
+   "group": "madd",
+   "examples": [
+    {
+     "s": 78,
+     "a": 1,
+     "w": 1
+    },
+    {
+     "s": 80,
+     "a": 30,
+     "w": 0
+    },
+    {
+     "s": 86,
+     "a": 1,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 80,
+     "a": 2,
+     "w": 1,
+     "options": [
+      "madd-muttasil",
+      "madd-leen",
+      "madd-tabee3i",
+      "madd-munfasil"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0,
+     "options": [
+      "madd-muttasil",
+      "madd-tabee3i",
+      "madd-munfasil",
+      "madd-lazim"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 78,
+     "a": 26,
+     "w": 0,
+     "options": [
+      "madd-munfasil",
+      "madd-lazim",
+      "madd-muttasil",
+      "madd-arid"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 1
+   }
+  },
+  {
+   "id": "madd-munfasil",
+   "group": "madd",
+   "examples": [
+    {
+     "s": 78,
+     "a": 23,
+     "w": 1
+    },
+    {
+     "s": 80,
+     "a": 11,
+     "w": 0
+    },
+    {
+     "s": 81,
+     "a": 15,
+     "w": 0
+    }
+   ],
+   "quiz": [
+    {
+     "s": 87,
+     "a": 4,
+     "w": 0,
+     "options": [
+      "madd-lazim",
+      "madd-arid",
+      "madd-leen",
+      "madd-munfasil"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0,
+     "options": [
+      "madd-tabee3i",
+      "madd-arid",
+      "madd-leen",
+      "madd-muttasil"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 84,
+     "a": 16,
+     "w": 0,
+     "options": [
+      "madd-leen",
+      "madd-munfasil",
+      "madd-tabee3i",
+      "madd-muttasil"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 23
+   }
+  },
+  {
+   "id": "madd-badal",
+   "group": "madd",
+   "from": "course",
+   "examples": [
+    {
+     "s": 2,
+     "a": 285,
+     "w": 0
+    },
+    {
+     "s": 2,
+     "a": 177,
+     "w": 18
+    },
+    {
+     "s": 2,
+     "a": 101,
+     "w": 13
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 22,
+     "w": 15,
+     "options": [
+      "madd-silah-kubra",
+      "madd-badal",
+      "madd-iwad",
+      "madd-silah-sughra"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 3,
+     "a": 173,
+     "w": 11,
+     "options": [
+      "madd-iwad",
+      "madd-silah-sughra",
+      "madd-silah-kubra",
+      "madd-badal"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 2,
+    "a": 285
+   }
+  },
+  {
+   "id": "madd-iwad",
+   "group": "madd",
+   "from": "course",
+   "examples": [
+    {
+     "s": 2,
+     "a": 22,
+     "w": 15
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 285,
+     "w": 0,
+     "options": [
+      "madd-badal",
+      "madd-silah-sughra",
+      "madd-silah-kubra",
+      "madd-iwad"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 2,
+     "a": 22,
+     "w": 15,
+     "options": [
+      "madd-silah-kubra",
+      "madd-iwad",
+      "madd-badal",
+      "madd-silah-sughra"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 2,
+    "a": 22
+   }
+  },
+  {
+   "id": "madd-silah-sughra",
+   "group": "madd",
+   "from": "course",
+   "examples": [
+    {
+     "s": 2,
+     "a": 37,
+     "w": 7
+    },
+    {
+     "s": 25,
+     "a": 69,
+     "w": 6,
+     "w2": 7
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 285,
+     "w": 0,
+     "options": [
+      "madd-iwad",
+      "madd-silah-sughra",
+      "madd-badal",
+      "madd-silah-kubra"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 2,
+     "a": 37,
+     "w": 7,
+     "options": [
+      "madd-iwad",
+      "madd-silah-kubra",
+      "madd-badal",
+      "madd-silah-sughra"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 2,
+    "a": 37
+   }
+  },
+  {
+   "id": "madd-silah-kubra",
+   "group": "madd",
+   "from": "course",
+   "examples": [
+    {
+     "s": 104,
+     "a": 3,
+     "w": 2,
+     "w2": 3
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 285,
+     "w": 0,
+     "options": [
+      "madd-badal",
+      "madd-silah-kubra",
+      "madd-iwad",
+      "madd-silah-sughra"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 104,
+     "a": 3,
+     "w": 2,
+     "options": [
+      "madd-badal",
+      "madd-silah-kubra",
+      "madd-iwad",
+      "madd-silah-sughra"
+     ],
+     "answer": 1,
+     "w2": 3
+    }
+   ],
+   "turn": {
+    "s": 104,
+    "a": 3
+   }
+  },
+  {
+   "id": "madd-lazim",
+   "group": "madd",
+   "examples": [
+    {
+     "s": 80,
+     "a": 33,
+     "w": 2
+    },
+    {
+     "s": 93,
+     "a": 7,
+     "w": 1
+    },
+    {
+     "s": 79,
+     "a": 34,
+     "w": 2
+    }
+   ],
+   "quiz": [
+    {
+     "s": 83,
+     "a": 32,
+     "w": 5,
+     "options": [
+      "madd-munfasil",
+      "madd-leen",
+      "madd-lazim",
+      "madd-tabee3i"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0,
+     "options": [
+      "madd-leen",
+      "madd-muttasil",
+      "madd-munfasil",
+      "madd-tabee3i"
+     ],
+     "answer": 3
+    },
+    {
+     "s": 89,
+     "a": 18,
+     "w": 1,
+     "options": [
+      "madd-lazim",
+      "madd-tabee3i",
+      "madd-muttasil",
+      "madd-munfasil"
+     ],
+     "answer": 0
+    }
+   ],
+   "turn": {
+    "s": 80,
+    "a": 33
+   }
+  },
+  {
+   "id": "madd-arid",
+   "group": "madd",
+   "examples": [
+    {
+     "s": 78,
+     "a": 1,
+     "w": 1
+    },
+    {
+     "s": 80,
+     "a": 35,
+     "w": 1
+    },
+    {
+     "s": 81,
+     "a": 26,
+     "w": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 80,
+     "a": 36,
+     "w": 1,
+     "options": [
+      "madd-muttasil",
+      "madd-arid",
+      "madd-munfasil",
+      "madd-lazim"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0,
+     "options": [
+      "madd-lazim",
+      "madd-arid",
+      "madd-tabee3i",
+      "madd-leen"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 78,
+     "a": 4,
+     "w": 1,
+     "options": [
+      "madd-lazim",
+      "madd-leen",
+      "madd-tabee3i",
+      "madd-arid"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 78,
+    "a": 1
+   }
+  },
+  {
+   "id": "madd-leen",
+   "group": "madd",
+   "examples": [
+    {
+     "s": 90,
+     "a": 9,
+     "w": 1
+    },
+    {
+     "s": 106,
+     "a": 1,
+     "w": 1
+    },
+    {
+     "s": 90,
+     "a": 10,
+     "w": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 106,
+     "a": 2,
+     "w": 3,
+     "options": [
+      "madd-leen",
+      "madd-arid",
+      "madd-tabee3i",
+      "madd-muttasil"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 78,
+     "a": 8,
+     "w": 0,
+     "options": [
+      "madd-muttasil",
+      "madd-tabee3i",
+      "madd-munfasil",
+      "madd-lazim"
+     ],
+     "answer": 1
+    },
+    {
+     "s": 90,
+     "a": 8,
+     "w": 3,
+     "options": [
+      "madd-muttasil",
+      "madd-munfasil",
+      "madd-leen",
+      "madd-lazim"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 90,
+    "a": 9
+   }
+  },
+  {
+   "id": "idgham-mutamathilain",
+   "group": "mithl",
+   "from": "course",
+   "examples": [
+    {
+     "s": 2,
+     "a": 60,
+     "w": 5,
+     "w2": 6
+    },
+    {
+     "s": 5,
+     "a": 61,
+     "w": 4,
+     "w2": 5
+    },
+    {
+     "s": 27,
+     "a": 28,
+     "w": 0,
+     "w2": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 256,
+     "w": 4,
+     "options": [
+      "idgham-mutaqaribain",
+      "idgham-mutajanisain",
+      "idgham-mutamathilain"
+     ],
+     "answer": 1,
+     "w2": 5
+    },
+    {
+     "s": 2,
+     "a": 60,
+     "w": 5,
+     "options": [
+      "idgham-mutajanisain",
+      "idgham-mutaqaribain",
+      "idgham-mutamathilain"
+     ],
+     "answer": 2,
+     "w2": 6
+    }
+   ],
+   "turn": {
+    "s": 2,
+    "a": 60
+   }
+  },
+  {
+   "id": "idgham-mutajanisain",
+   "group": "mithl",
+   "from": "course",
+   "examples": [
+    {
+     "s": 2,
+     "a": 256,
+     "w": 4,
+     "w2": 5
+    },
+    {
+     "s": 7,
+     "a": 176,
+     "w": 19,
+     "w2": 20
+    },
+    {
+     "s": 11,
+     "a": 42,
+     "w": 13,
+     "w2": 14
+    }
+   ],
+   "quiz": [
+    {
+     "s": 27,
+     "a": 22,
+     "w": 4,
+     "options": [
+      "idgham-mutajanisain",
+      "idgham-mutaqaribain",
+      "idgham-mutamathilain"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 2,
+     "a": 60,
+     "w": 5,
+     "options": [
+      "idgham-mutajanisain",
+      "idgham-mutamathilain",
+      "idgham-mutaqaribain"
+     ],
+     "answer": 1,
+     "w2": 6
+    },
+    {
+     "s": 5,
+     "a": 28,
+     "w": 1,
+     "options": [
+      "idgham-mutaqaribain",
+      "idgham-mutamathilain",
+      "idgham-mutajanisain"
+     ],
+     "answer": 2
+    }
+   ],
+   "turn": {
+    "s": 2,
+    "a": 256
+   }
+  },
+  {
+   "id": "idgham-mutaqaribain",
+   "group": "mithl",
+   "from": "course",
+   "examples": [
+    {
+     "s": 23,
+     "a": 118,
+     "w": 0,
+     "w2": 1
+    },
+    {
+     "s": 77,
+     "a": 20,
+     "w": 0,
+     "w2": 1
+    }
+   ],
+   "quiz": [
+    {
+     "s": 2,
+     "a": 60,
+     "w": 5,
+     "options": [
+      "idgham-mutamathilain",
+      "idgham-mutajanisain",
+      "idgham-mutaqaribain"
+     ],
+     "answer": 0,
+     "w2": 6
+    },
+    {
+     "s": 23,
+     "a": 118,
+     "w": 0,
+     "options": [
+      "idgham-mutajanisain",
+      "idgham-mutaqaribain",
+      "idgham-mutamathilain"
+     ],
+     "answer": 1,
+     "w2": 1
+    }
+   ],
+   "turn": {
+    "s": 23,
+    "a": 118
+   }
+  },
+  {
+   "id": "sakt",
+   "group": "hafs",
+   "from": "course",
+   "examples": [
+    {
+     "s": 18,
+     "a": 1,
+     "w": 10
+    },
+    {
+     "s": 36,
+     "a": 52,
+     "w": 4,
+     "w2": 5
+    },
+    {
+     "s": 75,
+     "a": 27,
+     "w": 1,
+     "w2": 2
+    }
+   ],
+   "quiz": [
+    {
+     "s": 11,
+     "a": 41,
+     "w": 5,
+     "options": [
+      "ishmam",
+      "sakt",
+      "imalah",
+      "tas-heel"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 83,
+     "a": 14,
+     "w": 1,
+     "options": [
+      "imalah",
+      "tas-heel",
+      "ishmam",
+      "sakt"
+     ],
+     "answer": 3,
+     "w2": 2
+    }
+   ],
+   "turn": {
+    "s": 18,
+    "a": 1
+   }
+  },
+  {
+   "id": "imalah",
+   "group": "hafs",
+   "from": "course",
+   "examples": [
+    {
+     "s": 11,
+     "a": 41,
+     "w": 5
+    }
+   ],
+   "quiz": [
+    {
+     "s": 18,
+     "a": 1,
+     "w": 10,
+     "options": [
+      "sakt",
+      "tas-heel",
+      "ishmam",
+      "imalah"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 11,
+     "a": 41,
+     "w": 5,
+     "options": [
+      "ishmam",
+      "imalah",
+      "sakt",
+      "tas-heel"
+     ],
+     "answer": 1
+    }
+   ],
+   "turn": {
+    "s": 11,
+    "a": 41
+   }
+  },
+  {
+   "id": "tas-heel",
+   "group": "hafs",
+   "from": "course",
+   "examples": [
+    {
+     "s": 41,
+     "a": 44,
+     "w": 8
+    }
+   ],
+   "quiz": [
+    {
+     "s": 18,
+     "a": 1,
+     "w": 10,
+     "options": [
+      "imalah",
+      "tas-heel",
+      "sakt",
+      "ishmam"
+     ],
+     "answer": 2
+    },
+    {
+     "s": 41,
+     "a": 44,
+     "w": 8,
+     "options": [
+      "imalah",
+      "ishmam",
+      "sakt",
+      "tas-heel"
+     ],
+     "answer": 3
+    }
+   ],
+   "turn": {
+    "s": 41,
+    "a": 44
+   }
+  },
+  {
+   "id": "ishmam",
+   "group": "hafs",
+   "from": "course",
+   "examples": [
+    {
+     "s": 12,
+     "a": 11,
+     "w": 4,
+     "w2": 5
+    }
+   ],
+   "quiz": [
+    {
+     "s": 18,
+     "a": 1,
+     "w": 10,
+     "options": [
+      "sakt",
+      "ishmam",
+      "imalah",
+      "tas-heel"
+     ],
+     "answer": 0
+    },
+    {
+     "s": 12,
+     "a": 11,
+     "w": 4,
+     "options": [
+      "sakt",
+      "ishmam",
+      "imalah",
+      "tas-heel"
+     ],
+     "answer": 1,
+     "w2": 5
+    }
+   ],
+   "turn": {
+    "s": 12,
+    "a": 11
+   }
+  }
+ ]
+}

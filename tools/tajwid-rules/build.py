@@ -1,8 +1,8 @@
-"""Builds src/tajwid/data/baqara.json: the tajwid rules on each word of Al-Baqara (D-TAJWID-4).
+"""Builds src/tajwid/data/rules.json: the tajwid rules on each word of the surahs taught by surah (D-TAJWID-4/5).
 
 Source: cpfair/quran-tajweed (github.com/cpfair/quran-tajweed, commit 496f71c), data file
-tajweed.hafs.uthmani-pause-sajdah.json (sha256 151d616a...ebf67), licence CC BY 4.0. Only its Al-Baqara part is kept
-here (cpfair-surah2.json). Its offsets count letters in the Tanzil.net Uthmani text, which spells some signs a little
+tajweed.hafs.uthmani-pause-sajdah.json (sha256 151d616a...ebf67), licence CC BY 4.0. Only the surahs taught are kept
+here (cpfair-picked.json: Al-Baqara and Juz Amma, 78 to 114). Its offsets count letters in the Tanzil.net Uthmani text, which spells some signs a little
 differently from our quran.json (QuranEnc), so each rule is placed on our text by looking for the letter the rule is
 about (the noon, the meem, the lam, the madd letter...) next to the expected place, keeping the running shift.
 A rule whose letter is not found is left out (counted in `missed`). Nothing is typed by hand.
@@ -14,7 +14,7 @@ import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 QURAN = json.load(open(os.path.join(ROOT, 'src/content/quran.json'), encoding='utf-8'))
-SRC = json.load(open(os.path.join(HERE, 'cpfair-surah2.json'), encoding='utf-8'))
+SRC = json.load(open(os.path.join(HERE, 'cpfair-picked.json'), encoding='utf-8'))
 
 TAN = '\u064b\u064c\u064d\u08f0\u08f1\u08f2'
 MADD = 'اويىٰۦۥـٓ'
@@ -75,27 +75,36 @@ def place(text, notes):
     return out, missed
 
 
+# In the Tanzil text the first ayah of each surah (but Al-Fatiha and At-Tawba) starts with the basmala and a space.
+BASMALA = len(QURAN['s'][0]['v'][0]) + 1
+
+
 def main():
-    verses = QURAN['s'][1]['v']
-    ayahs, missed, total = {}, 0, 0
+    surahs, missed, total = {}, 0, 0
     for x in SRC:
-        found, m = place(verses[x['ayah'] - 1], x['annotations'])
-        ayahs[str(x['ayah'])] = found
+        verses = QURAN['s'][x['surah'] - 1]['v']
+        notes = x['annotations']
+        if x['ayah'] == 1 and x['surah'] not in (1, 9):
+            notes = [dict(n, start=n['start'] - BASMALA, end=n['end'] - BASMALA) for n in notes if n['start'] >= BASMALA]
+        found, m = place(verses[x['ayah'] - 1], notes)
+        surahs.setdefault(str(x['surah']), {})[str(x['ayah'])] = found
         missed += m
         total += len(x['annotations'])
-    assert len(ayahs) == len(verses) == 286
+    for s, ayahs in surahs.items():
+        assert len(ayahs) == len(QURAN['s'][int(s) - 1]['v']), s
     out = {
         'src': 'cpfair/quran-tajweed (github.com/cpfair/quran-tajweed) · commit 496f71c · CC BY 4.0',
-        'credit': 'أحكام التجويد على كلمات سورة البقرة: مشروع quran-tajweed (cpfair)، برخصة CC BY 4.0، مُطابَقةً على نصّ المصحف في التطبيق.',
+        'credit': 'أحكام التجويد على كلمات السور: مشروع quran-tajweed (cpfair)، برخصة CC BY 4.0، مُطابَقةً على نصّ المصحف في التطبيق.',
         'needs_review': True,
         'missed': missed,
-        'ayahs': ayahs,
+        'surahs': surahs,
     }
-    path = os.path.join(ROOT, 'src/tajwid/data/baqara.json')
+    path = os.path.join(ROOT, 'src/tajwid/data/rules.json')
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
         f.write('\n')
-    print(f'{len(ayahs)} ayahs, {sum(len(v) for v in ayahs.values())} rules placed, {missed} of {total} notes not found')
+    n = sum(len(v) for a in surahs.values() for v in a.values())
+    print(f'{len(surahs)} surahs, {n} rules placed, {missed} of {total} notes not found')
 
 
 if __name__ == '__main__':

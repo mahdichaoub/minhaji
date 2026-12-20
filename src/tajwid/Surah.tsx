@@ -8,7 +8,7 @@ import { Button, Icon } from '../ui';
 import { clipUrl } from './audio';
 import { Inline } from './Blocks';
 import { CHECKER_MB, loadChecker, MicError, prepareMic, startTake, type Take } from './check';
-import baqaraJson from './data/baqara.json';
+import rulesJson from './data/rules.json';
 import courseJson from './data/course.json';
 import { refLabel } from './logic';
 import { Paper } from './Paper';
@@ -18,10 +18,10 @@ import { ayahPlan, ayahSteps, ayahWords, readCheck, SURAHS, surahPages, type Che
 import type { Course } from './types';
 
 const course = courseJson as unknown as Course;
-const baqara = baqaraJson as unknown as { credit: string; ayahs: Record<string, Found> };
-/** The rules found on the words of an ayah (Al-Baqara only; Al-Fatiha uses the course's own examples). */
-export const foundFor = (s: number, a: number): Found => (s === 2 ? baqara.ayahs[String(a)] ?? [] : []);
-export const BAQARA_CREDIT = baqara.credit;
+const rules = rulesJson as unknown as { credit: string; surahs: Record<string, Record<string, Found>> };
+/** The rules found on the words of an ayah (data/rules.json; Al-Fatiha uses the course's own examples). */
+export const foundFor = (s: number, a: number): Found => rules.surahs[String(s)]?.[String(a)] ?? [];
+export const RULES_CREDIT = rules.credit;
 const SURAH_NAME: Record<number, string> = { 1: 'سورة الفاتحة', 2: 'سورة البقرة' };
 /** The pages of a surah that goes by pages, or null. */
 export function pagesOf(quran: QuranData | null, s: number): SurahPage[] | null {
@@ -71,7 +71,7 @@ export function PageList({ pages, onOpen }: { pages: SurahPage[]; onOpen: (p: Su
             </li>
           ))}
         </ul>
-        <p className="tj-credit">{BAQARA_CREDIT}</p>
+        <p className="tj-credit">{RULES_CREDIT}</p>
       </section>
     </div>
   );

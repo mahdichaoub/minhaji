@@ -35,11 +35,11 @@ describe('S13 Android project', () => {
     expect(strings).toMatch(/name="app_name">منهاجي</);
     expect(read('android/app/src/main/AndroidManifest.xml')).toMatch(/android:supportsRtl="true"/);
   });
-  it('asks for no permission beyond the internet one the app shell needs, location for prayer times (D-LOC-1, Mahdi OK 13:02) the adhan page (D-ADHAN-1, Mahdi "Build it" 16 Dec 20:58) the tajwid recitation check (D-TAJWID-3, Mahdi «Yes, use Tilawa» 19 Dec 22:34) and exact alarms for the adhan (D-REMIND-3, Mahdi «What ever make it work» 20 Dec 07:52)', () => {
+  it('asks for no permission beyond the internet one the app shell needs, location for prayer times (D-LOC-1, Mahdi OK 13:02) the adhan page (D-ADHAN-1, Mahdi "Build it" 16 Dec 20:58) the tajwid recitation check (D-TAJWID-3, Mahdi «Yes, use Tilawa» 19 Dec 22:34) and exact alarms for the adhan (D-REMIND-3, Mahdi «What ever make it work» 20 Dec 07:52) and full-screen ringing alerts (D-ALERTS-5, Mahdi «Build it» 20 Dec 20:14)', () => {
     const perms = [...read('android/app/src/main/AndroidManifest.xml').matchAll(/uses-permission android:name="([^"]+)"/g)].map((m) => m[1]);
     expect(perms).toEqual([
       'android.permission.INTERNET', 'android.permission.RECORD_AUDIO', 'android.permission.MODIFY_AUDIO_SETTINGS', 'android.permission.ACCESS_COARSE_LOCATION', 'android.permission.ACCESS_FINE_LOCATION',
-      'android.permission.USE_FULL_SCREEN_INTENT', 'android.permission.USE_EXACT_ALARM', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
+      'android.permission.USE_FULL_SCREEN_INTENT', 'android.permission.SYSTEM_ALERT_WINDOW', 'android.permission.VIBRATE', 'android.permission.USE_EXACT_ALARM', 'android.permission.FOREGROUND_SERVICE', 'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK',
     ]);
   });
   it('R14: the phone back button goes back in the app first and leaves only when nothing is open', () => {

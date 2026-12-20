@@ -201,3 +201,19 @@
 .tj-where { line-height: 1.9; font-size: 15px; }
 .tj-where-w { font-family: var(--font-quran); font-size: 18px; }
 .tj-credit { font-size: 13px; color: var(--mute); line-height: 1.6; margin-top: 10px; }
+/* learn by rule (D-TAJWID-5) */
+.tj-row.is-next { border: 2px solid var(--gold); }
+.tj-badge {
+  inline-size: 36px; block-size: 36px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 700;
+  background: var(--soft); border: 1px solid var(--line); color: var(--mute);
+}
+.tj-badge.is-done { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.tj-badge.is-next { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.tj-rw { font-family: var(--font-quran); font-size: 20px; color: var(--accent); flex: none; max-inline-size: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tj-whyline { line-height: 1.8; font-size: 15px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-radius: var(--radius-small); padding: 8px 12px; }
+.tj-whyline b { font-family: var(--font-quran); font-size: 18px; color: var(--accent); }
+.tj-dots { display: flex; justify-content: center; gap: 8px; margin: 0; }
+.tj-dots i { inline-size: 10px; block-size: 10px; border-radius: 50%; background: var(--line); }
+.tj-dots i.is-on { background: var(--gold); }
+.tj-done { align-items: center; text-align: center; }
+.tj-stars-big { font-size: 40px; color: var(--gold-ink); letter-spacing: 6px; margin: 0; }

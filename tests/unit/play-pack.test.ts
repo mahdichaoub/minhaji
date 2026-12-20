@@ -37,6 +37,8 @@ describe('D-PLAY-1: privacy page', () => {
       USE_FULL_SCREEN_INTENT: /Adhan page:.*even when the phone is locked/,
       FOREGROUND_SERVICE: /plays the adhan recording stored inside it/,
       FOREGROUND_SERVICE_MEDIA_PLAYBACK: /plays the adhan recording stored inside it/,
+      SYSTEM_ALERT_WINDOW: /Reminder page:.*over other apps/, // D-ALERTS-5
+      VIBRATE: /Reminder page:.*vibrates/, // D-ALERTS-5
       RECORD_AUDIO: /Recitation check \(optional\):.*microphone only while you recite/,
       MODIFY_AUDIO_SETTINGS: /Recitation check \(optional\):.*microphone only while you recite/,
     };
