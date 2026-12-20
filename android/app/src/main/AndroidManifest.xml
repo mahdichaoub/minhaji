@@ -54,6 +54,9 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- D-TAJWID-3: «دورك» records the ayah for the offline recitation check (asked only when recording starts) -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Prayer times by location (D-LOC-1): asked once, only when the user taps «استعمل موقعي». Capacitor's WebView asks
          for both together; on Android 12 and later the user can give the approximate one alone, which is enough. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

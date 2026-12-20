@@ -1,0 +1,12 @@
+/* The Library entry «دروس التجويد» (S33): first tile of the first card, slightly gold. Only CSS variables. */
+.lib-tile.lib-tj {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  background: linear-gradient(170deg, color-mix(in srgb, var(--gold) 16%, var(--surface)), var(--surface) 70%);
+}
+.lib-tile.lib-tj { grid-column: 1 / -1; min-height: var(--tap); padding-block: 6px; gap: 0; }
+.lib-grid:has(> .lib-tj) { grid-template-rows: auto; }
+.lib-grid:has(> .lib-tj) > .lib-tj { align-self: start; }
+.lib-tile.lib-tj { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+.lib-grid:has(> .lib-tj) { gap: 6px; }
+.lib-grid:has(> .lib-tj) > .lib-cat { padding-block: 8px; gap: 2px; }
+.lib-tile.lib-tj { padding-block: 4px; }
