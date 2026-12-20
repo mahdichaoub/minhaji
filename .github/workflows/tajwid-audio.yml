@@ -5,7 +5,7 @@ name: tajwid-audio
 on:
   push:
     branches: [claude/project-thread-kn3rrz]
-    paths: ['tools/tajwid-audio/juz.py']
+    paths: ['tools/tajwid-audio/juz.py', '.github/workflows/tajwid-audio.yml']
 permissions:
   contents: read
 jobs:
@@ -16,9 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tools/tajwid-audio/juz.py fetch
       - uses: actions/upload-artifact@v4
-        with: { name: juz-audio, path: 'tools/tajwid-audio/.work/*.audio', retention-days: 2 }
+        with: { name: juz-audio, path: 'tools/tajwid-audio/.work/*.audio', retention-days: 2, include-hidden-files: true }
       - uses: actions/upload-artifact@v4
-        with: { name: juz-files, path: tools/tajwid-audio/.work/files-juz.json, retention-days: 2 }
+        with: { name: juz-files, path: tools/tajwid-audio/.work/files-juz.json, retention-days: 2, include-hidden-files: true }
   hear:
     needs: fetch
     runs-on: ubuntu-latest
@@ -34,7 +34,7 @@ jobs:
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q transformers soundfile numpy faster-whisper ctranslate2
       - run: python3 tools/tajwid-audio/juz.py hear ${{ matrix.shard }} 8
       - uses: actions/upload-artifact@v4
-        with: { name: 'heard-${{ matrix.shard }}', path: 'tools/tajwid-audio/.work/heard-${{ matrix.shard }}.json', retention-days: 2 }
+        with: { name: 'heard-${{ matrix.shard }}', path: 'tools/tajwid-audio/.work/heard-${{ matrix.shard }}.json', retention-days: 2, include-hidden-files: true }
   cut:
     needs: [fetch, hear]
     if: always() && needs.fetch.result == 'success'
