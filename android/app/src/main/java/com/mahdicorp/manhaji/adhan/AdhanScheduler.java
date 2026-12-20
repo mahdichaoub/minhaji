@@ -5,6 +5,7 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import com.mahdicorp.manhaji.MainActivity;
 import android.os.Build;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -20,8 +21,35 @@ public final class AdhanScheduler {
     private static final String PREFS = "manhaji.adhan";
     private static final String KEY_PLAN = "plan";
     private static final String KEY_IDS = "ids";
+    /** D-REMIND-3: the next adhan set (its time, its prayer), and what happened at the last one, for the app's card. */
+    static final String KEY_NEXT_AT = "nextAt";
+    static final String KEY_NEXT_PRAYER = "nextPrayer";
+    static final String KEY_LAST = "last";
+    static final String KEY_LAST_AT = "lastAt";
+    /** D-ADHAN-3: the adhan voice chosen on the phone card: "makkah" (Mahdi's recording, the default) or "aaqib". */
+    static final String KEY_VOICE = "voice";
+
+    static String voice(Context c) {
+        return "aaqib".equals(prefs(c).getString(KEY_VOICE, "makkah")) ? "aaqib" : "makkah";
+    }
+
+    static void setVoice(Context c, String v) {
+        prefs(c).edit().putString(KEY_VOICE, "aaqib".equals(v) ? "aaqib" : "makkah").apply();
+    }
 
     private AdhanScheduler() {}
+
+    /**
+     * D-REMIND-3: what happened at an adhan: "played" (the sound started), "silent" (the phone is on silent), "error"
+     * (the sound could not start), "blocked" (Android refused to play it from the app; the banner sounded instead).
+     */
+    static void note(Context c, String what) {
+        prefs(c).edit().putString(KEY_LAST, what).putLong(KEY_LAST_AT, System.currentTimeMillis()).apply();
+    }
+
+    static SharedPreferences read(Context c) {
+        return prefs(c);
+    }
 
     static void save(Context c, String planJson) {
         prefs(c).edit().putString(KEY_PLAN, planJson).apply();
@@ -42,6 +70,21 @@ public final class AdhanScheduler {
         return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /**
+     * Sets one adhan (D-REMIND-2): at its exact minute with Android's alarm clock when the phone allows exact alarms (the
+     * kind of alarm phones trust most, kept through battery saving and shown as the phone's next alarm), otherwise as an
+     * alarm Android may ring a few minutes late.
+     */
+    private static void set(Context c, AlarmManager am, long at, PendingIntent pi, boolean exact) {
+        if (exact) {
+            Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent show = PendingIntent.getActivity(c, 7004, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            am.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+        } else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
+
     /** May the adhan ring at its exact minute? */
     static boolean exact(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -59,8 +102,7 @@ public final class AdhanScheduler {
         long at = o.optLong("at", System.currentTimeMillis() + 60000L);
         PendingIntent pi = pending(c, TEST_ID, o);
         try {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            set(c, am, at, pi, exact);
         } catch (SecurityException e) {
             am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
             return false;
@@ -85,6 +127,8 @@ public final class AdhanScheduler {
         }
         StringBuilder ids = new StringBuilder();
         int count = 0;
+        long nextAt = 0;
+        String nextPrayer = "";
         long now = System.currentTimeMillis();
         boolean exact = exact(c);
         try {
@@ -95,8 +139,11 @@ public final class AdhanScheduler {
                 int id = o.optInt("id", -1);
                 if (at <= now || id < 0) continue;
                 PendingIntent pi = pending(c, id, o);
-                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
-                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                set(c, am, at, pi, exact);
+                if (nextAt == 0 || at < nextAt) {
+                    nextAt = at;
+                    nextPrayer = o.optString("prayer", "");
+                }
                 if (ids.length() > 0) ids.append(',');
                 ids.append(id);
                 count++;
@@ -104,7 +151,7 @@ public final class AdhanScheduler {
         } catch (JSONException | SecurityException e) {
             // a broken plan or a refused alarm: the app sends a new plan the next time it opens
         }
-        sp.edit().putString(KEY_IDS, ids.toString()).apply();
+        sp.edit().putString(KEY_IDS, ids.toString()).putLong(KEY_NEXT_AT, nextAt).putString(KEY_NEXT_PRAYER, nextPrayer).apply();
         return count;
     }
 }

@@ -27,8 +27,8 @@ import com.mahdicorp.manhaji.R;
 /**
  * Rings the adhan (D-ADHAN-1). It plays the recorded adhan (res/raw/adhan_fajr for Fajr, res/raw/adhan_main for the
  * others; the phone's alarm sound while no recording is in the app) and shows the adhan notification: full screen
- * over a locked phone, a banner with «إيقاف» on a phone in use. A phone set to silent or vibrate shows it with no
- * sound. It ends when the adhan ends, on «إيقاف», or after 6 minutes at most.
+ * over a locked phone, a banner with «إيقاف» on a phone in use. A phone set to silent shows it with no sound (on
+ * vibrate the adhan sounds, D-REMIND-2). It ends when the adhan ends, on «إيقاف», or after 6 minutes at most.
  */
 public class AdhanService extends Service implements MediaPlayer.OnCompletionListener {
     static final String STOP = "com.mahdicorp.manhaji.ADHAN_STOP";
@@ -74,6 +74,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             else startForeground(NOTIF, n);
         } catch (RuntimeException e) {
             notifyOnly(this, intent);
+            AdhanScheduler.note(this, "blocked");
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -89,10 +90,16 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         return v == null ? "" : v;
     }
 
-    /** Starts the sound; false when the phone is on silent or the sound could not start. */
+    /**
+     * Starts the sound; false when the phone is on silent or the sound could not start. D-REMIND-2: a phone set to
+     * vibrate still hears the adhan (as an alarm clock does); only silent mode keeps it quiet.
+     */
     private boolean play() {
         AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return false;
+        if (am == null || am.getRingerMode() == AudioManager.RINGER_MODE_SILENT) {
+            AdhanScheduler.note(this, "silent");
+            return false;
+        }
         AudioAttributes attrs = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -100,7 +107,10 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(attrs);
-            int res = getResources().getIdentifier("fajr".equals(prayer) ? "adhan_fajr" : "adhan_main", "raw", getPackageName());
+            // D-ADHAN-3: the Makkah recording for every prayer when it is the chosen voice; otherwise as before
+            int res = "makkah".equals(AdhanScheduler.voice(this))
+                ? getResources().getIdentifier("adhan_makkah", "raw", getPackageName())
+                : getResources().getIdentifier("fajr".equals(prayer) ? "adhan_fajr" : "adhan_main", "raw", getPackageName());
             if (res == 0) res = getResources().getIdentifier("adhan_main", "raw", getPackageName());
             if (res != 0) {
                 try (AssetFileDescriptor afd = getResources().openRawResourceFd(res)) {
@@ -119,9 +129,11 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
                 am.requestAudioFocus(focus);
             }
             player.start();
+            AdhanScheduler.note(this, "played");
             return true;
         } catch (Exception e) {
             release();
+            AdhanScheduler.note(this, "error");
             return false;
         }
     }

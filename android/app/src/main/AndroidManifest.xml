@@ -64,6 +64,10 @@
     <!-- The adhan (D-ADHAN-1): the adhan page over a locked phone (on Android 14 and later the user turns this on
          once in the phone's settings), and the adhan sound playing while the app is closed. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- D-REMIND-3: the adhan is an alarm the user sets (each prayer's bell), so on Android 13 and later the app holds
+         exact alarms from install, with no switch to find in the phone's settings. Google Play asks apps that declare
+         it to say why in the Play Console (an alarm at each prayer time). -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 </manifest>
