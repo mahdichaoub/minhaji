@@ -7,7 +7,7 @@ import { PhoneRemindersCard, PhoneSetupAsk, TEST_ADHAN_MS, TEST_REMINDER_MS } fr
 import { reminderWords } from '../../src/content';
 import { BackProvider } from '../../src/ui';
 
-const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false };
+const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0 };
 const open = vi.fn(async (_k: string) => {});
 const tAdhan = vi.fn(async (_o: unknown) => true);
 const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
@@ -20,14 +20,14 @@ vi.mock('../../src/native/reminders', () => ({
   testReminder: (at: number, t: string, b: string) => tRem(at, t, b),
 }));
 vi.mock('../../src/native/adhan', () => ({
-  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart } : null),
+  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart, nextAt: phone.next, nextPrayer: 'asr' } : null),
   openPhoneSetting: (k: string) => open(k),
   testAdhan: (o: unknown) => tAdhan(o),
 }));
 
 afterEach(() => {
   cleanup(); vi.clearAllMocks();
-  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false });
+  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false, next: 0 });
 });
 const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
 const wrap = (el: React.ReactNode) => render(<BackProvider browserHistory={false}>{el}</BackProvider>);
@@ -114,5 +114,12 @@ describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
     await flush();
     fireEvent.click(screen.getByRole('button', { name: 'افتح التشغيل التلقائي' }));
     expect(open).toHaveBeenCalledWith('autostart');
+  });
+
+  it('D-REMIND-3: the card shows the next adhan the phone holds', async () => {
+    phone.next = new Date(2026, 11, 20, 15, 42).getTime();
+    wrap(<PhoneRemindersCard now={() => new Date(2026, 11, 20, 13, 0).getTime()} />);
+    await flush();
+    expect(screen.getByTestId('pg-phone-next').textContent).toBe('الأذان القادم: العصر، اليوم الساعة 15:42');
   });
 });

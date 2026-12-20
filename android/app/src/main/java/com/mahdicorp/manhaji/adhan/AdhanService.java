@@ -74,6 +74,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             else startForeground(NOTIF, n);
         } catch (RuntimeException e) {
             notifyOnly(this, intent);
+            AdhanScheduler.note(this, "blocked");
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -95,7 +96,10 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
      */
     private boolean play() {
         AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        if (am == null || am.getRingerMode() == AudioManager.RINGER_MODE_SILENT) return false;
+        if (am == null || am.getRingerMode() == AudioManager.RINGER_MODE_SILENT) {
+            AdhanScheduler.note(this, "silent");
+            return false;
+        }
         AudioAttributes attrs = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
@@ -122,9 +126,11 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
                 am.requestAudioFocus(focus);
             }
             player.start();
+            AdhanScheduler.note(this, "played");
             return true;
         } catch (Exception e) {
             release();
+            AdhanScheduler.note(this, "error");
             return false;
         }
     }

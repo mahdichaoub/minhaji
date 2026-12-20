@@ -21,8 +21,25 @@ public final class AdhanScheduler {
     private static final String PREFS = "manhaji.adhan";
     private static final String KEY_PLAN = "plan";
     private static final String KEY_IDS = "ids";
+    /** D-REMIND-3: the next adhan set (its time, its prayer), and what happened at the last one, for the app's card. */
+    static final String KEY_NEXT_AT = "nextAt";
+    static final String KEY_NEXT_PRAYER = "nextPrayer";
+    static final String KEY_LAST = "last";
+    static final String KEY_LAST_AT = "lastAt";
 
     private AdhanScheduler() {}
+
+    /**
+     * D-REMIND-3: what happened at an adhan: "played" (the sound started), "silent" (the phone is on silent), "error"
+     * (the sound could not start), "blocked" (Android refused to play it from the app; the banner sounded instead).
+     */
+    static void note(Context c, String what) {
+        prefs(c).edit().putString(KEY_LAST, what).putLong(KEY_LAST_AT, System.currentTimeMillis()).apply();
+    }
+
+    static SharedPreferences read(Context c) {
+        return prefs(c);
+    }
 
     static void save(Context c, String planJson) {
         prefs(c).edit().putString(KEY_PLAN, planJson).apply();
@@ -100,6 +117,8 @@ public final class AdhanScheduler {
         }
         StringBuilder ids = new StringBuilder();
         int count = 0;
+        long nextAt = 0;
+        String nextPrayer = "";
         long now = System.currentTimeMillis();
         boolean exact = exact(c);
         try {
@@ -111,6 +130,10 @@ public final class AdhanScheduler {
                 if (at <= now || id < 0) continue;
                 PendingIntent pi = pending(c, id, o);
                 set(c, am, at, pi, exact);
+                if (nextAt == 0 || at < nextAt) {
+                    nextAt = at;
+                    nextPrayer = o.optString("prayer", "");
+                }
                 if (ids.length() > 0) ids.append(',');
                 ids.append(id);
                 count++;
@@ -118,7 +141,7 @@ public final class AdhanScheduler {
         } catch (JSONException | SecurityException e) {
             // a broken plan or a refused alarm: the app sends a new plan the next time it opens
         }
-        sp.edit().putString(KEY_IDS, ids.toString()).apply();
+        sp.edit().putString(KEY_IDS, ids.toString()).putLong(KEY_NEXT_AT, nextAt).putString(KEY_NEXT_PRAYER, nextPrayer).apply();
         return count;
     }
 }

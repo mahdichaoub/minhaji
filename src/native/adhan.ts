@@ -17,6 +17,11 @@ export interface AdhanPhoneState {
   fullScreen: boolean; exact: boolean; notifications: boolean; battery: boolean;
   /** D-REMIND-2: the phone's maker has its own «autostart» page (Xiaomi, Oppo, Realme, Vivo, Huawei, Honor…). */
   autostart?: boolean;
+  /** D-REMIND-3: the next adhan the phone holds (0 when none), and what happened at the last one and when. */
+  nextAt?: number;
+  nextPrayer?: string;
+  last?: '' | 'played' | 'silent' | 'error' | 'blocked';
+  lastAt?: number;
 }
 
 interface AdhanPlugin {

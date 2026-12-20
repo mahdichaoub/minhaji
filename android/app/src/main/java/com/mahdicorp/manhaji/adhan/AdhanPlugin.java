@@ -131,6 +131,12 @@ public class AdhanPlugin extends Plugin {
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         r.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
         r.put("autostart", autostartPages().length > 0);
+        // D-REMIND-3: the next adhan the phone holds, and what happened at the last one
+        android.content.SharedPreferences sp = AdhanScheduler.read(c);
+        r.put("nextAt", sp.getLong(AdhanScheduler.KEY_NEXT_AT, 0));
+        r.put("nextPrayer", sp.getString(AdhanScheduler.KEY_NEXT_PRAYER, ""));
+        r.put("last", sp.getString(AdhanScheduler.KEY_LAST, ""));
+        r.put("lastAt", sp.getLong(AdhanScheduler.KEY_LAST_AT, 0));
         call.resolve(r);
     }
 

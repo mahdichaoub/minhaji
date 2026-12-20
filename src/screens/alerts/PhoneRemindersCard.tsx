@@ -2,10 +2,11 @@
 // phone will show the reminders at their exact minute, and opens the phone's setting when it will not.
 // D-REMIND-1: it also checks the two other phone switches the adhan needs (the adhan page over the lock screen, and
 // the app left out of battery saving), and «جرّب الأذان» rings one adhan and one reminder a minute later, so the
-// phone can be checked at once. `PhoneSetupAsk` is the same check as a sheet when the app opens and the adhan
+// phone can be checked at once. D-REMIND-3: it says when the next adhan is set and what happened at the last one. `PhoneSetupAsk` is the same check as a sheet when the app opens and the adhan
 // cannot ring (notifications off or not at the exact minute) while a prayer's bell is on.
 import { useEffect, useState } from 'react';
 import { reminderWords as RW } from '../../content';
+import { adhanReportLines } from '../../core/adhan';
 import type { PrayerName } from '../../core/time-words';
 import { adhanPhoneState, openPhoneSetting, testAdhan, type AdhanPhoneState } from '../../native/adhan';
 import { canAskNotifications, fixReminders, isPhoneApp, reminderState, testReminder, type ReminderState } from '../../native/reminders';
@@ -81,6 +82,17 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
   );
 }
 
+/** D-REMIND-3: when the next adhan is set on the phone, and what happened at the last one. */
+function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
+  const { next, last } = adhanReportLines(adhan, now, RW);
+  return (
+    <>
+      <p className="note" data-testid="pg-phone-next"><b>{next}</b></p>
+      {last && <p className="note" data-testid="pg-phone-last">{last}</p>}
+    </>
+  );
+}
+
 export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }: { prayer?: PrayerName; now?: () => number }) {
   const [state, adhan, again] = usePhoneSwitches();
   const [tested, setTested] = useState<string | null>(null);
@@ -94,6 +106,7 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }:
   return (
     <section className="card pg-card" data-testid="pg-phone" aria-labelledby="pg-phone-h">
       <h2 id="pg-phone-h" className="title">التنبيهات على الهاتف</h2>
+      {adhan && <Report adhan={adhan} now={new Date(now())} />}
       <Switches state={state} adhan={adhan} again={again} />
       <p className="note">عند كل أذان، وعند ذكرك في وقته، وقبل خروج وقت الصلاة بنصف ساعة، وإن بقيت أذكار الصباح أو المساء أو الورد، وليلة الجمعة وأيام الصيام.</p>
       <Button kind="primary" onClick={tryIt} data-testid="pg-phone-test">جرّب الأذان</Button>

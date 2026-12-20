@@ -1,10 +1,19 @@
 {
-  "note": "D-REMIND-1 (19 Dec 2026): words of the reminders added after v23 (v23 has none of these). App wording, not Quran, hadith or dhikr.",
+  "note": "D-REMIND-1 (19 Dec 2026) and D-REMIND-3 (20 Dec 2026): words of the reminders added after v23 (v23 has none of these). App wording, not Quran, hadith or dhikr.",
   "words": {
     "tasks_title": "حان وقت صلاة {name}",
     "left_title": "لم تُكمل بعد",
     "isha_body": "سجّلها إذا صلّيتها قبل أن تنام",
     "test_title": "تجربة التنبيه",
-    "test_body": "هكذا تصلك تذكيرات منهاجي والتطبيق مغلق"
+    "test_body": "هكذا تصلك تذكيرات منهاجي والتطبيق مغلق",
+    "next_adhan": "الأذان القادم: {name}، {day} الساعة {time}",
+    "next_late": " (قد يتأخر دقائق)",
+    "next_none": "لا أذان مضبوطاً على الهاتف بعد. افتح الصفحة الرئيسية لحظة ثم عد إلى هنا.",
+    "today": "اليوم",
+    "tomorrow": "غداً",
+    "last_played": "آخر أذان ({time}): صدح الأذان",
+    "last_silent": "آخر أذان ({time}): لم يصدح لأن الهاتف على الصامت",
+    "last_blocked": "آخر أذان ({time}): منع الهاتف التطبيق، فصدح مع التنبيه",
+    "last_error": "آخر أذان ({time}): تعذّر تشغيل الصوت"
   }
 }

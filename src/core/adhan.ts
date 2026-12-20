@@ -1,5 +1,6 @@
 // Adhan alerts for each prayer (step S24), copied from v23 (reference/v23/index.html 2971 «adhOn», 2982–2986
 // «toggleAdh», 1463 «DEFCFG.rem»). Pure: which prayers ring at their adhan, and what a tap on a prayer's bell does.
+import { formatTime } from './time';
 import { PRAYER_NAMES, type PrayerName } from './time-words';
 
 const PK: readonly PrayerName[] = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -57,3 +58,26 @@ export function cleanAdhan(v: unknown): AdhanSetting {
 export function nextPrayer(times: Record<PrayerName, Date>, at: number): PrayerName {
   return PK.find((p) => times[p].getTime() > at) ?? 'fajr';
 }
+
+/** D-REMIND-3: what the phone reports about the adhan (see src/native/adhan.ts `AdhanPhoneState`). */
+export interface AdhanReport { nextAt?: number; nextPrayer?: string; exact: boolean; last?: string; lastAt?: number }
+
+/**
+ * D-REMIND-3: the two lines on «التنبيهات على الهاتف»: when the next adhan is set (or that none is), and what happened
+ * at the last one. The words are `reminderWords`; times are the phone's own clock.
+ */
+export function adhanReportLines(r: AdhanReport, now: Date, words: Record<string, string>): { next: string; last: string | null } {
+  const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k: string) => v[k] ?? '');
+  let next = words.next_none ?? '';
+  if (r.nextAt && r.nextAt > now.getTime() && isPrayerName(r.nextPrayer)) {
+    const at = new Date(r.nextAt);
+    const today = at.toDateString() === now.toDateString();
+    next = fill(words.next_adhan ?? '', { name: PRAYER_NAMES[r.nextPrayer], day: (today ? words.today : words.tomorrow) ?? '', time: formatTime(at) })
+      + (r.exact ? '' : words.next_late ?? '');
+  }
+  const lastWord = r.last ? words['last_' + r.last] : undefined;
+  const last = lastWord && r.lastAt ? fill(lastWord, { time: formatTime(new Date(r.lastAt)) }) : null;
+  return { next, last };
+}
+
+const isPrayerName = (p: unknown): p is PrayerName => typeof p === 'string' && (PK as readonly string[]).includes(p);
