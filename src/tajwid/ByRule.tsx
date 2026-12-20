@@ -20,9 +20,10 @@ import type { Block, Course, Quiz } from './types';
 
 const course = courseJson as unknown as Course;
 
-export interface Place { s: number; a: number; w: number }
+/** An ayah and its lit words: word w (to w2 when the rule spans two words, as «قَد تَّبَيَّنَ»). */
+export interface Place { s: number; a: number; w: number; w2?: number }
 export interface RuleQuiz extends Place { options: string[]; answer: number }
-export interface RuleItem { id: string; group: string; examples: Place[]; quiz: RuleQuiz[]; turn: { s: number; a: number } }
+export interface RuleItem { id: string; group: string; from?: 'course'; examples: Place[]; quiz: RuleQuiz[]; turn: { s: number; a: number } }
 export interface ByRule { credit: string; groups: { id: string; title: string }[]; rules: RuleItem[] }
 
 export const byRule = byRuleJson as unknown as ByRule;
@@ -31,7 +32,11 @@ export const ruleKey = (id: string) => `rule:${id}`;
 export const ruleName = (id: string) => course.rules[id] ?? id;
 
 /** The word of an ayah, from quran.json. */
-const wordOf = (q: QuranData, p: Place) => q.s[p.s - 1]?.v[p.a - 1]?.split(' ')[p.w] ?? '';
+const wordOf = (q: QuranData, p: Place) => q.s[p.s - 1]?.v[p.a - 1]?.split(' ').slice(p.w, (p.w2 ?? p.w) + 1).join(' ') ?? '';
+/** The lit range of a place, for Paper. */
+const litOf = (p: Place): [number, number][] => [[p.w, p.w2 ?? p.w]];
+/** «3 أمثلة»، «مثالان»، «مثال واحد». */
+export const examplesWord = (n: number) => (n === 1 ? 'مثال واحد' : n === 2 ? 'مثالان' : `${n} أمثلة`);
 
 /** The question as the quiz card shows it: the rule names as options, the word in the question and the reason. */
 export function ruleQuestion(q: QuranData, x: RuleQuiz): Quiz {
@@ -42,7 +47,8 @@ export function ruleQuestion(q: QuranData, x: RuleQuiz): Quiz {
 
 /** The lesson that teaches a rule, with its definition and letters blocks (as written in the course). */
 export function ruleLesson(id: string) {
-  const lesson = course.lessons.find((l) => l.id === owners.get(id));
+  // «صلة كبرى» is taught in the lesson of «صلة صغرى» (the course marks its ayah with that rule and the note «كبرى»)
+  const lesson = course.lessons.find((l) => l.id === (owners.get(id) ?? owners.get(id === 'madd-silah-kubra' ? 'madd-silah-sughra' : '')));
   if (!lesson) return null;
   const all: Block[] = lesson.pages.flatMap((p) => p.blocks);
   const def = all.find((b) => b.k === 'rule');
@@ -68,7 +74,7 @@ export function RuleEntry({ store, onMap, onOpen }: { store: Store; onMap: () =>
         <h2 id="tj-byr" className="tj-uh">تعلّم القواعد بالأمثلة</h2>
         <span className="tj-count">جديد</span>
       </div>
-      <p className="mute small tj-ud">لكل قاعدة: شرح قصير، ثلاث آيات قصيرة تسمعها، اختبار على آيات أخرى، ثم تقرأ أنت.</p>
+      <p className="mute small tj-ud">لكل قاعدة: شرح قصير، آيات تسمعها بصوت القارئ، اختبار، ثم تقرأ أنت.</p>
       <div className="tj-bar" aria-hidden="true"><i style={{ inlineSize: `${(100 * n) / byRule.rules.length}%` }} /></div>
       <p className="mute small">أتممت {n} من {byRule.rules.length}</p>
       {next && (
@@ -102,7 +108,7 @@ export function RuleMap({ store, quran, onOpen }: { store: Store; quran: QuranDa
                     <span className={`tj-badge${isDone ? ' is-done' : next?.id === r.id ? ' is-next' : ''}`} aria-label={isDone ? 'أتممتها' : undefined}>{isDone ? '✓' : i}</span>
                     <span className="tj-rowtx">
                       <span className="tj-nm">{ruleName(r.id)}</span>
-                      <span className="tj-ds">{isDone ? 'أتممتها' : next?.id === r.id ? 'التالي · 3 أمثلة + اختبار' : '3 أمثلة + اختبار'}</span>
+                      <span className="tj-ds">{isDone ? 'أتممتها' : next?.id === r.id ? `التالي · ${examplesWord(r.examples.length)} + اختبار` : `${examplesWord(r.examples.length)} + اختبار`}</span>
                     </span>
                     {quran && <span className="tj-rw" lang="ar">{wordOf(quran, ex)}</span>}
                   </button>
@@ -160,7 +166,7 @@ export function RuleView({ st, set, quran, failed, onFinish, onNext, onMap, onLe
     body = (
       <section className="card tj-listen" data-testid="tajwid-r-example" aria-label={`مثال ${st.i + 1}`}>
         <p className="tj-chip">استمع ثم انتبه للكلمة المظلّلة</p>
-        <Paper q={quran} s={e.s} a={e.a} lit={[[e.w, e.w]]} />
+        <Paper q={quran} s={e.s} a={e.a} lit={litOf(e)} />
         <p className="tj-ref">{refLabel(quran, e.s, e.a)}</p>
         <p className="tj-whyline">في <b lang="ar">«{wordOf(quran, e)}»</b>: {ruleName(r.id)}.</p>
         {url ? <Player key={`${e.s}:${e.a}`} url={url} active slow={st.slow} onSlow={(v) => set({ slow: v })} /> : <p className="note">لا يوجد تسجيل صوتي لهذه الآية بعد.</p>}
@@ -174,7 +180,7 @@ export function RuleView({ st, set, quran, failed, onFinish, onNext, onMap, onLe
     body = (
       <>
         <section className="card tj-listen" aria-label="الآية">
-          <Paper q={quran} s={x.s} a={x.a} lit={[[x.w, x.w]]} small />
+          <Paper q={quran} s={x.s} a={x.a} lit={litOf(x)} small />
           <p className="tj-ref">{refLabel(quran, x.s, x.a)}</p>
         </section>
         <QuizQuestion key={`${r.id}:${st.i}`} quiz={ruleQuestion(quran, x)} seed={`r${r.id}:${st.i}`} pick={st.pick} quran={null}

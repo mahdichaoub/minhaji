@@ -37,13 +37,13 @@ async function openList(store: Store) {
 const next = () => fireEvent.click(document.querySelector('.tj-next') as HTMLElement);
 
 describe('D-TAJWID-5 learn by rule (screens)', () => {
-  it('the course list offers the rules, and «كل القواعد» lists all 15 with an example word', async () => {
+  it('the course list offers the rules, and «كل القواعد» lists all 31 with an example word', async () => {
     await openList(createStore(memoryBackend()));
     expect(screen.getByText('تعلّم القواعد بالأمثلة')).toBeTruthy();
     expect(screen.getByTestId('tajwid-rule-next').textContent).toContain('ابدأ');
     fireEvent.click(screen.getByRole('button', { name: /كل القواعد/ }));
     await screen.findByTestId('tajwid-rules');
-    expect(screen.getAllByTestId('tajwid-rule')).toHaveLength(15);
+    expect(screen.getAllByTestId('tajwid-rule')).toHaveLength(31);
     await screen.findAllByText((_, el) => !!el?.classList.contains('tj-rw') && !!el.textContent);
   });
 
@@ -52,15 +52,15 @@ describe('D-TAJWID-5 learn by rule (screens)', () => {
     await openList(store);
     fireEvent.click(screen.getByTestId('tajwid-rule-next'));
     const first = byRule.rules[0]!;
-    expect((await screen.findByTestId('tajwid-r-rule')).textContent).toContain('الإدغام');
+    expect((await screen.findByTestId('tajwid-r-rule')).textContent).toContain('الإظهار');
     next();
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < first.examples.length; i++) {
       const ex = await screen.findByTestId('tajwid-r-example');
       expect(ex.querySelector('mark')).not.toBeNull();
       expect(ex.querySelector('audio')?.getAttribute('src')).toBeTruthy();
       next();
     }
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < first.quiz.length; i++) {
       expect((await screen.findByTestId('tajwid-question')).textContent).toContain('ما حكم التجويد في الكلمة المظلّلة؟');
       expect(document.querySelector('.tj-next')?.hasAttribute('disabled')).toBe(true);
       const x = first.quiz[i]!;
@@ -71,7 +71,7 @@ describe('D-TAJWID-5 learn by rule (screens)', () => {
     await screen.findByTestId('tajwid-recite');
     next();
     expect((await screen.findByTestId('tajwid-r-done')).textContent).toContain('أتممت');
-    expect(readTajwid(store).done[`rule:${first.id}`]?.of).toBe(3);
+    expect(readTajwid(store).done[`rule:${first.id}`]?.of).toBe(first.quiz.length);
     expect(screen.getByRole('button', { name: /ابدأ القاعدة التالية/ })).toBeTruthy();
   });
 });

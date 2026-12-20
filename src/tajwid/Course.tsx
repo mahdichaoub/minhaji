@@ -123,7 +123,7 @@ export default function CoursePage({ store, onNavigate, onBack }: { store: Store
   else if (view === 'about') title = 'عن هذه الدروس';
   else if (view === 'rules') {
     title = 'تعلّم القواعد بالأمثلة';
-    sub = `${byRule.rules.length} قاعدة · أمثلة من قصار السور`;
+    sub = `${byRule.rules.length} قاعدة · لكلّ قاعدة مثال بصوت القارئ`;
   } else if (view === 'rule' && rs) {
     title = rs.step === 'done' ? 'أحسنت!' : ruleName(rs.id);
     const n = byRule.rules.findIndex((r) => r.id === rs.id) + 1;

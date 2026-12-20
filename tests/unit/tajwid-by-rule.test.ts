@@ -18,19 +18,20 @@ const found = (rulesJson as unknown as { surahs: Record<string, Record<string, [
 const rulesOn = (s: number, a: number, w: number) => (found[String(s)]?.[String(a)] ?? []).filter(([t]) => t === w).map(([, r]) => r);
 
 describe('D-TAJWID-5 learn by rule (data)', () => {
-  it('has 15 rules, each with a name, a group and a lesson', () => {
-    expect(byRule.rules).toHaveLength(15);
+  it('has every rule of the course (31), each with a name, a group and a lesson', () => {
+    expect(byRule.rules).toHaveLength(31);
+    expect(new Set(byRule.rules.map((r) => r.id))).toEqual(new Set(Object.keys(course.rules)));
     const groups = new Set(byRule.groups.map((g) => g.id));
     for (const r of byRule.rules) {
       expect(course.rules[r.id], r.id).toBeTruthy();
       expect(groups.has(r.group), r.id).toBe(true);
       expect(ruleLesson(r.id), r.id).toBeTruthy();
     }
-    expect(new Set(byRule.rules.map((r) => r.id)).size).toBe(15);
+    expect(new Set(byRule.rules.map((r) => r.id)).size).toBe(31);
   });
 
   it('every example is a short Juz Amma ayah whose lit word carries that rule', () => {
-    for (const r of byRule.rules) {
+    for (const r of byRule.rules.filter((x) => !x.from)) {
       expect(r.examples, r.id).toHaveLength(3);
       for (const e of r.examples) {
         expect(e.s, r.id).toBeGreaterThanOrEqual(78);
@@ -42,7 +43,7 @@ describe('D-TAJWID-5 learn by rule (data)', () => {
   });
 
   it('every quiz answer is right for its word, and no other option is on that word', () => {
-    for (const r of byRule.rules) {
+    for (const r of byRule.rules.filter((x) => !x.from)) {
       expect(r.quiz, r.id).toHaveLength(3);
       for (const x of r.quiz) {
         const on = rulesOn(x.s, x.a, x.w);
@@ -56,10 +57,37 @@ describe('D-TAJWID-5 learn by rule (data)', () => {
   });
 
   it('the quiz never repeats an example ayah, and the turn ayah has a voice clip in the plan', () => {
-    for (const r of byRule.rules) {
+    for (const r of byRule.rules.filter((x) => !x.from)) {
       const ex = new Set(r.examples.map((e) => `${e.s}:${e.a}`));
       for (const x of r.quiz) expect(ex.has(`${x.s}:${x.a}`), r.id).toBe(false);
       expect(words(r.turn.s, r.turn.a).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('rules the words data does not mark take the course own ayahs: each example and question is a course listen ayah with that rule on those words', () => {
+    const tagged = new Map<string, Set<string>>();
+    for (const l of course.lessons) {
+      for (const x of l.listen) {
+        if (!x.rule || !x.lit?.[0]) continue;
+        const rule = x.rule === 'madd-silah-sughra' && (x.note ?? '').includes('كبرى') ? 'madd-silah-kubra' : x.rule;
+        const k = `${x.s}:${x.a}:${x.lit[0][0]}:${x.lit[0][1]}`;
+        tagged.set(k, new Set([...(tagged.get(k) ?? []), rule]));
+      }
+    }
+    const key = (p: { s: number; a: number; w: number; w2?: number }) => `${p.s}:${p.a}:${p.w}:${p.w2 ?? p.w}`;
+    const fromCourse = byRule.rules.filter((x) => x.from === 'course');
+    expect(fromCourse).toHaveLength(16);
+    for (const r of fromCourse) {
+      expect(r.examples.length, r.id).toBeGreaterThanOrEqual(1);
+      expect(r.examples.length, r.id).toBeLessThanOrEqual(3);
+      for (const e of r.examples) expect([...(tagged.get(key(e)) ?? [])], `${r.id} ${key(e)}`).toContain(r.id);
+      expect(r.quiz.length, r.id).toBeGreaterThanOrEqual(2);
+      for (const x of r.quiz) {
+        expect([...(tagged.get(key(x)) ?? [])], `${r.id} quiz ${key(x)}`).toContain(x.options[x.answer]);
+        x.options.forEach((o, k) => { if (k !== x.answer) expect([...(tagged.get(key(x)) ?? [])], `${r.id} quiz ${key(x)} ${o}`).not.toContain(o); });
+        expect(new Set(x.options).size).toBe(x.options.length);
+      }
+      expect(r.quiz.some((x) => x.options[x.answer] === r.id), r.id).toBe(true);
     }
   });
 
@@ -113,7 +141,15 @@ describe('D-TAJWID-5 Juz Amma voice', () => {
     }
   });
 
-  it('every example and «دورك» ayah of the rules has its voice', () => {
-    for (const r of byRule.rules) for (const p of [...r.examples, r.turn]) expect(m.clips[`${p.s}:${p.a}`], `${r.id} ${p.s}:${p.a}`).toBeTruthy();
+  it('every example and «دورك» ayah of the short-surah rules has its voice here', () => {
+    for (const r of byRule.rules.filter((x) => !x.from)) for (const p of [...r.examples, r.turn]) expect(m.clips[`${p.s}:${p.a}`], `${r.id} ${p.s}:${p.a}`).toBeTruthy();
+  });
+
+  it('no exception (Mahdi, 20 Dec): every example, question and «دورك» ayah of all 31 rules has a voice clip in the app', () => {
+    const all = new Set<string>();
+    for (const f of ['src/tajwid/audio/manifest.json', 'src/tajwid/audio-baqara/manifest.json', `${dir}/manifest.json`]) {
+      for (const k of Object.keys((JSON.parse(fs.readFileSync(f, 'utf8')) as { clips: Record<string, unknown> }).clips)) all.add(k);
+    }
+    for (const r of byRule.rules) for (const p of [...r.examples, ...r.quiz, r.turn]) expect(all.has(`${p.s}:${p.a}`), `${r.id} ${p.s}:${p.a}`).toBe(true);
   });
 });

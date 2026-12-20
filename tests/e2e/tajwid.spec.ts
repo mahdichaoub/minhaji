@@ -470,8 +470,8 @@ for (const look of ['light', 'night'] as const) {
     await expect(page.getByTestId('tajwid-rule-next')).toBeVisible();
     await shot(page, 'rules-entry', info.project.name, look);
     await page.getByRole('button', { name: /كل القواعد/ }).click();
-    await expect(page.getByTestId('tajwid-rule')).toHaveCount(15);
-    await expect(page.locator('.tj-rw')).toHaveCount(15); // an example word on each row once the Quran is in
+    await expect(page.getByTestId('tajwid-rule')).toHaveCount(31);
+    await expect(page.locator('.tj-rw')).toHaveCount(31); // an example word on each row once the Quran is in
     expectClean(await audit(page), `rules list ${look}`);
     await shot(page, 'rules-map', info.project.name, look);
     await page.getByTestId('tajwid-rule').first().click();
