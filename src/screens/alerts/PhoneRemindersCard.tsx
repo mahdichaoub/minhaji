@@ -4,11 +4,12 @@
 // the app left out of battery saving), and «جرّب الأذان» rings one adhan and one reminder a minute later, so the
 // phone can be checked at once. D-REMIND-3: it says when the next adhan is set and what happened at the last one. `PhoneSetupAsk` is the same check as a sheet when the app opens and the adhan
 // cannot ring (notifications off or not at the exact minute) while a prayer's bell is on.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { reminderWords as RW } from '../../content';
 import { adhanReportLines } from '../../core/adhan';
+import { formatTime } from '../../core/time';
 import type { PrayerName } from '../../core/time-words';
-import { adhanPhoneState, openPhoneSetting, testAdhan, type AdhanPhoneState } from '../../native/adhan';
+import { adhanPhoneState, openPhoneSetting, ringAdhanNow, testAdhan, type AdhanPhoneState } from '../../native/adhan';
 import { canAskNotifications, fixReminders, isPhoneApp, reminderState, testReminder, type ReminderState } from '../../native/reminders';
 import { Button, Sheet } from '../../ui';
 
@@ -96,12 +97,31 @@ function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
 export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }: { prayer?: PrayerName; now?: () => number }) {
   const [state, adhan, again] = usePhoneSwitches();
   const [tested, setTested] = useState<string | null>(null);
+  const said = useRef<HTMLParagraphElement>(null);
+  // D-REMIND-4: the answer shows at once and is brought into view, so a tap never looks like nothing happened.
+  const say = (text: string) => { setTested(text); requestAnimationFrame(() => said.current?.scrollIntoView?.({ block: 'nearest' })); };
+  const ringNow = () => {
+    say('جارٍ تشغيل الأذان…');
+    void ringAdhanNow({ prayer, title: RW.test_title, body: RW.test_body })
+      .then(() => {
+        say('يصدح الأذان الآن. إن لم تسمعه فارفع صوت المنبّه في الهاتف.');
+        // a moment later, the phone says whether the sound really started (silent mode, or a sound error)
+        setTimeout(() => {
+          void adhanPhoneState().then((st) => {
+            if (st?.last === 'silent') say('الهاتف على الصامت، فلم يصدح الأذان. ألغِ الصامت ثم أعد المحاولة.');
+            else if (st?.last === 'error') say('تعذّر تشغيل صوت الأذان على هذا الهاتف.');
+          }).catch(() => {});
+        }, 1500);
+      })
+      .catch(() => say('تعذّر تشغيل الأذان على هذا الهاتف.'));
+  };
   const tryIt = () => {
     const t = now();
+    say('جارٍ ضبط التجربة…');
     void testAdhan({ at: t + TEST_ADHAN_MS, prayer, title: RW.test_title, body: RW.test_body })
-      .then(() => testReminder(t + TEST_REMINDER_MS, RW.test_title, RW.test_body))
-      .then(() => setTested('سيصدح الأذان بعد دقيقة، ثم يصلك تذكير. أغلق التطبيق وأقفل الهاتف لتتأكّد.'))
-      .catch(() => setTested('تعذّر ضبط التجربة على هذا الهاتف.'));
+      .then((exact) => testReminder(t + TEST_REMINDER_MS, RW.test_title, RW.test_body).then(() => exact))
+      .then((exact) => say(`سيصدح الأذان بعد دقيقة، الساعة ${formatTime(new Date(t + TEST_ADHAN_MS))}${exact ? '' : ' (وقد يتأخر قليلاً)'}، ثم يصلك تذكير. أقفل الهاتف الآن وانتظر.`))
+      .catch(() => say('تعذّر ضبط التجربة على هذا الهاتف.'));
   };
   return (
     <section className="card pg-card" data-testid="pg-phone" aria-labelledby="pg-phone-h">
@@ -109,8 +129,9 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }:
       {adhan && <Report adhan={adhan} now={new Date(now())} />}
       <Switches state={state} adhan={adhan} again={again} />
       <p className="note">عند كل أذان، وعند ذكرك في وقته، وقبل خروج وقت الصلاة بنصف ساعة، وإن بقيت أذكار الصباح أو المساء أو الورد، وليلة الجمعة وأيام الصيام.</p>
-      <Button kind="primary" onClick={tryIt} data-testid="pg-phone-test">جرّب الأذان</Button>
-      {tested && <p className="note" role="status" data-testid="pg-phone-tested">{tested}</p>}
+      <Button kind="primary" onClick={ringNow} data-testid="pg-phone-now">اسمع الأذان الآن</Button>
+      <Button onClick={tryIt} data-testid="pg-phone-test">جرّب الأذان والهاتف مقفل (بعد دقيقة)</Button>
+      {tested && <p ref={said} className="note" role="status" data-testid="pg-phone-tested"><b>{tested}</b></p>}
     </section>
   );
 }

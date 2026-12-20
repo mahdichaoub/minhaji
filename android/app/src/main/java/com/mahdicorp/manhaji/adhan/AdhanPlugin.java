@@ -211,6 +211,26 @@ public class AdhanPlugin extends Plugin {
         call.resolve();
     }
 
+    /**
+     * D-REMIND-4: «اسمع الأذان الآن» rings the adhan at once, through the same service as a real adhan (sound, adhan page,
+     * «إيقاف»). Started while the app is open, which Android always allows.
+     */
+    @PluginMethod
+    public void ringNow(PluginCall call) {
+        Context c = getContext();
+        Intent s = new Intent(c, AdhanService.class)
+            .putExtra(AdhanService.EXTRA_PRAYER, call.getString("prayer", "dhuhr"))
+            .putExtra(AdhanService.EXTRA_AT, System.currentTimeMillis())
+            .putExtra(AdhanService.EXTRA_TITLE, call.getString("title", ""))
+            .putExtra(AdhanService.EXTRA_BODY, call.getString("body", ""));
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(c, s);
+            call.resolve();
+        } catch (RuntimeException e) {
+            call.reject("could not start the adhan");
+        }
+    }
+
     /** D-REMIND-1: «جرّب الأذان» rings one adhan at `at`, the same way a real one rings, without touching the plan. */
     @PluginMethod
     public void test(PluginCall call) {

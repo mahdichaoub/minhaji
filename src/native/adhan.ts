@@ -36,6 +36,7 @@ interface AdhanPlugin {
   openBatterySetting(): Promise<void>;
   openAutostartSetting(): Promise<void>;
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
+  ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -96,4 +97,9 @@ export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> 
 export async function testAdhan(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<boolean> {
   if (!isPhoneApp()) return false;
   return (await Adhan.test(o)).exact;
+}
+
+/** D-REMIND-4: «اسمع الأذان الآن» rings the adhan at once, as a real one rings (sound, adhan page, «إيقاف»). */
+export async function ringAdhanNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void> {
+  if (isPhoneApp()) await Adhan.ringNow(o);
 }

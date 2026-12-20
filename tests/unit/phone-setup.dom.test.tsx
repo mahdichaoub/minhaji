@@ -10,6 +10,7 @@ import { BackProvider } from '../../src/ui';
 const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0 };
 const open = vi.fn(async (_k: string) => {});
 const tAdhan = vi.fn(async (_o: unknown) => true);
+const ring = vi.fn(async (_o: unknown) => {});
 const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
 const fix = vi.fn(async (_s: string) => {});
 vi.mock('../../src/native/reminders', () => ({
@@ -23,6 +24,7 @@ vi.mock('../../src/native/adhan', () => ({
   adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart, nextAt: phone.next, nextPrayer: 'asr' } : null),
   openPhoneSetting: (k: string) => open(k),
   testAdhan: (o: unknown) => tAdhan(o),
+  ringAdhanNow: (o: unknown) => ring(o),
 }));
 
 afterEach(() => {
@@ -121,5 +123,24 @@ describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
     wrap(<PhoneRemindersCard now={() => new Date(2026, 11, 20, 13, 0).getTime()} />);
     await flush();
     expect(screen.getByTestId('pg-phone-next').textContent).toBe('الأذان القادم: العصر، اليوم الساعة 15:42');
+  });
+
+  it('D-REMIND-4: «اسمع الأذان الآن» rings the adhan at once and says so at once', async () => {
+    wrap(<PhoneRemindersCard prayer="asr" />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'اسمع الأذان الآن' }));
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('جارٍ تشغيل الأذان');
+    await flush();
+    expect(ring).toHaveBeenCalledWith({ prayer: 'asr', title: reminderWords.test_title, body: reminderWords.test_body });
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('يصدح الأذان الآن');
+  });
+
+  it('D-REMIND-4: when the phone refuses, it says so', async () => {
+    ring.mockRejectedValueOnce(new Error('no'));
+    wrap(<PhoneRemindersCard />);
+    await flush();
+    fireEvent.click(screen.getByRole('button', { name: 'اسمع الأذان الآن' }));
+    await flush();
+    expect(screen.getByTestId('pg-phone-tested').textContent).toContain('تعذّر تشغيل الأذان');
   });
 });
