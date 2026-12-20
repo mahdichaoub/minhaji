@@ -225,3 +225,9 @@
 - **Why:** Mahdi, 19 Dec 15:56: the top and bottom were white when he opened the app.
 - **Tests:** tests/unit/bars.test.ts (colour reading, icon choice, Android files); colours read in Chromium on the opening, Home by day and at night.
 - **Rollback:** revert the PR; the bars go back to Android's defaults.
+
+## D-QADA-1 · Qada count box and line (19 Dec 2026)
+- **What:** `CountBox` in `screens/programme/Programme.tsx` (empty while typing, saves a whole number from 1, back to the saved count on leave); `qadaWord` in `core/time-words.ts`; `personalSchedule` rewrites a qada act's line from its count; `qd` added to `ScheduleItem`.
+- **Why:** Mahdi, 19 Dec 22:43: clearing the qada count showed 1, so typing 5 gave 15; the line kept saying «3 صلوات».
+- **Tests:** tests/unit/programme.test.ts (qada line words), tests/unit/programme-page.dom.test.tsx (empty, 5, empty then leave).
+- **Rollback:** revert the PR; nothing saved changes shape.
