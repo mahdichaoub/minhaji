@@ -1,3 +1,5 @@
+import * as crypto from 'node:crypto';
+import * as fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import quran from '../../src/content/quran.json';
 import rulesJson from '../../src/tajwid/data/rules.json';
@@ -78,5 +80,40 @@ describe('D-TAJWID-5 learn by rule (data)', () => {
 
   it('credits the rules data source', () => {
     expect(byRule.credit).toContain('CC BY 4.0');
+  });
+});
+
+describe('D-TAJWID-5 Juz Amma voice', () => {
+  const dir = 'src/tajwid/audio-juz';
+  const m = JSON.parse(fs.readFileSync(`${dir}/manifest.json`, 'utf8')) as { licence: string; clips: Record<string, { file: string; sha256: string; cut: [number, number] }> };
+  const ayahs = (s: number) => (quran as { s: { v: string[] }[] }).s[s - 1]!.v.length;
+
+  it('every ayah of surahs 78–114 has its clip, CC0, named jSSSAAA.ogg so it never meets a course clip', () => {
+    expect(m.licence).toBe('CC0 1.0');
+    for (let s = 78; s <= 114; s++) {
+      for (let a = 1; a <= ayahs(s); a++) expect(m.clips[`${s}:${a}`]?.file).toBe(`j${String(s).padStart(3, '0')}${String(a).padStart(3, '0')}.ogg`);
+    }
+  });
+
+  it('each file matches its sha256; the folder is at most 10 MB, each clip at most 200 KB', () => {
+    let total = 0;
+    for (const c of Object.values(m.clips)) {
+      const raw = fs.readFileSync(`${dir}/${c.file}`);
+      expect(crypto.createHash('sha256').update(raw).digest('hex')).toBe(c.sha256);
+      expect(raw.length).toBeLessThanOrEqual(200 * 1024);
+      total += raw.length;
+    }
+    expect(total).toBeLessThanOrEqual(10 * 1024 * 1024);
+    expect(fs.readdirSync(dir).filter((f) => f.endsWith('.ogg'))).toHaveLength(Object.keys(m.clips).length);
+  });
+
+  it('the cuts of a surah follow each other without overlap', () => {
+    for (let s = 78; s <= 114; s++) {
+      for (let a = 1; a < ayahs(s); a++) expect(m.clips[`${s}:${a}`]!.cut[1]).toBeLessThanOrEqual(m.clips[`${s}:${a + 1}`]!.cut[0] + 0.3);
+    }
+  });
+
+  it('every example and «دورك» ayah of the rules has its voice', () => {
+    for (const r of byRule.rules) for (const p of [...r.examples, r.turn]) expect(m.clips[`${p.s}:${p.a}`], `${r.id} ${p.s}:${p.a}`).toBeTruthy();
   });
 });
