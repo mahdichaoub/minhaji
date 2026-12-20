@@ -4,6 +4,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # D-KEEP-1: a build on main twice a week, so the cached test key is never unused for 7 days and never lost
+  # (a new key would force removing the app, and its data, before the next test app installs).
+  schedule:
+    - cron: '0 3 * * 1,4'
 permissions:
   contents: read
 concurrency:

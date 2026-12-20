@@ -39,6 +39,15 @@ describe('«نسختك الاحتياطية» (S15)', () => {
     expect(screen.getByTestId('pg-backup').textContent).toContain('بياناتك محفوظة على هذا الهاتف فقط');
   });
 
+  it('D-KEEP-1: on the phone it says a backup is made by itself each day in Documents/Manhaji', () => {
+    show();
+    expect(screen.queryByTestId('pg-backup-auto')).toBeNull();
+    cleanup();
+    native = true;
+    show();
+    expect(screen.getByTestId('pg-backup-auto').textContent).toContain('Documents/Manhaji');
+  });
+
   it('saves every record in one file named by the day', async () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: 'احفظ نسخة في ملف', hidden: true }));

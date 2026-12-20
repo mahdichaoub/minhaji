@@ -237,3 +237,9 @@
 - **Why:** Mahdi, 19 Dec 23:11: at Dhuhr, do not show the Asr, Maghrib and Isha tasks.
 - **Tests:** tests/unit/home-due.dom.test.tsx (9; 6 failed on the old code). check:fast green (832 tests); Playwright 353 passed, 2 failed: the known `nawawi.spec.ts:123` at 360×560, same on main.
 - **Rollback:** revert the PR; nothing saved changes.
+
+## D-KEEP-1 · Progress kept safe on the phone (19 Dec 2026)
+- **What:** `src/storage/keep.ts` (copy, read, restore only into empty storage, watched storage), `src/native/keep.ts` (copy written 0.7 s after changes and on hide, restore before the first draw in `main.tsx`, daily backup file), `KeepPlugin.java` (app files copy, Documents/Manhaji via MediaStore, keeps 7), registered in `MainActivity`; a line on the backup card; the check runs on main twice a week to keep the test key.
+- **Why:** Mahdi, 19 Dec: "find a solution about saving the progress"; "Yes all" to the plan.
+- **Tests:** tests/unit/keep.test.ts (12), tests/unit/backup.dom.test.tsx (+1). The Java side is only checked on Mahdi's phone (no Android emulator here).
+- **Rollback:** revert the PR; saving goes back to the web view only. The copy file and the backup files stay on the phone and harm nothing.

@@ -21,6 +21,7 @@ import { hmToMinutes } from './core/time';
 import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
+import { installDailyBackup, keptBackend } from './native/keep';
 import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
@@ -47,7 +48,8 @@ function phoneBackend(): Backend {
     const k = '__manhaji_test__';
     localStorage.setItem(k, '1');
     localStorage.removeItem(k);
-    return localStorage;
+    // D-KEEP-1: in the Android app every change is also copied to the app's own files.
+    return isPhoneApp() ? keptBackend(localStorage) : localStorage;
   } catch {
     return memoryBackend();
   }
@@ -159,6 +161,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const go = (id: string) => setPage(id);
   // v23's tap bounce and the tapped box that screens open from (S21)
   useEffect(installTapEffects, []);
+  // D-KEEP-1: once a day, a backup file in the phone's Documents/Manhaji folder.
+  useEffect(() => installDailyBackup(store), [store]);
 
   const renderPage = (page: string) => {
     const { id: pageId, start, at, pg, hadith } = parsePage(page);

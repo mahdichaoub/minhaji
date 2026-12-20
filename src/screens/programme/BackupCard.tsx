@@ -88,6 +88,9 @@ export function BackupCard({
             <Button kind="primary" disabled={busy} onClick={save}>احفظ نسخة في ملف</Button>
             <Button onClick={() => file.current?.click()}>استرجع من ملف</Button>
           </div>
+          {isPhoneApp() && (
+            <p className="note" data-testid="pg-backup-auto">ويحفظ التطبيق نسخة بنفسه كل يوم في مجلد Documents/Manhaji على هاتفك، تبقى حتى لو حذفت التطبيق.</p>
+          )}
           <p className="note">يُقرأ هنا أيضاً ملف النسخة من منهاجي القديم.</p>
           {undo && (
             <div className="pg-act">
