@@ -9,7 +9,7 @@ import { reminderWords as RW } from '../../content';
 import { adhanReportLines } from '../../core/adhan';
 import { formatTime } from '../../core/time';
 import type { PrayerName } from '../../core/time-words';
-import { adhanPhoneState, openPhoneSetting, ringAdhanNow, testAdhan, type AdhanPhoneState } from '../../native/adhan';
+import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, testAdhan, type AdhanPhoneState, type AdhanVoice } from '../../native/adhan';
 import { canAskNotifications, fixReminders, isPhoneApp, reminderState, testReminder, type ReminderState } from '../../native/reminders';
 import { Button, Sheet } from '../../ui';
 
@@ -19,6 +19,8 @@ const SAYS: Record<Exclude<ReminderState, 'no-app'>, string> = {
   off: 'التنبيهات متوقفة لهذا التطبيق. فعّلها، وإن لم تظهر لك نافذة فافتح إعدادات التطبيق في الهاتف.',
 };
 const ACT: Partial<Record<ReminderState, string>> = { late: 'اسمح بالتنبيه في وقته', off: 'فعّل التنبيهات' };
+
+const VOICES: readonly [AdhanVoice, string][] = [['makkah', 'أذان مكة'], ['aaqib', 'عاقب عزيز']];
 
 /** How long after «جرّب الأذان» the test adhan rings, and the test reminder after it. */
 export const TEST_ADHAN_MS = 60_000;
@@ -129,6 +131,16 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now() }:
       {adhan && <Report adhan={adhan} now={new Date(now())} />}
       <Switches state={state} adhan={adhan} again={again} />
       <p className="note">عند كل أذان، وعند ذكرك في وقته، وقبل خروج وقت الصلاة بنصف ساعة، وإن بقيت أذكار الصباح أو المساء أو الورد، وليلة الجمعة وأيام الصيام.</p>
+      {adhan && (
+        // D-ADHAN-3: the adhan voice, kept on the phone; «اسمع الأذان الآن» plays the one chosen
+        <div className="pg-chips" role="group" aria-label="صوت الأذان" data-testid="pg-phone-voice">
+          <span className="note">صوت الأذان:</span>
+          {VOICES.map(([v, n]) => (
+            <button key={v} type="button" aria-pressed={(adhan.voice ?? 'makkah') === v}
+              onClick={() => { setAdhanVoice(v).then(again).catch(() => {}); }}>{n}</button>
+          ))}
+        </div>
+      )}
       <Button kind="primary" onClick={ringNow} data-testid="pg-phone-now">اسمع الأذان الآن</Button>
       <Button onClick={tryIt} data-testid="pg-phone-test">جرّب الأذان والهاتف مقفل (بعد دقيقة)</Button>
       {tested && <p ref={said} className="note" role="status" data-testid="pg-phone-tested"><b>{tested}</b></p>}

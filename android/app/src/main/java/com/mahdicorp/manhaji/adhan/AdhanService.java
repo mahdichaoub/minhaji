@@ -107,7 +107,10 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         try {
             player = new MediaPlayer();
             player.setAudioAttributes(attrs);
-            int res = getResources().getIdentifier("fajr".equals(prayer) ? "adhan_fajr" : "adhan_main", "raw", getPackageName());
+            // D-ADHAN-3: the Makkah recording for every prayer when it is the chosen voice; otherwise as before
+            int res = "makkah".equals(AdhanScheduler.voice(this))
+                ? getResources().getIdentifier("adhan_makkah", "raw", getPackageName())
+                : getResources().getIdentifier("fajr".equals(prayer) ? "adhan_fajr" : "adhan_main", "raw", getPackageName());
             if (res == 0) res = getResources().getIdentifier("adhan_main", "raw", getPackageName());
             if (res != 0) {
                 try (AssetFileDescriptor afd = getResources().openRawResourceFd(res)) {

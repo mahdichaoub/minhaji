@@ -137,6 +137,7 @@ public class AdhanPlugin extends Plugin {
         r.put("nextPrayer", sp.getString(AdhanScheduler.KEY_NEXT_PRAYER, ""));
         r.put("last", sp.getString(AdhanScheduler.KEY_LAST, ""));
         r.put("lastAt", sp.getLong(AdhanScheduler.KEY_LAST_AT, 0));
+        r.put("voice", AdhanScheduler.voice(c));
         call.resolve(r);
     }
 
@@ -229,6 +230,13 @@ public class AdhanPlugin extends Plugin {
         } catch (RuntimeException e) {
             call.reject("could not start the adhan");
         }
+    }
+
+    /** D-ADHAN-3: the adhan voice, kept on the phone: "makkah" or "aaqib". */
+    @PluginMethod
+    public void setVoice(PluginCall call) {
+        AdhanScheduler.setVoice(getContext(), call.getString("voice", "makkah"));
+        call.resolve();
     }
 
     /** D-REMIND-1: «جرّب الأذان» rings one adhan at `at`, the same way a real one rings, without touching the plan. */

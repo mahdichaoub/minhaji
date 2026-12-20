@@ -143,6 +143,9 @@ describe('D-ADHAN-1 the adhan on Android', () => {
     expect(svc).toMatch(/setFullScreenIntent\(page, true\)/);
     expect(svc).toMatch(/addAction\(0, "إيقاف", stop\)/);
     expect(svc).toMatch(/"adhan_fajr" : "adhan_main"/);
+    // D-ADHAN-3: the Makkah recording when it is the chosen voice (the default)
+    expect(svc).toMatch(/"makkah"\.equals\(AdhanScheduler\.voice\(this\)\)[\s\S]*?"adhan_makkah"/);
+    expect(existsSync('android/app/src/main/res/raw/adhan_makkah.mp3')).toBe(true);
     // D-REMIND-2: silent mode stays silent; a phone on vibrate now hears the adhan, as an alarm clock does
     expect(svc).toMatch(/getRingerMode\(\) == AudioManager\.RINGER_MODE_SILENT\) \{\s*AdhanScheduler\.note\(this, "silent"\);\s*return false;/);
     expect(svc).toMatch(/MAX_MS = 6 \* 60 \* 1000L/);

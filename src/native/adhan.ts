@@ -22,7 +22,12 @@ export interface AdhanPhoneState {
   nextPrayer?: string;
   last?: '' | 'played' | 'silent' | 'error' | 'blocked';
   lastAt?: number;
+  /** D-ADHAN-3: the adhan voice kept on the phone. */
+  voice?: AdhanVoice;
 }
+
+/** D-ADHAN-3: the adhan recordings: Makkah (Mahdi's recording, the default) or Aaqib Azeez (D-ADHAN-2). */
+export type AdhanVoice = 'makkah' | 'aaqib';
 
 interface AdhanPlugin {
   schedule(o: { items: AdhanAlarm[] }): Promise<{ count: number }>;
@@ -37,6 +42,7 @@ interface AdhanPlugin {
   openAutostartSetting(): Promise<void>;
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
   ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
+  setVoice(o: { voice: AdhanVoice }): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -102,4 +108,9 @@ export async function testAdhan(o: { at: number; prayer: PrayerName; title: stri
 /** D-REMIND-4: «اسمع الأذان الآن» rings the adhan at once, as a real one rings (sound, adhan page, «إيقاف»). */
 export async function ringAdhanNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void> {
   if (isPhoneApp()) await Adhan.ringNow(o);
+}
+
+/** D-ADHAN-3: chooses the adhan voice; every adhan after this rings with it. */
+export async function setAdhanVoice(voice: AdhanVoice): Promise<void> {
+  if (isPhoneApp()) await Adhan.setVoice({ voice });
 }

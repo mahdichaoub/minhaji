@@ -26,6 +26,16 @@ public final class AdhanScheduler {
     static final String KEY_NEXT_PRAYER = "nextPrayer";
     static final String KEY_LAST = "last";
     static final String KEY_LAST_AT = "lastAt";
+    /** D-ADHAN-3: the adhan voice chosen on the phone card: "makkah" (Mahdi's recording, the default) or "aaqib". */
+    static final String KEY_VOICE = "voice";
+
+    static String voice(Context c) {
+        return "aaqib".equals(prefs(c).getString(KEY_VOICE, "makkah")) ? "aaqib" : "makkah";
+    }
+
+    static void setVoice(Context c, String v) {
+        prefs(c).edit().putString(KEY_VOICE, "aaqib".equals(v) ? "aaqib" : "makkah").apply();
+    }
 
     private AdhanScheduler() {}
 
