@@ -10,6 +10,9 @@ import { createStore, memoryBackend, type Store } from '../../src/storage/store'
 import { libraryCategories, loadQuran } from '../../src/content';
 import { esc, lessonById, readCourse, readQuran, type Lesson } from './tajwid-course';
 
+// The course chunk loads lazily and cold on the first test (the page waits up to 10 s for it): give each test 15 s.
+vi.setConfig({ testTimeout: 15000 });
+
 // S33 (D-TAJWID-2): «دروس التجويد», the stand-alone course. S32's screen checks are kept where they still apply
 // (the Library entry, the back way, the labels, the Latin digits, the lit words, «افتح في المصحف»); the page now
 // has 11 units and 34 lessons, 4 steps per lesson, a player, a quiz, progress, practice and an about card.

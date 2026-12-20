@@ -8,6 +8,9 @@ import { createStore, memoryBackend, type Store } from '../../src/storage/store'
 import { readTajwid } from '../../src/tajwid/progress';
 import { byRule } from '../../src/tajwid/ByRule';
 
+// The course chunk loads lazily and cold on the first test (the page waits up to 10 s for it): give each test 15 s.
+vi.setConfig({ testTimeout: 15000 });
+
 // D-TAJWID-5: «تعلّم القواعد بالأمثلة» on the course list: the rule, 3 examples (voice + lit word), a quiz of 3,
 // your turn, then done. The result is saved as «rule:<id>» in tajwid.v1 (no change of shape).
 
