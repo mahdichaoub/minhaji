@@ -64,7 +64,7 @@ export const REM_ROWS = 4;
 
 /**
  * v23 `remBox` (reference 1751–1764 and CSS 3352–3369, 3400, 3523): the alerts on top, then «المتبقي اليوم» with
- * «القائمة», «▶ ابدأ» and the count; then each time with open acts, from now, with its first 4 acts.
+ * «القائمة», «▶ ابدأ» and the count; then each time that has come (now, then the earlier ones) with open acts, with its first 4 acts (D-HOME-DUE-1).
  */
 export function RemainingCard({
   units, marks, period, alerts = [], onGo, onList, onGuide,
@@ -80,10 +80,13 @@ export function RemainingCard({
   onGuide: () => void;
 }) {
   const items = toCountItems(units, marks);
-  const all = countTasks(items, period);
-  const by = countByPeriod(items, period);
   const ci = periodIndex(period);
-  const order = PERIODS.slice(ci).concat(PERIODS.slice(0, ci)).filter((p) => by[p].left > 0);
+  // D-HOME-DUE-1: only the times that have come (now and before) are listed and counted; later times wait for their time.
+  const due = items.filter((i) => periodIndex(i.period) <= ci);
+  const day = countTasks(items, period);
+  const all = countTasks(due, period);
+  const by = countByPeriod(due, period);
+  const order = [period, ...PERIODS.slice(0, ci)].filter((p) => by[p].left > 0);
   const missed = PERIODS.slice(0, ci).filter((p) => by[p].left > 0);
   const shown = needsYou(alerts).slice(0, 4);
   return (
@@ -110,7 +113,7 @@ export function RemainingCard({
       )}
       <div className="rmh">
         <h2 id="rem-h">المتبقي اليوم</h2>
-        {all.left > 0 && (
+        {day.left > 0 && (
           <>
             <button type="button" className="mlo" aria-label="قائمة ما لم أنجزه اليوم" onClick={onList}>
               <Icon name="list" size={16} />القائمة
@@ -120,8 +123,10 @@ export function RemainingCard({
           </>
         )}
       </div>
-      {all.left === 0 ? (
+      {day.left === 0 ? (
         <p className="rmd day-done">أتممت كل مهام اليوم، تقبّل الله منك 🤍</p>
+      ) : all.left === 0 ? (
+        <p className="rmd day-done" data-testid="rem-due-done">لا شيء فاتك حتى الآن، وما بعده يظهر في وقته 🤍</p>
       ) : (
         <div className="rml">
           {order.map((p) => {

@@ -52,3 +52,8 @@ export function cleanAdhan(v: unknown): AdhanSetting {
   for (const k of PK) ap[k] = ap0[k] !== false;
   return { adhan: o.adhan !== false, ap, sound: o.sound !== false };
 }
+
+/** D-REMIND-1: the next prayer after `at` in the day's times (Fajr when the day's Isha is past), for «جرّب الأذان». */
+export function nextPrayer(times: Record<PrayerName, Date>, at: number): PrayerName {
+  return PK.find((p) => times[p].getTime() > at) ?? 'fajr';
+}

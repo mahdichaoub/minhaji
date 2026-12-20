@@ -18,6 +18,7 @@ import { PRAYER_NAMES } from '../../core/time-words';
 import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
+import { nextPrayer } from '../../core/adhan';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
 import { BackupCard } from './BackupCard';
 import { TimeTab } from './TimeTab';
@@ -41,6 +42,25 @@ function Switch({ on, label, disabled, onChange }: { on: boolean; label: string;
     <button type="button" role="switch" aria-checked={on} aria-label={label} className="pg-switch" disabled={disabled} onClick={onChange}>
       <i aria-hidden="true" />
     </button>
+  );
+}
+
+/**
+ * A count box that can be emptied while typing: a whole number from 1 is saved as it is typed; an empty or wrong box
+ * saves nothing and shows the saved count again when the finger leaves it (else clearing «3» showed «1», and «5» made «15»).
+ */
+function CountBox({ value, label, disabled, onSave }: { value: number; label: string; disabled: boolean; onSave: (n: number) => void }) {
+  const [text, setText] = useState<string | null>(null);
+  return (
+    <input className="pg-num num" type="number" inputMode="numeric" min={1} max={1000} value={text ?? String(value)}
+      aria-label={label} disabled={disabled}
+      onChange={(e) => {
+        const t = e.target.value;
+        setText(t);
+        const n = Number(t);
+        if (t.trim() !== '' && Number.isInteger(n) && n >= 1) onSave(n);
+      }}
+      onBlur={() => setText(null)} />
   );
 }
 
@@ -225,8 +245,8 @@ export function Programme({
         <span className="pg-name"><b>{it.t}</b>{it.fard ? <small className="pg-tag">فرض</small> : null}</span>
         <span className="pg-ctl">
           {it.n ? (
-            <input className="pg-num num" type="number" inputMode="numeric" min={1} max={1000} value={countOf(prog, it)}
-              aria-label={`عدد ${it.t}`} disabled={!on} onChange={(e) => change(setCount(prog, it, Number(e.target.value)))} />
+            <CountBox value={countOf(prog, it)} label={`عدد ${it.t}`} disabled={!on}
+              onSave={(n) => change(setCount(prog, it, n))} />
           ) : null}
           <Switch on={on} label={it.t} disabled={!canHide(it)} onChange={() => change(setShown(prog, it, !on))} />
         </span>
@@ -306,7 +326,7 @@ export function Programme({
       </div>
       <p className="note">ومن الصفحة الرئيسية: اضغط 🔔 بجانب كل صلاة لتشغيل تنبيه أذانها أو إيقافه.</p>
     </section>,
-    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" />] : []),
+    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} />] : []),
     <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
       <h2 id="pg-look-h" className="title">المظهر</h2>
       <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>
