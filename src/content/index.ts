@@ -10,7 +10,6 @@ import schedule from './schedule.json';
 import library from './library.json';
 import adhkar from './adhkar.json';
 import quranWords from './quran-words.json';
-import tajwidJson from './tajwid.json';
 import specialDayLines from './special-days.json';
 import programmeLines from './programme.json';
 import progressLines from './progress.json';
@@ -124,14 +123,6 @@ const tafsirFiles: Record<TafsirId, () => Promise<{ default: unknown }>> = {
   mukhtasar: () => import('./tafsir-mukhtasar.json'),
 };
 export const loadTafsir = (id: TafsirId) => tafsirFiles[id]().then((m) => m.default as TafsirData);
-/**
- * Tajwid lessons (S32, D-TAJWID-1): unit and lesson names and examples as {surah, ayah, word range} only; the Quran
- * words are read from quran.json at run time. `rule` and `source` stay null until a qualified teacher checks a text.
- */
-export interface TajwidExample { s: number; a: number; w: [number, number] }
-export interface TajwidLesson { id: string; nm: string; rule: string | null; source: string | null; needs_review: boolean; ex: TajwidExample[] }
-export interface TajwidUnit { id: string; nm: string; lessons: TajwidLesson[] }
-export const tajwid = tajwidJson as unknown as { note: string; riwaya: string; needs_review: boolean; units: TajwidUnit[] };
 export const loadNawawi = () => import('./nawawi.json').then((m) => m.default as unknown as Hadith[]);
 
 /** v23 special-day kinds: r Ramadan, e feast, g season, f fasting, w weekday. */

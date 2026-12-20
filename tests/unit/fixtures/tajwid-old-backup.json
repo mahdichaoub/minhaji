@@ -1,0 +1,10 @@
+{
+  "app": "manhaji",
+  "format": 1,
+  "schemaVersion": 1,
+  "at": "2026-12-14T18:00:00.000Z",
+  "records": {
+    "day.2026-12-13": { "fajr": true, "dhuhr": true, "asr": true, "maghrib": true, "isha": true },
+    "day.2026-12-14": { "fajr": true, "dhuhr": false, "asr": false, "maghrib": false, "isha": false }
+  }
+}
