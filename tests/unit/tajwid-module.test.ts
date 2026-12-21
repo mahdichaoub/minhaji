@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// S33 (D-TAJWID-2, MK10, D-S04-1): the course is one removable folder, src/tajwid/. Only App.tsx and Library.tsx
+// S33 (D-TAJWID-2, MK10, D-S04-1): the course is one removable folder, src/tajwid/. Only App.tsx and Quran.tsx (D-TAJWID-MUSHAF-1; was Library.tsx)
 // reach into it, and only through its index.ts. Nothing in it uses a raw colour or a timer, and its audio manifest
 // matches the files on disk.
 
@@ -29,7 +29,7 @@ function specifiers(text: string): string[] {
 }
 
 describe('S33 tajwid module: one folder, one door', () => {
-  it('only src/App.tsx and src/screens/library/Library.tsx import from src/tajwid, and only its index', () => {
+  it('only src/App.tsx and src/screens/quran/Quran.tsx (D-TAJWID-MUSHAF-1) import from src/tajwid, and only its index', () => {
     const importers: string[] = [];
     const bad: string[] = [];
     const files = walk(resolve(ROOT, 'src')).filter((f) => /\.(ts|tsx)$/.test(f) && !f.startsWith(MOD + '/'));
@@ -44,7 +44,7 @@ describe('S33 tajwid module: one folder, one door', () => {
       }
     }
     expect(bad).toEqual([]);
-    expect(importers.sort()).toEqual(['src/App.tsx', 'src/screens/library/Library.tsx']);
+    expect(importers.sort()).toEqual(['src/App.tsx', 'src/screens/quran/Quran.tsx']);
   });
 
   it('nothing under src/tajwid imports a screen (src/screens/**) or the content index of another screen', () => {

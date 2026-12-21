@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Library } from '../../src/screens/library/Library';
+import { Quran } from '../../src/screens/quran/Quran';
 import { tajwid } from '../../src/tajwid';
 import { readTajwid, TAJWID_KEY } from '../../src/tajwid/progress';
 import { BackProvider } from '../../src/ui';
@@ -86,6 +87,18 @@ function openLibrary(store: Store = createStore(memoryBackend())) {
   return { go, store };
 }
 
+/** «المصحف» on its index (nothing read yet, so it does not open a page). */
+async function openMushaf(store: Store = createStore(memoryBackend())) {
+  const go = vi.fn();
+  render(
+    <BackProvider browserHistory={false}>
+      <Quran store={store} onNavigate={go} onBack={vi.fn()} />
+    </BackProvider>,
+  );
+  await screen.findByTestId('quran-index', {}, { timeout: 10000 });
+  return { go, store };
+}
+
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 const next = () => fireEvent.click(screen.getByRole('button', { name: /^التالي/ }));
 const openLesson = (name: string) => {
@@ -93,31 +106,31 @@ const openLesson = (name: string) => {
   expect(title()).toBe(name);
 };
 
-describe('S33: the Library entry «دروس التجويد»', () => {
-  it('the first view has one entry, «34 درساً» on it, and tapping it opens the page tajwid', () => {
-    const { go } = openLibrary();
+describe('D-TAJWID-MUSHAF-1: «دروس التجويد» lives in the Mushaf (no longer in the Library)', () => {
+  it('the Mushaf index has one entry, «34 درساً» on it, and tapping it opens the page tajwid', async () => {
+    const { go } = await openMushaf();
     const entry = screen.getByRole('button', { name: 'دروس التجويد' });
     expect(entry.textContent).toContain('34 درساً');
     fireEvent.click(entry);
     expect(go).toHaveBeenCalledWith('tajwid');
   });
 
-  it('it counts the lessons done («أتممت 1») and hides «أتممت» when none is done', () => {
+  it('it counts the lessons done («أتممت 1») and hides «أتممت» when none is done', async () => {
     const store = createStore(memoryBackend());
     store.set(TAJWID_KEY, { done: { iqlab: { best: 3, of: 3, at: '2026-12-19' } }, last: null });
-    openLibrary(store);
+    await openMushaf(store);
     expect(screen.getByRole('button', { name: 'دروس التجويد' }).textContent).toContain('أتممت 1');
     cleanup();
-    openLibrary();
+    await openMushaf();
     expect(screen.getByRole('button', { name: 'دروس التجويد' }).textContent).not.toContain('أتممت');
   });
 
-  it('the entry is gone when a category is open, and when a search is typed (S32 kept)', () => {
+  it('the Library has no tajwid entry, on its first view, a category or a search', () => {
     openLibrary();
+    expect(screen.queryByRole('button', { name: 'دروس التجويد' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: new RegExp(first.nm) }));
     expect(screen.queryByRole('button', { name: 'دروس التجويد' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'كل الفئات' }));
-    expect(screen.getByRole('button', { name: 'دروس التجويد' })).toBeTruthy();
     fireEvent.change(screen.getByRole('searchbox', { name: 'بحث في الأذكار' }), { target: { value: 'الهم' } });
     expect(screen.queryByRole('button', { name: 'دروس التجويد' })).toBeNull();
   });

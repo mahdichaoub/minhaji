@@ -22,6 +22,7 @@ import { QuranPage } from './QuranPage';
 import { QuranPager } from './QuranPager';
 import { TafsirSheet } from './TafsirSheet';
 import './quran.css';
+import { tajwid } from '../../tajwid';
 
 export const TOAST_MS = 3500;
 
@@ -68,6 +69,7 @@ export function Quran({
   onBack,
   start,
   startPage,
+  onIndex = false,
   city = 'marrakech',
   now: fixedNow,
 }: {
@@ -78,6 +80,8 @@ export function Quran({
   start?: Place;
   /** open at the top of this page (v23 «أكمل من صفحة N» on the Quran wird, S25) */
   startPage?: number;
+  /** D-TAJWID-MUSHAF-1: open on the index (back from «دروس التجويد»), not where the reader left off */
+  onIndex?: boolean;
   city?: CityId;
   /** For tests; otherwise the time now. */
   now?: Date;
@@ -133,6 +137,7 @@ export function Quran({
         setQ(data);
         if (start) { open(data, pageOf(data, start.s, start.a), start.a > 1 ? start : null); return; }
         if (startPage) { open(data, clampPage(startPage), null); return; }
+        if (onIndex) return;
         const r = resumePlace(loadMark(store), loadLast(store));
         if (r) open(data, r.pg, r.s && r.a ? { s: r.s, a: r.a } : null);
       })
@@ -427,6 +432,9 @@ export function Quran({
                 <span>{mark ? `الآية ${mark.a} · صفحة ${mark.pg}` : 'اضغط على آية ثانيتين'}</span>
               </button>
             </div>
+
+            {/* D-TAJWID-MUSHAF-1 (Mahdi, 21 Dec 2026): the tajwid lessons live in the Mushaf */}
+            {tajwid.on && <tajwid.Tile store={store} className="qr-card qr-tj" onOpen={() => onNavigate(tajwid.page)} />}
 
             <div className="qr-tabs" role="group" aria-label="الفهرس">
               <button type="button" aria-pressed={tab === 's'} onClick={() => setTab('s')}>السور</button>

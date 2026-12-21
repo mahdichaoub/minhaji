@@ -59,8 +59,10 @@ function phoneBackend(): Backend {
  * Pages can carry where to open: «today:left» (what is left today), «today:guide» (guided mode, S27), «today:<time>:<act>» (one act),
  * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
-export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number } {
+export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; index?: true } {
   const [id = 'home', a, b] = page.split(':');
+  // D-TAJWID-MUSHAF-1: «quran:index» opens the Mushaf on its index (back from «دروس التجويد»)
+  if (id === 'quran' && a === 'index') return { id, index: true };
   if (id === 'quran' && a === 'page') {
     // «quran:page:<n>» opens a page of the mushaf at its top (v23 `qopen` with data-pg, S25)
     const n = Number(b);
@@ -167,7 +169,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(() => installDailyBackup(store), [store]);
 
   const renderPage = (page: string) => {
-    const { id: pageId, start, at, pg, hadith } = parsePage(page);
+    const { id: pageId, start, at, pg, hadith, index } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
       <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} />
@@ -176,7 +178,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     ) : pageId === 'tasbih' ? (
       <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} city={city} offsets={off} onNavigate={go} onBack={home} />
     ) : pageId === 'quran' ? (
-      <Quran key={page} store={store} {...(at ? { start: at } : {})} {...(pg ? { startPage: pg } : {})} onNavigate={go} onBack={home} />
+      <Quran key={page} store={store} {...(at ? { start: at } : {})} {...(pg ? { startPage: pg } : {})} {...(index ? { onIndex: true } : {})} onNavigate={go} onBack={home} />
     ) : pageId === 'nawawi' ? (
       <Nawawi key={page} store={store} {...(hadith ? { start: hadith } : {})} onNavigate={go} onBack={home} />
     ) : pageId === 'calendar' ? (
@@ -184,7 +186,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     ) : pageId === 'library' ? (
       <Library key={page} store={store} onNavigate={go} onBack={home} />
     ) : tajwid.on && pageId === tajwid.page ? (
-      <tajwid.Page key={page} store={store} onNavigate={go} onBack={() => setPage('library')} />
+      <tajwid.Page key={page} store={store} onNavigate={go} onBack={() => setPage('quran:index')} />
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
         onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}

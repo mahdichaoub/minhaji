@@ -25,6 +25,6 @@ its entry in `audio/manifest.json` (`file`, `url` of the Commons page, `sha256`,
 ## Remove the feature
 1. Delete `src/tajwid/`, `tools/import-tajwid.mjs`, `tests/unit/tajwid*` and `tests/e2e/tajwid*`.
 2. In `package.json`, take `node tools/import-tajwid.mjs --check` out of the `content:check` script.
-3. In `src/App.tsx` delete the one import and the one route line that use `tajwid`; in `src/screens/library/Library.tsx` the one import and the one line that renders the tile.
+3. In `src/App.tsx` delete the one import and the one route line that use `tajwid`; in `src/screens/quran/Quran.tsx` the one import and the one line that renders the tile (D-TAJWID-MUSHAF-1: the entry is in the Mushaf's index since 21 Dec 2026).
 
 The saved record `tajwid.v1` stays in the user's backup, unused and harmless.

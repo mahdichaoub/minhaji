@@ -193,7 +193,7 @@ public class AdhanActivity extends Activity {
         }
         Uri sound = AlertNotice.PHONE.equals(channel)
             ? RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-            : Uri.parse("android.resource://" + getPackageName() + "/raw/manhaji_chime");
+            : AlertNotice.toneUri(this, AlertNotice.tone(this)); // D-ALERT-TONE-1: the tone chosen on the phone card
         try {
             MediaPlayer p = new MediaPlayer();
             p.setAudioAttributes(new AudioAttributes.Builder()

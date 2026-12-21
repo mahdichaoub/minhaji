@@ -297,3 +297,9 @@
 - Why: Mahdi 21 Dec 12:22 "Build it" on the plan (3 mock-ups).
 - Tests: tests/unit/adhkar-start.test.ts (11), tests/unit/adhkar-start.dom.test.tsx (4); two older tests updated for the new default and the shared minute.
 - Rollback: revert the commit; a saved `start` is ignored by the old code.
+
+## D-ALERT-GO-1, D-ALERT-TONE-1, D-TAJWID-MUSHAF-1 · Alerts open their task, new tones, tajwid in the Mushaf · 21 Dec 2026
+- What: `core/alerts.ts` gives every task alert an `open` page and `openLabelOf(kind)`; `reminders.ts` hour dhikr opens `tasbih:hour`; `native/adhan.ts` lets it through. Three tones `res/raw/alert_{nada,nasim,ishraq}.ogg`, chosen on the phone card (`setTone`, `playTone`, channels `rem_tone_*`). Tajwid tile in `Quran.tsx` index; `quran:index` route; Library tile gone.
+- Why: Mahdi 21 Dec 14:01 (three asks in one message). Stacked on PR 92 (D-ADHKAR-START-1), which added the button mechanism.
+- Tests: tests/unit/alert-go.test.ts (7), phone-setup.dom (2 new), tajwid.dom (3 moved to the Mushaf), tajwid-module, e2e tajwid.spec at 3 sizes; full unit suite green.
+- Rollback: revert the commit (alerts keep «حسناً» only except the adhkar start; the chime comes back; tajwid back in the Library).

@@ -10,7 +10,8 @@ import { adhanReportLines, alertReportLines } from '../../core/adhan';
 import { MORNING_ACTS, sampleAlerts } from '../../core/alerts';
 import { formatTime } from '../../core/time';
 import type { PrayerName } from '../../core/time-words';
-import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, testAdhan, testAlertAlarms, type AdhanPhoneState, type AdhanVoice, type ReminderChannel } from '../../native/adhan';
+import { ALERT_TONES } from '../../core/alerts';
+import { adhanPhoneState, openPhoneSetting, ringAdhanNow, setAdhanVoice, setAlertTone, testAdhan, testAlertAlarms, type AdhanPhoneState, type AdhanVoice, type ReminderChannel } from '../../native/adhan';
 import { askNotifications, canAskNotifications, fixReminders, isPhoneApp, reminderState, testAlerts, testReminder, type ReminderState } from '../../native/reminders';
 import { Button, Sheet } from '../../ui';
 
@@ -170,6 +171,16 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
           {VOICES.map(([v, n]) => (
             <button key={v} type="button" aria-pressed={(adhan.voice ?? 'makkah') === v}
               onClick={() => { setAdhanVoice(v).then(again).catch(() => {}); }}>{n}</button>
+          ))}
+        </div>
+      )}
+      {adhan && channel === 'rem_chime' && (
+        // D-ALERT-TONE-1: the alerts' tone, kept on the phone; a tap chooses it and plays it once
+        <div className="pg-chips" role="group" aria-label="نغمة التنبيه" data-testid="pg-phone-tone">
+          <span className="note">نغمة التنبيه:</span>
+          {ALERT_TONES.map(([v, n]) => (
+            <button key={v} type="button" aria-pressed={(adhan.tone ?? 'nada') === v}
+              onClick={() => { setAlertTone(v).then(again).catch(() => {}); }}>{n}</button>
           ))}
         </div>
       )}

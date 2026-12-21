@@ -19,7 +19,7 @@ export function remindersNow(
   store: Store, now: Date, city: CityId, offsets: PrayerOffsets, hijriOffset: number, schedule: readonly Period[],
   rem: AdhanSetting = DEFAULT_ADHAN, alerts: AlertSettings = DEFAULT_ALERTS,
 ) {
-  const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at }));
+  const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at, id: m.id }));
   return planReminders({
     now, city, offsets, hijriOffset, own, alerts,
     hourTexts: adhkarLists.hour_dhikr.map((z) => z.t ?? ''),

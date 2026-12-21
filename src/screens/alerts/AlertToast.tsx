@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { adhkarLists, alertWords, reminderWords, type Period } from '../../content';
 import { adhanOn } from '../../core/adhan';
-import { alertKindOn, dueMessage, joinSameMinute, messagesOn, type TimedMessage } from '../../core/alerts';
+import { alertKindOn, dueMessage, joinSameMinute, messagesOn, openLabelOf, type TimedMessage } from '../../core/alerts';
 import { dayAndPeriod } from '../../core/day';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { addHour, hourDhikrOf, hourSlot } from '../../core/tasbih';
@@ -76,7 +76,7 @@ export function AlertToast({
   useEffect(() => {
     const { day, times } = dayAndPeriod(now, city, offsets);
     const marks = loadMarks(store, day);
-    const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at }));
+    const own = loadProgramme(store).my.filter((m) => m.on && m.w === 'time').map((m) => ({ t: m.t, n: m.n, at: m.at, id: m.id }));
     // The adhan bells and the sound are read at each check, so a change on Home or in the settings counts at once (S24).
     const { rem, alerts } = loadSettings(store);
     const ring = () => { if (rem.sound) chime(); };
@@ -127,7 +127,7 @@ export function AlertToast({
       </div>
       {shown.open && onOpen ? (
         <div className="al-toast-go">
-          <Button kind="gold" onClick={() => { const page = shown.open!; setShown(null); onOpen(page); }} data-testid="alert-open">{reminderWords.start_button}</Button>
+          <Button kind="gold" onClick={() => { const page = shown.open!; setShown(null); onOpen(page); }} data-testid="alert-open">{openLabelOf(shown.kind)}</Button>
           <Button kind="quiet" onClick={close}>{reminderWords.later_button}</Button>
         </div>
       ) : (

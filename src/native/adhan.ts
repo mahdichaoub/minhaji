@@ -2,7 +2,7 @@
 // the app closed. A locked phone shows the adhan page full screen; a phone in use shows a banner with «إيقاف».
 // The Java side is android/app/src/main/java/com/mahdicorp/manhaji/adhan/. In a browser every call does nothing.
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
-import { reminderWords } from '../content';
+import { openLabelOf, type AlertTone } from '../core/alerts';
 import type { Reminder } from '../core/reminders';
 import type { PrayerName } from '../core/time-words';
 import { isPhoneApp } from './reminders';
@@ -34,6 +34,8 @@ export interface AdhanPhoneState {
   lastAt?: number;
   /** D-ADHAN-3: the adhan voice kept on the phone. */
   voice?: AdhanVoice;
+  /** D-ALERT-TONE-1: the alerts' tone kept on the phone. */
+  tone?: AlertTone;
   /** D-ALERTS-3: the alerts the phone holds, the next one, and what happened at the last one and when. */
   alertCount?: number;
   alertNextAt?: number;
@@ -65,6 +67,8 @@ interface AdhanPlugin {
   test(o: { at: number; prayer: PrayerName; title: string; body: string }): Promise<{ exact: boolean }>;
   ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
   setVoice(o: { voice: AdhanVoice }): Promise<void>;
+  setTone(o: { tone: AlertTone }): Promise<void>;
+  playTone(o: { tone: AlertTone }): Promise<void>;
   reminderChannels(): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
   addListener(e: 'alertOpen', fn: (d: { open: string }) => void): Promise<PluginListenerHandle>;
@@ -87,7 +91,7 @@ export function splitAdhan(list: readonly Reminder[]): { alarms: AdhanAlarm[]; r
 export function alertAlarms(list: readonly Reminder[], channel: ReminderChannel): AlertAlarm[] {
   return list.map((r) => ({
     id: r.id, at: r.at, title: r.title, body: r.body, kind: 'alert', channel,
-    ...(r.open ? { open: r.open, openLabel: reminderWords.start_button } : {}),
+    ...(r.open ? { open: r.open, openLabel: openLabelOf(r.kind) } : {}),
   }));
 }
 
@@ -120,11 +124,11 @@ export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: Pray
 
 /**
  * D-ADHKAR-START-1: the page an alert's «اقرأ الأذكار» opens, when it opened the app (`launched`) or reached the open
- * app (`fn`). Only «today:…» pages. Returns the way to stop listening.
+ * app (`fn`). Only «today:…» pages and «tasbih:hour» (D-ALERT-GO-1). Returns the way to stop listening.
  */
 export function onAlertOpen(fn: (page: string) => void): () => void {
   if (!isPhoneApp()) return () => {};
-  const go = (p: unknown) => { if (typeof p === 'string' && p.startsWith('today:')) fn(p); };
+  const go = (p: unknown) => { if (typeof p === 'string' && (p.startsWith('today:') || p === 'tasbih:hour')) fn(p); };
   Adhan.launchedOpen().then((r) => go(r.open)).catch(() => { /* an older app without the link */ });
   const h = Adhan.addListener('alertOpen', (d) => go(d.open));
   return () => { void h.then((x) => x.remove()); };
@@ -158,6 +162,13 @@ export async function ringAdhanNow(o: { prayer: PrayerName; title: string; body:
 /** D-ADHAN-3: chooses the adhan voice; every adhan after this rings with it. */
 export async function setAdhanVoice(voice: AdhanVoice): Promise<void> {
   if (isPhoneApp()) await Adhan.setVoice({ voice });
+}
+
+/** D-ALERT-TONE-1: chooses the alerts' tone (every alert after this rings with it) and plays it once to hear it. */
+export async function setAlertTone(tone: AlertTone): Promise<void> {
+  if (!isPhoneApp()) return;
+  await Adhan.setTone({ tone });
+  await Adhan.playTone({ tone }).catch(() => { /* no sound now: the choice is still kept */ });
 }
 
 /** D-ALERTS-1: the reminder channels: the app's chime, the phone's sound, or vibrate only. */

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { deckDots, nextCard } from './deck';
 import { nightByChoice } from './look';
 
-// S33 (D-TAJWID-2): «دروس التجويد», the stand-alone course, from the Library. Checked at the 3 phone sizes, day and
+// S33 (D-TAJWID-2): «دروس التجويد», the stand-alone course, from the Mushaf's index (D-TAJWID-MUSHAF-1; was the Library). Checked at the 3 phone sizes, day and
 // night, with reduced motion, offline (no request leaves the phone), and with screen pictures for Mahdi in
 // test-results/pictures/. The course data is read from the built JSON, so the lesson names, quiz answers and the
 // longest page are the shipped ones.
@@ -26,6 +26,21 @@ async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.goto('/');
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-look', look);
+  // D-TAJWID-MUSHAF-1: the course is in «المصحف», on its index (a page already read opens first: its bar goes to the index)
+  await page.getByRole('button', { name: 'المصحف', exact: true }).click();
+  await expect(page.getByTestId('quran')).toBeVisible();
+  await expect(page.locator('.qr-loading')).toHaveCount(0);
+  if ((await page.getByTestId('quran').getAttribute('data-view')) === 'read') await page.locator('.qr-info').click();
+  await expect(page.getByTestId('quran-index')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+}
+
+/** The Library's first view (it has no tajwid entry since D-TAJWID-MUSHAF-1). */
+async function openLibrary(page: Page) {
+  await page.clock.setFixedTime(TUE);
+  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+  await page.goto('/');
+  await expect(page.getByTestId('home')).toBeVisible();
   // Home has the bar at the bottom, not the menu (MK1.1).
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'المكتبة' }).click();
   await expect(page.getByTestId('library')).toBeVisible();
@@ -42,7 +57,7 @@ function watchOutside(page: Page) {
   return outside;
 }
 
-/** From the Library, opens «دروس التجويد» (the list). */
+/** From the Mushaf's index, opens «دروس التجويد» (the list). */
 async function openList(page: Page) {
   await page.getByRole('button', { name: 'دروس التجويد', exact: true }).click();
   await expect(page.getByTestId('tajwid-index')).toBeVisible();
@@ -190,7 +205,7 @@ async function finishQuiz(page: Page, quiz: Quiz[], firstWrong: boolean) {
   }
 }
 
-test('«دروس التجويد»: the Library entry opens the list and a lesson; rule, listen, your turn, quiz and done card; back twice lands on the Library; the saved done shows after a reload', async ({ page }, info) => {
+test('«دروس التجويد»: the Mushaf entry opens the list and a lesson; rule, listen, your turn, quiz and done card; back twice lands on the Mushaf index; the saved done shows after a reload', async ({ page }, info) => {
   const outside = watchOutside(page);
   const lesson = lessonByOrder(12);
   await open(page, 'light');
@@ -220,11 +235,11 @@ test('«دروس التجويد»: the Library entry opens the list and a lesson
   await finishQuiz(page, lesson.quiz, false);
   await expect(page.getByTestId('tajwid-done')).toBeVisible();
   await shot(page, 'done', info.project.name, 'light');
-  // phone back: done → list → Library; it never quits
+  // phone back: done → list → the Mushaf's index; it never quits
   await page.goBack();
   await expect(page.getByTestId('tajwid-index')).toBeVisible();
   await page.goBack();
-  await expect(page.getByTestId('library')).toBeVisible();
+  await expect(page.getByTestId('quran-index')).toBeVisible();
   await expect(page.getByRole('button', { name: 'دروس التجويد', exact: true })).toContainText('أتممت 1');
   // after a reload the lesson shows its tick, and the course keeps it
   await open(page, 'light');
@@ -234,12 +249,12 @@ test('«دروس التجويد»: the Library entry opens the list and a lesson
 });
 
 for (const look of ['light', 'night'] as const) {
-  test(`«دروس التجويد»: the library tile, the list, the rule, listen, your turn, quiz, done, practice and about pass R04, R05, R06 and R10 (${look})`, async ({ page }, info) => {
+  test(`«دروس التجويد»: the Mushaf tile, the list, the rule, listen, your turn, quiz, done, practice and about pass R04, R05, R06 and R10 (${look})`, async ({ page }, info) => {
     const project = info.project.name;
     const quiz = lessonByOrder(12).quiz;
     await open(page, look);
-    expectClean(await audit(page), 'library first view');
-    await shot(page, 'library', project, look);
+    expectClean(await audit(page), 'mushaf index');
+    await shot(page, 'mushaf', project, look);
 
     await openList(page);
     expectClean(await audit(page), 'list');
@@ -312,7 +327,7 @@ test('«دروس التجويد»: the longest rule page and the longest listen 
     if (words > pick.words) pick = { lesson: l, index: i, words };
   });
   expect(pick.index).toBeGreaterThanOrEqual(0);
-  // back out of the lesson and the list to the Library, where openList starts
+  // back out of the lesson and the list to the Mushaf's index, where openList starts
   await page.goBack();
   await page.goBack();
   await openList(page);
@@ -352,10 +367,10 @@ test('«دروس التجويد»: the list scrolls down to the last lesson and 
   await expect(page.getByRole('heading', { level: 2, name: lastUnit.title })).toBeVisible();
 });
 
-// Cut-off text inside the Library's first category card. The «دروس التجويد» entry may become one more tile in that
-// grid, so every button in the first lib-cats card is checked, not only the category tiles.
+// Cut-off text inside the Library's first category card (the «دروس التجويد» entry was a tile there until
+// D-TAJWID-MUSHAF-1), so every button in the first lib-cats card is checked, not only the category tiles.
 test('«دروس التجويد»: on the Library first view every tile of the first category card shows all its text inside its box (R10)', async ({ page }) => {
-  await open(page, 'light');
+  await openLibrary(page);
   const card = page.locator('[data-testid="lib-cats"]').first();
   await expect(card).toBeVisible();
   const problems = await page.evaluate(() => {
