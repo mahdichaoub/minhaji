@@ -70,7 +70,7 @@ async function connect() {
         const page = pages.find((p) => p.type === 'page') ?? pages[0];
         if (page) {
           ws = new WebSocket(page.webSocketDebuggerUrl);
-          await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); });
+          await new Promise((r, j) => { ws.addEventListener('open', r); ws.addEventListener('error', j); setTimeout(() => j(new Error('open timeout')), 10000); });
           ws.addEventListener('message', (m) => {
             const x = JSON.parse(m.data);
             if (x.id && waiting.has(x.id)) { waiting.get(x.id)(x); waiting.delete(x.id); }
@@ -101,6 +101,8 @@ const js = async (expr, quiet = false) => {
 const native = (m, o = {}) => js(`try { return await window.Capacitor.nativePromise('Adhan', '${m}', ${JSON.stringify(o)}); } catch (e) { return 'REJECT ' + (e && (e.message || e.code || e)); }`);
 const openApp = async () => {
   wake();
+  // an alert page left open covers the app and DevTools hangs behind it: close it first
+  if (top().includes('AdhanActivity')) { sh('adb shell input keyevent 4'); await sleep(1500); }
   sh(`adb shell am start -n ${PKG}/.MainActivity`);
   await sleep(5000);
   return connect();
@@ -293,7 +295,7 @@ sh('adb reboot', 30000);
 sh('adb wait-for-device', 300000);
 await waitFor(() => sh('adb shell getprop sys.boot_completed').trim() === '1', 240000, 3000);
 log('booted after', Math.round((Date.now() - t9) / 1000), 's');
-await sleep(8000);
+await waitFor(() => alarmsHeld().length > 0, 60000, 3000);
 const held9 = alarmsHeld();
 log('after restart (app not opened):', held9.length, 'alarms');
 held9.forEach((l) => log('  ' + l));

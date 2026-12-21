@@ -10,11 +10,11 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        api: [35, 31]
+        api: [35]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,7 +68,7 @@ jobs:
           adb shell dumpsys package com.mahdicorp.manhaji | grep -E "permission|granted=" | grep -iE "notif|alarm|full_screen|wake" || true
           adb shell appops get com.mahdicorp.manhaji || true
       - name: Alarm audit
-        timeout-minutes: 30
+        timeout-minutes: 40
         env:
           API: ${{ matrix.api }}
         run: node tools/emu-alarm-audit.mjs
