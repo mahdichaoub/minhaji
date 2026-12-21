@@ -291,3 +291,9 @@
 - Why: alarm audit 21 Dec (emulators, Android 12 and 15): with the app open and overlay off, an alert was only a banner.
 - Tests: tests/unit/alert-in-front.test.ts (3, fail on the old code); emulator alarm audit (temporary workflow, removed before merge).
 - Rollback: revert the commit; alerts with the app open come as banners again.
+
+## D-ADHKAR-START-1 · "Time for adhkar" alert · 21 Dec 2026
+- What: `core/alerts.ts` `START_ACTS` + kind `start` in `messagesOn` (Fajr+20, Asr+30, Isha+120; skip if read or removed; `open` page), `joinSameMinute` (sleep + Isha not logged = one); `settings.v1.alerts.start` (default on); switch row in Programme; pop-up buttons «اقرأ الأذكار» / «لاحقاً»; Android: alert carries `open`/`openLabel`, AdhanActivity button, banner tap, `launchedOpen` + `alertOpen` event, App opens the page.
+- Why: Mahdi 21 Dec 12:22 "Build it" on the plan (3 mock-ups).
+- Tests: tests/unit/adhkar-start.test.ts (11), tests/unit/adhkar-start.dom.test.tsx (4); two older tests updated for the new default and the shared minute.
+- Rollback: revert the commit; a saved `start` is ignored by the old code.

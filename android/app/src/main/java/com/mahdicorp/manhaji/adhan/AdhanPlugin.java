@@ -104,9 +104,29 @@ public class AdhanPlugin extends Plugin {
         call.resolve(r);
     }
 
+    /** D-ADHKAR-START-1: the page an alert's «اقرأ الأذكار» asked for when it opened the app (once; then empty). */
+    @PluginMethod
+    public void launchedOpen(PluginCall call) {
+        JSObject r = new JSObject();
+        Activity a = getActivity();
+        Intent i = a == null ? null : a.getIntent();
+        if (i != null && i.hasExtra(AlertNotice.EXTRA_OPEN)) {
+            r.put("open", i.getStringExtra(AlertNotice.EXTRA_OPEN));
+            i.removeExtra(AlertNotice.EXTRA_OPEN);
+        }
+        call.resolve(r);
+    }
+
     @Override
     protected void handleOnNewIntent(Intent i) {
         super.handleOnNewIntent(i);
+        if (i != null && i.hasExtra(AlertNotice.EXTRA_OPEN)) {
+            // D-ADHKAR-START-1: the app was already open: tell it which adhkar list to show
+            JSObject o = new JSObject();
+            o.put("open", i.getStringExtra(AlertNotice.EXTRA_OPEN));
+            i.removeExtra(AlertNotice.EXTRA_OPEN);
+            notifyListeners("alertOpen", o, true);
+        }
         if (i == null || !i.hasExtra(AdhanService.EXTRA_PRAYER)) return;
         String prayer = i.getStringExtra(AdhanService.EXTRA_PRAYER);
         long at = i.getLongExtra(AdhanService.EXTRA_AT, System.currentTimeMillis());

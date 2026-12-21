@@ -98,6 +98,8 @@ export interface TimedMessage {
   kind?: AlertKind;
   /** set on the message at a prayer's adhan (D-ADHAN-1: on the phone it rings the adhan itself) */
   prayer?: PrayerName;
+  /** D-ADHKAR-START-1: the page the alert's «اقرأ الأذكار» opens («today:<time>:<act>»). */
+  open?: string;
 }
 
 /** Your own dhikr set «في ساعة محددة»: its text, count and «HH:MM». */
@@ -158,6 +160,46 @@ export function messagesOn(
       .map((us) => us[0]!.parentTitle ?? us[0]!.title);
     if (left.length) out.push({ at, kind: 'left', title: RW.left_title, body: left.join(W.list_join) });
   }
+  // D-ADHKAR-START-1: the time of the morning, evening and sleep adhkar has come, while that list is not all read.
+  for (const s of START_ACTS) {
+    const next = units.find((u) => (u.id === s.id || u.parentId === s.id) && doneCount(u, marks) < u.target);
+    if (!next) continue; // all read, or taken out of «برنامجي»
+    const name = RW[s.name];
+    out.push({
+      at: times[s.from].getTime() + s.after * 60000, kind: 'start',
+      title: fill(RW.start_title, { name }), body: fill(RW.start_body, { name }), open: `today:${next.period}:${next.id}`,
+    });
+  }
+  return out;
+}
+
+/**
+ * D-ADHKAR-START-1: when each adhkar's time starts: morning 20 minutes after Fajr's adhan (after the prayer), evening
+ * 30 minutes after Asr's (Maghrib to the "not done" alert is only about half an hour in winter), sleep two hours after
+ * Isha's, the very minute the quiet night starts (that minute itself is not quiet).
+ */
+export const START_ACTS: readonly { id: string; from: 'fajr' | 'asr' | 'isha'; after: number; name: 'start_morning' | 'start_evening' | 'start_sleep' }[] = [
+  { id: 'adhk_m', from: 'fajr', after: 20, name: 'start_morning' },
+  { id: 'adhk_e', from: 'asr', after: 30, name: 'start_evening' },
+  { id: 'adhk_n', from: 'isha', after: 120, name: 'start_sleep' },
+];
+
+/**
+ * D-ADHKAR-START-1: the sleep adhkar alert and "Isha not logged" fall on the same minute; when both come they come as
+ * one alert: the sleep one's words and list, asking to log Isha too, kept as an 'ends' alert. Run after the switches
+ * are applied.
+ */
+export function joinSameMinute<T extends Pick<TimedMessage, 'at' | 'kind' | 'body'>>(list: readonly T[]): T[] {
+  const out: T[] = [];
+  for (const m of list) {
+    if (m.kind !== 'ends' && m.kind !== 'start') { out.push(m); continue; }
+    const other = m.kind === 'ends' ? 'start' : 'ends';
+    const k = out.findIndex((x) => x.at === m.at && x.kind === other);
+    if (k < 0) { out.push(m); continue; }
+    const start = m.kind === 'start' ? m : out[k]!;
+    // it stays an 'ends' alert (a prayer not logged leads), with the sleep adhkar's words and list
+    out[k] = { ...start, kind: 'ends', body: start.body + RW.start_and_isha };
+  }
   return out;
 }
 
@@ -184,9 +226,10 @@ export function dueMessage(list: readonly TimedMessage[], lastCheck: number, now
 
 /**
  * D-ALERTS-1: the kinds of alert, each with its own switch on «التنبيهات» (the adhan keeps its bells): «لم تسجّل
- * الصلاة», «الأذكار والورد», «ذكرك وأعمالك في وقتها», «ذكر الساعة», «ليلة الجمعة والصيام».
+ * الصلاة», «الأذكار والورد», «ذكرك وأعمالك في وقتها», «ذكر الساعة», «ليلة الجمعة والصيام»; D-ADHKAR-START-1 adds
+ * «حان وقت الأذكار».
  */
-export type AlertKind = 'adhan' | 'ends' | 'left' | 'own' | 'hour' | 'eve';
+export type AlertKind = 'adhan' | 'ends' | 'left' | 'own' | 'hour' | 'eve' | 'start';
 
 /** D-ALERTS-1: what «التنبيهات» keeps: a switch for each kind, the reminder tone, and the quiet night. */
 export interface AlertSettings {
@@ -195,20 +238,22 @@ export interface AlertSettings {
   own: boolean;
   hour: boolean;
   eve: boolean;
+  /** D-ADHKAR-START-1: «حان وقت الأذكار» (missing in settings saved before it: on). */
+  start: boolean;
   /** «نغمة منهاجي» or «صوت الهاتف» (with «صوت التنبيه» off, reminders only vibrate). */
   tone: 'chime' | 'phone';
   /** No reminder from two hours after Isha until Fajr; the adhan still rings. */
   quiet: boolean;
 }
 
-export const DEFAULT_ALERTS: AlertSettings = { ends: true, left: true, own: true, hour: true, eve: true, tone: 'chime', quiet: true };
+export const DEFAULT_ALERTS: AlertSettings = { ends: true, left: true, own: true, hour: true, eve: true, start: true, tone: 'chime', quiet: true };
 
 /** Cleans a saved value (unknown shape) back to alert settings; anything missing or wrong takes the default. */
 export function cleanAlerts(v: unknown): AlertSettings {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
   const flag = (k: keyof AlertSettings) => (typeof o[k] === 'boolean' ? (o[k] as boolean) : (DEFAULT_ALERTS[k] as boolean));
   return {
-    ends: flag('ends'), left: flag('left'), own: flag('own'), hour: flag('hour'), eve: flag('eve'),
+    ends: flag('ends'), left: flag('left'), own: flag('own'), hour: flag('hour'), eve: flag('eve'), start: flag('start'),
     tone: o.tone === 'phone' ? 'phone' : 'chime',
     quiet: flag('quiet'),
   };

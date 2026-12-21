@@ -1,5 +1,5 @@
 {
-  "note": "D-REMIND-1 (19 Dec 2026) and D-REMIND-3 and D-ALERTS-3 (20 Dec 2026): words of the reminders added after v23 (v23 has none of these). App wording, not Quran, hadith or dhikr.",
+  "note": "D-REMIND-1 (19 Dec 2026) and D-REMIND-3 and D-ALERTS-3 (20 Dec 2026), D-ADHKAR-START-1 (21 Dec 2026): words of the reminders added after v23 (v23 has none of these). App wording, not Quran, hadith or dhikr.",
   "words": {
     "tasks_title": "حان وقت صلاة {name}",
     "left_title": "لم تُكمل بعد",
@@ -20,6 +20,14 @@
     "alert_last_shown": "آخر تنبيه ({time}): ظهر على الهاتف",
     "alert_last_off": "آخر تنبيه ({time}): منعه الهاتف لأن التنبيهات متوقفة للتطبيق",
     "alert_last_error": "آخر تنبيه ({time}): تعذّر إظهاره",
-    "alert_last_never": "لم يصل أي تنبيه إلى الهاتف بعد."
+    "alert_last_never": "لم يصل أي تنبيه إلى الهاتف بعد.",
+    "start_title": "حان وقت {name}",
+    "start_body": "{name} لم تُقرأ بعد اليوم",
+    "start_morning": "أذكار الصباح",
+    "start_evening": "أذكار المساء",
+    "start_sleep": "أذكار النوم",
+    "start_and_isha": "، ولم تسجّل العشاء بعد: سجّلها إذا صلّيتها",
+    "start_button": "اقرأ الأذكار",
+    "later_button": "لاحقاً"
   }
 }
