@@ -131,8 +131,8 @@ const fired = (since) => { const q = prefs(); return { adhan: q.lastAt >= since 
 
 
 // ===== diagnosis: alert with the app open, and Doze with the app closed =====
-const lc = (label, re) => { const d = sh('adb logcat -d', 60000).split('\n').filter((l) => re.test(l)).slice(-80); log(`---- logcat ${label} ----\n${d.join('\n')}`); sh('adb logcat -c'); };
-const RE = /manhaji|BackgroundActivity|Background activity|BAL_|Abort|AlarmManager|DeviceIdle|walarm|AdhanReceiver|AlertNotice|AndroidRuntime|FATAL/i;
+const lc = (label, re) => { const d = sh('adb logcat -d', 60000).split('\n').filter((l) => re.test(l) && !/AppsFilter|SearchServiceCore|chromium|Choreographer/.test(l)).slice(-80); log(`---- logcat ${label} ----\n${d.join('\n')}`); sh('adb logcat -c'); };
+const RE = /(manhaji|BackgroundActivity|Background activity|BAL_|Abort background|ActivityTaskManager: START|AlarmManager|DeviceIdle|walarm|AdhanReceiver|AlertNotice|AndroidRuntime|FATAL)(?!.*(AppsFilter|SearchServiceCore))/i;
 log(`==== diag API ${API} ====`);
 await openApp();
 await sleep(20000);
