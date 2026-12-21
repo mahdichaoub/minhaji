@@ -71,7 +71,7 @@ jobs:
         timeout-minutes: 40
         env:
           API: ${{ matrix.api }}
-        run: node tools/emu-alarm-audit.mjs
+        run: node tools/emu-diag.mjs
       - name: Pictures
         if: always()
         continue-on-error: true
