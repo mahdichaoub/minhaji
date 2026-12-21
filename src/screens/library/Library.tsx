@@ -10,7 +10,6 @@ import {
 import { loadProgramme, saveProgramme } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
-import { tajwid } from '../../tajwid';
 import './library.css';
 
 /** Categories per card on the first view. */
@@ -87,9 +86,6 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
     );
   };
 
-  // S33 (D-TAJWID-2): «دروس التجويد» is the first tile of the first card on the first view; the tile is the module's own.
-  const tajwidTile = tajwid.on ? <tajwid.Tile key="tajwid" store={store} onOpen={() => onNavigate(tajwid.page)} /> : null;
-
   let cards: ReactNode[];
   let label = 'مكتبة الأذكار';
   let start = 0;
@@ -137,7 +133,6 @@ export function Library({ store, onNavigate, onBack }: { store: Store; onNavigat
       cards.push(
         <section key={i} className="card lib-grid-card" data-testid="lib-cats">
           <div className="lib-grid">
-            {i === 0 && tajwidTile}
             {libraryCategories.slice(i, i + PER_CARD).map(catTile)}
           </div>
         </section>,

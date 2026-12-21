@@ -330,3 +330,16 @@
 }
 .tf-nav button.is-main { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 .tf-nav button:disabled { opacity: .5; cursor: default; }
+
+/* D-TAJWID-MUSHAF-1: «دروس التجويد» in the Mushaf's index: one wide gold-edged card under the reading cards. Only tokens. */
+.qr-card.qr-tj {
+  width: 100%;
+  min-height: var(--tap);
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  background: linear-gradient(170deg, color-mix(in srgb, var(--gold) 12%, var(--surface)), var(--surface) 70%);
+}
+.qr-card.qr-tj small { font-size: 13px; color: var(--mute); }

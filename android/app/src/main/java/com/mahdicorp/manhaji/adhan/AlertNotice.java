@@ -31,6 +31,36 @@ public final class AlertNotice {
     static final String PHONE = "rem_phone";
     static final String VIBRATE = "rem_vibrate";
 
+    /**
+     * D-ALERT-TONE-1 (Mahdi, 21 Dec 2026: change the alerts' sound): the app's own tones, made for the app (res/raw):
+     * «ندى» one soft bell (the default), «نسيم» two soft notes going down, «إشراق» three notes going up. The choice is
+     * kept on the phone (like the adhan voice). Each tone has its own channel, as a channel's sound cannot change.
+     */
+    static final String[] TONES = {"nada", "nasim", "ishraq"};
+    static final String KEY_TONE = "alertTone";
+
+    static String tone(Context c) {
+        String t = AdhanScheduler.prefs(c).getString(KEY_TONE, TONES[0]);
+        for (String x : TONES) if (x.equals(t)) return x;
+        return TONES[0];
+    }
+
+    static void setTone(Context c, String t) {
+        String v = TONES[0];
+        for (String x : TONES) if (x.equals(t)) v = x;
+        AdhanScheduler.prefs(c).edit().putString(KEY_TONE, v).apply();
+    }
+
+    /** The sound file of a tone. */
+    static Uri toneUri(Context c, String t) {
+        return Uri.parse("android.resource://" + c.getPackageName() + "/raw/alert_" + t);
+    }
+
+    /** The real channel of a reminder: «نغمة منهاجي» rings on the channel of the tone chosen now. */
+    static String channelOf(Context c, String ch) {
+        return CHIME.equals(ch) ? "rem_tone_" + tone(c) : ch;
+    }
+
     private AlertNotice() {}
 
     /**
@@ -40,7 +70,7 @@ public final class AlertNotice {
     public static volatile boolean inFront = false;
 
     /**
-     * D-ALERTS-1: the three reminder channels: «نغمة منهاجي» (res/raw/manhaji_chime), «صوت الهاتف» and «اهتزاز فقط».
+     * D-ALERTS-1: the reminder channels: «نغمة منهاجي» (D-ALERT-TONE-1: one per tone), «صوت الهاتف» and «اهتزاز فقط».
      * A channel's sound cannot change once made, so each choice is its own channel.
      */
     static void channels(Context c) {
@@ -51,10 +81,21 @@ public final class AlertNotice {
             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build();
+        // the old two-note chime stays only for the rare fallback through the notifications plugin (src/native/reminders.ts)
         NotificationChannel chime = new NotificationChannel(CHIME, "تذكيرات منهاجي (نغمة منهاجي)", NotificationManager.IMPORTANCE_HIGH);
         chime.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/raw/manhaji_chime"), attrs);
         chime.enableVibration(true);
         chime.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(chime);
+        // D-ALERT-TONE-1: one channel per tone of the app
+        String[] names = {"ندى", "نسيم", "إشراق"};
+        for (int k = 0; k < TONES.length; k++) {
+            NotificationChannel tone = new NotificationChannel("rem_tone_" + TONES[k], "تذكيرات منهاجي (نغمة " + names[k] + ")", NotificationManager.IMPORTANCE_HIGH);
+            tone.setSound(toneUri(c, TONES[k]), attrs);
+            tone.enableVibration(true);
+            tone.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(tone);
+        }
         NotificationChannel phone = new NotificationChannel(PHONE, "تذكيرات منهاجي (صوت الهاتف)", NotificationManager.IMPORTANCE_HIGH);
         phone.enableVibration(true);
         phone.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -63,7 +104,6 @@ public final class AlertNotice {
         quiet.enableVibration(true);
         quiet.setVibrationPattern(new long[] {0, 300, 150, 300});
         quiet.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-        nm.createNotificationChannel(chime);
         nm.createNotificationChannel(phone);
         nm.createNotificationChannel(quiet);
     }
@@ -157,6 +197,7 @@ public final class AlertNotice {
         channels(c);
         String ch = str(i, EXTRA_CHANNEL);
         if (!PHONE.equals(ch) && !VIBRATE.equals(ch)) ch = CHIME;
+        ch = channelOf(c, ch); // D-ALERT-TONE-1: «نغمة منهاجي» rings on the channel of the tone chosen now
         String title = str(i, AdhanService.EXTRA_TITLE);
         String body = str(i, AdhanService.EXTRA_BODY);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;

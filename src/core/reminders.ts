@@ -47,7 +47,7 @@ export function hourMessages(times: ReturnType<typeof prayerTimes>, texts: reado
     const slot = hourSlot(new Date(at), times);
     if (slot !== k) continue; // inside a prayer's own time, or past bedtime
     const t = hourDhikrOf(k, texts);
-    if (t) out.push({ at, kind: 'hour', title: W.hour_title, body: t });
+    if (t) out.push({ at, kind: 'hour', title: W.hour_title, body: t, open: 'tasbih:hour' }); // D-ALERT-GO-1: opens the counter on the hour dhikr
   }
   return out;
 }

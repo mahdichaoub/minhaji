@@ -1,5 +1,5 @@
 {
-  "note": "D-REMIND-1 (19 Dec 2026) and D-REMIND-3 and D-ALERTS-3 (20 Dec 2026), D-ADHKAR-START-1 (21 Dec 2026): words of the reminders added after v23 (v23 has none of these). App wording, not Quran, hadith or dhikr.",
+  "note": "D-REMIND-1 (19 Dec 2026) and D-REMIND-3 and D-ALERTS-3 (20 Dec 2026), D-ADHKAR-START-1 and D-ALERT-GO-1 (21 Dec 2026): words of the reminders added after v23 (v23 has none of these). App wording, not Quran, hadith or dhikr.",
   "words": {
     "tasks_title": "حان وقت صلاة {name}",
     "left_title": "لم تُكمل بعد",
@@ -28,6 +28,10 @@
     "start_sleep": "أذكار النوم",
     "start_and_isha": "، ولم تسجّل العشاء بعد: سجّلها إذا صلّيتها",
     "start_button": "اقرأ الأذكار",
-    "later_button": "لاحقاً"
+    "later_button": "لاحقاً",
+    "go_prayer": "سجّل الصلاة",
+    "go_left": "أكمل الآن",
+    "go_hour": "اذكر الآن",
+    "go_own": "ابدأ الآن"
   }
 }

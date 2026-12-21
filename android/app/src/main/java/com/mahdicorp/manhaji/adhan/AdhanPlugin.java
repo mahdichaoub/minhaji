@@ -158,6 +158,7 @@ public class AdhanPlugin extends Plugin {
         r.put("last", sp.getString(AdhanScheduler.KEY_LAST, ""));
         r.put("lastAt", sp.getLong(AdhanScheduler.KEY_LAST_AT, 0));
         r.put("voice", AdhanScheduler.voice(c));
+        r.put("tone", AlertNotice.tone(c)); // D-ALERT-TONE-1
         // D-ALERTS-3: the alerts the phone holds, the next one, and what happened at the last one
         r.put("alertCount", sp.getInt(AdhanScheduler.KEY_ALERT_COUNT, 0));
         r.put("alertNextAt", sp.getLong(AdhanScheduler.KEY_ALERT_NEXT_AT, 0));
@@ -261,8 +262,8 @@ public class AdhanPlugin extends Plugin {
     }
 
     /**
-     * D-ALERTS-1: the three reminder channels the app's reminders can use: «نغمة منهاجي» (the app's own two-note chime,
-     * res/raw/manhaji_chime), «صوت الهاتف» (the phone's notification sound) and «اهتزاز فقط» (no sound). A channel's
+     * D-ALERTS-1: the reminder channels the app's reminders can use: «نغمة منهاجي» (D-ALERT-TONE-1: the app's own tones,
+     * res/raw/alert_*, one channel each), «صوت الهاتف» (the phone's notification sound) and «اهتزاز فقط» (no sound). A channel's
      * sound cannot change once made, so each choice is its own channel.
      */
     @PluginMethod
@@ -270,6 +271,51 @@ public class AdhanPlugin extends Plugin {
         AlertNotice.channels(getContext());
         call.resolve();
     }
+
+    /** D-ALERT-TONE-1: the alerts' tone, kept on the phone: "nada", "nasim" or "ishraq". */
+    @PluginMethod
+    public void setTone(PluginCall call) {
+        AlertNotice.setTone(getContext(), call.getString("tone", AlertNotice.TONES[0]));
+        call.resolve();
+    }
+
+    /** D-ALERT-TONE-1: plays a tone once, so it can be heard before it is chosen. */
+    @PluginMethod
+    public void playTone(PluginCall call) {
+        Context c = getContext();
+        String tone = AlertNotice.tone(c);
+        String asked = call.getString("tone", "");
+        for (String x : AlertNotice.TONES) if (x.equals(asked)) tone = x;
+        stopPreview();
+        android.media.MediaPlayer p = new android.media.MediaPlayer();
+        try {
+            p.setAudioAttributes(new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build());
+            p.setDataSource(c, AlertNotice.toneUri(c, tone));
+            p.setOnCompletionListener(done -> { if (preview == done) stopPreview(); });
+            p.prepare();
+            p.start();
+            preview = p;
+            call.resolve();
+        } catch (Exception e) {
+            p.release();
+            call.reject("could not play the tone");
+        }
+    }
+
+    private void stopPreview() {
+        if (preview == null) return;
+        try {
+            preview.release();
+        } catch (RuntimeException ignored) {
+            // already released
+        }
+        preview = null;
+    }
+
+    private android.media.MediaPlayer preview;
 
     /** D-ADHAN-3: the adhan voice, kept on the phone: "makkah" or "aaqib". */
     @PluginMethod

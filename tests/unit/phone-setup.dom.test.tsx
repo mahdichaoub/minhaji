@@ -7,11 +7,12 @@ import { ALERT_GAP_MS, FIRST_ALERT_MS, PhoneRemindersCard, PhoneSetupAsk, TEST_A
 import { alertWords, reminderWords } from '../../src/content';
 import { BackProvider } from '../../src/ui';
 
-const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah', nativeFails: false };
+const phone = { app: true, state: 'on' as 'on' | 'late' | 'off', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah', tone: 'nada', nativeFails: false };
 const open = vi.fn(async (_k: string) => {});
 const tAdhan = vi.fn(async (_o: unknown) => true);
 const ring = vi.fn(async (_o: unknown) => {});
 const voice = vi.fn(async (v: string) => { phone.voice = v; });
+const tone = vi.fn(async (v: string) => { phone.tone = v; });
 const tRem = vi.fn(async (_at: number, _t: string, _b: string) => {});
 const fix = vi.fn(async (_s: string) => {});
 const tNative = vi.fn(async (l: { at: number; title: string; body: string }[], _c: string) => (phone.nativeFails ? Promise.reject(new Error('no')) : l.length));
@@ -26,17 +27,18 @@ vi.mock('../../src/native/reminders', () => ({
   askNotifications: async () => phone.state !== 'off',
 }));
 vi.mock('../../src/native/adhan', () => ({
-  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart, nextAt: phone.next, nextPrayer: 'asr', voice: phone.voice } : null),
+  adhanPhoneState: async () => (phone.app ? { exact: phone.state === 'on', notifications: phone.state !== 'off', fullScreen: phone.fullScreen, battery: phone.battery, autostart: phone.autostart, nextAt: phone.next, nextPrayer: 'asr', voice: phone.voice, tone: phone.tone } : null),
   openPhoneSetting: (k: string) => open(k),
   testAdhan: (o: unknown) => tAdhan(o),
   ringAdhanNow: (o: unknown) => ring(o),
   setAdhanVoice: (v: string) => voice(v),
+  setAlertTone: (v: string) => tone(v),
   testAlertAlarms: (l: { at: number; title: string; body: string }[], c: string) => tNative(l, c),
 }));
 
 afterEach(() => {
   cleanup(); vi.clearAllMocks();
-  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah', nativeFails: false });
+  Object.assign(phone, { app: true, state: 'on', fullScreen: false, battery: false, ask: true, autostart: false, next: 0, voice: 'makkah', tone: 'nada', nativeFails: false });
 });
 const flush = () => act(async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); });
 const wrap = (el: React.ReactNode) => render(<BackProvider browserHistory={false}>{el}</BackProvider>);
@@ -159,6 +161,24 @@ describe('D-REMIND-1: phone switches and «جرّب الأذان»', () => {
     await flush();
     expect(voice).toHaveBeenCalledWith('aaqib');
     expect(screen.getByRole('button', { name: 'عاقب عزيز' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('D-ALERT-TONE-1: «ندى» is the alerts\' tone at first; a tap on «نسيم» chooses it (and plays it on the phone)', async () => {
+    wrap(<PhoneRemindersCard channel="rem_chime" />);
+    await flush();
+    const chips = screen.getByTestId('pg-phone-tone');
+    expect([...chips.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['ندى', 'نسيم', 'إشراق']);
+    expect(screen.getByRole('button', { name: 'ندى' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'نسيم' }));
+    await flush();
+    expect(tone).toHaveBeenCalledWith('nasim');
+    expect(screen.getByRole('button', { name: 'نسيم' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('D-ALERT-TONE-1: no tone to choose with «صوت الهاتف» or vibrate only', async () => {
+    wrap(<PhoneRemindersCard channel="rem_phone" />);
+    await flush();
+    expect(screen.queryByTestId('pg-phone-tone')).toBeNull();
   });
 });
 

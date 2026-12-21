@@ -102,8 +102,12 @@ export interface TimedMessage {
   open?: string;
 }
 
-/** Your own dhikr set «في ساعة محددة»: its text, count and «HH:MM». */
-export interface TimedDhikr { t: string; n: number; at: string }
+/** Your own dhikr set «في ساعة محددة»: its text, count and «HH:MM»; `id` (D-ALERT-GO-1): its id in «برنامجي», so its alert opens it. */
+export interface TimedDhikr { t: string; n: number; at: string; id?: string }
+
+/** D-ALERT-GO-1: the page that opens one act on «ورد اليوم», or nothing when the act is not in today's acts. */
+const openOf = (u: Unit | undefined): string | undefined => (u ? `today:${u.period}:${u.id}` : undefined);
+const withOpen = (open: string | undefined): { open?: string } => (open ? { open } : {});
 
 const withCount = (t: string, n: number) => t + (n > 1 ? fill(W.count_mark, { n }) : '');
 
@@ -126,7 +130,9 @@ export function messagesOn(
       .map((u) => withCount(u.title, u.target));
     if (!adhan(p)) {
       // D-REMIND-1: the bell is off, so no adhan; your own acts after that prayer still get their reminder.
-      if (left.length) out.push({ at: times[p].getTime(), kind: 'own', title: fill(RW.tasks_title, { name: PRAYER_NAMES[p] }), body: fill(W.adhan_after, { list: left.join(W.list_join) }) });
+      // D-ALERT-GO-1: its button opens the first of those acts
+      const first = units.find((u) => u.period === p && u.id.startsWith('u_') && doneCount(u, marks) < u.target);
+      if (left.length) out.push({ at: times[p].getTime(), kind: 'own', title: fill(RW.tasks_title, { name: PRAYER_NAMES[p] }), body: fill(W.adhan_after, { list: left.join(W.list_join) }), ...withOpen(openOf(first)) });
       continue;
     }
     out.push({
@@ -141,24 +147,29 @@ export function messagesOn(
     const [h, mi] = m.at.split(':').map(Number);
     const d = new Date(day);
     d.setHours(h ?? 0, mi ?? 0, 0, 0);
-    out.push({ at: d.getTime(), kind: 'own', title: W.own_title, body: withCount(m.t, m.n) });
+    // D-ALERT-GO-1: its button opens that dhikr («u_<id>», in the time its hour falls in)
+    const unit = m.id ? units.find((u) => u.id === `u_${m.id}` || u.parentId === `u_${m.id}`) : undefined;
+    out.push({ at: d.getTime(), kind: 'own', title: W.own_title, body: withCount(m.t, m.n), ...withOpen(openOf(unit)) });
   }
   const ends: [PrayerName, keyof PrayerTimes][] = [['fajr', 'sunrise'], ['dhuhr', 'asr'], ['asr', 'maghrib'], ['maghrib', 'isha']];
   for (const [p, next] of ends) {
     if (!marked(marks, FARD_OF[p])) {
-      out.push({ at: times[next].getTime() - 30 * 60000, kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES[p] }), body: W.ends_body });
+      // D-ALERT-GO-1: its button opens that prayer, to log it
+      out.push({ at: times[next].getTime() - 30 * 60000, kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES[p] }), body: W.ends_body, ...withOpen(openOf(units.find((u) => u.id === FARD_OF[p]))) });
     }
   }
   // D-REMIND-1: Isha not logged two hours after its adhan; morning and evening acts not done before their time runs out.
   if (!marked(marks, FARD_OF.isha)) {
-    out.push({ at: times.isha.getTime() + ISHA_LEFT_AFTER_MIN * 60000, kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES.isha }), body: RW.isha_body });
+    out.push({ at: times.isha.getTime() + ISHA_LEFT_AFTER_MIN * 60000, kind: 'ends', title: fill(W.ends_title, { name: PRAYER_NAMES.isha }), body: RW.isha_body, ...withOpen(openOf(units.find((u) => u.id === FARD_OF.isha))) });
   }
   for (const [ids, at] of [[MORNING_ACTS, times.sunrise.getTime() + MORNING_LEFT_AFTER_SUNRISE_MIN * 60000], [EVENING_ACTS, times.isha.getTime() - EVENING_LEFT_BEFORE_ISHA_MIN * 60000]] as const) {
-    const left = ids
+    const lists = ids
       .map((id) => units.filter((u) => u.id === id || u.parentId === id))
-      .filter((us) => us.length && us.some((u) => doneCount(u, marks) < u.target))
-      .map((us) => us[0]!.parentTitle ?? us[0]!.title);
-    if (left.length) out.push({ at, kind: 'left', title: RW.left_title, body: left.join(W.list_join) });
+      .filter((us) => us.length && us.some((u) => doneCount(u, marks) < u.target));
+    const left = lists.map((us) => us[0]!.parentTitle ?? us[0]!.title);
+    // D-ALERT-GO-1: its button opens the first act not done of the first list left
+    const first = lists[0]?.find((u) => doneCount(u, marks) < u.target);
+    if (left.length) out.push({ at, kind: 'left', title: RW.left_title, body: left.join(W.list_join), ...withOpen(openOf(first)) });
   }
   // D-ADHKAR-START-1: the time of the morning, evening and sleep adhkar has come, while that list is not all read.
   for (const s of START_ACTS) {
@@ -201,6 +212,25 @@ export function joinSameMinute<T extends Pick<TimedMessage, 'at' | 'kind' | 'bod
     out[k] = { ...start, kind: 'ends', body: start.body + RW.start_and_isha };
   }
   return out;
+}
+
+/**
+ * D-ALERT-TONE-1 (Mahdi, 21 Dec 2026: change the alerts' sound): the app's own calm tones (res/raw/alert_*): «ندى» one
+ * soft bell (the default), «نسيم» two soft notes going down, «إشراق» three notes going up.
+ */
+export type AlertTone = 'nada' | 'nasim' | 'ishraq';
+export const ALERT_TONES: readonly [AlertTone, string][] = [['nada', 'ندى'], ['nasim', 'نسيم'], ['ishraq', 'إشراق']];
+
+/**
+ * D-ALERT-GO-1 (Mahdi, 21 Dec 2026: an alert's button takes you straight to the task): the words of the button that
+ * opens the alert's task, by the kind of alert.
+ */
+export function openLabelOf(kind: AlertKind | undefined): string {
+  return kind === 'start' ? RW.start_button
+    : kind === 'ends' ? RW.go_prayer
+      : kind === 'left' ? RW.go_left
+        : kind === 'hour' ? RW.go_hour
+          : RW.go_own;
 }
 
 /** D-REMIND-1: Isha's "not logged" reminder comes this long after its adhan (before sleep). */
