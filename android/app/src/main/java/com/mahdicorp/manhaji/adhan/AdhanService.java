@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -216,6 +218,11 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         nm.createNotificationChannel(ch);
     }
 
+    /** D-ICON-2: the app's own icon in colour, beside the text of each notification. */
+    static Bitmap largeIcon(Context c) {
+        return BitmapFactory.decodeResource(c.getResources(), R.drawable.ic_note_large);
+    }
+
     static Notification build(Context c, String prayer, long at, String title, String body, boolean ongoing) {
         return build(c, prayer, at, title, body, ongoing, false);
     }
@@ -239,7 +246,8 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         PendingIntent fullPage = PendingIntent.getActivity(c, 7005, full, flags);
         PendingIntent stop = PendingIntent.getService(c, 7003, new Intent(c, AdhanService.class).setAction(STOP), flags);
         return new NotificationCompat.Builder(c, sound ? CHANNEL_SOUND : CHANNEL)
-            .setSmallIcon(R.drawable.ic_stat_star)
+            .setSmallIcon(R.drawable.ic_stat_manhaji)
+            .setLargeIcon(AdhanService.largeIcon(c))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(body))

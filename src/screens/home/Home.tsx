@@ -22,6 +22,9 @@ import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMin
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
+import { skyPicture, type WeatherKind } from '../../core/weather';
+import { SKIES } from '../../ui/skies';
+import { useWeather } from './useWeather';
 import './home.css';
 
 /**
@@ -56,7 +59,16 @@ const ICONS: { id: keyof typeof TILES; label: string; icon: IconName }[] = [
  * slowly, and a crescent with two twinkling stars from Maghrib until Fajr, beside the bell. The glow sits behind and
  * takes no room. With reduced motion, nothing moves.
  */
-function SkyMark({ night }: { night: boolean }) {
+function SkyMark({ night, weather }: { night: boolean; weather?: WeatherKind | undefined }) {
+  // D-WEATHER-1: no shining sun beside a picture of rain or clouds
+  if (weather === 'rain' || weather === 'cloud') {
+    return (
+      <svg viewBox="0 0 40 40" data-sky={weather}>
+        <path className="lsky-cloud" d="M12 27a7 7 0 0 1-.6-13.97A9.5 9.5 0 0 1 29.6 15.1 6 6 0 0 1 29.5 27z" />
+        {weather === 'rain' && <path className="lsky-drop" d="M14 31l-1.6 4M21 31l-1.6 4M28 31l-1.6 4" />}
+      </svg>
+    );
+  }
   return night ? (
     <svg viewBox="0 0 40 40" data-sky="moon">
       <path className="lsky-moon" d="M16.47 10.11A11 11 0 1 0 28.38 24.65A9.5 9.5 0 0 1 16.47 10.11z" />
@@ -174,6 +186,9 @@ export function Home({
   const next = nextPrayer(now, city, offsets);
   // the moon and the night sky from Maghrib until Fajr, the same moment the night look starts and ends
   const night = now >= times.maghrib || now < times.fajr;
+  // D-WEATHER-1: the picture in the «الآن» card, by the time of day and the weather when it is known
+  const weather = useWeather(store, city, now);
+  const pic = skyPicture(now, times, weather);
   const dateLabel = now.toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
 
   const mainButton = !n.first
@@ -206,11 +221,12 @@ export function Home({
               <h1 className="home-city">{placeName(city)}{byLocation && <small className="home-byloc" data-testid="home-byloc"> · حسب موقعك</small>}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
-            <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} /></span>
+            <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} weather={weather} /></span>
             <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
           </header>
 
           <section ref={nowRef} className={`now-card${n.first ? '' : ' all-done'}`} aria-labelledby="now-k" data-testid="now-card">
+            <img className="now-pic" src={SKIES[pic]} data-pic={pic} alt="" aria-hidden="true" decoding="async" />
             <div className="now-text">
               <p id="now-k" className="now-k">الآن · وقت {pName}</p>
               <h2 className="now-t">{n.first ? n.first.title : `أتممت مهام ${pName}`}</h2>

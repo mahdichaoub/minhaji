@@ -29,7 +29,7 @@ describe('native/reminders (S14)', () => {
     expect(ln.cancel).toHaveBeenCalledWith({ notifications: [{ id: 7 }, { id: 8 }] });
     const sent = ln.schedule.mock.calls[0]![0].notifications;
     expect(sent).toHaveLength(2);
-    expect(sent[0]).toMatchObject({ id: 200, title: 'حان الآن أذان الظهر', body: 'b1', smallIcon: 'ic_stat_star' });
+    expect(sent[0]).toMatchObject({ id: 200, title: 'حان الآن أذان الظهر', body: 'b1', smallIcon: 'ic_stat_manhaji', largeIcon: 'ic_note_large' });
     expect(sent[0].schedule.at.getTime()).toBe(list[0]!.at);
     expect(sent[0].schedule.allowWhileIdle).toBe(true);
   });

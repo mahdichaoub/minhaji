@@ -303,3 +303,9 @@
 - Why: Mahdi 21 Dec 14:01 (three asks in one message). Stacked on PR 92 (D-ADHKAR-START-1), which added the button mechanism.
 - Tests: tests/unit/alert-go.test.ts (7), phone-setup.dom (2 new), tajwid.dom (3 moved to the Mushaf), tajwid-module, e2e tajwid.spec at 3 sizes; full unit suite green.
 - Rollback: revert the commit (alerts keep «حسناً» only except the adhkar start; the chime comes back; tajwid back in the Library).
+
+## D-ICON-2, D-WEATHER-1 · New icons, and Home's picture by time and weather · 21 Dec 2026
+- What: launcher layers, `ic_stat_manhaji`, `ic_note_large`, themed icon, store icon 512; `core/weather.ts` (forecast, picture), `native/weather.ts` (MET Norway, app only), `storage/weather.ts`, `screens/home/useWeather.ts`, `ui/skies/` (10 webp, about 0.3 MB); the «الآن» card in `Home.tsx` and `home.css`; token `picShade`; privacy page, store answers, credit line in «برنامجي».
+- Why: Mahdi 21 Dec 22:07 and his pick "Build it, with real weather" 22:38.
+- Tests: tests/unit/weather.test.ts, tests/unit/home-weather.dom.test.tsx, tests/e2e/home-weather.spec.ts (10 pictures at 3 sizes, contrast measured on the picture); android-shell, play-pack and reminders-native updated for the new icon and the weather request.
+- Rollback: revert the commit; the saved `weather.v1` is ignored by the old code.

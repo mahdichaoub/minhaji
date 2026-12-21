@@ -91,7 +91,7 @@ export function PlaceAsk({ open, busy, onUse, onPick, onClose }: {
     <Sheet open={open} title="أوقات الصلاة حسب مكانك" onClose={onClose}>
       <div className="place-ask" data-testid="place-ask">
         <p>يحسب منهاجي أوقات الصلاة لمكانك. اسمح بمعرفة موقعك التقريبي لتتبعك الأوقات من مدينة إلى أخرى تلقائياً.</p>
-        <p className="note">يبقى موقعك على هاتفك ولا يُرسل إلى أي جهة.</p>
+        <p className="note">يبقى موقعك على هاتفك. ولصورة الطقس في الرئيسية تُرسل المنطقة فقط (تقريب نحو 10 كم) إلى خدمة الطقس النرويجية.</p>
         <Button kind="primary" onClick={onUse} disabled={busy}>{busy ? 'جارٍ تحديد موقعك…' : 'استعمل موقعي'}</Button>
         <Button onClick={onPick} disabled={busy}>اختيار المدينة</Button>
       </div>

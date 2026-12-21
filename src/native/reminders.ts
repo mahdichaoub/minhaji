@@ -15,8 +15,10 @@ export const isPhoneApp = (): boolean => Capacitor.isNativePlatform();
 const plugin = (): Promise<{ ln: typeof import('@capacitor/local-notifications').LocalNotifications }> =>
   import('@capacitor/local-notifications').then((m) => ({ ln: m.LocalNotifications }));
 
-/** Small white star in the phone's top bar (android/app/src/main/res/drawable/ic_stat_star.xml), amber in the list. */
-const SMALL_ICON = 'ic_stat_star';
+/** Small white crescent over an open Quran in the phone's top bar (res/drawable/ic_stat_manhaji.xml), gold in the list (D-ICON-2). */
+const SMALL_ICON = 'ic_stat_manhaji';
+/** The app's own icon in colour, beside the text of each notification (res/drawable-nodpi/ic_note_large.png). */
+const LARGE_ICON = 'ic_note_large';
 
 /** The id of the test reminder of «جرّب الأذان» (D-REMIND-1): plan ids start at 100, so it is never one of them. */
 export const TEST_REMINDER_ID = 99;
@@ -46,7 +48,7 @@ export async function testReminder(at: number, title: string, body: string, chan
   if (!(await askNotifications())) return;
   const { ln } = await plugin();
   await ln.schedule({
-    notifications: [{ id: TEST_REMINDER_ID, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}) }],
+    notifications: [{ id: TEST_REMINDER_ID, title, body, schedule: { at: new Date(at), allowWhileIdle: true }, smallIcon: SMALL_ICON, largeIcon: LARGE_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}) }],
   });
 }
 
@@ -65,7 +67,7 @@ export async function testAlerts(list: readonly { at: number; title: string; bod
   await ln.schedule({
     notifications: list.slice(0, TEST_ALERT_IDS.length).map((r, i) => ({
       id: TEST_ALERT_IDS[i]!, title: r.title, body: r.body, schedule: { at: new Date(r.at), allowWhileIdle: true },
-      smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}),
+      smallIcon: SMALL_ICON, largeIcon: LARGE_ICON, iconColor: PALETTES.light.gold, ...(channelId ? { channelId } : {}),
     })),
   });
   return true;
@@ -88,7 +90,7 @@ export async function syncReminders(list: readonly Reminder[], channelId?: strin
     notifications: list.map((r) => ({
       id: r.id, title: r.title, body: r.body,
       schedule: { at: new Date(r.at), allowWhileIdle: true },
-      smallIcon: SMALL_ICON, iconColor: PALETTES.light.gold,
+      smallIcon: SMALL_ICON, largeIcon: LARGE_ICON, iconColor: PALETTES.light.gold,
       // D-ALERTS-1: the sound chosen on «التنبيهات» (its channel); none given, the plugin's default as before
       ...(channelId ? { channelId } : {}),
     })),

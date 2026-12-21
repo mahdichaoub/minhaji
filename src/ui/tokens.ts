@@ -104,6 +104,7 @@ export interface Palette {
   /** premium look (D-PREM-1): the soft gold light at the top of the green headers (decor) */ headGlow: string;
   /** premium look: the thin light along the top edge of each card, for depth (decor) */ cardHi: string;
   /** premium look: the faint light at the top of the page background (decor) */ bgGlow: string;
+  /** the shade over Home's picture of the time and weather, behind the «الآن» card's text (D-WEATHER-1), same in both looks */ picShade: string;
 }
 
 export const PALETTES: Record<Look, Palette> = {
@@ -205,6 +206,7 @@ export const PALETTES: Record<Look, Palette> = {
     headGlow: 'rgba(214, 187, 133, 0.26)',
     cardHi: 'rgba(255, 255, 255, 0.95)',
     bgGlow: 'rgba(198, 166, 106, 0.12)',
+    picShade: '#04161a',
   },
   night: {
     bg: '#101c19',
@@ -304,6 +306,7 @@ export const PALETTES: Record<Look, Palette> = {
     headGlow: 'rgba(214, 187, 133, 0.22)',
     cardHi: 'rgba(198, 166, 106, 0.14)',
     bgGlow: 'rgba(11, 89, 72, 0.35)',
+    picShade: '#04161a',
   },
 };
 
