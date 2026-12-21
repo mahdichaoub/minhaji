@@ -129,9 +129,7 @@ public final class AlertNotice {
         }
         try {
             c.startActivity(page);
-            android.util.Log.i("manhaji", "alert page started, inFront=" + inFront + " overlay=" + overlay(c));
-        } catch (RuntimeException e) {
-            android.util.Log.w("manhaji", "alert page refused: " + e);
+        } catch (RuntimeException ignored) {
             // refused: the banner (and the full-screen intent on a locked phone) still show it
         }
         if (dot != null) {
@@ -169,7 +167,6 @@ public final class AlertNotice {
             .putExtra(EXTRA_CHANNEL, ch)
             .putExtra(AdhanScheduler.KEY_ID, id);
         boolean onPage = pageShows(c);
-        android.util.Log.i("manhaji", "alert " + id + ": inFront=" + inFront + " overlay=" + overlay(c) + " page=" + onPage);
         PendingIntent page = PendingIntent.getActivity(c, 7900 + (id % 800), full, flags);
         Notification n = new NotificationCompat.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat_star)
