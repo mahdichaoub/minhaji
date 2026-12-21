@@ -280,6 +280,12 @@
 - Tests: tests/unit/home-clean.test.ts (2); full unit suite green.
 - Rollback: put the `PhoneSetupAsk` line back in App.tsx.
 
+## D-ADHKAR-ONCE-1 · No dhikr twice at Fajr and Maghrib · 21 Dec 2026
+- What: `src/core/today.ts`: `unitsOn` leaves out of ba_fajr / ba_maghrib the entries adhk_m / adhk_e already have (Ayat al-Kursi, the 3 Quls); `unitsOf` takes the titles to skip, keeps ids, renumbers «n من N».
+- Why: Mahdi 21 Dec 04:50, answering the card: no overlap, Ayat al-Kursi not twice.
+- Tests: tests/unit/today.test.ts (4 new; 3 fail on the old code). Full e2e green but the known nawawi 360×560.
+- Rollback: revert the commit (both lists show all their entries again).
+
 ## D-ALERTS-6 · Alert page with the app open · 21 Dec 2026
 - What: `MainActivity` sets `AlertNotice.inFront` in onResume/onPause; `AlertNotice` opens the alert page (and silences the banner) when the app is on screen; the see-through overlay window is only tried with the overlay permission.
 - Why: alarm audit 21 Dec (emulators, Android 12 and 15): with the app open and overlay off, an alert was only a banner.
