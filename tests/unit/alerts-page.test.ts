@@ -26,7 +26,7 @@ const on = (over: Partial<AlertSettings> = {}): AlertSettings => ({ ...DEFAULT_A
 describe('D-ALERTS-1: alert settings', () => {
   it('everything on by default, the app chime, the quiet night on; wrong values fall back', () => {
     expect(cleanAlerts(undefined)).toEqual(DEFAULT_ALERTS);
-    expect(DEFAULT_ALERTS).toEqual({ ends: true, left: true, own: true, hour: true, eve: true, tone: 'chime', quiet: true });
+    expect(DEFAULT_ALERTS).toEqual({ ends: true, left: true, own: true, hour: true, eve: true, start: true, tone: 'chime', quiet: true });
     expect(cleanAlerts({ ends: false, hour: 'no', tone: 'loud', quiet: false })).toEqual({ ...DEFAULT_ALERTS, ends: false, quiet: false });
     expect(cleanAlerts({ tone: 'phone' }).tone).toBe('phone');
   });

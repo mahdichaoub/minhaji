@@ -24,6 +24,9 @@ import com.mahdicorp.manhaji.R;
  */
 public final class AlertNotice {
     static final String EXTRA_CHANNEL = "manhaji.alert.channel";
+    /** D-ADHKAR-START-1: the app page an alert's button opens («today:…»), and the button's words. */
+    static final String EXTRA_OPEN = "manhaji.alert.open";
+    static final String EXTRA_OPEN_LABEL = "manhaji.alert.openLabel";
     static final String CHIME = "rem_chime";
     static final String PHONE = "rem_phone";
     static final String VIBRATE = "rem_vibrate";
@@ -157,7 +160,10 @@ public final class AlertNotice {
         String title = str(i, AdhanService.EXTRA_TITLE);
         String body = str(i, AdhanService.EXTRA_BODY);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        String goPage = str(i, EXTRA_OPEN);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        // D-ADHKAR-START-1: a tap on the banner opens that adhkar list too
+        if (!goPage.isEmpty()) open.putExtra(EXTRA_OPEN, goPage);
         PendingIntent app = PendingIntent.getActivity(c, 7100 + (id % 800), open, flags);
         Intent full = new Intent(c, AdhanActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
@@ -165,6 +171,8 @@ public final class AlertNotice {
             .putExtra(AdhanService.EXTRA_TITLE, title)
             .putExtra(AdhanService.EXTRA_BODY, body)
             .putExtra(EXTRA_CHANNEL, ch)
+            .putExtra(EXTRA_OPEN, goPage)
+            .putExtra(EXTRA_OPEN_LABEL, str(i, EXTRA_OPEN_LABEL))
             .putExtra(AdhanScheduler.KEY_ID, id);
         boolean onPage = pageShows(c);
         PendingIntent page = PendingIntent.getActivity(c, 7900 + (id % 800), full, flags);

@@ -82,6 +82,9 @@ public final class AdhanScheduler {
             // D-WAKE-1: an alert (a reminder) rides the same plan; its id and sound channel go with it
             i.putExtra(AdhanActivity.EXTRA_KIND, o.optString("kind", ""));
             i.putExtra(AlertNotice.EXTRA_CHANNEL, o.optString("channel", ""));
+            // D-ADHKAR-START-1: the page the alert's button opens, and its words
+            i.putExtra(AlertNotice.EXTRA_OPEN, o.optString("open", ""));
+            i.putExtra(AlertNotice.EXTRA_OPEN_LABEL, o.optString("openLabel", ""));
             i.putExtra(KEY_ID, id);
         }
         return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

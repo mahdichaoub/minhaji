@@ -189,4 +189,23 @@ for (const look of ['light', 'night'] as const) {
     await toast.getByRole('button', { name: 'حسناً' }).click();
     await expect(toast).toHaveCount(0);
   });
+
+  // D-ADHKAR-START-1: half an hour after Asr, «حان وقت أذكار المساء»; «اقرأ الأذكار» opens the evening list
+  test(`${look}: the time for the evening adhkar pops up, and «اقرأ الأذكار» opens the list`, async ({ page }, info) => {
+    await page.clock.install({ time: new Date(2026, 11, 15, 15, 41, 30) });
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: look === 'night' ? 'dark' : 'light' });
+    if (look === 'night') await nightByChoice(page);
+    await page.goto('/');
+    await expect(page.getByTestId('home')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.runFor(60_000);
+    const toast = page.getByTestId('alert-toast');
+    await expect(toast).toContainText('حان وقت أذكار المساء');
+    expectClean(await audit(page), 'adhkar start message');
+    await shot(page, `alerts-${look}-adhkar-start`, info.project.name);
+    await toast.getByRole('button', { name: 'اقرأ الأذكار' }).click();
+    await expect(toast).toHaveCount(0);
+    await expect(page.getByTestId('today')).toBeVisible();
+    await expect(page.getByTestId('today')).toContainText('أذكار المساء');
+  });
 }

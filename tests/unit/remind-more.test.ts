@@ -36,7 +36,8 @@ describe('D-REMIND-1: reminders added after v23', () => {
     const m = messagesOn(TUE, times, units, {}, []).find((x) => x.at === ishaAt)!;
     expect(m.title).toBe(alertWords.ends_title.replace('{name}', 'العشاء'));
     expect(m.body).toBe(reminderWords.isha_body);
-    expect(messagesOn(TUE, times, units, { if: true }, []).some((x) => x.at === ishaAt)).toBe(false);
+    // (D-ADHKAR-START-1: the sleep adhkar alert has the same minute; it is not this one)
+    expect(messagesOn(TUE, times, units, { if: true }, []).some((x) => x.at === ishaAt && x.kind !== 'start')).toBe(false);
   });
 
   it('morning adhkar and the morning wird not done: one reminder an hour after sunrise that names them', () => {

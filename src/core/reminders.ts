@@ -2,7 +2,7 @@
 // the next few days so the phone can show them with the app closed. Pure: it only builds the list; the phone link
 // is src/native/reminders.ts.
 import { alertWords as W } from '../content';
-import { alertKindOn, eveTexts, inQuietNight, messagesOn, type AlertKind, type AlertSettings, type TimedDhikr, type TimedMessage } from './alerts';
+import { alertKindOn, eveTexts, inQuietNight, joinSameMinute, messagesOn, type AlertKind, type AlertSettings, type TimedDhikr, type TimedMessage } from './alerts';
 import { dayAndPeriod } from './day';
 import { prayerTimes, type CityId, type PrayerOffsets } from './prayer-times';
 import { addDays } from './time';
@@ -11,7 +11,7 @@ import type { PrayerName } from './time-words';
 import type { DayMarks, Unit } from './today';
 
 /** One phone reminder. The id is stable for a day and a place in that day, so a new plan replaces the old one. */
-export interface Reminder { id: number; at: number; title: string; body: string; prayer?: PrayerName; kind?: AlertKind }
+export interface Reminder { id: number; at: number; title: string; body: string; prayer?: PrayerName; kind?: AlertKind; open?: string }
 
 /** Days planned after the current worship day. Each time the app opens, the plan starts again from now (D-S14-2). */
 export const PLAN_DAYS = 7;
@@ -68,11 +68,17 @@ export function planReminders(p: PlanInput): Reminder[] {
     // D-ALERTS-1: the night before this day's Fajr and the night after its Isha
     const before = prayerTimes(addDays(day, -1), p.city, p.offsets), after = prayerTimes(addDays(day, 1), p.city, p.offsets);
     const quiet = (at: number) => inQuietNight(at, times, after.fajr) || inQuietNight(at, before, times.fajr);
-    list.forEach((m, k) => {
-      if (m.at <= p.now.getTime()) return;
-      if (p.alerts && (!alertKindOn(p.alerts, m.kind) || (p.alerts.quiet && m.kind !== 'adhan' && quiet(m.at)))) return;
-      out.push({ id: (i + 1) * 100 + k, at: m.at, title: m.title, body: m.body, ...(m.prayer ? { prayer: m.prayer } : {}), ...(m.kind ? { kind: m.kind } : {}) });
+    // the id keeps each message's place in the day's full list, so a switch turned off does not move the others
+    const kept = list.map((m, k) => ({ ...m, k })).filter((m) => {
+      if (m.at <= p.now.getTime()) return false;
+      return !(p.alerts && (!alertKindOn(p.alerts, m.kind) || (p.alerts.quiet && m.kind !== 'adhan' && quiet(m.at))));
     });
+    for (const m of joinSameMinute(kept)) {
+      out.push({
+        id: (i + 1) * 100 + m.k, at: m.at, title: m.title, body: m.body,
+        ...(m.prayer ? { prayer: m.prayer } : {}), ...(m.kind ? { kind: m.kind } : {}), ...(m.open ? { open: m.open } : {}),
+      });
+    }
   }
   return out.sort((a, b) => a.at - b.at || a.id - b.id);
 }

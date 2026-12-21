@@ -145,6 +145,24 @@ public class AdhanActivity extends Activity {
         page.addView(text(alert ? "منهاجي" : "الأذان", 18, getColor(R.color.adhan_page_gold), false));
         page.addView(text(str(i, AdhanService.EXTRA_TITLE), 30, getColor(R.color.adhan_page_text), true));
         page.addView(text(str(i, AdhanService.EXTRA_BODY), 19, getColor(R.color.adhan_page_text), false));
+        String go = alert ? str(i, AlertNotice.EXTRA_OPEN) : "";
+        String goLabel = str(i, AlertNotice.EXTRA_OPEN_LABEL);
+        if (!go.isEmpty()) {
+            // D-ADHKAR-START-1: «اقرأ الأذكار» opens that adhkar list in the app; «لاحقاً» closes the page
+            page.addView(button(goLabel.isEmpty() ? "افتح منهاجي" : goLabel, true, v -> {
+                startActivity(new Intent(this, MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(AlertNotice.EXTRA_OPEN, go));
+                quiet();
+                finish();
+            }));
+            page.addView(button("لاحقاً", false, v -> {
+                quiet();
+                finish();
+            }));
+            setContentView(page);
+            return;
+        }
         page.addView(button(alert ? "حسناً" : "إيقاف", true, v -> {
             if (!alert) stopAdhan();
             quiet();

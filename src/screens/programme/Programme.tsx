@@ -42,6 +42,8 @@ const newId = () => 'm' + Date.now().toString(36);
 /** D-ALERTS-1: the alerts that can be switched off on «أنواع التنبيهات» (the adhan keeps its bells), and the quiet night. */
 const KINDS: readonly [Exclude<keyof AlertSettings, 'tone'>, string, string][] = [
   ['ends', 'لم تسجّل الصلاة', 'قبل خروج وقتها بنصف ساعة، والعشاء بعد ساعتين'],
+  // D-ADHKAR-START-1
+  ['start', 'حان وقت الأذكار', 'الصباح بعد الفجر بثلث ساعة، المساء بعد العصر بنصف ساعة، النوم بعد العشاء بساعتين'],
   ['left', 'الأذكار والورد', 'إن بقيت أذكار الصباح أو المساء أو الورد'],
   ['own', 'ذكرك وأعمالك في وقتها', 'ما اخترته في «برنامجي» بساعة أو بعد صلاة'],
   ['hour', 'ذكر الساعة', 'عند كل ساعة جديدة من الفجر إلى العاشرة والنصف ليلاً'],

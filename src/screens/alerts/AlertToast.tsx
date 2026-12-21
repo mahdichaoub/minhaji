@@ -4,9 +4,9 @@
 // vibration, and closes by its button, by itself after 20 seconds, or by back. The phone's own reminders with the
 // app closed come in S14.
 import { useEffect, useRef, useState } from 'react';
-import { adhkarLists, alertWords, type Period } from '../../content';
+import { adhkarLists, alertWords, reminderWords, type Period } from '../../content';
 import { adhanOn } from '../../core/adhan';
-import { alertKindOn, dueMessage, messagesOn, type TimedMessage } from '../../core/alerts';
+import { alertKindOn, dueMessage, joinSameMinute, messagesOn, type TimedMessage } from '../../core/alerts';
 import { dayAndPeriod } from '../../core/day';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { addHour, hourDhikrOf, hourSlot } from '../../core/tasbih';
@@ -48,7 +48,7 @@ function chime() {
 const buzz = (ms: number[]) => { try { navigator.vibrate?.(ms); } catch { /* no vibration */ } };
 
 export function AlertToast({
-  store, city, offsets, hijriOffset, schedule, now: fixedNow, since,
+  store, city, offsets, hijriOffset, schedule, now: fixedNow, since, onOpen,
 }: {
   store: Store;
   city: CityId;
@@ -59,6 +59,8 @@ export function AlertToast({
   now?: Date;
   /** For tests: the time of the last check (otherwise the moment the app opened). */
   since?: number;
+  /** D-ADHKAR-START-1: opens a page («today:<time>:<act>») from an alert's «اقرأ الأذكار». */
+  onOpen?: (page: string) => void;
 }) {
   const clock = useMinuteClock();
   const now = fixedNow ?? clock;
@@ -79,7 +81,8 @@ export function AlertToast({
     const { rem, alerts } = loadSettings(store);
     const ring = () => { if (rem.sound) chime(); };
     // D-ALERTS-1: an alert switched off on «التنبيهات» does not show in the app either
-    const all = messagesOn(day, times, unitsOn(day, hijriOffset, schedule), marks, own, (p) => adhanOn(rem, p)).filter((m) => alertKindOn(alerts, m.kind));
+    // D-ADHKAR-START-1: the sleep adhkar and "Isha not logged" at the same minute show as one
+    const all = joinSameMinute(messagesOn(day, times, unitsOn(day, hijriOffset, schedule), marks, own, (p) => adhanOn(rem, p)).filter((m) => alertKindOn(alerts, m.kind)));
     const msg = dueMessage(all, last.current, now.getTime());
     last.current = now.getTime();
     // A new hour of the hour dhikr, seen while the app is open (not the first hour seen after it opens).
@@ -122,7 +125,14 @@ export function AlertToast({
         <small>{shown.title}</small>
         <p>{shown.body}</p>
       </div>
-      <Button kind="primary" onClick={close}>{shown.hour != null ? alertWords.hour_button : alertWords.ok_button}</Button>
+      {shown.open && onOpen ? (
+        <div className="al-toast-go">
+          <Button kind="gold" onClick={() => { const page = shown.open!; setShown(null); onOpen(page); }} data-testid="alert-open">{reminderWords.start_button}</Button>
+          <Button kind="quiet" onClick={close}>{reminderWords.later_button}</Button>
+        </div>
+      ) : (
+        <Button kind="primary" onClick={close}>{shown.hour != null ? alertWords.hour_button : alertWords.ok_button}</Button>
+      )}
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { hmToMinutes } from './core/time';
 import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
+import { onAlertOpen } from './native/adhan';
 import { installDailyBackup, keptBackend } from './native/keep';
 import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, type Look, type LookSetting } from './ui';
 import { Gallery } from './ui/Gallery';
@@ -158,6 +159,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
   const go = (id: string) => setPage(id);
+  // D-ADHKAR-START-1: «اقرأ الأذكار» on a phone alert opens that adhkar list
+  useEffect(() => onAlertOpen(setPage), []);
   // v23's tap bounce and the tapped box that screens open from (S21)
   useEffect(installTapEffects, []);
   // D-KEEP-1: once a day, a backup file in the phone's Documents/Manhaji folder.
@@ -201,7 +204,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
         ) : (
           <Stage page={page} render={renderPage} />
         )}
-        {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} />}
+        {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} onOpen={go} />}
         {hash !== '#gallery' && (
           <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
             onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
