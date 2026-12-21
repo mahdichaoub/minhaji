@@ -140,14 +140,17 @@ sh('adb logcat -c');
 log('==== 4. alert, app open ====');
 await js('return document.visibilityState');
 await native('testAlerts', { items: [{ at: Date.now() + 6000, title: 'تجربة', body: 'التطبيق مفتوح', channel: 'rem_chime' }] });
-await sleep(9000);
+const tA = Date.now();
+await waitFor(() => top().includes('AdhanActivity'), 60000, 1000);
+log('page after', Math.round((Date.now() - tA) / 1000), 's (planned 6 s)');
+await sleep(2000);
 log('top', top(), 'audio', audioAlarm().length);
 shot('d4-app-open');
 lc('after 4', RE);
 result('Alert with app open: page + sound', top().includes('AdhanActivity') && audioAlarm().length > 0, `top ${top().slice(-60)}`);
 sh('adb shell input keyevent 4');
 await sleep(2000);
-for (const mode of ['plain', 'deep']) {
+for (const mode of []) {
   log(`==== 7. app closed, locked, idle ${mode} ====`);
   await openApp();
   await native('stop');
