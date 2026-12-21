@@ -279,3 +279,9 @@
 - Why: Mahdi 20 Dec 22:32: notification setting must not be on Home.
 - Tests: tests/unit/home-clean.test.ts (2); full unit suite green.
 - Rollback: put the `PhoneSetupAsk` line back in App.tsx.
+
+## D-ALERTS-6 · Alert page with the app open · 21 Dec 2026
+- What: `MainActivity` sets `AlertNotice.inFront` in onResume/onPause; `AlertNotice` opens the alert page (and silences the banner) when the app is on screen; the see-through overlay window is only tried with the overlay permission.
+- Why: alarm audit 21 Dec (emulators, Android 12 and 15): with the app open and overlay off, an alert was only a banner.
+- Tests: tests/unit/alert-in-front.test.ts (3, fail on the old code); emulator alarm audit (temporary workflow, removed before merge).
+- Rollback: revert the commit; alerts with the app open come as banners again.
