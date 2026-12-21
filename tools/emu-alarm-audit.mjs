@@ -60,13 +60,13 @@ const waiting = new Map();
 async function connect() {
   try { ws?.close(); } catch { /* ignore */ }
   ws = null;
-  for (let k = 0; k < 30; k++) {
+  for (let k = 0; k < 12; k++) {
     const sock = sh("adb shell cat /proc/net/unix | grep -o 'webview_devtools_remote_[0-9]*' | head -1").trim();
     if (sock && !sock.startsWith('ERR')) {
       sh('adb forward --remove-all');
       sh(`adb forward tcp:9222 localabstract:${sock}`);
       try {
-        const pages = await (await fetch('http://127.0.0.1:9222/json')).json();
+        const pages = await (await fetch('http://127.0.0.1:9222/json', { signal: AbortSignal.timeout(5000) })).json();
         const page = pages.find((p) => p.type === 'page') ?? pages[0];
         if (page) {
           ws = new WebSocket(page.webSocketDebuggerUrl);
@@ -93,6 +93,7 @@ const cdp = (method, params = {}) => new Promise((r) => {
   setTimeout(() => { if (waiting.delete(id)) r({ result: { result: { value: 'TIMEOUT' } } }); }, 15000);
 });
 const js = async (expr, quiet = false) => {
+  if (!ws || ws.readyState !== 1) { sh(`adb shell am start -n ${PKG}/.MainActivity`); await sleep(3000); await connect(); }
   const r = await cdp('Runtime.evaluate', { expression: `(async () => { ${expr} })()`, awaitPromise: true, returnByValue: true });
   const v = r.result?.exceptionDetails ? `THROWN ${JSON.stringify(r.result.exceptionDetails).slice(0, 300)}` : r.result?.result?.value;
   if (!quiet) log('[js]', expr.slice(0, 80).replace(/\s+/g, ' '), '=>', JSON.stringify(v)?.slice(0, 600));
@@ -108,6 +109,8 @@ const openApp = async () => {
   return connect();
 };
 setInterval(() => {}, 1000);
+// never let a hang hide the results: print what we have after 36 minutes
+setTimeout(() => { log('\n==== SUMMARY (watchdog) ===='); for (const r of results) log(`RESULT api${API} | ${r.ok ? 'PASS' : 'FAIL'} | ${r.name} | ${r.detail}`); process.exit(0); }, 36 * 60000);
 
 async function waitFor(fn, ms, step = 1000) {
   const end = Date.now() + ms;

@@ -31,6 +31,12 @@ public final class AlertNotice {
     private AlertNotice() {}
 
     /**
+     * D-ALERTS-6: the app is on screen (set by MainActivity). Android lets the app open a page of its own then, so the
+     * alert's full page opens and rings even without «الظهور فوق التطبيقات»; before, only a banner came.
+     */
+    public static volatile boolean inFront = false;
+
+    /**
      * D-ALERTS-1: the three reminder channels: «نغمة منهاجي» (res/raw/manhaji_chime), «صوت الهاتف» and «اهتزاز فقط».
      * A channel's sound cannot change once made, so each choice is its own channel.
      */
@@ -92,7 +98,7 @@ public final class AlertNotice {
      * locked or dark phone, and only when full-screen pages are allowed. When it shows, the page rings, not the banner.
      */
     private static boolean pageShows(Context c) {
-        if (overlay(c)) return true;
+        if (overlay(c) || inFront) return true;
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
         KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
         boolean locked = (pm != null && !pm.isInteractive()) || (km != null && km.isKeyguardLocked());
@@ -109,7 +115,7 @@ public final class AlertNotice {
     private static void openOver(Context c, Intent page) {
         android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
         android.view.View dot = null;
-        if (wm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (wm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && overlay(c)) {
             try {
                 android.view.WindowManager.LayoutParams lp = new android.view.WindowManager.LayoutParams(
                     1, 1, android.view.WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
@@ -189,6 +195,7 @@ public final class AlertNotice {
         }
         wakeScreen(c, 8000L);
         // D-ALERTS-5: while the phone is in use the full page opens over the other apps, when the app may do so
-        if (overlay(c)) openOver(c, full);
+        // D-ALERTS-6: and over the app itself while it is on screen
+        if (overlay(c) || inFront) openOver(c, full);
     }
 }
