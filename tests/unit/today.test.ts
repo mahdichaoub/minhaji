@@ -161,3 +161,34 @@ describe("S05: today's wird, pure parts", () => {
     expect(loadTodayOptions(s)).toEqual({ autoAdvance: true, view: 'list' });
   });
 });
+
+// D-ADHKAR-ONCE-1 (Mahdi, 21 Dec 2026): Ayat al-Kursi and the 3 Quls are read once at Fajr and at Maghrib. The
+// after-prayer adhkar there leave out what the morning or evening adhkar already have; Dhuhr, Asr and Isha keep them.
+describe('D-ADHKAR-ONCE-1: no dhikr twice at Fajr and Maghrib', () => {
+  const day = new Date(2026, 11, 15); // a Tuesday
+  const units = unitsOn(day);
+  const titles = (parent: string) => units.filter((u) => u.parentId === parent).map((u) => u.title);
+  it('after Fajr and after Maghrib drop Ayat al-Kursi and the Quls', () => {
+    for (const p of ['ba_fajr', 'ba_maghrib']) {
+      expect(titles(p)).not.toContain('آية الكرسي');
+      expect(titles(p)).not.toContain('الإخلاص والفلق والناس');
+      expect(titles(p)).toHaveLength(6);
+    }
+  });
+  it('the morning and evening adhkar keep them, and no title shows twice in those periods', () => {
+    for (const [ba, adhk] of [['ba_fajr', 'adhk_m'], ['ba_maghrib', 'adhk_e']] as const) {
+      expect(titles(adhk)).toContain('آية الكرسي');
+      expect(titles(adhk)).toContain('الإخلاص والفلق والناس');
+      const both = titles(ba).filter((t) => titles(adhk).includes(t));
+      expect(both).toEqual([]);
+    }
+  });
+  it('Dhuhr, Asr and Isha keep all 8 after-prayer adhkar', () => {
+    for (const p of ['ba_dhuhr', 'ba_asr', 'ba_isha']) expect(titles(p)).toHaveLength(8);
+  });
+  it('ids stay as saved (old ticks keep their place) and the «n من N» line counts what is shown', () => {
+    const fajr = units.filter((u) => u.parentId === 'ba_fajr');
+    expect(fajr.map((u) => u.id)).toEqual(['ba_fajr.0', 'ba_fajr.1', 'ba_fajr.2', 'ba_fajr.3', 'ba_fajr.4', 'ba_fajr.7']);
+    expect(fajr.map((u) => [u.index, u.of])).toEqual([[0, 6], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6]]);
+  });
+});
