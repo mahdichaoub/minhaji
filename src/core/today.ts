@@ -58,8 +58,8 @@ function defined<T extends Record<string, unknown>>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '')) as Partial<T>;
 }
 
-/** The units of one schedule item. */
-export function unitsOf(item: ScheduleItem, period: PeriodId): Unit[] {
+/** The units of one schedule item. `skip`: entries of a list left out (by title); the others keep their ids. */
+export function unitsOf(item: ScheduleItem, period: PeriodId, skip: ReadonlySet<string> = new Set()): Unit[] {
   if (!Array.isArray(item.list)) {
     return [{
       id: item.id, title: item.t, period, target: Math.max(1, item.n ?? 1), fard: !!item.fard,
@@ -68,18 +68,19 @@ export function unitsOf(item: ScheduleItem, period: PeriodId): Unit[] {
     }];
   }
   const list = item.list as { nm?: string; t?: string; c?: unknown; f?: string; source?: string | null; link?: [string, string] }[];
-  return list.map((x, i) => {
+  const shown = list.map((x, i) => ({ x, i, title: x.nm ?? shortTitle(x.t ?? '') })).filter((e) => !skip.has(e.title));
+  return shown.map(({ x, i, title }, at) => {
     const n = countOf(x.c);
     return {
       id: `${item.id}.${i}`,
-      title: x.nm ?? shortTitle(x.t ?? ''),
+      title,
       parentTitle: item.t,
       parentId: item.id,
       period,
       target: n > 1 ? n : 1,
       fard: false,
-      index: i,
-      of: list.length,
+      index: at,
+      of: shown.length,
       ...defined({ sub: typeof x.c === 'string' ? x.c : undefined, text: x.t, virtue: x.f, source: x.source, link: x.link }),
     };
   });
@@ -92,9 +93,24 @@ export function itemsOn(day: Date, hijriOffset = 0, schedule: readonly Period[] 
   return schedule.map((p) => ({ period: p, items: p.items.filter((it) => showsOn(it, rule) && (!it.on || it.on === id)) }));
 }
 
+/**
+ * D-ADHKAR-ONCE-1 (Mahdi, 21 Dec 2026: no dhikr twice): at Fajr and Maghrib the after-prayer adhkar leave out
+ * the entries the morning or evening adhkar of the same time already have (Ayat al-Kursi, the 3 Quls), so each is
+ * read once, with the morning or evening adhkar. The other prayers keep all their after-prayer adhkar.
+ */
+const ONCE: Partial<Record<PeriodId, { after: string; adhkar: string }>> = {
+  fajr: { after: 'ba_fajr', adhkar: 'adhk_m' },
+  maghrib: { after: 'ba_maghrib', adhkar: 'adhk_e' },
+};
+
 /** All units of the day, in schedule order. */
 export function unitsOn(day: Date, hijriOffset = 0, schedule: readonly Period[] = periods): Unit[] {
-  return itemsOn(day, hijriOffset, schedule).flatMap(({ period, items }) => items.flatMap((it) => unitsOf(it, period.id)));
+  return itemsOn(day, hijriOffset, schedule).flatMap(({ period, items }) => {
+    const once = ONCE[period.id];
+    const adhkar = once && items.find((it) => it.id === once.adhkar);
+    const skip = new Set(adhkar ? unitsOf(adhkar, period.id).map((u) => u.title) : []);
+    return items.flatMap((it) => unitsOf(it, period.id, it.id === once?.after ? skip : undefined));
+  });
 }
 
 /** How many times a unit was done today. */

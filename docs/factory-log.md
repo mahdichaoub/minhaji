@@ -279,3 +279,9 @@
 - Why: Mahdi 20 Dec 22:32: notification setting must not be on Home.
 - Tests: tests/unit/home-clean.test.ts (2); full unit suite green.
 - Rollback: put the `PhoneSetupAsk` line back in App.tsx.
+
+## D-ADHKAR-ONCE-1 · No dhikr twice at Fajr and Maghrib · 21 Dec 2026
+- What: `src/core/today.ts`: `unitsOn` leaves out of ba_fajr / ba_maghrib the entries adhk_m / adhk_e already have (Ayat al-Kursi, the 3 Quls); `unitsOf` takes the titles to skip, keeps ids, renumbers «n من N».
+- Why: Mahdi 21 Dec 04:50, answering the card: no overlap, Ayat al-Kursi not twice.
+- Tests: tests/unit/today.test.ts (4 new; 3 fail on the old code). Full e2e green but the known nawawi 360×560.
+- Rollback: revert the commit (both lists show all their entries again).
