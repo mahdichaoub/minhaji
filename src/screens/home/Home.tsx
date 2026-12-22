@@ -200,14 +200,17 @@ export function Home({
         </div>
         <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
-            <span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" /></span>
             <div className="home-where">
-              <p className="home-salam">السلام عليكم ورحمة الله</p>
+              <p className="home-salam"><span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" size={16} /></span>السلام عليكم ورحمة الله</p>
               <h1 className="home-city">{placeName(city)}{byLocation && <small className="home-byloc" data-testid="home-byloc"> · حسب موقعك</small>}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
             <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} /></span>
-            <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
+            {/* D-EASY-1: the gear beside the bell; the pin became a small mark beside the greeting to give it room */}
+            <div className="home-tools">
+              <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
+              <button type="button" className="al-bell" aria-label="الإعدادات" data-testid="home-gear" onClick={() => onNavigate('settings')}><Icon name="settings" /></button>
+            </div>
           </header>
 
           <section ref={nowRef} className={`now-card${n.first ? '' : ' all-done'}`} aria-labelledby="now-k" data-testid="now-card">

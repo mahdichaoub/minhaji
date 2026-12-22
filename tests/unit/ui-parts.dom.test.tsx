@@ -243,7 +243,7 @@ describe('Sheet motion, as v23 openSheet / closeSheet (S31)', () => {
 describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
   const page = (go?: (id: string) => void) =>
     render(<BackProvider browserHistory={false}><PageShell title="ورد اليوم" page="today" onNavigate={go}><p>نص</p></PageShell></BackProvider>);
-  it('MK1.2: a page has the saffron edge tab; the rail shows the five main pages with this one current', () => {
+  it('MK1.2: a page has the saffron edge tab; the rail shows the five main pages, then the gear (D-EASY-1), with this one current', () => {
     page();
     const tab = screen.getByRole('button', { name: 'القائمة' });
     expect(tab.className).toContain('menu-tab');
@@ -253,7 +253,7 @@ describe('R11 and MK1: the left pull-out menu, as v23 (S21)', () => {
     expect(menu.hidden).toBe(false);
     expect(tab.getAttribute('aria-expanded')).toBe('true');
     const items = within(menu).getAllByRole('button');
-    expect(items.map((b) => b.textContent)).toEqual(['الرئيسية', 'مهامي', 'المكتبة', 'تقدّمي', 'برنامجي']);
+    expect(items.map((b) => b.textContent)).toEqual(['الرئيسية', 'مهامي', 'المكتبة', 'تقدّمي', 'برنامجي', 'الإعدادات']);
     expect(within(menu).getByRole('button', { name: 'مهامي' }).getAttribute('aria-current')).toBe('page');
   });
   it('v23: the open rail closes by itself after 6 s, not before', () => {

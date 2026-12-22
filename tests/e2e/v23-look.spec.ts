@@ -143,9 +143,9 @@ for (const look of ['light', 'night'] as const) {
     expect(box.width).toBeLessThan(120);
     expect(box.x).toBeLessThan(20);
     await expect(menu.getByRole('button', { name: 'المكتبة' })).toHaveAttribute('aria-current', 'page');
-    // v23's rail: the five main pages, the same as the Home bar
-    await expect(menu.getByRole('button')).toHaveCount(5);
-    for (const name of ['الرئيسية', 'مهامي', 'المكتبة', 'تقدّمي', 'برنامجي'])
+    // v23's rail: the five main pages, the same as the Home bar, then the gear (D-EASY-1)
+    await expect(menu.getByRole('button')).toHaveCount(6);
+    for (const name of ['الرئيسية', 'مهامي', 'المكتبة', 'تقدّمي', 'برنامجي', 'الإعدادات'])
       await expect(menu.getByRole('button', { name })).toBeVisible();
     expectClean(await audit(page), `menu ${look}`);
     await shot(page, `v23-${look}-menu`, info.project.name);

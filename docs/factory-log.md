@@ -309,3 +309,9 @@
 - Why: Mahdi 22 Dec, "Complete settings UX/UI redesign".
 - Tests: 1098 unit and screen tests green; e2e green but the known nawawi 360×560 (2, fail on main too). New: settings-page.dom, settings-phone.dom, settings.spec.
 - Rollback: revert the commit; saved data is the same.
+
+## S35 step 1 · The gear on Home (D-EASY-1) · 22 Dec 2026
+- What: gear in Home's header, `SIDE_MENU` (five pages + gear), cog icon, smaller pin.
+- Why: Mahdi's easy settings plan, pick 5A.
+- Tests: settings-gear.dom (3 new); two older tests now expect six items in the side menu.
+- Rollback: revert the commit.

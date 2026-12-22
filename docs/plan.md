@@ -31,6 +31,7 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S32 | Tajwid lessons part 1: Library card, list of 23 lessons (Hafs), lesson deck with rule placeholder and lit Quran examples (D-TAJWID-1) | 10. Learning | | Merged (PR 71) |
 | S33 | Tajwid course as a stand-alone module: 34 lessons from «تعلَّم التجويد» (0BSD), 4 steps (rule, listen, your turn, quiz), audio by Aaqib Azeez (CC0), saved progress `tajwid.v1`, practice (D-TAJWID-2) | 10. Learning | | Built, waiting for review |
 | S34 | «الإعدادات»: one home page for every setting and a page for each group, same saved values (D-SET-1) | 11. Settings | | Built, waiting for review |
+| S35 | Easy settings: every common change in 3 taps or fewer from Home, 12 small stacked pull requests (D-EASY-1…) | 11. Settings | | Building |
 
 Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
 Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.
