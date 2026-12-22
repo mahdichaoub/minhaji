@@ -12,6 +12,7 @@ import { Library } from './screens/library/Library';
 import { tajwid } from './tajwid';
 import { Programme } from './screens/programme/Programme';
 import { Progress } from './screens/progress/Progress';
+import { isSettingsSection, SettingsScreen, type SettingsSection } from './screens/settings/SettingsScreen';
 import { programmeWords } from './content';
 import { dayAndPeriod } from './core/day';
 import { personalSchedule } from './core/programme';
@@ -59,7 +60,7 @@ function phoneBackend(): Backend {
  * Pages can carry where to open: «today:left» (what is left today), «today:guide» (guided mode, S27), «today:<time>:<act>» (one act),
  * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
-export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; index?: true } {
+export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; index?: true; section?: SettingsSection } {
   const [id = 'home', a, b] = page.split(':');
   // D-TAJWID-MUSHAF-1: «quran:index» opens the Mushaf on its index (back from «دروس التجويد»)
   if (id === 'quran' && a === 'index') return { id, index: true };
@@ -76,6 +77,8 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
     const n = Number(a);
     return a && Number.isInteger(n) && n >= 1 && n <= 42 ? { id, hadith: n } : { id };
   }
+  // S34: «settings:<group>» opens one page of «الإعدادات»
+  if (id === 'settings') return isSettingsSection(a) ? { id, section: a } : { id };
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
   if (a === 'guide') return { id, start: { guide: true } };
@@ -132,9 +135,9 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const changeSettings = (s: Settings) => {
     latest.current = s;
     setSettings(s);
-    saveSettings(store, s);
+    return saveSettings(store, s);
   };
-  const where = usePlace(settings, (fn) => changeSettings(fn(latest.current)));
+  const where = usePlace(settings, (fn) => { changeSettings(fn(latest.current)); });
   const { city, hoff, off } = settings;
   const now = new Date();
   const t = prayerTimes(now, city, off);
@@ -160,7 +163,20 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
-  const go = (id: string) => setPage(id);
+  // S34: back from «الإعدادات» goes to its home page, then to the page it was opened from; a page opened straight
+  // («الموقع وأوقات الصلاة» from the calendar) goes back there at once. «برنامجي» opened from a settings page goes back to it.
+  const settingsFrom = useRef({ page: 'home', opened: 'settings', inside: false });
+  const programmeFrom = useRef<string | null>(null);
+  const go = (id: string) => {
+    const from = parsePage(page).id, to = parsePage(id).id;
+    if (to === 'settings') {
+      if (from !== 'settings' && !(from === 'programme' && programmeFrom.current)) {
+        settingsFrom.current = { page: from === 'quran' ? 'quran:index' : from === 'today' ? 'today' : page, opened: id, inside: false };
+      } else settingsFrom.current = { ...settingsFrom.current, ...(from === 'settings' ? { opened: 'settings', inside: true } : { inside: false }) };
+    }
+    programmeFrom.current = from === 'settings' && to === 'programme' ? page : null;
+    setPage(id);
+  };
   // D-ADHKAR-START-1: «اقرأ الأذكار» on a phone alert opens that adhkar list
   useEffect(() => onAlertOpen(setPage), []);
   // v23's tap bounce and the tapped box that screens open from (S21)
@@ -169,7 +185,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(() => installDailyBackup(store), [store]);
 
   const renderPage = (page: string) => {
-    const { id: pageId, start, at, pg, hadith, index } = parsePage(page);
+    const { id: pageId, start, at, pg, hadith, index, section } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
       <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} />
@@ -190,7 +206,11 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
         onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}
-        tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={home} />
+        tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={() => (programmeFrom.current ? go(programmeFrom.current) : home())} />
+    ) : pageId === 'settings' ? (
+      <SettingsScreen key={page} store={store} settings={settings} onSettings={changeSettings} section={section} inside={settingsFrom.current.inside}
+        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last} onNavigate={go}
+        onBack={() => (section && settingsFrom.current.opened !== page ? go('settings') : setPage(settingsFrom.current.page))} />
     ) : pageId === 'progress' ? (
       <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
     ) : (
@@ -209,7 +229,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} onOpen={go} />}
         {hash !== '#gallery' && (
           <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
-            onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
+            onPick={() => { where.byHand(); go('settings:place'); }} onClose={where.byHand} />
         )}
         {hash !== '#gallery' && <PlaceToast text={where.toast} />}
         {hash !== '#gallery' && adhanNow && <AdhanScreen now={adhanNow} city={city} onClose={closeAdhan} />}

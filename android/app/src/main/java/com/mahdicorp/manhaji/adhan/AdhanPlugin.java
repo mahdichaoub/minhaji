@@ -167,6 +167,10 @@ public class AdhanPlugin extends Plugin {
         r.put("alertLastAt", sp.getLong(AdhanScheduler.KEY_ALERT_LAST_AT, 0));
         // D-ALERTS-5: may an alert open its full page over other apps (while the phone is in use)?
         r.put("overlay", AlertNotice.overlay(c));
+        // D-SET-1: may the app know the phone's place? Only read here; nothing is asked.
+        r.put("location",
+            androidx.core.content.ContextCompat.checkSelfPermission(c, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED);
         call.resolve(r);
     }
 

@@ -282,7 +282,7 @@ export function Quran({
   );
 
   return (
-    <PageShell title="المصحف" page="quran" onNavigate={onNavigate} actions={view === 'read' ? sizeButtons : undefined}>
+    <PageShell title="المصحف" page="quran" onNavigate={onNavigate} actions={view === 'read' ? sizeButtons : <IconButton icon="settings" label="إعدادات المصحف" onClick={() => onNavigate('settings:quran')} />}>
       <div className={`qr ${view === 'read' ? 'is-read' : 'is-index'}`} data-testid="quran" data-view={view}>
         {saveFailed && <p className="qr-warn" role="alert">لم يُحفظ آخر تغيير. تأكّد من مساحة الهاتف.</p>}
         {failed ? (
