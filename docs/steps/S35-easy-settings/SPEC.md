@@ -1,6 +1,6 @@
 # S35 · Easy settings — SPEC
 
-Status: building · Asked by Mahdi 22 Dec 2026 ("Build it", then "Build on top of PR 95") · Decisions D-EASY-1 to D-EASY-11
+Status: built, waiting for Mahdi to try and merge · Asked by Mahdi 22 Dec 2026 ("Build it", then "Build on top of PR 95") · Decisions D-EASY-1 to D-EASY-11
 
 ## 1. Goal
 Every common change takes 3 taps or fewer from Home, and the adhan reaches the person on time without them having to look for a setting. Built on S34 (PR 95): its parts, its records and its look are reused, not copied.
@@ -14,11 +14,11 @@ Every common change takes 3 taps or fewer from Home, and the adhan reaches the p
 | 4 | `step/S35-04-polish` | A line under the title of «برنامجي», the version in «حول التطبيق», 48 px tabs |
 | 5 | `step/S35-05-one-page` | One settings page that scrolls, with chips that jump to a section and stay on top |
 | 6 | `step/S35-06-adhan` | Adhan: master switch, 5 bells that agree with Home, voices with play |
-| 7 | `step/S35-07-one-sound` | One list for the reminders' sound, each with play |
-| 8 | `step/S35-08-reminders` | Short names, «لا تذكير ليلاً» in a row of its own, hour dhikr off for new people only |
-| 9 | `step/S35-09-your-phone` | «هاتفك»: a short checklist with fix buttons, and 2 test buttons |
+| 7 | `step/S35-07-sounds` | One list for the reminders' sound, each with play |
+| 8 | `step/S35-08-kinds` | Short names, «لا تذكير ليلاً» in a row of its own, hour dhikr off for new people only |
+| 9 | `step/S35-09-phone` | «هاتفك»: a short checklist with fix buttons, and 2 test buttons |
 | 10 | `step/S35-10-place` | Place, hijri and times in one block; the minutes folded; holding − or + repeats |
-| 11 | `step/S35-11-quran-speed` | The automatic reading's speed in the mushaf's reading header |
+| 11 | `step/S35-11-speed` | The automatic reading's speed in the mushaf's reading header |
 | 12 | `step/S35-12-check` | Tap counts as a test, day and night at 3 sizes, before and after |
 
 ## 3. Rules
