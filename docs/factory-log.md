@@ -351,3 +351,9 @@
 - Why: Mahdi's pick 4A (D-EASY-7)
 - Tests: 1132 unit; e2e settings at 3 sizes; Java built by CI
 - Rollback: revert the commit.
+
+## S35 step 8 · kinds of reminder, calm start · 22 Dec 2026
+- What: Six kinds open with short lines; the quiet night in its own row; hour dhikr off for new people only (openStore)
+- Why: Mahdi's pick 3A (D-EASY-8)
+- Tests: 1136 unit; e2e settings and programme at 3 sizes
+- Rollback: revert the commit.

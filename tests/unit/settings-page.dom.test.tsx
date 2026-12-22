@@ -152,8 +152,12 @@ describe('«الإعدادات»: the saved values', () => {
     expect(loadSettings(store).alerts.tone).toBe('phone');
     const kinds = screen.getByTestId('st-kinds');
     fireEvent.click(within(kinds).getByRole('switch', { name: 'ذكر الساعة', hidden: true }));
-    expect(loadSettings(store).alerts).toMatchObject({ hour: false, ends: true, quiet: true });
-    expect(kinds.textContent).toContain('6 من 7');
+    expect(loadSettings(store).alerts).toMatchObject({ hour: true, ends: true, quiet: true }); // off at first for someone new (D-EASY-8)
+    fireEvent.click(within(kinds).getByRole('switch', { name: 'لم تسجّل الصلاة' }));
+    // the quiet night is no kind of reminder: a row of its own
+    expect(within(kinds).getAllByRole('switch')).toHaveLength(6);
+    fireEvent.click(within(screen.getByTestId('st-quiet')).getByRole('switch', { name: 'لا تذكيرات ليلاً' }));
+    expect(loadSettings(store).alerts).toMatchObject({ hour: true, ends: false, quiet: false });
     // vibrate only keeps the sound chosen before, and the list always shows one choice
     tap('اهتزاز فقط');
     expect(loadSettings(store)).toMatchObject({ rem: { sound: false }, alerts: { tone: 'phone' } });

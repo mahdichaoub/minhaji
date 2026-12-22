@@ -421,3 +421,6 @@ Mahdi's plan of 22 Dec, step 6. «الأذان» holds the master switch, the 5 
 
 ## D-EASY-7 · One list for the reminders' sound (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 7 (pick 4A). A switch, a kind of sound and a tone became one list: «اهتزاز فقط»، «ندى»، «نسيم»، «إشراق»، «صوت الهاتف», each with a play button. Nothing saved changes its key or shape: the choice is read from and written to `rem.sound`, `alerts.tone` and the phone's own tone, so what was chosen before is what shows. «اهتزاز فقط» keeps the older sound for later. In a browser, where the three tones do not ring, the list has «نغمة منهاجي» instead. The old tab on «برنامجي» keeps its three controls and shows the same values.
+
+## D-EASY-8 · Kinds of reminder, and a calm start for new people (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 8 (pick 3A). The six kinds stand open with short lines (no fold, so a change is 3 taps from Home). The quiet night stops all of them, so it has a row of its own, now called «لا تذكيرات ليلاً». Someone new starts with «ذكر الساعة» off. "New" means no saved record at all; anyone with a record keeps every reminder they had. The choice is saved with the first record the person makes, never at opening: a launch that failed to bring the records back must not write an almost empty copy over the phone's safe one (D-KEEP-1). No saved key or shape changed.

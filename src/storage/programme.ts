@@ -81,3 +81,29 @@ export function loadSettings(store: Store, askFirst = false): Settings {
   };
 }
 export const saveSettings = (store: Store, s: Settings): SaveResult => store.set(SETTINGS_KEY, s);
+
+/** D-EASY-8: what someone new starts with, where it differs from the defaults: no reminder at every hour. */
+const NEW_USER = { alerts: { hour: false } };
+/**
+ * D-EASY-8 (pick 3A): the calm start is for new people only. With no record at all, the hour's dhikr is off; the choice
+ * is saved together with the first record they make, so the next launch still knows. Nothing is written before that: the
+ * phone's safe copy (D-KEEP-1) must never be replaced by an almost empty one. Anyone with a record keeps what they had.
+ */
+export function openStore(store: Store, askFirst = false): { store: Store; settings: Settings } {
+  const settings = loadSettings(store, askFirst);
+  if (store.keys().length > 0) return { store, settings };
+  let fresh = true;
+  return {
+    settings: { ...settings, alerts: { ...settings.alerts, ...NEW_USER.alerts } },
+    store: {
+      ...store,
+      set<T>(key: string, value: T): SaveResult {
+        if (fresh) {
+          fresh = false;
+          if (key !== SETTINGS_KEY && store.keys().length === 0) store.set(SETTINGS_KEY, NEW_USER);
+        }
+        return store.set(key, value);
+      },
+    },
+  };
+}
