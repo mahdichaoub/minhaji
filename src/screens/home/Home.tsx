@@ -84,6 +84,7 @@ export function Home({
   rem = DEFAULT_ADHAN,
   onRem,
   byLocation = false,
+  banner = true,
   now: fixedNow,
 }: {
   store: Store;
@@ -99,6 +100,8 @@ export function Home({
   onRem?: (rem: AdhanSetting) => void;
   /** The times follow where the phone is (D-LOC-1): the pin lights up and the header says so. */
   byLocation?: boolean;
+  /** Whether the adhan banner may show (D-EASY-2): not before the notification question is settled (D-EASY-3). */
+  banner?: boolean;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
@@ -239,7 +242,7 @@ export function Home({
         <div className="home-sheet">
         {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
 
-        <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:alerts')} />
+        {banner && <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:alerts')} />}
 
         <nav className="home-icons" aria-label="اختصارات">
           {ICONS.map((i) => (

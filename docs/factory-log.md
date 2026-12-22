@@ -321,3 +321,9 @@
 - Why: Mahdi's easy settings plan, step 2, pick 6A.
 - Tests: adhan-banner.dom (8 new), e2e adhan-banner.spec day and night at 3 sizes; the played phone moved to tests/e2e/as-phone.ts.
 - Rollback: revert the commit.
+
+## S35 step 3 · The sheet before the notification question (D-EASY-3) · 22 Dec 2026
+- What: `NotifyAsk` + `useNotifyAsk` in App; `notificationsAllowed`; the background plan asks nothing.
+- Why: Mahdi's easy settings plan, step 3.
+- Tests: notify-ask.dom (4 new), e2e notify-ask.spec; reminders-native: "asks the first time" became "asks nothing by itself".
+- Rollback: revert the commit.

@@ -7,7 +7,7 @@ import { adhanOn, DEFAULT_ADHAN, type AdhanSetting } from '../../core/adhan';
 import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 import { planReminders } from '../../core/reminders';
 import { unitsOn } from '../../core/today';
-import { askNotifications, isPhoneApp, syncReminders } from '../../native/reminders';
+import { isPhoneApp, syncReminders } from '../../native/reminders';
 import { alertAlarms, makeReminderChannels, splitAdhan, syncAdhan, type ReminderChannel } from '../../native/adhan';
 import { adhkarLists } from '../../content';
 import { DEFAULT_ALERTS, type AlertSettings } from '../../core/alerts';
@@ -44,10 +44,8 @@ export function usePhoneReminders(
         const all = remindersNow(store, new Date(), city, offsets, hijriOffset, schedule, rem, alerts);
         const { alarms, rest } = splitAdhan(all);
         const channel = reminderChannel(rem, alerts);
-        // D-REMIND-1: notifications are asked for first, so the adhan's own banner can show too.
-        askNotifications()
-          .catch(() => false)
-          .then(() => makeReminderChannels().catch(() => {}))
+        // D-EASY-3: nothing is asked here; the plan is set anyway, so it is ready the moment the person allows it.
+        makeReminderChannels().catch(() => {})
           // D-WAKE-1: the reminders ride the adhan's alarm plan too (screen lit, full screen when locked); the
           // general notifications plugin is then emptied. If the phone's alarm link fails, they stay plain reminders.
           .then(() => syncAdhan([...alarms, ...alertAlarms(rest, channel)]))
