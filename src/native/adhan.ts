@@ -70,7 +70,7 @@ interface AdhanPlugin {
   ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
   setVoice(o: { voice: AdhanVoice }): Promise<void>;
   setTone(o: { tone: AlertTone }): Promise<void>;
-  playTone(o: { tone: AlertTone }): Promise<void>;
+  playTone(o: { tone: AlertTone | 'phone' }): Promise<void>;
   /** D-EASY-6: an adhan voice, to hear it before choosing it. */
   playVoice(o: { voice: AdhanVoice }): Promise<void>;
   stopSound(): Promise<void>;
@@ -176,6 +176,24 @@ export async function setAlertTone(tone: AlertTone): Promise<void> {
   if (!isPhoneApp()) return;
   await Adhan.setTone({ tone });
   await Adhan.playTone({ tone }).catch(() => { /* no sound now: the choice is still kept */ });
+}
+
+/** D-EASY-7: keeps the alerts' tone without playing it. */
+export async function keepAlertTone(tone: AlertTone): Promise<void> {
+  if (isPhoneApp()) await Adhan.setTone({ tone });
+}
+
+const BUZZ = [300, 150, 300];
+/**
+ * D-EASY-7: plays a reminder's sound without choosing it: one of the app's tones, the phone's own notification sound, or
+ * the vibration of «اهتزاز فقط». The vibration gives back how long it lasts; a sound says itself when it ends.
+ */
+export async function playReminderSound(s: AlertTone | 'phone' | 'vibrate'): Promise<number | void> {
+  if (!isPhoneApp()) return;
+  if (s !== 'vibrate') return Adhan.playTone({ tone: s });
+  await Adhan.stopSound();
+  if (!navigator.vibrate?.(BUZZ)) throw new Error('no vibration');
+  return BUZZ.reduce((a, b) => a + b, 0);
 }
 
 /** D-EASY-6: plays an adhan voice without choosing it. Fails when the phone could not play it. */

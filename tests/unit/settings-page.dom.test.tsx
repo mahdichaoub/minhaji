@@ -154,9 +154,14 @@ describe('«الإعدادات»: the saved values', () => {
     fireEvent.click(within(kinds).getByRole('switch', { name: 'ذكر الساعة', hidden: true }));
     expect(loadSettings(store).alerts).toMatchObject({ hour: false, ends: true, quiet: true });
     expect(kinds.textContent).toContain('6 من 7');
-    tap('صوت التنبيه', 'switch');
-    expect(loadSettings(store).rem.sound).toBe(false);
-    expect(screen.queryByRole('button', { name: 'صوت الهاتف' })).toBeNull();
+    // vibrate only keeps the sound chosen before, and the list always shows one choice
+    tap('اهتزاز فقط');
+    expect(loadSettings(store)).toMatchObject({ rem: { sound: false }, alerts: { tone: 'phone' } });
+    const lit = () => within(screen.getByTestId('st-sound')).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent);
+    expect(lit()).toEqual(['اهتزاز فقطبلا صوت']);
+    tap('نغمة منهاجي');
+    expect(loadSettings(store)).toMatchObject({ rem: { sound: true }, alerts: { tone: 'chime' } });
+    expect(lit()).toEqual(['نغمة منهاجي']);
   });
 
   it('city, hijri day and minutes: saved, within their limits', () => {

@@ -1,27 +1,33 @@
-// «التذكيرات» in «الإعدادات»: their sound, and which kinds come. `settings.v1` `rem.sound` and `alerts`; the tone stays
-// on the phone (D-ALERT-TONE-1).
-import { ALERT_TONES } from '../../core/alerts';
-import { ALERT_KIND_NAMES, REMINDER_TONES } from '../../core/settings-words';
-import { setAlertTone, type AdhanPhoneState } from '../../native/adhan';
+// «التذكيرات» in «الإعدادات»: one list for their sound (D-EASY-7), and which kinds come. Saved as before: `settings.v1`
+// `rem.sound` and `alerts`; the tone stays on the phone (D-ALERT-TONE-1).
+import { ALERT_KIND_NAMES, REMINDER_SOUNDS, reminderSoundOf, withReminderSound, type ReminderSound } from '../../core/settings-words';
+import { keepAlertTone, playReminderSound, type AdhanPhoneState } from '../../native/adhan';
+import { isPhoneApp } from '../../native/reminders';
 import type { Settings } from '../../storage/programme';
-import { reminderChannel } from '../alerts/usePhoneReminders';
-import { Choices, Fold, Section, SwitchRow } from './parts';
+import { Fold, Section, SwitchRow } from './parts';
+import { SoundList, type Sound } from './SoundList';
+
+/** In a browser the app has one sound of its own; its three tones ring only on the phone. */
+const IN_BROWSER: readonly Sound<ReminderSound>[] = REMINDER_SOUNDS.filter((x) => x.id !== 'nasim' && x.id !== 'ishraq')
+  .map((x) => (x.id === 'nada' ? { ...x, name: 'نغمة منهاجي' } : x));
 
 export function RemindersSection({ settings, set, adhan, again }: {
   settings: Settings; set: (s: Settings) => void; adhan: AdhanPhoneState | null; again: () => void;
 }) {
   const { rem, alerts } = settings;
+  const app = isPhoneApp();
+  const sound = reminderSoundOf(rem, alerts, adhan?.tone ?? 'nada');
   const kindsOn = ALERT_KIND_NAMES.filter(([k]) => alerts[k]).length;
   return (
     <>
-      <Section title="صوت التذكيرات" id="st-sound">
-        <SwitchRow name="صوت التنبيه" small={rem.sound ? 'صوت واهتزاز، والأذان بصوته' : 'اهتزاز فقط، والأذان بصوته'} on={rem.sound}
-          onChange={() => set({ ...settings, rem: { ...rem, sound: !rem.sound } })} />
-        {rem.sound && <Choices name="نوع الصوت" cols={2} items={REMINDER_TONES} value={alerts.tone} onPick={(tone) => set({ ...settings, alerts: { ...alerts, tone } })} />}
-        {adhan && reminderChannel(rem, alerts) === 'rem_chime' && (
-          <Choices name="نغمة التنبيه" small="المس نغمة لتسمعها وتختارها" items={ALERT_TONES} value={adhan.tone ?? 'nada'}
-            onPick={(v) => { setAlertTone(v).then(again).catch(() => {}); }} />
-        )}
+      <Section id="st-sound">
+        <SoundList name="صوت التذكيرات" items={app ? REMINDER_SOUNDS : IN_BROWSER} play={app ? playReminderSound : undefined}
+          value={app && !adhan && sound !== 'vibrate' && sound !== 'phone' ? null : sound}
+          onPick={(s) => {
+            set({ ...settings, ...withReminderSound(rem, alerts, s) });
+            if (s !== 'vibrate' && s !== 'phone') keepAlertTone(s).then(again).catch(() => {});
+          }} />
+        <p className="note">الأذان له صوته، ولا يتغيّر من هنا.</p>
       </Section>
       <Fold title="أنواع التنبيهات" small={`${kindsOn} من ${ALERT_KIND_NAMES.length} مفعّلة`} id="st-kinds">
         {ALERT_KIND_NAMES.map(([k, name, small]) => (
