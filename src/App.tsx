@@ -19,7 +19,7 @@ import { personalSchedule } from './core/programme';
 import { buildPlan, planSchedule } from './core/plan';
 import { loadPlan } from './storage/plan';
 import { hmToMinutes } from './core/time';
-import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
+import { loadProgramme, openStore, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { onAlertOpen } from './native/adhan';
@@ -127,9 +127,10 @@ function useLookSwitch(now: Date, fajr: Date, maghrib: Date, city: Settings['cit
 
 /** `splash`: play the opening animation over the app (main.tsx turns it on at launch; tests leave it off). */
 export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
-  const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
+  // Someone new starts calm (D-EASY-8); everyone else opens with what they had.
+  const { store, settings: first } = useMemo(() => openStore(createStore(backend ?? phoneBackend()), isPhoneApp()), [backend]);
   // On the phone app, someone who has not chosen is asked once whether the times follow their location (D-LOC-1).
-  const [settings, setSettings] = useState<Settings>(() => loadSettings(store, isPhoneApp()));
+  const [settings, setSettings] = useState<Settings>(first);
   const latest = useRef(settings);
   /** The gallery's own night/light switch, for its screen pictures only (never saved). */
   const [galleryLook, setGalleryLook] = useState<LookSetting | null>(null);

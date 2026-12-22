@@ -186,6 +186,9 @@ for (const allowed of [true, false]) {
     await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}-voice`, info.project.name);
     await page.getByTestId('st-go-reminders').click();
     await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}-sounds`, info.project.name);
+    await page.getByTestId('st-kinds').scrollIntoViewIfNeeded();
+    await page.getByTestId('st-quiet').scrollIntoViewIfNeeded();
+    await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}-kinds`, info.project.name);
     await page.evaluate(() => { (window as unknown as { phoneCalls: string[] }).phoneCalls.length = 0; });
     await page.getByTestId('st-go-phone').click();
     await expect(page.getByTestId('pg-phone-battery')).toBeVisible();

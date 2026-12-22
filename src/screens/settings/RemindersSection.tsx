@@ -4,7 +4,7 @@ import { ALERT_KIND_NAMES, REMINDER_SOUNDS, reminderSoundOf, withReminderSound, 
 import { keepAlertTone, playReminderSound, type AdhanPhoneState } from '../../native/adhan';
 import { isPhoneApp } from '../../native/reminders';
 import type { Settings } from '../../storage/programme';
-import { Fold, Section, SwitchRow } from './parts';
+import { Section, SwitchRow } from './parts';
 import { SoundList, type Sound } from './SoundList';
 
 /** In a browser the app has one sound of its own; its three tones ring only on the phone. */
@@ -17,7 +17,9 @@ export function RemindersSection({ settings, set, adhan, again }: {
   const { rem, alerts } = settings;
   const app = isPhoneApp();
   const sound = reminderSoundOf(rem, alerts, adhan?.tone ?? 'nada');
-  const kindsOn = ALERT_KIND_NAMES.filter(([k]) => alerts[k]).length;
+  const row = ([k, name, small]: (typeof ALERT_KIND_NAMES)[number]) => (
+    <SwitchRow key={k} name={name} small={small} on={alerts[k]} onChange={() => set({ ...settings, alerts: { ...alerts, [k]: !alerts[k] } })} />
+  );
   return (
     <>
       <Section id="st-sound">
@@ -29,11 +31,13 @@ export function RemindersSection({ settings, set, adhan, again }: {
           }} />
         <p className="note">الأذان له صوته، ولا يتغيّر من هنا.</p>
       </Section>
-      <Fold title="أنواع التنبيهات" small={`${kindsOn} من ${ALERT_KIND_NAMES.length} مفعّلة`} id="st-kinds">
-        {ALERT_KIND_NAMES.map(([k, name, small]) => (
-          <SwitchRow key={k} name={name} small={small} on={alerts[k]} onChange={() => set({ ...settings, alerts: { ...alerts, [k]: !alerts[k] } })} />
-        ))}
-      </Fold>
+      <Section title="ما يصلك" id="st-kinds">
+        <div className="st-list">
+          {ALERT_KIND_NAMES.filter(([k]) => k !== 'quiet').map(row)}
+        </div>
+      </Section>
+      {/* the quiet night is not a kind of reminder: it stops them all, so it stands alone */}
+      <Section id="st-quiet">{ALERT_KIND_NAMES.filter(([k]) => k === 'quiet').map(row)}</Section>
     </>
   );
 }

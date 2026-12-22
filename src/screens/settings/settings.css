@@ -50,6 +50,8 @@ button.st-row:disabled { cursor: default; opacity: 0.6; }
 .st-chips.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .st-chips button { min-height: var(--tap); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; line-height: 1.4; cursor: pointer; }
 .st-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+/* the kinds of reminder, a line between them */
+.st-list > .st-row + .st-row { border-top: 1px solid var(--line); }
 /* D-EASY-6: sounds, each with its play button */
 .st-sounds { display: flex; flex-direction: column; }
 .st-sound { display: flex; align-items: center; gap: 10px; }
