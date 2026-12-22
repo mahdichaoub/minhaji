@@ -430,3 +430,6 @@ Mahdi's plan of 22 Dec, step 9. What the phone must allow is one line each: a ti
 
 ## D-EASY-10 · Place and times in one block (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 10. One card holds the place, the day's six times, the location switch, the city, the hijri day, and, folded, the minutes, now called «اضبطها على مسجدي». The six times stand on top, so any change shows at once. Holding − or + repeats after 0.45 s, about 9 steps a second, on every − / + of the settings; it stops when the finger lifts or slides away, at the limit, and when the page closes. A tap is still one step. Nothing saved changed.
+
+## D-EASY-11 · The reading speed in the mushaf's header (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 11. While the automatic reading runs, one button beside pause shows the speed («بطيء»، «متوسط»، «سريع») and a tap goes to the next one; it is saved like the choice on the index. He wanted few controls while reading (15 Dec, 22:50) and the header is full at 360 px, so the speed takes the place of the two letter-size buttons, which come back on pause: two controls while it reads, not three.
