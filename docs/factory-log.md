@@ -315,3 +315,81 @@
 - Why: Mahdi 21 Dec 23:02, and "Good do it" on the second design, 22 Dec 05:58.
 - Tests: home.dom (own picture per square, label kept), e2e home-tiles.spec (loaded, square, light and night, 3 sizes).
 - Rollback: revert the commit; no saved data is involved.
+
+## S34 · «الإعدادات» in one place (D-SET-1) · 22 Dec 2026
+- What: `src/screens/settings/` (home page, 7 groups), page ids `settings` and `settings:<group>`; gears on «برنامجي» and the mushaf's index; the calendar's «ضبط الأوقات» and the first-run «اختيار المدينة» open «الموقع وأوقات الصلاة»; Adhan plugin `state.location`.
+- Why: Mahdi 22 Dec, "Complete settings UX/UI redesign".
+- Tests: 1098 unit and screen tests green; e2e green but the known nawawi 360×560 (2, fail on main too). New: settings-page.dom, settings-phone.dom, settings.spec.
+- Rollback: revert the commit; saved data is the same.
+
+## S35 step 1 · The gear on Home (D-EASY-1) · 22 Dec 2026
+- What: gear in Home's header, `SIDE_MENU` (five pages + gear), cog icon, smaller pin.
+- Why: Mahdi's easy settings plan, pick 5A.
+- Tests: settings-gear.dom (3 new); two older tests now expect six items in the side menu.
+- Rollback: revert the commit.
+
+## S35 step 2 · The adhan banner (D-EASY-2) · 22 Dec 2026
+- What: `AdhanBanner` on Home, `adhanTrouble` / `troubleAt` / `showBanner` in core, `storage/ask.ts`.
+- Why: Mahdi's easy settings plan, step 2, pick 6A.
+- Tests: adhan-banner.dom (8 new), e2e adhan-banner.spec day and night at 3 sizes; the played phone moved to tests/e2e/as-phone.ts.
+- Rollback: revert the commit.
+
+## S35 step 3 · The sheet before the notification question (D-EASY-3) · 22 Dec 2026
+- What: `NotifyAsk` + `useNotifyAsk` in App; `notificationsAllowed`; the background plan asks nothing.
+- Why: Mahdi's easy settings plan, step 3.
+- Tests: notify-ask.dom (4 new), e2e notify-ask.spec; reminders-native: "asks the first time" became "asks nothing by itself".
+- Rollback: revert the commit.
+
+## S35 step 4 · Polish (D-EASY-4) · 22 Dec 2026
+- What: a subtitle per tab, tabs 48 px.
+- Why: Mahdi's easy settings plan, step 4.
+- Tests: programme-subtitle.dom (new); programme.spec now holds the tabs to 48 px.
+- Rollback: revert the commit.
+
+## S35 step 5 · one settings page · 22 Dec 2026
+- What: The 7 settings pages became sections of one page with chips that jump and stay on top; mushaf and wird keep a page each
+- Why: Mahdi's picks 1A and 2A: fewer steps, one place (D-EASY-5)
+- Tests: 1122 unit; e2e settings, banner, sheet, home, quran, programme at 3 sizes
+- Rollback: revert the commit.
+
+## S35 step 6 · adhan voices with play · 22 Dec 2026
+- What: Play and stop buttons for each adhan voice (Java playVoice, stopSound, soundEnded); every mix of bells tested
+- Why: Hear before choosing; a bell changes only its own prayer (D-EASY-6)
+- Tests: 1126 unit; e2e settings at 3 sizes; Java built by CI
+- Rollback: revert the commit.
+
+## S35 step 7 · one sound list · 22 Dec 2026
+- What: Vibrate, Nada, Nasim, Ishraq and the phone's sound in one list with play; same saved values
+- Why: Mahdi's pick 4A (D-EASY-7)
+- Tests: 1132 unit; e2e settings at 3 sizes; Java built by CI
+- Rollback: revert the commit.
+
+## S35 step 8 · kinds of reminder, calm start · 22 Dec 2026
+- What: Six kinds open with short lines; the quiet night in its own row; hour dhikr off for new people only (openStore)
+- Why: Mahdi's pick 3A (D-EASY-8)
+- Tests: 1136 unit; e2e settings and programme at 3 sizes
+- Rollback: revert the commit.
+
+## S35 step 9 · your phone · 22 Dec 2026
+- What: A checklist with fix buttons and a count of what is left; two tries
+- Why: Mahdi's plan: short and clear (D-EASY-9)
+- Tests: 1138 unit; e2e settings, banner, sheet at 3 sizes
+- Rollback: revert the commit.
+
+## S35 step 10 · place and times · 22 Dec 2026
+- What: One card for place, times, hijri and minutes; holding - or + repeats
+- Why: Mahdi's plan: one block, fewer taps (D-EASY-10)
+- Tests: 1140 unit; e2e settings at 3 sizes
+- Rollback: revert the commit.
+
+## S35 step 11 · reading speed · 22 Dec 2026
+- What: A speed button in the mushaf's header while the automatic reading runs; letter size on pause
+- Why: Change the speed without leaving the page (D-EASY-11)
+- Tests: 1141 unit; e2e quran at 3 sizes
+- Rollback: revert the commit.
+
+## S35 step 12 · final check · 22 Dec 2026
+- What: Tap counts as a test; the page looked at day and night, 3 sizes, and with letters 30% larger
+- Why: Keep the goal of 3 taps true from now on (D-EASY-12)
+- Tests: 1141 unit; e2e settings-taps 30 at 3 sizes; the whole suite in CI
+- Rollback: revert the commit.

@@ -37,12 +37,22 @@ public class AdhanPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         if (live == this) live = null;
+        stopPreview();
+    }
+
+    /** D-EASY-6: a sound being tried in the settings stops when the app leaves the screen. */
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        stopPreview();
     }
 
     /** Tells the open app that an adhan started or ended. */
     static void emit(String event, String prayer, long at) {
         AdhanPlugin p = live;
         if (p == null) return;
+        // a real adhan never rings over a sound being tried
+        if ("adhanStarted".equals(event)) p.stopPreview();
         JSObject d = new JSObject();
         d.put("prayer", prayer);
         d.put("at", at);
@@ -167,6 +177,10 @@ public class AdhanPlugin extends Plugin {
         r.put("alertLastAt", sp.getLong(AdhanScheduler.KEY_ALERT_LAST_AT, 0));
         // D-ALERTS-5: may an alert open its full page over other apps (while the phone is in use)?
         r.put("overlay", AlertNotice.overlay(c));
+        // D-SET-1: may the app know the phone's place? Only read here; nothing is asked.
+        r.put("location",
+            androidx.core.content.ContextCompat.checkSelfPermission(c, android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED);
         call.resolve(r);
     }
 
@@ -279,33 +293,62 @@ public class AdhanPlugin extends Plugin {
         call.resolve();
     }
 
-    /** D-ALERT-TONE-1: plays a tone once, so it can be heard before it is chosen. */
+    /** D-ALERT-TONE-1: plays a tone once, so it can be heard before it is chosen; "phone" (D-EASY-7): the phone's own sound. */
     @PluginMethod
     public void playTone(PluginCall call) {
         Context c = getContext();
         String tone = AlertNotice.tone(c);
         String asked = call.getString("tone", "");
         for (String x : AlertNotice.TONES) if (x.equals(asked)) tone = x;
+        Uri sound = AlertNotice.toneUri(c, tone);
+        if ("phone".equals(asked)) {
+            tone = asked;
+            sound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+        }
+        if (sound != null && preview(tone, sound, android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)) call.resolve();
+        else call.reject("could not play the tone");
+    }
+
+    /** D-EASY-6: plays an adhan voice, as loud as the real adhan, so it can be heard before it is chosen. */
+    @PluginMethod
+    public void playVoice(PluginCall call) {
+        String voice = "aaqib".equals(call.getString("voice", "makkah")) ? "aaqib" : "makkah";
+        Uri u = Uri.parse("android.resource://" + getContext().getPackageName() + "/raw/" + ("makkah".equals(voice) ? "adhan_makkah" : "adhan_main"));
+        if (preview(voice, u, android.media.AudioAttributes.USAGE_ALARM)) call.resolve();
+        else call.reject("could not play the voice");
+    }
+
+    /** D-EASY-6: stops the sound being tried. */
+    @PluginMethod
+    public void stopSound(PluginCall call) {
+        stopPreview();
+        call.resolve();
+    }
+
+    /** Plays one sound to try it; only one at a time. The app hears «soundEnded» when it ends or is stopped. */
+    private synchronized boolean preview(String name, Uri sound, int usage) {
         stopPreview();
         android.media.MediaPlayer p = new android.media.MediaPlayer();
         try {
             p.setAudioAttributes(new android.media.AudioAttributes.Builder()
-                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)
-                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(usage)
+                .setContentType(usage == android.media.AudioAttributes.USAGE_ALARM
+                    ? android.media.AudioAttributes.CONTENT_TYPE_SPEECH : android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
                 .build());
-            p.setDataSource(c, AlertNotice.toneUri(c, tone));
+            p.setDataSource(getContext(), sound);
             p.setOnCompletionListener(done -> { if (preview == done) stopPreview(); });
             p.prepare();
             p.start();
             preview = p;
-            call.resolve();
+            previewName = name;
+            return true;
         } catch (Exception e) {
             p.release();
-            call.reject("could not play the tone");
+            return false;
         }
     }
 
-    private void stopPreview() {
+    private synchronized void stopPreview() {
         if (preview == null) return;
         try {
             preview.release();
@@ -313,8 +356,12 @@ public class AdhanPlugin extends Plugin {
             // already released
         }
         preview = null;
+        JSObject d = new JSObject();
+        d.put("sound", previewName);
+        notifyListeners("soundEnded", d);
     }
 
+    private String previewName = "";
     private android.media.MediaPlayer preview;
 
     /** D-ADHAN-3: the adhan voice, kept on the phone: "makkah" or "aaqib". */

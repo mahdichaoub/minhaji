@@ -1,0 +1,112 @@
+/* «الإعدادات» (S34). Only CSS variables. One page that scrolls down; cards as tall as what they hold. */
+.page[data-page='settings'] > .page-body { position: relative; }
+.st { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 14px var(--page-pad) calc(72px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 14px; }
+.st > * { flex: none; }
+.st.is-inside { animation: st-in var(--t-card) var(--ease-out) both; }
+@keyframes st-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.st .card { height: auto; overflow: visible; }
+
+/* D-EASY-5: the chips stay on top while the page scrolls; the row moves sideways when they do not all fit */
+.st-jump { position: sticky; top: -14px; z-index: 3; margin: -14px calc(-1 * var(--page-pad)) -4px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.st-jump-row { display: flex; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 8px var(--page-pad); }
+.st-jump-row::-webkit-scrollbar { display: none; }
+.st-jump button { flex: none; position: relative; min-height: var(--tap); padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color var(--t-micro), color var(--t-micro); }
+.st-jump button[aria-current='true'] { background: linear-gradient(160deg, var(--gold-hi), var(--gold)); border-color: var(--gold); color: var(--on-gold); font-weight: 700; }
+.st-jump button > i { position: absolute; top: 7px; inset-inline-end: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); border: 1.5px solid var(--surface); }
+.st-sec { display: flex; flex-direction: column; gap: 12px; }
+.st-sec + .st-sec { margin-top: 10px; }
+.st-group { margin: 6px 6px 0; font-family: var(--font-title); font-size: 21px; font-weight: 600; line-height: 1.4; color: var(--ink); outline: 0; }
+.st-card > h3.title { font-size: 17px; }
+.st-card { gap: 12px; padding: 16px; }
+
+/* ---------- rows ---------- */
+.st-row { width: 100%; min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; text-align: start; border: 0; background: none; }
+button.st-row { cursor: pointer; touch-action: manipulation; }
+button.st-row:active { transform: scale(0.985); }
+button.st-row:disabled { cursor: default; opacity: 0.6; }
+.st-sub > .st-row + .st-row, .st-fold-in > .st-row + .st-row { border-top: 1px solid var(--line); }
+.st-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.st-text b { font-size: 16px; font-weight: 600; line-height: 1.45; }
+.st-text small { font-size: 13px; line-height: 1.5; color: var(--mute); }
+.st-icon { flex: none; width: 42px; height: 42px; border-radius: var(--radius-small); display: grid; place-items: center; background: var(--soft); border: 1px solid var(--line); color: var(--accent); }
+.st-value { flex: none; max-width: 104px; font-size: 14px; line-height: 1.4; color: var(--mute); text-align: end; overflow-wrap: anywhere; }
+.st-value.is-warn { color: var(--danger); font-weight: 700; }
+.st-go { flex: none; display: grid; color: var(--mute); }
+.st-ok { flex: none; color: var(--accent); }
+.st-warn { color: var(--danger); }
+.st-step { flex: none; display: flex; align-items: center; gap: 4px; }
+.st-step b { min-width: 46px; text-align: center; font-size: 16px; }
+.st-sub { padding-inline-start: 12px; border-inline-start: 2px solid var(--line); }
+.st-sub > .st-row { min-height: 52px; padding: 2px 0; }
+
+.st-switch > i { flex: none; width: 52px; height: 30px; border-radius: 15px; background: var(--mute); position: relative; transition: background-color var(--t-micro) var(--ease); }
+.st-switch > i::after { content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); transition: transform var(--t-micro) var(--ease-out); }
+.st-switch[aria-checked='true'] > i { background: var(--accent); }
+.st-switch[aria-checked='true'] > i::after { transform: translateX(-22px); }
+
+/* ---------- choices ---------- */
+.st-choice { display: flex; flex-direction: column; gap: 8px; }
+.st-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.st-chips.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.st-chips button { min-height: var(--tap); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; line-height: 1.4; cursor: pointer; }
+.st-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+/* the kinds of reminder, a line between them */
+.st-list > .st-row + .st-row { border-top: 1px solid var(--line); }
+/* D-EASY-6: sounds, each with its play button */
+.st-sounds { display: flex; flex-direction: column; }
+.st-sound { display: flex; align-items: center; gap: 10px; }
+.st-sound + .st-sound { border-top: 1px solid var(--line); }
+.st-sound > .st-row { flex: 1; min-width: 0; min-height: 60px; cursor: pointer; }
+.st-dot { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--mute); color: var(--on-accent); }
+.st-sound > [aria-pressed='true'] .st-dot { background: var(--accent); border-color: var(--accent); }
+.st-field { display: flex; align-items: center; gap: 12px; }
+.st-field span { font-weight: 600; }
+.st-field select { flex: 1; min-width: 0; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); font: inherit; }
+.st-field select:disabled { opacity: 0.6; }
+
+/* ---------- a fold ---------- */
+.st-fold { padding: 0 16px; gap: 0; display: block; }
+.st-fold > summary { min-height: 60px; padding: 8px 0; display: flex; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+.st-fold > summary::-webkit-details-marker { display: none; }
+.st-fold > summary .st-go { transform: rotate(0deg); transition: transform var(--t-micro) var(--ease); }
+.st-fold[open] > summary .st-go { transform: rotate(-90deg); }
+.st-fold-in { padding: 4px 0 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); }
+
+/* a question inside «أسئلة شائعة» */
+.st-fold.is-inner + .st-fold.is-inner { border-top: 1px solid var(--line); }
+.st-fold.is-inner { padding: 0; }
+.st-fold.is-inner > .st-fold-in { border-top: 0; padding-top: 0; }
+.st-fold[open] > .st-fold-in .st-fold:not([open]) > summary .st-go { transform: none; }
+
+/* ---------- the look, the place, the mushaf paper ---------- */
+.st-looks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.st-looks button { min-width: 0; padding: 8px 6px 10px; display: flex; flex-direction: column; gap: 8px; border: 2px solid var(--line); border-radius: var(--radius-small); background: var(--surface); font-size: 14px; line-height: 1.4; cursor: pointer; }
+.st-looks button[aria-pressed='true'] { border-color: var(--accent); font-weight: 700; }
+.st-pic { height: 76px; display: flex; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); }
+.st-mini { flex: 1; background: var(--bg); display: flex; flex-direction: column; gap: 5px; }
+.st-mini i { height: 16px; margin: 0 5px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+.st-mini i:first-child { height: 20px; margin: 0; border: 0; border-radius: 0; background: var(--head); }
+.st-mini i:last-child { background: var(--accent); }
+.st-text > .st-city { font-size: 20px; }
+/* D-EASY-10: the day's times under the place, so every change shows at once */
+.st-times { margin: 0; padding: 10px 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 4px; border-radius: var(--radius-small); background: var(--bg); text-align: center; }
+.st-times dt { font-size: 14px; color: var(--mute); }
+.st-times dd { margin: 0; font-weight: 700; }
+.st-part { border-top: 1px solid var(--line); padding-top: 6px; }
+.st-paper { min-height: 132px; padding: 16px; display: grid; place-items: center; text-align: center; border-radius: var(--radius-small); background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-frame); }
+.st-ayah { font-family: var(--font-quran); line-height: 2.1; }
+.st-red { color: var(--paper-red); }
+
+/* «حُفظ»: over the page's foot, never in the way of a tap */
+.st-saved { position: absolute; inset-inline: var(--page-pad); bottom: calc(14px + env(safe-area-inset-bottom)); margin: 0 auto; width: fit-content; padding: 8px 20px; border-radius: 999px; background: var(--head); color: var(--head-ink); font-size: 15px; font-weight: 700; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity var(--t-micro), transform var(--t-micro) var(--ease-out); }
+.st-saved.is-on { opacity: 1; transform: none; }
+.st-saved.is-failed { background: var(--danger); color: var(--surface); border-radius: var(--radius-small); }
+
+/* D-EASY-9: what the phone must allow, a line each: a tick, or a button that opens the right page */
+.st-sum { margin: 0; font-weight: 700; line-height: 1.5; }
+.st-needs { list-style: none; margin: 0; padding: 0; }
+.st-needs > li + li { border-top: 1px solid var(--line); }
+.st-needs .st-dot { font-style: normal; font-weight: 700; font-size: 15px; line-height: 1; color: var(--ink); }
+.st-needs [data-ok='true'] .st-dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.st-needs [data-ok='false'] .st-dot { border-color: var(--danger); color: var(--danger); }
+.st-needs .btn { flex: none; }

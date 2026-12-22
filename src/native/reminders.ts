@@ -35,6 +35,12 @@ export async function askNotifications(): Promise<boolean> {
   return perm.display === 'granted';
 }
 
+/** Whether notifications are allowed now. Asks nothing (D-EASY-3: only a tap asks). */
+export async function notificationsAllowed(): Promise<boolean> {
+  if (!isPhoneApp()) return false;
+  return (await (await plugin()).ln.checkPermissions()).display === 'granted';
+}
+
 /** Whether the phone would still show its own permission window for notifications. */
 export async function canAskNotifications(): Promise<boolean> {
   if (!isPhoneApp()) return false;
@@ -74,12 +80,12 @@ export async function testAlerts(list: readonly { at: number; title: string; bod
 }
 
 /**
- * Replaces every reminder the phone holds with this list. Asks once for permission to show notifications; if the
- * answer is no, nothing is set. Returns how many reminders the phone now holds.
+ * Replaces every reminder the phone holds with this list. Asks nothing (D-EASY-3: `NotifyAsk` explains first, then
+ * asks); while notifications are not allowed, nothing is set. Returns how many reminders the phone now holds.
  */
 export async function syncReminders(list: readonly Reminder[], channelId?: string): Promise<number> {
   if (!isPhoneApp()) return 0;
-  if (!(await askNotifications())) return 0;
+  if (!(await notificationsAllowed())) return 0;
   const { ln } = await plugin();
   const pending = await ln.getPending();
   // the test reminders of «جرّب الأذان» (D-REMIND-1) and «جرّب التنبيه» (D-ALERTS-2) stay: a new plan must not cancel them

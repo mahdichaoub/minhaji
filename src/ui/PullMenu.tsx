@@ -36,6 +36,9 @@ export const APP_PAGES: MenuItem[] = [
 /** v23's bar and rail: the five main pages. */
 export const MAIN_MENU: MenuItem[] = APP_PAGES.slice(0, 5);
 
+/** D-EASY-1: the side menu is the five main pages, then the gear. Home's bar keeps the five; its gear is in the header. */
+export const SIDE_MENU: MenuItem[] = [...MAIN_MENU, { id: 'settings', label: 'الإعدادات', icon: 'settings' }];
+
 /** v23 slides the closing rail away in 0.42 s (line 3212). */
 export const MENU_LEAVE_MS = MOTION.panel;
 
@@ -54,7 +57,7 @@ export function usePullMenu(): PullMenuState {
 
 export function PullMenu({
   menu,
-  items = MAIN_MENU,
+  items = SIDE_MENU,
   current,
   onSelect,
 }: {

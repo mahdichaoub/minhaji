@@ -44,6 +44,8 @@ export interface AdhanPhoneState {
   alertLastAt?: number;
   /** D-ALERTS-5: an alert may open its full page over other apps («الظهور فوق التطبيقات»). */
   overlay?: boolean;
+  /** D-SET-1: the app may know the phone's place (read only; asking happens on the location switch). */
+  location?: boolean;
 }
 
 /** D-ADHAN-3: the adhan recordings: Makkah (Mahdi's recording, the default) or Aaqib Azeez (D-ADHAN-2). */
@@ -68,9 +70,13 @@ interface AdhanPlugin {
   ringNow(o: { prayer: PrayerName; title: string; body: string }): Promise<void>;
   setVoice(o: { voice: AdhanVoice }): Promise<void>;
   setTone(o: { tone: AlertTone }): Promise<void>;
-  playTone(o: { tone: AlertTone }): Promise<void>;
+  playTone(o: { tone: AlertTone | 'phone' }): Promise<void>;
+  /** D-EASY-6: an adhan voice, to hear it before choosing it. */
+  playVoice(o: { voice: AdhanVoice }): Promise<void>;
+  stopSound(): Promise<void>;
   reminderChannels(): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
+  addListener(e: 'soundEnded', fn: (d: { sound: string }) => void): Promise<PluginListenerHandle>;
   addListener(e: 'alertOpen', fn: (d: { open: string }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -138,11 +144,12 @@ export function onAlertOpen(fn: (page: string) => void): () => void {
 export type PhoneSwitch = 'notifications' | 'exact' | 'fullScreen' | 'battery';
 
 /** Opens the phone's setting for one switch (notifications are asked through the reminders link first). */
-export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart' | 'overlay'): Promise<void> {
+export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart' | 'overlay' | 'appPage'): Promise<void> {
   if (!isPhoneApp()) return;
   if (k === 'exact') await Adhan.openExactSetting();
   else if (k === 'fullScreen') await Adhan.openFullScreenSetting();
-  else if (k === 'battery') await Adhan.openBatterySetting();
+  // the app's own page in the phone's settings holds both the battery and the permissions
+  else if (k === 'battery' || k === 'appPage') await Adhan.openBatterySetting();
   else if (k === 'autostart') await Adhan.openAutostartSetting();
   else if (k === 'overlay') await Adhan.openOverlaySetting();
   else await Adhan.openNotificationSetting();
@@ -169,6 +176,41 @@ export async function setAlertTone(tone: AlertTone): Promise<void> {
   if (!isPhoneApp()) return;
   await Adhan.setTone({ tone });
   await Adhan.playTone({ tone }).catch(() => { /* no sound now: the choice is still kept */ });
+}
+
+/** D-EASY-7: keeps the alerts' tone without playing it. */
+export async function keepAlertTone(tone: AlertTone): Promise<void> {
+  if (isPhoneApp()) await Adhan.setTone({ tone });
+}
+
+const BUZZ = [300, 150, 300];
+/**
+ * D-EASY-7: plays a reminder's sound without choosing it: one of the app's tones, the phone's own notification sound, or
+ * the vibration of «اهتزاز فقط». The vibration gives back how long it lasts; a sound says itself when it ends.
+ */
+export async function playReminderSound(s: AlertTone | 'phone' | 'vibrate'): Promise<number | void> {
+  if (!isPhoneApp()) return;
+  if (s !== 'vibrate') return Adhan.playTone({ tone: s });
+  await Adhan.stopSound();
+  if (!navigator.vibrate?.(BUZZ)) throw new Error('no vibration');
+  return BUZZ.reduce((a, b) => a + b, 0);
+}
+
+/** D-EASY-6: plays an adhan voice without choosing it. Fails when the phone could not play it. */
+export async function playAdhanVoice(voice: AdhanVoice): Promise<void> {
+  if (isPhoneApp()) await Adhan.playVoice({ voice });
+}
+
+/** D-EASY-6: stops the sound being tried. */
+export async function stopSound(): Promise<void> {
+  if (isPhoneApp()) await Adhan.stopSound();
+}
+
+/** D-EASY-6: calls `fn` with the name of a tried sound when it ends. Returns the way to stop listening. */
+export function onSoundEnded(fn: (sound: string) => void): () => void {
+  if (!isPhoneApp()) return () => {};
+  const h = Adhan.addListener('soundEnded', (d) => fn(d.sound));
+  return () => { void h.then((x) => x.remove()); };
 }
 
 /** D-ALERTS-1: the reminder channels: the app's chime, the phone's sound, or vibrate only. */

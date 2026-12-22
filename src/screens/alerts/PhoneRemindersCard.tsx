@@ -22,7 +22,7 @@ const SAYS: Record<Exclude<ReminderState, 'no-app'>, string> = {
 };
 const ACT: Partial<Record<ReminderState, string>> = { late: 'اسمح بالتنبيه في وقته', off: 'فعّل التنبيهات' };
 
-const VOICES: readonly [AdhanVoice, string][] = [['makkah', 'أذان مكة'], ['aaqib', 'عاقب عزيز']];
+export const VOICES: readonly [AdhanVoice, string][] = [['makkah', 'أذان مكة'], ['aaqib', 'عاقب عزيز']];
 
 /** How long after «جرّب الأذان» the test adhan rings, and the test reminder after it. */
 export const TEST_ADHAN_MS = 60_000;
@@ -56,12 +56,12 @@ export function usePhoneSwitches(): [ReminderState | null, AdhanPhoneState | nul
 }
 
 /** Turns notifications on: the phone's own window when it still shows, otherwise the app's notification page. */
-async function fixNotifications(): Promise<void> {
+export async function fixNotifications(): Promise<void> {
   if (await canAskNotifications()) await fixReminders('off');
   else await openPhoneSetting('notificationPage');
 }
 
-function Switches({ state, adhan, again }: { state: ReminderState | null; adhan: AdhanPhoneState | null; again: () => void }) {
+export function Switches({ state, adhan, again }: { state: ReminderState | null; adhan: AdhanPhoneState | null; again: () => void }) {
   const rows: [string, string, boolean, () => Promise<void>, string][] = adhan
     ? [
         ['pg-phone-lock', 'الأذان على شاشة القفل', adhan.fullScreen, () => openPhoneSetting('fullScreen'), 'اسمح بالأذان على الشاشة'],
@@ -98,7 +98,7 @@ function Switches({ state, adhan, again }: { state: ReminderState | null; adhan:
 }
 
 /** D-REMIND-3: when the next adhan is set on the phone, and what happened at the last one. */
-function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
+export function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
   const { next, last } = adhanReportLines(adhan, now, RW);
   // D-ALERTS-3: the same two lines for the alerts
   const al = alertReportLines(adhan, now, RW);
@@ -112,8 +112,8 @@ function Report({ adhan, now }: { adhan: AdhanPhoneState; now: Date }) {
   );
 }
 
-export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), channel = 'rem_chime' }: { prayer?: PrayerName; now?: () => number; channel?: ReminderChannel }) {
-  const [state, adhan, again] = usePhoneSwitches();
+/** The three tries of the card («اسمع الأذان الآن», «جرّب التنبيه», «جرّب الأذان»), shared with «الإعدادات» (D-SET-1). */
+export function usePhoneTests({ prayer, now, channel, again }: { prayer: PrayerName; now: () => number; channel: ReminderChannel; again: () => void }) {
   const [tested, setTested] = useState<string | null>(null);
   const said = useRef<HTMLParagraphElement>(null);
   // D-REMIND-4: the answer shows at once and is brought into view, so a tap never looks like nothing happened.
@@ -158,6 +158,13 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
       })
       .catch(() => say('تعذّر إرسال التنبيهات على هذا الهاتف.'));
   };
+  const answer = tested ? <p ref={said} className="note" role="status" data-testid="pg-phone-tested"><b>{tested}</b></p> : null;
+  return { ringNow, tryIt, tryAlerts, answer };
+}
+
+export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), channel = 'rem_chime' }: { prayer?: PrayerName; now?: () => number; channel?: ReminderChannel }) {
+  const [state, adhan, again] = usePhoneSwitches();
+  const { ringNow, tryIt, tryAlerts, answer } = usePhoneTests({ prayer, now, channel, again });
   return (
     <section className="card pg-card" data-testid="pg-phone" aria-labelledby="pg-phone-h">
       <h2 id="pg-phone-h" className="title">التنبيهات على الهاتف</h2>
@@ -187,7 +194,7 @@ export function PhoneRemindersCard({ prayer = 'dhuhr', now = () => Date.now(), c
       <Button kind="primary" onClick={ringNow} data-testid="pg-phone-now">اسمع الأذان الآن</Button>
       <Button kind="primary" onClick={tryAlerts} data-testid="pg-phone-alerts">جرّب التنبيه (3 تنبيهات الآن)</Button>
       <Button onClick={tryIt} data-testid="pg-phone-test">جرّب الأذان والهاتف مقفل (بعد دقيقة)</Button>
-      {tested && <p ref={said} className="note" role="status" data-testid="pg-phone-tested"><b>{tested}</b></p>}
+      {answer}
     </section>
   );
 }

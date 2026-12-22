@@ -20,6 +20,7 @@ import { dayKey, formatTime } from '../../core/time';
 import type { Store } from '../../storage/store';
 import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMinuteClock, useOpeningDone, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
+import { AdhanBanner } from '../alerts/AdhanBanner';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
 import { skyPicture, type WeatherKind } from '../../core/weather';
@@ -96,6 +97,7 @@ export function Home({
   rem = DEFAULT_ADHAN,
   onRem,
   byLocation = false,
+  banner = true,
   now: fixedNow,
 }: {
   store: Store;
@@ -111,6 +113,8 @@ export function Home({
   onRem?: (rem: AdhanSetting) => void;
   /** The times follow where the phone is (D-LOC-1): the pin lights up and the header says so. */
   byLocation?: boolean;
+  /** Whether the adhan banner may show (D-EASY-2): not before the notification question is settled (D-EASY-3). */
+  banner?: boolean;
   /** For tests; otherwise the minute clock. */
   now?: Date;
 }) {
@@ -216,14 +220,17 @@ export function Home({
         </div>
         <div className={`home-hero hero-sky${night ? ' is-night' : ''}`} data-sky={night ? 'night' : 'day'}>
           <header className="home-greet">
-            <span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" /></span>
             <div className="home-where">
-              <p className="home-salam">السلام عليكم ورحمة الله</p>
+              <p className="home-salam"><span className={`home-pin${byLocation ? ' is-on' : ''}`} aria-hidden="true"><Icon name="pin" size={16} /></span>السلام عليكم ورحمة الله</p>
               <h1 className="home-city">{placeName(city)}{byLocation && <small className="home-byloc" data-testid="home-byloc"> · حسب موقعك</small>}</h1>
               <p className="home-date"><span>{hijriLabel(day, hijriOffset)}</span> · <span>{dateLabel}</span></p>
             </div>
             <span className="home-lsky" aria-hidden="true" data-testid="home-sky"><SkyMark night={night} weather={weather} /></span>
-            <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
+            {/* D-EASY-1: the gear beside the bell; the pin became a small mark beside the greeting to give it room */}
+            <div className="home-tools">
+              <div className="home-bell"><AlertBell alerts={alerts} onGo={onNavigate} /></div>
+              <button type="button" className="al-bell" aria-label="الإعدادات" data-testid="home-gear" onClick={() => onNavigate('settings')}><Icon name="settings" /></button>
+            </div>
           </header>
 
           <section ref={nowRef} className={`now-card${n.first ? '' : ' all-done'}`} aria-labelledby="now-k" data-testid="now-card">
@@ -251,6 +258,8 @@ export function Home({
         </div>
         <div className="home-sheet">
         {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
+
+        {banner && <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:phone')} />}
 
         <nav className="home-icons" aria-label="اختصارات">
           {ICONS.map((i) => (

@@ -140,12 +140,8 @@ const PATHS = {
   bellx: (<><path d="M6 17v-6a6 6 0 0 1 9.4-5M18 11v6l1.5 2H5" /><path d="M10 21.5a2.2 2.2 0 0 0 4 0M4 4l16 16" /></>),
   // v23's «ضبط الأوقات» sliders (reference line 1150).
   tune: (<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" {...soft} /><circle cx="9" cy="17" r="2.2" {...soft} /></>),
-  settings: (
-    <>
-      <circle cx="12" cy="12" r="3" {...soft} />
-      <path d="M12 3.5v2.3M12 18.2v2.3M3.5 12h2.3M18.2 12h2.3M6 6l1.6 1.6M16.4 16.4 18 18M6 18l1.6-1.6M16.4 7.6 18 6" />
-    </>
-  ),
+  /** D-EASY-1: a cog (the earlier dot with rays looked like the sun beside it on Home) */
+  settings: (<><path d="M10.1 5.3L10.4 2.8L13.6 2.8L13.9 5.3L15.5 5.9L17.4 4.4L19.6 6.6L18.1 8.5L18.7 10.1L21.2 10.4L21.2 13.6L18.7 13.9L18.1 15.5L19.6 17.4L17.4 19.6L15.5 18.1L13.9 18.7L13.6 21.2L10.4 21.2L10.1 18.7L8.5 18.1L6.6 19.6L4.4 17.4L5.9 15.5L5.3 13.9L2.8 13.6L2.8 10.4L5.3 10.1L5.9 8.5L4.4 6.6L6.6 4.4L8.5 5.9z" {...soft} /><circle cx="12" cy="12" r="3" /></>),
   // v23's own bar and rail icons (reference lines 1187-1191), S21.
   barHome: (<><path d="M4.5 21V11a7.5 7.5 0 0 1 15 0v10z" {...soft} /><path d="M9.5 21v-5.3a2.5 2.5 0 0 1 5 0V21" /><path d="M12 1.8v1.7" /></>),
   barToday: (<><rect x="4" y="3.5" width="16" height="17" rx="4" {...soft} /><path d="M8.5 9.2l1.6 1.6 2.9-3.2" /><path d="M8.5 15h7" /></>),

@@ -343,3 +343,6 @@
   background: linear-gradient(170deg, color-mix(in srgb, var(--gold) 12%, var(--surface)), var(--surface) 70%);
 }
 .qr-card.qr-tj small { font-size: 13px; color: var(--mute); }
+
+/* D-EASY-11: the reading speed in the header, as wide as its longest word */
+.qr-speed { width: auto; min-width: 84px; padding: 0 14px; border-radius: 999px; font-size: 15px; font-weight: 700; }

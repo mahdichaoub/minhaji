@@ -34,11 +34,10 @@ describe('native/reminders (S14)', () => {
     expect(sent[0].schedule.allowWhileIdle).toBe(true);
   });
 
-  it('asks for permission the first time, and sets nothing when the answer is no', async () => {
+  it('D-EASY-3: with no answer yet it asks nothing by itself (the sheet does), and sets nothing', async () => {
     ln.checkPermissions.mockResolvedValue({ display: 'prompt' });
-    ln.requestPermissions.mockResolvedValue({ display: 'denied' });
     expect(await syncReminders(list)).toBe(0);
-    expect(ln.requestPermissions).toHaveBeenCalledOnce();
+    expect(ln.requestPermissions).not.toHaveBeenCalled();
     expect(ln.schedule).not.toHaveBeenCalled();
   });
 

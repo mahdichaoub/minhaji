@@ -26,12 +26,12 @@ describe('D-ALERTS-1: «التنبيهات» on «الصلاة والتنبيه�
   it('each alert has its switch, on at first; a tap turns it off and saves it', () => {
     const saved = show();
     const card = screen.getByTestId('pg-alert-kinds');
-    for (const name of ['لم تسجّل الصلاة', 'الأذكار والورد', 'ذكرك وأعمالك في وقتها', 'ذكر الساعة', 'ليلة الجمعة والصيام', 'ليلة هادئة']) {
+    for (const name of ['لم تسجّل الصلاة', 'الأذكار والورد', 'أعمالك في وقتها', 'ذكر الساعة', 'ليلة الجمعة والصيام', 'لا تذكيرات ليلاً']) {
       expect(within(card).getByRole('switch', { name, hidden: true }).getAttribute('aria-checked')).toBe('true');
     }
     fireEvent.click(within(card).getByRole('switch', { name: 'ذكر الساعة', hidden: true }));
     expect(saved.at(-1)!.alerts).toMatchObject({ hour: false, ends: true });
-    fireEvent.click(within(card).getByRole('switch', { name: 'ليلة هادئة', hidden: true }));
+    fireEvent.click(within(card).getByRole('switch', { name: 'لا تذكيرات ليلاً', hidden: true }));
     expect(saved.at(-1)!.alerts).toMatchObject({ hour: false, quiet: false });
   });
 

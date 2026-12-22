@@ -1,6 +1,6 @@
 // The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat» opens «الصلاة والتنبيهات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu; «تقدّمي» (S11) reads the saved days. A page id with no page yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
 import { Home } from './screens/home/Home';
 import { Today, type TodayStart } from './screens/today/Today';
@@ -12,13 +12,14 @@ import { Library } from './screens/library/Library';
 import { tajwid } from './tajwid';
 import { Programme } from './screens/programme/Programme';
 import { Progress } from './screens/progress/Progress';
+import { isSettingsPage, isSettingsSection, SettingsScreen, type SettingsPart, type SettingsSection } from './screens/settings/SettingsScreen';
 import { programmeWords } from './content';
 import { dayAndPeriod } from './core/day';
 import { personalSchedule } from './core/programme';
 import { buildPlan, planSchedule } from './core/plan';
 import { loadPlan } from './storage/plan';
 import { hmToMinutes } from './core/time';
-import { loadProgramme, loadSettings, saveSettings, type Settings } from './storage/programme';
+import { loadProgramme, openStore, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
 import { createStore, memoryBackend, type Backend } from './storage/store';
 import { onAlertOpen } from './native/adhan';
@@ -28,6 +29,7 @@ import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
 import { AdhanScreen, useAdhanNow } from './screens/adhan/AdhanScreen';
 import { AlertToast } from './screens/alerts/AlertToast';
+import { NotifyAsk, useNotifyAsk } from './screens/alerts/NotifyAsk';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
 import { PlaceAsk, PlaceToast, usePlace } from './screens/place/usePlace';
 import { isPhoneApp } from './native/reminders';
@@ -59,7 +61,7 @@ function phoneBackend(): Backend {
  * Pages can carry where to open: «today:left» (what is left today), «today:guide» (guided mode, S27), «today:<time>:<act>» (one act),
  * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
-export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; index?: true } {
+export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; index?: true; section?: SettingsSection } {
   const [id = 'home', a, b] = page.split(':');
   // D-TAJWID-MUSHAF-1: «quran:index» opens the Mushaf on its index (back from «دروس التجويد»)
   if (id === 'quran' && a === 'index') return { id, index: true };
@@ -76,6 +78,8 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
     const n = Number(a);
     return a && Number.isInteger(n) && n >= 1 && n <= 42 ? { id, hadith: n } : { id };
   }
+  // S34, D-EASY-5: «settings:<section>» opens «الإعدادات» at a section, or one of its two pages (quran, wird)
+  if (id === 'settings') return isSettingsSection(a) ? { id, section: a } : { id };
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
   if (a === 'guide') return { id, start: { guide: true } };
@@ -123,18 +127,19 @@ function useLookSwitch(now: Date, fajr: Date, maghrib: Date, city: Settings['cit
 
 /** `splash`: play the opening animation over the app (main.tsx turns it on at launch; tests leave it off). */
 export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
-  const store = useMemo(() => createStore(backend ?? phoneBackend()), [backend]);
+  // Someone new starts calm (D-EASY-8); everyone else opens with what they had.
+  const { store, settings: first } = useMemo(() => openStore(createStore(backend ?? phoneBackend()), isPhoneApp()), [backend]);
   // On the phone app, someone who has not chosen is asked once whether the times follow their location (D-LOC-1).
-  const [settings, setSettings] = useState<Settings>(() => loadSettings(store, isPhoneApp()));
+  const [settings, setSettings] = useState<Settings>(first);
   const latest = useRef(settings);
   /** The gallery's own night/light switch, for its screen pictures only (never saved). */
   const [galleryLook, setGalleryLook] = useState<LookSetting | null>(null);
   const changeSettings = (s: Settings) => {
     latest.current = s;
     setSettings(s);
-    saveSettings(store, s);
+    return saveSettings(store, s);
   };
-  const where = usePlace(settings, (fn) => changeSettings(fn(latest.current)));
+  const where = usePlace(settings, (fn) => { changeSettings(fn(latest.current)); });
   const { city, hoff, off } = settings;
   const now = new Date();
   const t = prayerTimes(now, city, off);
@@ -160,7 +165,24 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
-  const go = (id: string) => setPage(id);
+  const notify = useNotifyAsk(store, page === 'home' && settings.where !== 'ask' && !adhanNow);
+  // S34: back from «الإعدادات» goes to the page it was opened from, at whatever section it is. Its two own pages (the
+  // mushaf's, the wird's) and «برنامجي» opened from it come back to the section they were opened from (D-EASY-5); an own
+  // page opened straight (the mushaf's index) goes back there at once.
+  const settingsAt = useRef<SettingsPart>('adhan');
+  const onSettingsAt = useCallback((at: SettingsPart) => { settingsAt.current = at; }, []);
+  const settingsFrom = useRef({ page: 'home', opened: 'settings', inside: false });
+  const programmeFrom = useRef<string | null>(null);
+  const go = (id: string) => {
+    const from = parsePage(page).id, to = parsePage(id).id;
+    if (to === 'settings') {
+      if (from !== 'settings' && !(from === 'programme' && programmeFrom.current)) {
+        settingsFrom.current = { page: from === 'quran' ? 'quran:index' : from === 'today' ? 'today' : page, opened: id, inside: false };
+      } else settingsFrom.current = { ...settingsFrom.current, ...(from === 'settings' ? { opened: 'settings', inside: true } : { inside: false }) };
+    }
+    programmeFrom.current = from === 'settings' && to === 'programme' ? (isSettingsPage(parsePage(page).section) ? page : `settings:${settingsAt.current}`) : null;
+    setPage(id);
+  };
   // D-ADHKAR-START-1: «اقرأ الأذكار» on a phone alert opens that adhkar list
   useEffect(() => onAlertOpen(setPage), []);
   // v23's tap bounce and the tapped box that screens open from (S21)
@@ -169,10 +191,10 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(() => installDailyBackup(store), [store]);
 
   const renderPage = (page: string) => {
-    const { id: pageId, start, at, pg, hadith, index } = parsePage(page);
+    const { id: pageId, start, at, pg, hadith, index, section } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
-      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} />
+      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} banner={notify.settled} />
     ) : pageId === 'today' ? (
       <Today key={page} store={store} start={start} {...place} schedule={schedule} plan={plan} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (
@@ -190,7 +212,11 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     ) : pageId === 'programme' ? (
       <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
         onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}
-        tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={home} />
+        tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={() => (programmeFrom.current ? go(programmeFrom.current) : home())} />
+    ) : pageId === 'settings' ? (
+      <SettingsScreen key={page} store={store} settings={settings} onSettings={changeSettings} section={section} inside={settingsFrom.current.inside}
+        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last} onNavigate={go} onAt={onSettingsAt}
+        onBack={() => (isSettingsPage(section) && settingsFrom.current.opened !== page ? go(`settings:${settingsAt.current}`) : setPage(settingsFrom.current.page))} />
     ) : pageId === 'progress' ? (
       <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
     ) : (
@@ -209,8 +235,9 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} onOpen={go} />}
         {hash !== '#gallery' && (
           <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
-            onPick={() => { where.byHand(); setPage('programme:salat'); }} onClose={where.byHand} />
+            onPick={() => { where.byHand(); go('settings:place'); }} onClose={where.byHand} />
         )}
+        {hash !== '#gallery' && <NotifyAsk open={notify.open} onAllow={notify.allow} onLater={notify.later} />}
         {hash !== '#gallery' && <PlaceToast text={where.toast} />}
         {hash !== '#gallery' && adhanNow && <AdhanScreen now={adhanNow} city={city} onClose={closeAdhan} />}
         {splash && hash !== '#gallery' && <Splash />}

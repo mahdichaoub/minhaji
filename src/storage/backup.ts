@@ -10,6 +10,7 @@
  */
 import type { SaveResult, Store } from './store';
 import { SCHEMA_VERSION } from './store';
+import { ASK_KEY } from './ask';
 import { dayKey } from '../core/time';
 import { WEATHER_KEY } from './weather';
 
@@ -37,7 +38,9 @@ export type ReadResult =
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const KEY_OK = /^[a-z][a-z0-9]*(\.[a-z0-9-]+)*$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const keyOk = (k: string): boolean => k.length <= 64 && KEY_OK.test(k) && k !== UNDO_KEY && k !== WEATHER_KEY; // the last forecast is not the user's data
+/** Records about this phone, not about the person: never in a backup, never touched by a restore (D-EASY-2). */
+const STAYS = new Set<string>([UNDO_KEY, ASK_KEY]);
+const keyOk = (k: string): boolean => k.length <= 64 && KEY_OK.test(k) && !STAYS.has(k) && k !== WEATHER_KEY; // the last forecast is not the person's data either: never in a backup, asked again after a restore (D-WEATHER-1)
 
 /** Every saved record, as it is now. */
 export function currentRecords(store: Store): Records {
@@ -182,7 +185,7 @@ const failed = (r: SaveResult): r is { ok: false; error: string } => !r.ok;
 
 function replaceAll(store: Store, records: Records): SaveResult {
   for (const k of store.keys()) {
-    if (k === UNDO_KEY) continue;
+    if (STAYS.has(k)) continue;
     const r = store.remove(k);
     if (failed(r)) return r;
   }
