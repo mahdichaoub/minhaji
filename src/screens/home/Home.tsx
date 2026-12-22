@@ -20,6 +20,7 @@ import { dayKey, formatTime } from '../../core/time';
 import type { Store } from '../../storage/store';
 import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMinuteClock, useOpeningDone, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
+import { AdhanBanner } from '../alerts/AdhanBanner';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
 import './home.css';
@@ -237,6 +238,8 @@ export function Home({
         </div>
         <div className="home-sheet">
         {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
+
+        <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:alerts')} />
 
         <nav className="home-icons" aria-label="اختصارات">
           {ICONS.map((i) => (

@@ -100,4 +100,28 @@ export function alertReportLines(r: AlertReport, now: Date, words: Record<string
   return { next, last };
 }
 
+/** D-EASY-2: what on the phone may stop the adhan, the worst first; null when nothing does. */
+export type AdhanTrouble = 'off' | 'lock' | 'battery';
+export function adhanTrouble(p: { notifications: boolean; fullScreen: boolean; battery: boolean }): AdhanTrouble | null {
+  return !p.notifications ? 'off' : !p.fullScreen ? 'lock' : !p.battery ? 'battery' : null;
+}
+
+/** D-EASY-2: after this long past its time, an adhan that did not ring counts as missed. */
+export const MISSED_AFTER_MS = 2 * 60000;
+/**
+ * D-EASY-2: when an adhan last went wrong, or 0: the phone blocked it or its sound failed, or the phone still holds an
+ * adhan whose time has passed and none rang since (missed). A phone on silent is the person's own choice.
+ */
+export function troubleAt(r: Pick<AdhanReport, 'nextAt' | 'last' | 'lastAt'>, now: number): number {
+  const lastAt = r.lastAt ?? 0;
+  const failed = r.last === 'blocked' || r.last === 'error' ? lastAt : 0;
+  const missed = r.nextAt && r.nextAt < now - MISSED_AFTER_MS && lastAt < r.nextAt ? r.nextAt : 0;
+  return Math.max(failed, missed);
+}
+
+/** D-EASY-2 (Mahdi's pick 6A): «لاحقاً» hides the banner this long, or until an adhan goes wrong. */
+export const LATER_MS = 3 * 86400000;
+export const showBanner = (later: number | undefined, bad: number, now: number): boolean =>
+  later === undefined || later > now || now - later >= LATER_MS || bad > later;
+
 const isPrayerName = (p: unknown): p is PrayerName => typeof p === 'string' && (PK as readonly string[]).includes(p);
