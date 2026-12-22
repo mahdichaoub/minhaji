@@ -230,6 +230,15 @@ describe('Home as v23 (S27)', () => {
     for (const b of tiles) expect((b as HTMLElement).style.getPropertyValue('--c1')).not.toBe('');
   });
 
+  it('D-TILES-1: each square shows its own picture; the name under it stays its label', () => {
+    show();
+    const tiles = Array.from(document.querySelectorAll('.home-icons button'));
+    const pics = tiles.map((b) => b.querySelector<HTMLImageElement>('.home-orb img')!);
+    expect(new Set(pics.map((p) => p.getAttribute('src'))).size).toBe(4);
+    for (const p of pics) { expect(p.getAttribute('alt')).toBe(''); expect(p.getAttribute('aria-hidden')).toBe('true'); }
+    expect(screen.getByRole('button', { name: 'المصحف' })).toBe(tiles[0]);
+  });
+
   it('v23 hdeck: 5 cards, no alerts card of their own; the alerts sit on top of the first card', () => {
     show(new Date(2026, 11, 15, 21, 15));
     expect(document.querySelectorAll('.deck-card').length).toBe(5);

@@ -24,6 +24,7 @@ import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
 import { skyPicture, type WeatherKind } from '../../core/weather';
 import { SKIES } from '../../ui/skies';
+import { TILE_PICTURES } from '../../ui/tiles';
 import { useWeather } from './useWeather';
 import './home.css';
 
@@ -43,15 +44,15 @@ export function miniShown(cardTop: number, cardHeight: number, top: number): boo
 export { nextPrayer } from '../../core/calendar';
 const NO_OFFSETS: PrayerOffsets = {};
 
-/** v23 `nav.qa` (reference 557, CSS 3318–3320): 4 filled squares, each in its own colours (TILES), white icon. */
+/** v23 `nav.qa` (reference 557, CSS 3318–3320): 4 filled squares, each in its own colours (TILES); since D-TILES-1 each shows its own 3D picture. */
 /** Home's first entrance plays once each time the app opens (D-PREM-4), not on every return to Home. */
 let entered = false;
 
-const ICONS: { id: keyof typeof TILES; label: string; icon: IconName }[] = [
-  { id: 'quran', label: 'المصحف', icon: 'quran' },
-  { id: 'nawawi', label: 'الأربعون', icon: 'nawawi' },
-  { id: 'tasbih', label: 'التسبيح', icon: 'tasbih' },
-  { id: 'calendar', label: 'التقويم', icon: 'calendar' },
+const ICONS: { id: keyof typeof TILES; label: string }[] = [
+  { id: 'quran', label: 'المصحف' },
+  { id: 'nawawi', label: 'الأربعون' },
+  { id: 'tasbih', label: 'التسبيح' },
+  { id: 'calendar', label: 'التقويم' },
 ];
 
 /**
@@ -255,7 +256,7 @@ export function Home({
           {ICONS.map((i) => (
             <button key={i.id} type="button" onClick={() => onNavigate(i.id)} data-tile={i.id}
               style={{ '--c1': TILES[i.id][0], '--c2': TILES[i.id][1] } as CSSProperties}>
-              <span className="home-orb"><Icon name={i.icon} /></span>
+              <span className="home-orb"><img src={TILE_PICTURES[i.id]} alt="" aria-hidden="true" decoding="async" draggable={false} /></span>
               <span>{i.label}</span>
             </button>
           ))}

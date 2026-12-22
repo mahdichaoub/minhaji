@@ -262,7 +262,6 @@
     inset 0 -6px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
   transition: transform var(--t-micro) var(--ease);
 }
-.home-orb svg { width: 60%; height: 60%; overflow: visible; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent)); }
 .home-icons button:active .home-orb { transform: scale(0.94); }
 /* Mahdi's pick A "gold line" (16 Dec 2026, D-GOLD-1): deep green tiles, a thin gold frame and gold icons. */
 .home-orb {
@@ -275,7 +274,9 @@
     inset 0 0 0 3px var(--gl-tile-mid),
     inset 0 0 0 4px color-mix(in srgb, var(--gl-gold) 35%, transparent);
 }
-.home-orb svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gl-gold) 45%, transparent)); }
+/* D-TILES-1: a 3D picture fills the square, inside the thin gold frame; the green ground shows only while it loads */
+.home-orb { overflow: hidden; }
+.home-orb img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; display: block; pointer-events: none; }
 
 /* The deck of the day: at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
 .home-deck { flex: 1 0 460px; min-height: 460px; display: flex; flex-direction: column; min-width: 0; }
