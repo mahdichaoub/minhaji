@@ -44,6 +44,8 @@ export interface AdhanPhoneState {
   alertLastAt?: number;
   /** D-ALERTS-5: an alert may open its full page over other apps («الظهور فوق التطبيقات»). */
   overlay?: boolean;
+  /** D-SET-1: the app may know the phone's place (read only; asking happens on the location switch). */
+  location?: boolean;
 }
 
 /** D-ADHAN-3: the adhan recordings: Makkah (Mahdi's recording, the default) or Aaqib Azeez (D-ADHAN-2). */
@@ -138,11 +140,12 @@ export function onAlertOpen(fn: (page: string) => void): () => void {
 export type PhoneSwitch = 'notifications' | 'exact' | 'fullScreen' | 'battery';
 
 /** Opens the phone's setting for one switch (notifications are asked through the reminders link first). */
-export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart' | 'overlay'): Promise<void> {
+export async function openPhoneSetting(k: Exclude<PhoneSwitch, 'notifications'> | 'notificationPage' | 'autostart' | 'overlay' | 'appPage'): Promise<void> {
   if (!isPhoneApp()) return;
   if (k === 'exact') await Adhan.openExactSetting();
   else if (k === 'fullScreen') await Adhan.openFullScreenSetting();
-  else if (k === 'battery') await Adhan.openBatterySetting();
+  // the app's own page in the phone's settings holds both the battery and the permissions
+  else if (k === 'battery' || k === 'appPage') await Adhan.openBatterySetting();
   else if (k === 'autostart') await Adhan.openAutostartSetting();
   else if (k === 'overlay') await Adhan.openOverlaySetting();
   else await Adhan.openNotificationSetting();

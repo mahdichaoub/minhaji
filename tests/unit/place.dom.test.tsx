@@ -63,7 +63,7 @@ describe('prayer times by location', () => {
     render(<App backend={be} />);
     fireEvent.click(screen.getByRole('button', { name: 'اختيار المدينة' }));
     expect(loadSettings(createStore(be)).where).toBe('city');
-    expect(screen.getByTestId('pg-city')).toBeTruthy();
+    expect(screen.getByTestId('st-place')).toBeTruthy();
     expect(asked).toBe(0);
   });
 

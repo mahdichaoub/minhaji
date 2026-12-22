@@ -543,6 +543,7 @@ export function Today({
           <i aria-hidden="true" />
         </button>
         <p className="note">عند إتمام عمل ينتقل الورد إلى العمل التالي، ثم إلى الوقت التالي. في الإرشاد «▶ ابدأ» يبقى الانتقال دائماً.</p>
+        <Button icon="settings" onClick={() => { setSettings(false); onNavigate('settings:wird'); }}>كل إعدادات الورد</Button>
       </Sheet>
 
       <LeftTodayView

@@ -303,3 +303,9 @@
 - Why: Mahdi 21 Dec 14:01 (three asks in one message). Stacked on PR 92 (D-ADHKAR-START-1), which added the button mechanism.
 - Tests: tests/unit/alert-go.test.ts (7), phone-setup.dom (2 new), tajwid.dom (3 moved to the Mushaf), tajwid-module, e2e tajwid.spec at 3 sizes; full unit suite green.
 - Rollback: revert the commit (alerts keep «حسناً» only except the adhkar start; the chime comes back; tajwid back in the Library).
+
+## S34 · «الإعدادات» in one place (D-SET-1) · 22 Dec 2026
+- What: `src/screens/settings/` (home page, 7 groups), page ids `settings` and `settings:<group>`; gears on «برنامجي» and the mushaf's index; the calendar's «ضبط الأوقات» and the first-run «اختيار المدينة» open «الموقع وأوقات الصلاة»; Adhan plugin `state.location`.
+- Why: Mahdi 22 Dec, "Complete settings UX/UI redesign".
+- Tests: 1098 unit and screen tests green; e2e green but the known nawawi 360×560 (2, fail on main too). New: settings-page.dom, settings-phone.dom, settings.spec.
+- Rollback: revert the commit; saved data is the same.

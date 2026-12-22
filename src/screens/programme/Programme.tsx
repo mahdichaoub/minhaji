@@ -15,11 +15,11 @@ import {
 } from '../../core/programme';
 import { formatTime } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
-import { loadProgramme, saveProgramme, type LookSetting, type Settings } from '../../storage/programme';
+import { loadProgramme, saveProgramme, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
 import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import { nextPrayer } from '../../core/adhan';
-import type { AlertSettings } from '../../core/alerts';
+import { ALERT_KIND_NAMES, LOOK_NAMES, PRAYER_TIME_NAMES, REMINDER_TONES } from '../../core/settings-words';
 import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
 import { reminderChannel } from '../alerts/usePhoneReminders';
 import { BackupCard } from './BackupCard';
@@ -32,25 +32,9 @@ const TABS: [ProgrammeTab, string][] = [['prog', 'أذكاري وبرنامجي'
 /** Rows per card, so a long prayer time is split over cards that fit the screen. */
 const ROWS = 5;
 const COUNTS = [1, 3, 7, 10, 33, 100];
-const OFF_NAMES: Record<PrayerKey, string> = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
-const LOOKS: [LookSetting, string][] = [['auto', 'تلقائي: نهار وليل'], ['light', 'فاتح دائماً'], ['night', 'ليلي دائماً']];
-
 type Draft = Omit<MyDhikr, 'id'> & { id?: string };
 const NEW: Draft = { t: '', n: 1, w: 'after', p: [], at: '10:00', on: true };
 const newId = () => 'm' + Date.now().toString(36);
-
-/** D-ALERTS-1: the alerts that can be switched off on «أنواع التنبيهات» (the adhan keeps its bells), and the quiet night. */
-const KINDS: readonly [Exclude<keyof AlertSettings, 'tone'>, string, string][] = [
-  ['ends', 'لم تسجّل الصلاة', 'قبل خروج وقتها بنصف ساعة، والعشاء بعد ساعتين'],
-  // D-ADHKAR-START-1
-  ['start', 'حان وقت الأذكار', 'الصباح بعد الفجر بثلث ساعة، المساء بعد العصر بنصف ساعة، النوم بعد العشاء بساعتين'],
-  ['left', 'الأذكار والورد', 'إن بقيت أذكار الصباح أو المساء أو الورد'],
-  ['own', 'ذكرك وأعمالك في وقتها', 'ما اخترته في «برنامجي» بساعة أو بعد صلاة'],
-  ['hour', 'ذكر الساعة', 'عند كل ساعة جديدة من الفجر إلى العاشرة والنصف ليلاً'],
-  ['eve', 'ليلة الجمعة والصيام', 'بعد العشاء بنصف ساعة'],
-  ['quiet', 'ليلة هادئة', 'لا تذكير من بعد العشاء بساعتين إلى الفجر، ويبقى الأذان'],
-];
-const TONES: readonly [AlertSettings['tone'], string][] = [['chime', 'نغمة منهاجي'], ['phone', 'صوت الهاتف']];
 
 function Switch({ on, label, disabled, onChange }: { on: boolean; label: string; disabled?: boolean; onChange: () => void }) {
   return (
@@ -281,11 +265,11 @@ export function Programme({
     };
     return (
       <div key={k} className="pg-row">
-        <span className="pg-name"><b>{OFF_NAMES[k]}</b><small className="num">{formatTime(times[k])}</small></span>
+        <span className="pg-name"><b>{PRAYER_TIME_NAMES[k]}</b><small className="num">{formatTime(times[k])}</small></span>
         <span className="pg-step">
-          <IconButton icon="minus" label={`${OFF_NAMES[k]} قبل دقيقة`} onClick={() => set(-1)} />
+          <IconButton icon="minus" label={`${PRAYER_TIME_NAMES[k]} قبل دقيقة`} onClick={() => set(-1)} />
           <b className="num" data-testid={`pg-off-${k}`}>{v > 0 ? '+' : ''}{v} د</b>
-          <IconButton icon="plus" label={`${OFF_NAMES[k]} بعد دقيقة`} onClick={() => set(1)} />
+          <IconButton icon="plus" label={`${PRAYER_TIME_NAMES[k]} بعد دقيقة`} onClick={() => set(1)} />
         </span>
       </div>
     );
@@ -342,7 +326,7 @@ export function Programme({
       {settings.rem.sound && (
         // D-ALERTS-1: the reminders' sound (the adhan keeps its own voice)
         <div className="pg-chips" role="group" aria-label="نغمة التذكيرات" data-testid="pg-alert-tone">
-          {TONES.map(([v, n]) => (
+          {REMINDER_TONES.map(([v, n]) => (
             <button key={v} type="button" aria-pressed={settings.alerts.tone === v} onClick={() => onSettings({ ...settings, alerts: { ...settings.alerts, tone: v } })}>{n}</button>
           ))}
         </div>
@@ -353,7 +337,7 @@ export function Programme({
       <h2 id="pg-kinds-h" className="title">أنواع التنبيهات</h2>
       <p className="note">اختر ما يصلك، في التطبيق وعلى الهاتف والتطبيق مغلق.</p>
       <div className="pg-rows">
-        {KINDS.map(([k, name, small]) => (
+        {ALERT_KIND_NAMES.map(([k, name, small]) => (
           <div key={k} className="pg-row">
             <span className="pg-name"><b>{name}</b><small>{small}</small></span>
             <Switch on={settings.alerts[k]} label={name} onChange={() => onSettings({ ...settings, alerts: { ...settings.alerts, [k]: !settings.alerts[k] } })} />
@@ -366,7 +350,7 @@ export function Programme({
       <h2 id="pg-look-h" className="title">المظهر</h2>
       <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>
       <div className="pg-chips pg-looks" role="group" aria-label="الألوان">
-        {LOOKS.map(([v, n]) => (
+        {LOOK_NAMES.map(([v, n]) => (
           <button key={v} type="button" aria-pressed={settings.look === v} onClick={() => onSettings({ ...settings, look: v })}>{n}</button>
         ))}
       </div>
@@ -377,7 +361,8 @@ export function Programme({
 
   const cards = tab === 'prog' ? [myCard, ...formCards, ...periodCards] : salatCards;
   return (
-    <PageShell title="برنامجي" page="programme" subtitle="اختر أذكارك وعددها ووقتها، وهدف ختمتك، والتنبيهات." onNavigate={onNavigate}>
+    <PageShell title="برنامجي" page="programme" subtitle="اختر أذكارك وعددها ووقتها، وهدف ختمتك، والتنبيهات." onNavigate={onNavigate}
+      actions={<IconButton icon="settings" label="الإعدادات" onClick={() => onNavigate('settings')} />}>
       <div className="pg" data-testid="programme">
         <div className="pg-tabs" role="tablist" aria-label="أقسام برنامجي">
           {TABS.map(([k, n]) => (

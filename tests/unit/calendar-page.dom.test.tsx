@@ -108,6 +108,6 @@ describe('«التقويم وأوقات الصلاة» (S09)', () => {
   it('the head button opens «الصلاة والتنبيهات» (S10)', () => {
     const { go } = show();
     fireEvent.click(screen.getByRole('button', { name: 'ضبط الأوقات' }));
-    expect(go).toHaveBeenCalledWith('programme:salat');
+    expect(go).toHaveBeenCalledWith('settings:place');
   });
 });
