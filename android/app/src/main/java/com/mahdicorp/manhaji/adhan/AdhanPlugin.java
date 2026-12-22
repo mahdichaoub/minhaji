@@ -293,14 +293,19 @@ public class AdhanPlugin extends Plugin {
         call.resolve();
     }
 
-    /** D-ALERT-TONE-1: plays a tone once, so it can be heard before it is chosen. */
+    /** D-ALERT-TONE-1: plays a tone once, so it can be heard before it is chosen; "phone" (D-EASY-7): the phone's own sound. */
     @PluginMethod
     public void playTone(PluginCall call) {
         Context c = getContext();
         String tone = AlertNotice.tone(c);
         String asked = call.getString("tone", "");
         for (String x : AlertNotice.TONES) if (x.equals(asked)) tone = x;
-        if (preview(tone, AlertNotice.toneUri(c, tone), android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)) call.resolve();
+        Uri sound = AlertNotice.toneUri(c, tone);
+        if ("phone".equals(asked)) {
+            tone = asked;
+            sound = android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_NOTIFICATION);
+        }
+        if (sound != null && preview(tone, sound, android.media.AudioAttributes.USAGE_NOTIFICATION_EVENT)) call.resolve();
         else call.reject("could not play the tone");
     }
 

@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
 // S34 (D-SET-1): inside the Android app «الإعدادات» shows what the phone allows, and opening it asks for nothing.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
 const phone = vi.hoisted(() => ({
   state: 'on' as 'on' | 'late' | 'off',
   adhan: { fullScreen: true, exact: true, notifications: true, battery: true, voice: 'makkah', tone: 'nada', location: false as boolean | undefined },
   ask: vi.fn(), open: vi.fn((_k: string) => Promise.resolve()), voice: vi.fn((_v: string) => Promise.resolve()),
-  play: vi.fn((_v: string) => Promise.resolve()), stop: vi.fn(() => Promise.resolve()), ended: null as ((s: string) => void) | null,
+  play: vi.fn((_v: string) => Promise.resolve()), stop: vi.fn(() => Promise.resolve()),
+  tone: vi.fn((_v: string) => Promise.resolve()), sound: vi.fn((_v: string): Promise<number | void> => Promise.resolve()), ended: null as ((s: string) => void) | null,
 }));
 vi.mock('../../src/native/reminders', async (orig) => ({
   ...(await orig<typeof import('../../src/native/reminders')>()),
@@ -20,7 +21,7 @@ vi.mock('../../src/native/adhan', async (orig) => ({
   ...(await orig<typeof import('../../src/native/adhan')>()),
   adhanPhoneState: () => Promise.resolve(phone.adhan),
   openPhoneSetting: phone.open, setAdhanVoice: phone.voice,
-  playAdhanVoice: phone.play, stopSound: phone.stop, onSoundEnded: (fn: (s: string) => void) => { phone.ended = fn; return () => { phone.ended = null; }; },
+  playAdhanVoice: phone.play, stopSound: phone.stop, keepAlertTone: phone.tone, playReminderSound: phone.sound, onSoundEnded: (fn: (s: string) => void) => { phone.ended = fn; return () => { phone.ended = null; }; },
 }));
 import { SettingsScreen, type SettingsSection } from '../../src/screens/settings/SettingsScreen';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/storage/programme';
@@ -29,9 +30,10 @@ import { BackProvider } from '../../src/ui';
 
 beforeEach(() => { phone.state = 'on'; phone.adhan = { ...phone.adhan, location: false }; vi.clearAllMocks(); });
 afterEach(cleanup);
+const saved = vi.fn((_s: Settings) => ({ ok: true as const }));
 const show = (section?: SettingsSection, settings: Settings = DEFAULT_SETTINGS) => render(
   <BackProvider browserHistory={false}>
-    <SettingsScreen store={createStore(memoryBackend())} settings={settings} onSettings={() => ({ ok: true })} section={section}
+    <SettingsScreen store={createStore(memoryBackend())} settings={settings} onSettings={saved} section={section}
       onAutoPlace={vi.fn()} onNavigate={vi.fn()} onBack={vi.fn()} />
   </BackProvider>,
 );
@@ -69,7 +71,8 @@ describe('what the phone allows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'اسمع أذان مكة' }));
     await screen.findByRole('button', { name: 'أوقف أذان مكة' });
     act(() => phone.ended!('makkah'));
-    expect(screen.getByRole('button', { name: 'اسمع أذان مكة' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'اسمع أذان مكة' }));
+    await screen.findByRole('button', { name: 'أوقف أذان مكة' });
     cleanup();
     expect(phone.stop).toHaveBeenCalledTimes(2);
   });
@@ -78,8 +81,47 @@ describe('what the phone allows', () => {
     phone.play.mockRejectedValueOnce(new Error('no'));
     show('adhan');
     fireEvent.click(await screen.findByRole('button', { name: 'اسمع أذان مكة' }));
-    expect((await screen.findByRole('alert')).textContent).toContain('لم يعمل الصوت');
+    expect((await screen.findByRole('alert')).textContent).toContain('لم يعمل الآن');
     expect(screen.getByRole('button', { name: 'اسمع أذان مكة' })).toBeTruthy();
+  });
+
+  describe('one list for the reminders\' sound (D-EASY-7)', () => {
+    const chosen = () => within(screen.getByTestId('st-sound')).getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.getAttribute('aria-label'));
+    const list = () => screen.findByRole('button', { name: 'نسيم' });
+
+    it.each([
+      ['nasim', true, 'chime', 'نسيم'], ['ishraq', true, 'chime', 'إشراق'], ['nasim', true, 'phone', 'صوت الهاتف'], ['nasim', false, 'chime', 'اهتزاز فقط'],
+    ] as const)('what was chosen before is what it shows: tone %s, sound %s, %s', async (tone, sound, kind, name) => {
+      phone.adhan = { ...phone.adhan, tone };
+      show('reminders', { ...DEFAULT_SETTINGS, rem: { ...DEFAULT_SETTINGS.rem, sound }, alerts: { ...DEFAULT_SETTINGS.alerts, tone: kind } });
+      await list();
+      await vi.waitFor(() => expect(chosen()).toEqual([name]));
+      phone.adhan = { ...phone.adhan, tone: 'nada' };
+    });
+
+    it('a tone is kept on the phone, and the app is told to use its own sound', async () => {
+      show('reminders', { ...DEFAULT_SETTINGS, rem: { ...DEFAULT_SETTINGS.rem, sound: false }, alerts: { ...DEFAULT_SETTINGS.alerts, tone: 'phone' } });
+      fireEvent.click(await list());
+      expect(phone.tone).toHaveBeenCalledWith('nasim');
+      expect(saved.mock.calls[0]![0]).toMatchObject({ rem: { sound: true }, alerts: { tone: 'chime' } });
+      expect(phone.sound).not.toHaveBeenCalled();
+    });
+
+    it('each can be tried without choosing it; the vibration ends by itself', async () => {
+      show('reminders');
+      await list();
+      for (const [name, id] of [['ندى', 'nada'], ['نسيم', 'nasim'], ['إشراق', 'ishraq'], ['صوت الهاتف', 'phone']] as const) {
+        fireEvent.click(screen.getByRole('button', { name: `اسمع ${name}` }));
+        await screen.findByRole('button', { name: `أوقف ${name}` });
+        expect(phone.sound).toHaveBeenLastCalledWith(id);
+      }
+      phone.sound.mockResolvedValueOnce(30);
+      fireEvent.click(screen.getByRole('button', { name: 'جرّب اهتزاز فقط' }));
+      await screen.findByRole('button', { name: 'أوقف اهتزاز فقط' });
+      await screen.findByRole('button', { name: 'جرّب اهتزاز فقط' });
+      expect(saved).not.toHaveBeenCalled();
+      expect(phone.tone).not.toHaveBeenCalled();
+    });
   });
 
   it('location: not allowed and not needed says so calmly; needed and blocked opens the app\'s page', async () => {

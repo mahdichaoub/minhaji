@@ -345,3 +345,9 @@
 - Why: Hear before choosing; a bell changes only its own prayer (D-EASY-6)
 - Tests: 1126 unit; e2e settings at 3 sizes; Java built by CI
 - Rollback: revert the commit.
+
+## S35 step 7 · one sound list · 22 Dec 2026
+- What: Vibrate, Nada, Nasim, Ishraq and the phone's sound in one list with play; same saved values
+- Why: Mahdi's pick 4A (D-EASY-7)
+- Tests: 1132 unit; e2e settings at 3 sizes; Java built by CI
+- Rollback: revert the commit.

@@ -418,3 +418,6 @@ Mahdi's plan of 22 Dec, step 5 (picks 1A, 2A). The list of 7 pages (D-SET-1) is 
 
 ## D-EASY-6 · Hear an adhan voice before choosing it (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 6. «الأذان» holds the master switch, the 5 bells and the voices. Each voice has a play button that plays it as loud as the real adhan, without choosing it; a second tap, leaving the page, leaving the app or a real adhan stops it. The bells use the same rule as Home's (`toggleAdhan`), and a test now goes through every mix of bells: a tap changes only its own prayer.
+
+## D-EASY-7 · One list for the reminders' sound (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 7 (pick 4A). A switch, a kind of sound and a tone became one list: «اهتزاز فقط»، «ندى»، «نسيم»، «إشراق»، «صوت الهاتف», each with a play button. Nothing saved changes its key or shape: the choice is read from and written to `rem.sound`, `alerts.tone` and the phone's own tone, so what was chosen before is what shows. «اهتزاز فقط» keeps the older sound for later. In a browser, where the three tones do not ring, the list has «نغمة منهاجي» instead. The old tab on «برنامجي» keeps its three controls and shows the same values.
