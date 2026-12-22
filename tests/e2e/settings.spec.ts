@@ -182,6 +182,8 @@ for (const allowed of [true, false]) {
     await open(page);
     // refused, or allowed with the battery still limited: the chip says the phone needs a look
     await expect(page.getByRole('button', { name: 'هاتفك، يحتاج انتباهك' })).toHaveCount(1);
+    await page.getByTestId('st-voice').scrollIntoViewIfNeeded();
+    await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}-voice`, info.project.name);
     await page.evaluate(() => { (window as unknown as { phoneCalls: string[] }).phoneCalls.length = 0; });
     await page.getByTestId('st-go-phone').click();
     await expect(page.getByTestId('pg-phone-battery')).toBeVisible();
@@ -192,7 +194,7 @@ for (const allowed of [true, false]) {
     await page.getByTestId('st-try').scrollIntoViewIfNeeded();
     await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}-try`, info.project.name);
     const calls = await page.evaluate(() => (window as unknown as { phoneCalls: string[] }).phoneCalls);
-    expect(calls.filter((c) => /open|test|ring|setVoice|setTone|requestPermissions/i.test(c))).toEqual([]);
+    expect(calls.filter((c) => /open|test|ring|setVoice|setTone|play|requestPermissions/i.test(c))).toEqual([]);
     await page.getByTestId('st-go-place').click();
     await expect(page.getByTestId('st-place-allowed')).toHaveAttribute('data-ok', String(allowed));
     expect(await audit(page)).toEqual(CLEAN);

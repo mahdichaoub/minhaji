@@ -339,3 +339,9 @@
 - Why: Mahdi's picks 1A and 2A: fewer steps, one place (D-EASY-5)
 - Tests: 1122 unit; e2e settings, banner, sheet, home, quran, programme at 3 sizes
 - Rollback: revert the commit.
+
+## S35 step 6 · adhan voices with play · 22 Dec 2026
+- What: Play and stop buttons for each adhan voice (Java playVoice, stopSound, soundEnded); every mix of bells tested
+- Why: Hear before choosing; a bell changes only its own prayer (D-EASY-6)
+- Tests: 1126 unit; e2e settings at 3 sizes; Java built by CI
+- Rollback: revert the commit.

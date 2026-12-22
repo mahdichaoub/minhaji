@@ -71,8 +71,12 @@ interface AdhanPlugin {
   setVoice(o: { voice: AdhanVoice }): Promise<void>;
   setTone(o: { tone: AlertTone }): Promise<void>;
   playTone(o: { tone: AlertTone }): Promise<void>;
+  /** D-EASY-6: an adhan voice, to hear it before choosing it. */
+  playVoice(o: { voice: AdhanVoice }): Promise<void>;
+  stopSound(): Promise<void>;
   reminderChannels(): Promise<void>;
   addListener(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: PrayerName; at: number }) => void): Promise<PluginListenerHandle>;
+  addListener(e: 'soundEnded', fn: (d: { sound: string }) => void): Promise<PluginListenerHandle>;
   addListener(e: 'alertOpen', fn: (d: { open: string }) => void): Promise<PluginListenerHandle>;
 }
 
@@ -172,6 +176,23 @@ export async function setAlertTone(tone: AlertTone): Promise<void> {
   if (!isPhoneApp()) return;
   await Adhan.setTone({ tone });
   await Adhan.playTone({ tone }).catch(() => { /* no sound now: the choice is still kept */ });
+}
+
+/** D-EASY-6: plays an adhan voice without choosing it. Fails when the phone could not play it. */
+export async function playAdhanVoice(voice: AdhanVoice): Promise<void> {
+  if (isPhoneApp()) await Adhan.playVoice({ voice });
+}
+
+/** D-EASY-6: stops the sound being tried. */
+export async function stopSound(): Promise<void> {
+  if (isPhoneApp()) await Adhan.stopSound();
+}
+
+/** D-EASY-6: calls `fn` with the name of a tried sound when it ends. Returns the way to stop listening. */
+export function onSoundEnded(fn: (sound: string) => void): () => void {
+  if (!isPhoneApp()) return () => {};
+  const h = Adhan.addListener('soundEnded', (d) => fn(d.sound));
+  return () => { void h.then((x) => x.remove()); };
 }
 
 /** D-ALERTS-1: the reminder channels: the app's chime, the phone's sound, or vibrate only. */

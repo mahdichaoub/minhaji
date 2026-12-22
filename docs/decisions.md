@@ -415,3 +415,6 @@ Mahdi's plan of 22 Dec, step 4. The line under the title now says what the open 
 
 ## D-EASY-5 · One settings page with chips (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 5 (picks 1A, 2A). The list of 7 pages (D-SET-1) is now one page that scrolls: الأذان، التذكيرات، هاتفك، المكان والأوقات، المظهر، النسخة الاحتياطية، حول التطبيق. Chips on top jump to a section, stay in sight, and light up as the page scrolls; a dot on «هاتفك» says something on the phone may stop the adhan. Seven names do not fit in 360 px, so that one row moves sideways, and the lit chip is always brought into view. The mushaf's and the daily wird's options keep a page each, one tap from «المظهر», and back returns there. The small preview of a page under «المظهر» is gone: the page itself changes at once. The banner's «إصلاح» opens «هاتفك». No saved key or shape changed.
+
+## D-EASY-6 · Hear an adhan voice before choosing it (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 6. «الأذان» holds the master switch, the 5 bells and the voices. Each voice has a play button that plays it as loud as the real adhan, without choosing it; a second tap, leaving the page, leaving the app or a real adhan stops it. The bells use the same rule as Home's (`toggleAdhan`), and a test now goes through every mix of bells: a tap changes only its own prayer.

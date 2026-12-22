@@ -5,10 +5,11 @@ import type { PrayerTimes } from '../../core/prayer-times';
 import { PRAYER_KEYS } from '../../core/programme';
 import { formatTime } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
-import { setAdhanVoice, type AdhanPhoneState } from '../../native/adhan';
+import { playAdhanVoice, setAdhanVoice, type AdhanPhoneState } from '../../native/adhan';
 import type { Settings } from '../../storage/programme';
 import { VOICES } from '../alerts/PhoneRemindersCard';
-import { Choices, Section, SwitchRow } from './parts';
+import { Section, SwitchRow } from './parts';
+import { SoundList } from './SoundList';
 
 export function AdhanSection({ settings, set, times, adhan, again }: {
   settings: Settings; set: (s: Settings) => void; times: PrayerTimes; adhan: AdhanPhoneState | null; again: () => void;
@@ -25,7 +26,10 @@ export function AdhanSection({ settings, set, times, adhan, again }: {
         ))}
       </div>
       {/* the phone keeps the voice itself, so it is read again after a tap */}
-      {adhan && <Choices name="صوت الأذان" cols={2} items={VOICES} value={adhan.voice ?? 'makkah'} onPick={(v) => { setAdhanVoice(v).then(again).catch(() => {}); }} />}
+      {adhan && (
+        <SoundList id="st-voice" name="صوت الأذان" items={VOICES.map(([id, name]) => ({ id, name }))} value={adhan.voice ?? 'makkah'} play={playAdhanVoice}
+          onPick={(v) => { setAdhanVoice(v).then(again).catch(() => {}); }} />
+      )}
     </Section>
   );
 }
