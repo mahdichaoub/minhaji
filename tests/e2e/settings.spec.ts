@@ -161,6 +161,29 @@ test('look, city and mushaf size stay after the app opens again, and the other p
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('tanger');
 });
 
+test('holding + goes on by itself, and the times above follow', async ({ page }, info) => {
+  await page.clock.install({ time: TUE });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await toSettings(page);
+  await page.getByTestId('st-go-place').click();
+  await page.getByTestId('st-minutes').locator('summary').click();
+  const plus = page.getByRole('button', { name: 'العصر بعد دقيقة' });
+  await plus.scrollIntoViewIfNeeded();
+  const before = await page.getByTestId('st-times').innerText();
+  const box = (await plus.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.clock.runFor(1500);
+  await page.mouse.up();
+  const n = Number((await page.getByTestId('st-off-asr').innerText()).match(/\+(\d+)/)![1]);
+  expect(n).toBeGreaterThan(5);
+  await page.clock.runFor(1500);
+  await expect(page.getByTestId('st-off-asr')).toContainText(`+${n}`);
+  expect(await page.getByTestId('st-times').innerText()).not.toBe(before);
+  await shot(page, 'settings-minutes', info.project.name);
+});
+
 test('location allowed: the switch finds the place, says so, and off gives the city back', async ({ page }) => {
   await page.context().grantPermissions(['geolocation']);
   await page.context().setGeolocation({ latitude: 30.4278, longitude: -9.5981 });

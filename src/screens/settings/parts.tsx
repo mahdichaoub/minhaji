@@ -1,6 +1,6 @@
 // The parts every «الإعدادات» page is built from (D-SET-1): a card with a title, a switch row (the whole row is the
 // target), a row of choices, a − / + row, a row that leads to another page, and a fold for what few people need.
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { Icon, IconButton, type IconName } from '../../ui';
 
 /** One part of the page (D-EASY-5): its name, then its cards. The chips jump to it. */
@@ -54,6 +54,30 @@ export function Choices<T extends string | number>({ name, small, items, value, 
   );
 }
 
+/** D-EASY-10: holding − or + goes on by itself after this long, one step each `HOLD_EVERY_MS`. */
+export const HOLD_AFTER_MS = 450;
+export const HOLD_EVERY_MS = 110;
+
+/** A tap is one step; holding repeats until the finger lifts, slides away, or the limit is reached. */
+function StepButton({ onStep, disabled, ...rest }: { icon: IconName; label: string; disabled: boolean; onStep: () => void }) {
+  const step = useRef(onStep);
+  step.current = onStep;
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const held = useRef(false);
+  const stop = () => clearTimeout(timer.current);
+  // at the limit the button turns off, and a button that is off never hears the finger lift
+  useEffect(() => { if (disabled) clearTimeout(timer.current); }, [disabled]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const go = () => { held.current = true; step.current(); timer.current = setTimeout(go, HOLD_EVERY_MS); };
+  return (
+    <IconButton {...rest} disabled={disabled}
+      onPointerDown={(e) => { stop(); held.current = false; if (e.button === 0) timer.current = setTimeout(go, HOLD_AFTER_MS); }}
+      onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
+      // the click that ends a hold is not one more step
+      onClick={() => { stop(); if (held.current) held.current = false; else step.current(); }} />
+  );
+}
+
 export function StepRow({ name, small, value, less, more, onStep, min = false, max = false, id }: {
   name: string; small?: ReactNode; value: string; less: string; more: string; onStep: (d: 1 | -1) => void; min?: boolean; max?: boolean; id?: string;
 }) {
@@ -61,9 +85,9 @@ export function StepRow({ name, small, value, less, more, onStep, min = false, m
     <div className="st-row" role="group" aria-label={name} data-testid={id}>
       <span className="st-text"><b>{name}</b>{small && <small>{small}</small>}</span>
       <span className="st-step">
-        <IconButton icon="minus" label={less} disabled={min} onClick={() => onStep(-1)} />
+        <StepButton icon="minus" label={less} disabled={min} onStep={() => onStep(-1)} />
         <b className="num" aria-live="polite">{value}</b>
-        <IconButton icon="plus" label={more} disabled={max} onClick={() => onStep(1)} />
+        <StepButton icon="plus" label={more} disabled={max} onStep={() => onStep(1)} />
       </span>
     </div>
   );

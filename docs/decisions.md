@@ -427,3 +427,6 @@ Mahdi's plan of 22 Dec, step 8 (pick 3A). The six kinds stand open with short li
 
 ## D-EASY-9 · «هاتفك»: a short checklist and two tries (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 9. What the phone must allow is one line each: a tick when it is allowed, «أصلح» when it is not, which opens that very page of the phone. The first line counts what is left. «التشغيل التلقائي» has «افتح» and is not counted, because Android cannot tell the app whether it is on. Two tries stay: the adhan in a minute, and 3 reminders now. «اسمع الأذان الآن» is no longer needed here, since each voice has its play button (D-EASY-6); it stays on the old tab of «برنامجي».
+
+## D-EASY-10 · Place and times in one block (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 10. One card holds the place, the day's six times, the location switch, the city, the hijri day, and, folded, the minutes, now called «اضبطها على مسجدي». The six times stand on top, so any change shows at once. Holding − or + repeats after 0.45 s, about 9 steps a second, on every − / + of the settings; it stops when the finger lifts or slides away, at the limit, and when the page closes. A tap is still one step. Nothing saved changed.
