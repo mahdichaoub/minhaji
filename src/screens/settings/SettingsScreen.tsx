@@ -1,57 +1,52 @@
-// «الإعدادات» (S34, D-SET-1): one home page for every setting, and a page for each group. It changes the records the
-// app already had (`settings.v1`, `opt.quran`, `opt.today`, `opt.tasbih`), with no new key and no new shape, so what is set here
+// «الإعدادات» (S34, D-SET-1; one page since D-EASY-5): every setting on one page that scrolls, with chips on top that
+// jump to a section; the mushaf's and the daily wird's own options keep a page each. It changes the records the app
+// already had (`settings.v1`, `opt.quran`, `opt.today`, `opt.tasbih`), with no new key and no new shape, so what is set here
 // shows at once on the pages that use it, and the other way round. Every tap is saved at once and says so.
 import { useEffect, useRef, useState } from 'react';
-import { PRAYER_KEYS } from '../../core/programme';
-import { adhanOn } from '../../core/adhan';
-import { placeName, prayerTimes } from '../../core/prayer-times';
+import { adhanTrouble } from '../../core/adhan';
+import { prayerTimes } from '../../core/prayer-times';
+import { isPhoneApp } from '../../native/reminders';
+import { loadQuranOptions } from '../../storage/quran';
 import type { Settings } from '../../storage/programme';
 import type { SaveResult, Store } from '../../storage/store';
-import { loadQuranOptions } from '../../storage/quran';
-import { PageShell, useBackLayer, type IconName } from '../../ui';
+import { PageShell, useBackLayer } from '../../ui';
 import { usePhoneSwitches } from '../alerts/PhoneRemindersCard';
 import { BackupCard } from '../programme/BackupCard';
-import { AlertsPage } from './AlertsPage';
-import { HelpPage } from './HelpPage';
-import { LookPage } from './LookPage';
-import { LinkRow } from './parts';
-import { PlacePage } from './PlacePage';
+import { AboutSection } from './AboutSection';
+import { AdhanSection } from './AdhanSection';
+import { JumpChips, useJump } from './JumpChips';
+import { LookSection } from './LookSection';
+import { Group } from './parts';
+import { PhoneSection } from './PhoneSection';
+import { PlaceSection } from './PlaceSection';
 import { QuranPrefsPage } from './QuranPrefsPage';
+import { RemindersSection } from './RemindersSection';
 import { WirdPage } from './WirdPage';
 import '../programme/programme.css';
 import './settings.css';
 
-export type SettingsSection = 'alerts' | 'look' | 'place' | 'quran' | 'wird' | 'help' | 'backup';
-interface Entry { id: SettingsSection; name: string; small: string; icon: IconName }
-/** The home page, group by group. */
-const GROUPS: readonly { title: string; rows: readonly Entry[] }[] = [
-  { title: 'الصلاة', rows: [
-    { id: 'alerts', name: 'التنبيهات والأذان', small: 'الأذان والتذكيرات وأصواتها', icon: 'bell' },
-    { id: 'place', name: 'الموقع وأوقات الصلاة', small: 'المدينة وضبط الأوقات والهجري', icon: 'pin' },
-  ] },
-  { title: 'القراءة والورد', rows: [
-    { id: 'look', name: 'المظهر والعرض', small: 'فاتح أو ليلي أو تلقائي', icon: 'moon' },
-    { id: 'quran', name: 'إعدادات المصحف', small: 'الخط والصفحة والتفسير والختمة', icon: 'quran' },
-    { id: 'wird', name: 'الورد اليومي', small: 'الانتقال التلقائي والتسبيح', icon: 'barToday' },
-  ] },
-  { title: 'التطبيق', rows: [
-    { id: 'backup', name: 'النسخة الاحتياطية', small: 'احفظ بياناتك أو استرجعها', icon: 'bookmark' },
-    { id: 'help', name: 'المساعدة وحول التطبيق', small: 'أسئلة شائعة ورقم الإصدار', icon: 'list' },
-  ] },
-];
-const ENTRIES = GROUPS.flatMap((g) => g.rows);
-export const isSettingsSection = (x: string | undefined): x is SettingsSection => ENTRIES.some((e) => e.id === x);
+/** The sections of the page, in the order of the chips. */
+const PARTS = [
+  ['adhan', 'الأذان'], ['reminders', 'التذكيرات'], ['phone', 'هاتفك'], ['place', 'المكان والأوقات'],
+  ['look', 'المظهر'], ['backup', 'النسخة الاحتياطية'], ['about', 'حول التطبيق'],
+] as const;
+export type SettingsPart = (typeof PARTS)[number][0];
+/** The two pages of their own. */
+const PAGES = { quran: 'إعدادات المصحف', wird: 'الورد اليومي' } as const;
+export type SettingsSection = SettingsPart | keyof typeof PAGES;
+const IDS = PARTS.map(([id]) => id);
+export const isSettingsPage = (x: string | undefined): x is keyof typeof PAGES => x === 'quran' || x === 'wird';
+export const isSettingsSection = (x: string | undefined): x is SettingsSection => isSettingsPage(x) || (IDS as readonly (string | undefined)[]).includes(x);
 
 /** How long «حُفظ» stays. */
 export const SAVED_MS = 1600;
-const LOOK_SHORT = { auto: 'تلقائي', light: 'فاتح', night: 'ليلي' } as const;
 
-export function SettingsScreen({ store, settings, onSettings, section, inside = false, onAutoPlace, finding = false, placeNote = null, onNavigate, onBack, now = new Date() }: {
+export function SettingsScreen({ store, settings, onSettings, section, inside = false, onAutoPlace, finding = false, placeNote = null, onNavigate, onBack, onAt, now = new Date() }: {
   store: Store;
   settings: Settings;
   /** Saves the settings and says whether the phone kept them. */
   onSettings: (s: Settings) => SaveResult;
-  /** The page to show; none = the home page. */
+  /** The section to open at, or one of the two pages of their own; none = the top. */
   section?: SettingsSection | undefined;
   /** Came from another settings page: the page rises in (coming from elsewhere, the app's own page turn plays). */
   inside?: boolean;
@@ -60,6 +55,8 @@ export function SettingsScreen({ store, settings, onSettings, section, inside = 
   placeNote?: string | null;
   onNavigate: (page: string) => void;
   onBack: () => void;
+  /** Says which section is on show, so a page opened from here comes back to it. */
+  onAt?: (at: SettingsPart) => void;
   now?: Date;
 }) {
   useBackLayer(true, onBack);
@@ -79,45 +76,39 @@ export function SettingsScreen({ store, settings, onSettings, section, inside = 
   const was = useRef(finding);
   useEffect(() => { if (was.current && !finding) again(); was.current = finding; }, [finding, again]);
 
-  const times = prayerTimes(now, settings.city, settings.off);
-  const bells = PRAYER_KEYS.filter((k) => adhanOn(settings.rem, k)).length;
-  const values: Partial<Record<SettingsSection, string>> = {
-    alerts: state === 'off' ? 'متوقفة في الهاتف' : bells ? `${bells} من ${PRAYER_KEYS.length}` : 'بلا أذان',
-    look: LOOK_SHORT[settings.look],
-    place: placeName(settings.city),
-    ...(section ? {} : { quran: `خط ${loadQuranOptions(store).size}` }),
+  const own = isSettingsPage(section) ? section : null;
+  const box = useRef<HTMLDivElement>(null);
+  const [at, jump] = useJump<SettingsPart>(box, IDS, own ? undefined : (section as SettingsPart | undefined), adhan);
+  useEffect(() => { if (!own) onAt?.(at); }, [at, own, onAt]);
+  /** A way to a section of this page jumps to it; anything else opens. */
+  const open = (page: string) => {
+    const part = page.startsWith('settings:') ? page.slice(9) : '';
+    if (!own && (IDS as readonly string[]).includes(part)) jump(part as SettingsPart); else onNavigate(page);
   };
+  const times = prayerTimes(now, settings.city, settings.off);
+  const phoneWarn = isPhoneApp() && (state === 'off' || state === 'late' || (!!adhan && adhanTrouble(adhan) !== null));
 
-  const page = () => {
-    switch (section) {
-      case 'alerts': return <AlertsPage settings={settings} set={set} times={times} now={now} phone={phone} />;
-      case 'look': return <LookPage settings={settings} set={set} times={times} now={now} onOpen={onNavigate} />;
-      case 'place': return <PlacePage settings={settings} set={set} times={times} now={now} onAutoPlace={onAutoPlace} finding={finding} placeNote={placeNote} allowed={adhan?.location} again={again} />;
-      case 'quran': return <QuranPrefsPage store={store} saved={saved} />;
-      case 'wird': return <WirdPage store={store} saved={saved} onOpen={onNavigate} />;
-      case 'help': return <HelpPage onOpen={onNavigate} />;
+  const part = (id: SettingsPart) => {
+    switch (id) {
+      case 'adhan': return <AdhanSection settings={settings} set={set} times={times} adhan={adhan} again={again} />;
+      case 'reminders': return <RemindersSection settings={settings} set={set} adhan={adhan} again={again} />;
+      case 'phone': return <PhoneSection settings={settings} times={times} now={now} phone={phone} />;
+      case 'place': return <PlaceSection settings={settings} set={set} times={times} now={now} onAutoPlace={onAutoPlace} finding={finding} placeNote={placeNote} allowed={adhan?.location} again={again} />;
+      case 'look': return <LookSection settings={settings} set={set} times={times} now={now} quranSize={loadQuranOptions(store).size} onOpen={(p) => { onAt?.('look'); open(p); }} />;
       case 'backup': return <BackupCard store={store} />;
-      default: return (
-        <>
-          <p className="st-hero">اضبط منهاجي كما يناسبك، ويُحفظ كل تغيير في الحال.</p>
-          {GROUPS.map((g) => (
-            <section key={g.title} aria-label={g.title}>
-              <h2 className="st-group">{g.title}</h2>
-              <div className="card st-card st-list">
-                {g.rows.map((e) => (
-                  <LinkRow key={e.id} id={`st-go-${e.id}`} icon={e.icon} name={e.name} small={e.small} value={values[e.id]} warn={e.id === 'alerts' && state === 'off'}
-                    onOpen={() => onNavigate(`settings:${e.id}`)} />
-                ))}
-              </div>
-            </section>
-          ))}
-        </>
-      );
+      case 'about': return <AboutSection onOpen={open} />;
     }
   };
   return (
-    <PageShell title={ENTRIES.find((e) => e.id === section)?.name ?? 'الإعدادات'} page="settings" onNavigate={onNavigate}>
-      <div className={`st${inside ? ' is-inside' : ''}`} data-testid="settings" data-section={section ?? 'home'}>{page()}</div>
+    <PageShell title={own ? PAGES[own] : 'الإعدادات'} page="settings" onNavigate={onNavigate}>
+      <div ref={box} className={`st${inside ? ' is-inside' : ''}`} data-testid="settings" data-section={own ?? at}>
+        {own === 'quran' ? <QuranPrefsPage store={store} saved={saved} /> : own === 'wird' ? <WirdPage store={store} saved={saved} onOpen={onNavigate} /> : (
+          <>
+            <JumpChips items={PARTS.map(([id, name]) => ({ id, name, warn: id === 'phone' && phoneWarn }))} at={at} onJump={jump} />
+            {PARTS.map(([id, name]) => <Group key={id} sec={id} title={name}>{part(id)}</Group>)}
+          </>
+        )}
+      </div>
       <p className={`st-saved${note ? ' is-on' : ''}${note === 'failed' ? ' is-failed' : ''}`} role={note === 'failed' ? 'alert' : 'status'} data-testid="st-saved">
         {note === 'saved' ? 'حُفظ ✓' : note === 'failed' ? 'لم يُحفظ التغيير على هذا الهاتف. تأكّد من المساحة ثم أعد المحاولة.' : ''}
       </p>

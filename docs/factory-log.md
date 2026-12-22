@@ -333,3 +333,9 @@
 - Why: Mahdi's easy settings plan, step 4.
 - Tests: programme-subtitle.dom (new); programme.spec now holds the tabs to 48 px.
 - Rollback: revert the commit.
+
+## S35 step 5 · one settings page · 22 Dec 2026
+- What: The 7 settings pages became sections of one page with chips that jump and stay on top; mushaf and wird keep a page each
+- Why: Mahdi's picks 1A and 2A: fewer steps, one place (D-EASY-5)
+- Tests: 1122 unit; e2e settings, banner, sheet, home, quran, programme at 3 sizes
+- Rollback: revert the commit.

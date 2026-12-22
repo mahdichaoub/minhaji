@@ -3,11 +3,23 @@
 import { useId, type ReactNode } from 'react';
 import { Icon, IconButton, type IconName } from '../../ui';
 
-export function Section({ title, note, children, id }: { title: string; note?: string; children: ReactNode; id?: string }) {
+/** One part of the page (D-EASY-5): its name, then its cards. The chips jump to it. */
+export function Group({ sec, title, children }: { sec: string; title: string; children: ReactNode }) {
   const h = useId();
   return (
-    <section className="card st-card" aria-labelledby={h} data-testid={id}>
-      <h2 id={h} className="title">{title}</h2>
+    <section className="st-sec" data-sec={sec} data-testid={`st-sec-${sec}`} aria-labelledby={h}>
+      <h2 id={h} className="st-group" tabIndex={-1}>{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+/** A card; without a title it belongs to its group's name. */
+export function Section({ title, note, children, id }: { title?: string; note?: string; children: ReactNode; id?: string }) {
+  const h = useId();
+  return (
+    <section className="card st-card" aria-labelledby={title ? h : undefined} data-testid={id}>
+      {title && <h3 id={h} className="title">{title}</h3>}
       {note && <p className="note">{note}</p>}
       {children}
     </section>
@@ -72,9 +84,9 @@ export function LinkRow({ icon, name, small, value, warn, onOpen, id }: {
 }
 
 /** What few people change, closed until asked for. */
-export function Fold({ title, small, children, id }: { title: string; small?: string; children: ReactNode; id?: string }) {
+export function Fold({ title, small, children, id, inner = false }: { title: string; small?: string; children: ReactNode; id?: string; /** inside another card */ inner?: boolean }) {
   return (
-    <details className="card st-card st-fold" data-testid={id}>
+    <details className={`st-fold${inner ? ' is-inner' : ' card st-card'}`} data-testid={id}>
       <summary>
         <span className="st-text"><b>{title}</b>{small && <small>{small}</small>}</span>
         <span className="st-go" aria-hidden="true"><Icon name="next" size={20} /></span>

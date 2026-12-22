@@ -23,7 +23,7 @@ export function WirdPage({ store, saved, onOpen }: { store: Store; saved: (r: Sa
       <Section title="ماذا في وردك؟" id="st-wird-links">
         <LinkRow icon="programme" name="أعمالي وأذكاري" small="ما يظهر كل يوم، وعدده، وذكرك الخاص" onOpen={() => onOpen('programme')} />
         <LinkRow icon="today" name="وقتي" small="النوم والعمل وتقسيم اليوم" onOpen={() => onOpen('programme:time')} />
-        <LinkRow icon="bell" name="تذكيرات الورد" small="في التنبيهات والأذان" onOpen={() => onOpen('settings:alerts')} />
+        <LinkRow icon="bell" name="تذكيرات الورد" small="في التنبيهات والأذان" onOpen={() => onOpen('settings:reminders')} />
       </Section>
 
       <Section title="عدّاد التسبيح" id="st-tasbih">

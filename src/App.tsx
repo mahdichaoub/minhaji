@@ -1,6 +1,6 @@
 // The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat» opens «الصلاة والتنبيهات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu; «تقدّمي» (S11) reads the saved days. A page id with no page yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
 import { Home } from './screens/home/Home';
 import { Today, type TodayStart } from './screens/today/Today';
@@ -12,7 +12,7 @@ import { Library } from './screens/library/Library';
 import { tajwid } from './tajwid';
 import { Programme } from './screens/programme/Programme';
 import { Progress } from './screens/progress/Progress';
-import { isSettingsSection, SettingsScreen, type SettingsSection } from './screens/settings/SettingsScreen';
+import { isSettingsPage, isSettingsSection, SettingsScreen, type SettingsPart, type SettingsSection } from './screens/settings/SettingsScreen';
 import { programmeWords } from './content';
 import { dayAndPeriod } from './core/day';
 import { personalSchedule } from './core/programme';
@@ -78,7 +78,7 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
     const n = Number(a);
     return a && Number.isInteger(n) && n >= 1 && n <= 42 ? { id, hadith: n } : { id };
   }
-  // S34: «settings:<group>» opens one page of «الإعدادات»
+  // S34, D-EASY-5: «settings:<section>» opens «الإعدادات» at a section, or one of its two pages (quran, wird)
   if (id === 'settings') return isSettingsSection(a) ? { id, section: a } : { id };
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
@@ -165,8 +165,11 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
   const notify = useNotifyAsk(store, page === 'home' && settings.where !== 'ask' && !adhanNow);
-  // S34: back from «الإعدادات» goes to its home page, then to the page it was opened from; a page opened straight
-  // («الموقع وأوقات الصلاة» from the calendar) goes back there at once. «برنامجي» opened from a settings page goes back to it.
+  // S34: back from «الإعدادات» goes to the page it was opened from, at whatever section it is. Its two own pages (the
+  // mushaf's, the wird's) and «برنامجي» opened from it come back to the section they were opened from (D-EASY-5); an own
+  // page opened straight (the mushaf's index) goes back there at once.
+  const settingsAt = useRef<SettingsPart>('adhan');
+  const onSettingsAt = useCallback((at: SettingsPart) => { settingsAt.current = at; }, []);
   const settingsFrom = useRef({ page: 'home', opened: 'settings', inside: false });
   const programmeFrom = useRef<string | null>(null);
   const go = (id: string) => {
@@ -176,7 +179,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
         settingsFrom.current = { page: from === 'quran' ? 'quran:index' : from === 'today' ? 'today' : page, opened: id, inside: false };
       } else settingsFrom.current = { ...settingsFrom.current, ...(from === 'settings' ? { opened: 'settings', inside: true } : { inside: false }) };
     }
-    programmeFrom.current = from === 'settings' && to === 'programme' ? page : null;
+    programmeFrom.current = from === 'settings' && to === 'programme' ? (isSettingsPage(parsePage(page).section) ? page : `settings:${settingsAt.current}`) : null;
     setPage(id);
   };
   // D-ADHKAR-START-1: «اقرأ الأذكار» on a phone alert opens that adhkar list
@@ -211,8 +214,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
         tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={() => (programmeFrom.current ? go(programmeFrom.current) : home())} />
     ) : pageId === 'settings' ? (
       <SettingsScreen key={page} store={store} settings={settings} onSettings={changeSettings} section={section} inside={settingsFrom.current.inside}
-        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last} onNavigate={go}
-        onBack={() => (section && settingsFrom.current.opened !== page ? go('settings') : setPage(settingsFrom.current.page))} />
+        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last} onNavigate={go} onAt={onSettingsAt}
+        onBack={() => (isSettingsPage(section) && settingsFrom.current.opened !== page ? go(`settings:${settingsAt.current}`) : setPage(settingsFrom.current.page))} />
     ) : pageId === 'progress' ? (
       <Progress key={page} store={store} {...place} schedule={schedule} onNavigate={go} onBack={home} />
     ) : (

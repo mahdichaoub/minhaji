@@ -12,7 +12,7 @@ describe('D-EASY-1: the gear', () => {
   it('is in Home\'s header, opens the settings, and back returns to Home', () => {
     render(<App backend={memoryBackend()} />);
     tap('الإعدادات');
-    expect(screen.getByTestId('settings').dataset.section).toBe('home');
+    expect(screen.getByTestId('settings').dataset.section).toBe('adhan');
     tap('رجوع');
     expect(screen.getByTestId('home')).toBeTruthy();
   });

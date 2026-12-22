@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// S34 (D-SET-1): «الإعدادات»: every setting is reachable from one page, the saved records keep their keys and values,
-// and back goes one step at a time.
+// S34 (D-SET-1), S35 step 5 (D-EASY-5): «الإعدادات»: every setting on one page with chips that jump to a section, the
+// saved records keep their keys and values, and back goes one step at a time.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App, parsePage } from '../../src/App';
@@ -16,26 +16,51 @@ const tap = (name: string | RegExp, role = 'button') => fireEvent.click(screen.g
 const back = () => tap('رجوع');
 function open(backend: Backend = memoryBackend(), section?: string) {
   render(<App backend={backend} />);
-  tap('برنامجي');
   tap('الإعدادات');
   if (section) fireEvent.click(screen.getByTestId(`st-go-${section}`));
   return createStore(backend);
 }
 
 describe('«الإعدادات»: finding the way', () => {
-  it('opens from «برنامجي» and lists the seven groups; each opens its own page and back returns to the list', () => {
+  const PARTS = [['adhan', 'الأذان'], ['reminders', 'التذكيرات'], ['phone', 'هاتفك'], ['place', 'المكان والأوقات'], ['look', 'المظهر'],
+    ['backup', 'النسخة الاحتياطية'], ['about', 'حول التطبيق']] as const;
+
+  it('one page holds the seven sections in order; each chip lights and goes to its own', () => {
     open();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('الإعدادات');
-    for (const [id, name] of [['alerts', 'التنبيهات والأذان'], ['place', 'الموقع وأوقات الصلاة'], ['look', 'المظهر والعرض'], ['quran', 'إعدادات المصحف'],
-      ['wird', 'الورد اليومي'], ['backup', 'النسخة الاحتياطية'], ['help', 'المساعدة وحول التطبيق']] as const) {
+    const chips = within(screen.getByRole('navigation', { name: 'أقسام الإعدادات' })).getAllByRole('button');
+    expect(chips.map((c) => c.textContent)).toEqual(PARTS.map(([, n]) => n));
+    expect([...document.querySelectorAll('[data-sec]')].map((e) => (e as HTMLElement).dataset.sec)).toEqual(PARTS.map(([id]) => id));
+    for (const [id, name] of PARTS) {
+      expect(within(screen.getByTestId(`st-sec-${id}`)).getByRole('heading', { level: 2, name })).toBeTruthy();
+      fireEvent.click(screen.getByTestId(`st-go-${id}`));
+      expect(at()).toBe(id);
+      expect(screen.getByTestId(`st-go-${id}`).getAttribute('aria-current')).toBe('true');
+      expect(document.activeElement!.textContent).toBe(name);
+    }
+    back();
+    expect(screen.getByTestId('home')).toBeTruthy();
+  });
+
+  it('the mushaf and the wird keep a page each; back returns to the section they were opened from', () => {
+    open(undefined, 'look');
+    for (const [id, name] of [['quran', 'إعدادات المصحف'], ['wird', 'الورد اليومي']] as const) {
       fireEvent.click(screen.getByTestId(`st-go-${id}`));
       expect(at()).toBe(id);
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(name);
       back();
-      expect(at()).toBe('home');
+      expect(at()).toBe('look');
     }
     back();
-    expect(screen.getByTestId('programme')).toBeTruthy();
+    expect(screen.getByTestId('home')).toBeTruthy();
+  });
+
+  it('an answer in «حول التطبيق» jumps to the setting it speaks of', () => {
+    open(undefined, 'about');
+    fireEvent.click(screen.getByRole('button', { name: 'اضبط التاريخ الهجري', hidden: true }));
+    expect(at()).toBe('place');
+    back();
+    expect(screen.getByTestId('home')).toBeTruthy();
   });
 
   it('a page opened straight from another screen goes back to that screen', async () => {
@@ -62,17 +87,17 @@ describe('«الإعدادات»: finding the way', () => {
     act(() => { window.dispatchEvent(new PopStateEvent('popstate')); });
     expect(at()).toBe('wird');
     back();
-    expect(at()).toBe('home');
+    expect(at()).toBe('look');
   });
 
-  it('an unknown group opens the list', () => {
+  it('an unknown section opens the top', () => {
     expect(parsePage('settings:look')).toEqual({ id: 'settings', section: 'look' });
     expect(parsePage('settings:nope')).toEqual({ id: 'settings' });
   });
 });
 
 describe('«الإعدادات»: the saved values', () => {
-  it('opening every page changes no saved record', () => {
+  it('opening every section and page changes no saved record', () => {
     const b = memoryBackend();
     const store = createStore(b);
     saveSettings(store, { ...DEFAULT_SETTINGS, city: 'fes', hoff: 1, off: { asr: 3 }, look: 'night', alerts: { ...DEFAULT_SETTINGS.alerts, hour: false } });
@@ -81,7 +106,10 @@ describe('«الإعدادات»: the saved values', () => {
     saveTasbihOptions(store, { phrase: 2, range: 33, vibrate: false, goal: 300 });
     const before = store.keys().map((k) => [k, JSON.stringify(store.get(k))]);
     open(b);
-    for (const id of ['alerts', 'place', 'look', 'quran', 'wird', 'backup', 'help']) { fireEvent.click(screen.getByTestId(`st-go-${id}`)); back(); }
+    for (const id of ['reminders', 'phone', 'place', 'backup', 'about', 'look', 'quran']) fireEvent.click(screen.getByTestId(`st-go-${id}`));
+    back();
+    fireEvent.click(screen.getByTestId('st-go-wird'));
+    back();
     expect(store.keys().map((k) => [k, JSON.stringify(store.get(k))])).toEqual(before);
   });
 
@@ -109,7 +137,7 @@ describe('«الإعدادات»: the saved values', () => {
   });
 
   it('the adhan of one prayer follows the same rule as Home\'s bell', () => {
-    const store = open(undefined, 'alerts');
+    const store = open(undefined, 'adhan');
     tap('أذان العصر', 'switch');
     expect(loadSettings(store).rem).toMatchObject({ adhan: true, ap: { asr: false, fajr: true } });
     tap('تنبيه عند الأذان', 'switch');
@@ -119,7 +147,7 @@ describe('«الإعدادات»: the saved values', () => {
   });
 
   it('sound, tone and each kind of reminder keep the values the app had', () => {
-    const store = open(undefined, 'alerts');
+    const store = open(undefined, 'reminders');
     tap('صوت الهاتف');
     expect(loadSettings(store).alerts.tone).toBe('phone');
     const kinds = screen.getByTestId('st-kinds');

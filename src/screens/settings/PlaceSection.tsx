@@ -1,6 +1,6 @@
-// «الموقع وأوقات الصلاة»: follow the phone's place or a city by hand (`settings.v1` `where`, `city`), what the phone
+// «المكان والأوقات» in «الإعدادات»: follow the phone's place or a city by hand (`settings.v1` `where`, `city`), what the phone
 // allows, the hijri correction (`hoff`), and the minutes added to each prayer (`off`), folded. The location permission
-// is asked only by turning the switch on (D-LOC-1); this page only reads it.
+// is asked only by turning the switch on (D-LOC-1); this part only reads it.
 import { hijriLabel } from '../../core/hijri';
 import { CITIES, isKnownCity, placeName, type CityId, type KnownCity, type PrayerKey, type PrayerTimes } from '../../core/prayer-times';
 import { PRAYER_TIME_NAMES } from '../../core/settings-words';
@@ -14,7 +14,7 @@ const KEYS: readonly PrayerKey[] = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib'
 /** «-1 ي»: the number is kept left to right, else its minus sign lands on the wrong side. */
 const signed = (n: number, unit: string) => `\u2066${n > 0 ? '+' : ''}${n}\u2069 ${unit}`;
 
-export function PlacePage({ settings, set, times, now, onAutoPlace, finding, placeNote, allowed, again }: {
+export function PlaceSection({ settings, set, times, now, onAutoPlace, finding, placeNote, allowed, again }: {
   settings: Settings; set: (s: Settings) => void; times: PrayerTimes; now: Date;
   onAutoPlace: (on: boolean) => void; finding: boolean; placeNote: string | null;
   /** What the phone says about the location permission; undefined when it cannot say (browser, older app). */

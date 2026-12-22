@@ -17,6 +17,5 @@ it('D-EASY-4: each tab has its own line, and the version is in «حول التط
   fireEvent.click(screen.getByRole('tab', { name: 'وقتي' }));
   expect(sub()).toContain('نومك');
   tap('الإعدادات');
-  fireEvent.click(screen.getByTestId('st-go-help'));
   expect(screen.getByTestId('st-version').textContent).toContain('الإصدار');
 });
