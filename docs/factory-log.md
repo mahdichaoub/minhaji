@@ -327,3 +327,9 @@
 - Why: Mahdi's easy settings plan, step 3.
 - Tests: notify-ask.dom (4 new), e2e notify-ask.spec; reminders-native: "asks the first time" became "asks nothing by itself".
 - Rollback: revert the commit.
+
+## S35 step 4 · Polish (D-EASY-4) · 22 Dec 2026
+- What: a subtitle per tab, tabs 48 px.
+- Why: Mahdi's easy settings plan, step 4.
+- Tests: programme-subtitle.dom (new); programme.spec now holds the tabs to 48 px.
+- Rollback: revert the commit.

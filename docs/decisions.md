@@ -409,3 +409,6 @@ Mahdi's plan of 22 Dec, step 2 and pick 6A. When a prayer's bell is on and the p
 
 ## D-EASY-3 · A short sheet before Android's notification question (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 3. Android 13+ asks "allow notifications?" and refuses for good after two noes; the app let it ask by itself 1.5 s after the first opening, with no reason given and over the location question. Now «ليصلك الأذان في وقته» says why in two lines, on Home, after the location question, and Android asks only on «فعّل الأذان والتنبيهات». It comes once (`ask.v1` `notify`). «لاحقاً», or a no to Android, is respected: the banner (D-EASY-2) speaks 3 days later. People whose phone already has an answer never see it. The reminder plan is handed to the phone without waiting, so the adhan is ready the moment it is allowed; `syncReminders` no longer asks (its older test now says so).
+
+## D-EASY-4 · Polish on «برنامجي» (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 4. The line under the title now says what the open tab holds (it spoke of the khatma's goal, which lives in the mushaf). The three tabs are 48 px tall like every other button (they were v23's 44). The version was already in «حول التطبيق» (D-SET-1) and stays there.

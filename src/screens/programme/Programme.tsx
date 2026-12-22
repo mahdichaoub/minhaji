@@ -29,6 +29,12 @@ import './programme.css';
 
 export type ProgrammeTab = 'prog' | 'salat' | 'time';
 const TABS: [ProgrammeTab, string][] = [['prog', 'أذكاري وبرنامجي'], ['salat', 'الصلاة والتنبيهات'], ['time', 'وقتي']];
+/** D-EASY-4: the line under the title says what the open tab holds. */
+const SUBS: Record<ProgrammeTab, string> = {
+  prog: 'أذكارك وأعمالك: ما هي، وكم مرة، ومتى.',
+  salat: 'مدينتك وأوقاتك، والأذان والتذكيرات.',
+  time: 'نومك وعملك وتقسيم يومك.',
+};
 /** Rows per card, so a long prayer time is split over cards that fit the screen. */
 const ROWS = 5;
 const COUNTS = [1, 3, 7, 10, 33, 100];
@@ -361,7 +367,7 @@ export function Programme({
 
   const cards = tab === 'prog' ? [myCard, ...formCards, ...periodCards] : salatCards;
   return (
-    <PageShell title="برنامجي" page="programme" subtitle="اختر أذكارك وعددها ووقتها، وهدف ختمتك، والتنبيهات." onNavigate={onNavigate}
+    <PageShell title="برنامجي" page="programme" subtitle={SUBS[tab]} onNavigate={onNavigate}
       actions={<IconButton icon="settings" label="الإعدادات" onClick={() => onNavigate('settings')} />}>
       <div className="pg" data-testid="programme">
         <div className="pg-tabs" role="tablist" aria-label="أقسام برنامجي">
