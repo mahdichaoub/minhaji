@@ -29,6 +29,7 @@ import { Gallery } from './ui/Gallery';
 import { Splash } from './ui/Splash';
 import { AdhanScreen, useAdhanNow } from './screens/adhan/AdhanScreen';
 import { AlertToast } from './screens/alerts/AlertToast';
+import { NotifyAsk, useNotifyAsk } from './screens/alerts/NotifyAsk';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
 import { PlaceAsk, PlaceToast, usePlace } from './screens/place/usePlace';
 import { isPhoneApp } from './native/reminders';
@@ -163,6 +164,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
+  const notify = useNotifyAsk(store, page === 'home' && settings.where !== 'ask' && !adhanNow);
   // S34: back from «الإعدادات» goes to its home page, then to the page it was opened from; a page opened straight
   // («الموقع وأوقات الصلاة» from the calendar) goes back there at once. «برنامجي» opened from a settings page goes back to it.
   const settingsFrom = useRef({ page: 'home', opened: 'settings', inside: false });
@@ -188,7 +190,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     const { id: pageId, start, at, pg, hadith, index, section } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
-      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} />
+      <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} banner={notify.settled} />
     ) : pageId === 'today' ? (
       <Today key={page} store={store} start={start} {...place} schedule={schedule} plan={plan} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (
@@ -231,6 +233,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
           <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
             onPick={() => { where.byHand(); go('settings:place'); }} onClose={where.byHand} />
         )}
+        {hash !== '#gallery' && <NotifyAsk open={notify.open} onAllow={notify.allow} onLater={notify.later} />}
         {hash !== '#gallery' && <PlaceToast text={where.toast} />}
         {hash !== '#gallery' && adhanNow && <AdhanScreen now={adhanNow} city={city} onClose={closeAdhan} />}
         {splash && hash !== '#gallery' && <Splash />}

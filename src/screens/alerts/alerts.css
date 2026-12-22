@@ -96,3 +96,9 @@
 .ad-banner-b button { min-height: var(--tap); min-width: var(--tap); padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .ad-banner-b .ad-fix { padding: 0 16px; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); font-weight: 700; }
 @media (max-width: 399px) { .ad-banner { grid-template-columns: auto minmax(0, 1fr); } .ad-banner-b { grid-column: 2; } }
+
+/* D-EASY-3: the sheet before Android's question, set as the location question's (place.css) */
+.notify-ask { display: grid; gap: 12px; padding-bottom: 8px; }
+.notify-ask p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--ink); }
+.notify-ask .note { font-size: 15px; }
+.notify-ask .btn { width: 100%; }
