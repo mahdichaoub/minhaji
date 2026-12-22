@@ -17,7 +17,7 @@ export async function asPhone(page: Page, answers: { location: boolean; allowed:
     const m = (names: string) => names.split(' ').map((name) => ({ name, rtype: 'promise' }));
     w.Capacitor = {
       PluginHeaders: [
-        { name: 'Adhan', methods: m('schedule testAlerts stop launched launchedOpen state openFullScreenSetting openExactSetting openNotificationSetting openBatterySetting openAutostartSetting openOverlaySetting test ringNow setVoice setTone playTone reminderChannels addListener') },
+        { name: 'Adhan', methods: m('schedule testAlerts stop launched launchedOpen state openFullScreenSetting openExactSetting openNotificationSetting openBatterySetting openAutostartSetting openOverlaySetting test ringNow setVoice setTone playTone playVoice stopSound reminderChannels addListener') },
         { name: 'LocalNotifications', methods: m('checkPermissions requestPermissions checkExactNotificationSetting changeExactNotificationSetting getPending cancel schedule') },
       ],
       nativePromise: (p: string, k: string) => { calls.push(`${p}.${k}`); return Promise.resolve(say[`${p}.${k}`] ?? {}); },

@@ -50,6 +50,13 @@ button.st-row:disabled { cursor: default; opacity: 0.6; }
 .st-chips.is-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .st-chips button { min-height: var(--tap); padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; line-height: 1.4; cursor: pointer; }
 .st-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+/* D-EASY-6: sounds, each with its play button */
+.st-sounds { display: flex; flex-direction: column; }
+.st-sound { display: flex; align-items: center; gap: 10px; }
+.st-sound + .st-sound { border-top: 1px solid var(--line); }
+.st-sound > .st-row { flex: 1; min-width: 0; min-height: 60px; cursor: pointer; }
+.st-dot { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--mute); color: var(--on-accent); }
+.st-sound > [aria-pressed='true'] .st-dot { background: var(--accent); border-color: var(--accent); }
 .st-field { display: flex; align-items: center; gap: 12px; }
 .st-field span { font-weight: 600; }
 .st-field select { flex: 1; min-width: 0; min-height: var(--tap); padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-small); background: var(--surface); color: var(--ink); font: inherit; }

@@ -68,3 +68,14 @@ describe('the alerts follow the bells (v23 evToday)', () => {
     expect(off.some((m) => m.at === times.maghrib.getTime())).toBe(false);
   });
 });
+
+describe('D-EASY-6: a bell changes only its own prayer', () => {
+  const PK = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
+  it('from every mix of bells, with the master on or off, a tap flips that prayer and no other', () => {
+    for (const adhan of [true, false]) for (let m = 0; m < 32; m++) for (const k of PK) {
+      const r = { ...DEFAULT_ADHAN, adhan, ap: Object.fromEntries(PK.map((x, i) => [x, !!(m & (1 << i))])) as typeof DEFAULT_ADHAN.ap };
+      const next = toggleAdhan(r, k);
+      for (const x of PK) expect(adhanOn(next, x), `${adhan} ${m} ${k} ${x}`).toBe(x === k ? !adhanOn(r, x) : adhanOn(r, x));
+    }
+  });
+});
