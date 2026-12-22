@@ -98,6 +98,11 @@ button.st-row:disabled { cursor: default; opacity: 0.6; }
 .st-saved.is-on { opacity: 1; transform: none; }
 .st-saved.is-failed { background: var(--danger); color: var(--surface); border-radius: var(--radius-small); }
 
-/* the phone's switches (shared with «برنامجي»): what is missing gets its words on one line and its button under them */
-.st [data-testid='st-phone'] .pg-row { min-height: var(--tap); padding: 8px 0; }
-.st [data-testid='st-phone'] .pg-row[data-ok='false'] { flex-direction: column; align-items: stretch; }
+/* D-EASY-9: what the phone must allow, a line each: a tick, or a button that opens the right page */
+.st-sum { margin: 0; font-weight: 700; line-height: 1.5; }
+.st-needs { list-style: none; margin: 0; padding: 0; }
+.st-needs > li + li { border-top: 1px solid var(--line); }
+.st-needs .st-dot { font-style: normal; font-weight: 700; font-size: 15px; line-height: 1; color: var(--ink); }
+.st-needs [data-ok='true'] .st-dot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.st-needs [data-ok='false'] .st-dot { border-color: var(--danger); color: var(--danger); }
+.st-needs .btn { flex: none; }
