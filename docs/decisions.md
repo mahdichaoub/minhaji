@@ -433,3 +433,6 @@ Mahdi's plan of 22 Dec, step 10. One card holds the place, the day's six times, 
 
 ## D-EASY-11 · The reading speed in the mushaf's header (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 11. While the automatic reading runs, one button beside pause shows the speed («بطيء»، «متوسط»، «سريع») and a tap goes to the next one; it is saved like the choice on the index. He wanted few controls while reading (15 Dec, 22:50) and the header is full at 360 px, so the speed takes the place of the two letter-size buttons, which come back on pause: two controls while it reads, not three.
+
+## D-EASY-12 · Three taps, counted (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 12. A browser test now does nine common changes from Home with real taps at the 3 phone sizes and counts them: 2 for an adhan, all adhans or hearing a voice; 3 for the reminders' sound, a kind of reminder, the night, a phone setting, the hijri day and the look. It fails if a later change adds a tap. Over three on purpose: a city by hand (its list is the third tap, the name the fourth; following the location is 3), and the minutes, which stand folded because few people need them.

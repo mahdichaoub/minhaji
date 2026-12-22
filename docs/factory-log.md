@@ -375,3 +375,9 @@
 - Why: Change the speed without leaving the page (D-EASY-11)
 - Tests: 1141 unit; e2e quran at 3 sizes
 - Rollback: revert the commit.
+
+## S35 step 12 · final check · 22 Dec 2026
+- What: Tap counts as a test; the page looked at day and night, 3 sizes, and with letters 30% larger
+- Why: Keep the goal of 3 taps true from now on (D-EASY-12)
+- Tests: 1141 unit; e2e settings-taps 30 at 3 sizes; the whole suite in CI
+- Rollback: revert the commit.
