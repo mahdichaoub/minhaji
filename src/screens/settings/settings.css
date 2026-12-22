@@ -87,8 +87,12 @@ button.st-row:disabled { cursor: default; opacity: 0.6; }
 .st-mini i { height: 16px; margin: 0 5px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
 .st-mini i:first-child { height: 20px; margin: 0; border: 0; border-radius: 0; background: var(--head); }
 .st-mini i:last-child { background: var(--accent); }
-.st-here { flex-direction: row; align-items: center; }
-.st-here .st-text b { font-size: 20px; }
+.st-text > .st-city { font-size: 20px; }
+/* D-EASY-10: the day's times under the place, so every change shows at once */
+.st-times { margin: 0; padding: 10px 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 4px; border-radius: var(--radius-small); background: var(--bg); text-align: center; }
+.st-times dt { font-size: 14px; color: var(--mute); }
+.st-times dd { margin: 0; font-weight: 700; }
+.st-part { border-top: 1px solid var(--line); padding-top: 6px; }
 .st-paper { min-height: 132px; padding: 16px; display: grid; place-items: center; text-align: center; border-radius: var(--radius-small); background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-frame); }
 .st-ayah { font-family: var(--font-quran); line-height: 2.1; }
 .st-red { color: var(--paper-red); }

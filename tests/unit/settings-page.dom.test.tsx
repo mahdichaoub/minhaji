@@ -4,7 +4,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { App, parsePage } from '../../src/App';
-import { memoryBackend, createStore, type Backend } from '../../src/storage/store';
+import { memoryBackend, createStore, type Backend, type Store } from '../../src/storage/store';
+import { HOLD_AFTER_MS, HOLD_EVERY_MS } from '../../src/screens/settings/parts';
 import { DEFAULT_SETTINGS, loadProgramme, loadSettings, saveSettings } from '../../src/storage/programme';
 import { DEFAULT_QURAN_OPTIONS, loadQuranOptions, saveQuranOptions } from '../../src/storage/quran';
 import { loadTodayOptions, saveTodayOptions } from '../../src/storage/today-options';
@@ -175,6 +176,10 @@ describe('«الإعدادات»: the saved values', () => {
     for (let i = 0; i < 5; i++) tap('يوم بعد');
     fireEvent.click(within(screen.getByTestId('st-minutes')).getByRole('button', { name: 'العصر بعد دقيقة', hidden: true }));
     expect(loadSettings(store)).toMatchObject({ city: 'tanger', hoff: 2, off: { asr: 1 } });
+    // one block: the place, today's times, the hijri day and the minutes; a change of minutes shows in the times above
+    const block = screen.getByTestId('st-place');
+    for (const id of ['st-here', 'st-times', 'st-hijri', 'st-minutes']) expect(within(block).getByTestId(id)).toBeTruthy();
+    expect(within(screen.getByTestId('st-off-asr')).getByText(/^\d\d:\d\d$/).textContent).toBe(within(screen.getByTestId('st-times')).getByText('العصر').nextElementSibling!.textContent);
   });
 
   it('location is asked only by its switch; a refusal is explained and the city stays', async () => {
@@ -207,5 +212,45 @@ describe('«الإعدادات»: the saved values', () => {
     expect(loadTodayOptions(store)).toEqual({ autoAdvance: false, view: 'cards' });
     expect(loadTasbihOptions(store, 8)).toEqual({ phrase: 0, range: 33, vibrate: false, goal: 500 });
     expect(loadProgramme(store).hidden).toEqual([]);
+  });
+});
+
+describe('holding − or + (D-EASY-10)', () => {
+  const minute = (n: string) => within(screen.getByTestId('st-minutes')).getByRole('button', { name: n, hidden: true });
+  const asr = (s: Store) => loadSettings(s).off.asr ?? 0;
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  const slow = () => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('a tap is one minute; a hold goes on, and stops when the finger lifts', () => {
+    const store = open(undefined, 'place');
+    slow();
+    const plus = minute('العصر بعد دقيقة');
+    fireEvent.pointerDown(plus, { button: 0 }); wait(100); fireEvent.pointerUp(plus); fireEvent.click(plus);
+    wait(3000);
+    expect(asr(store)).toBe(1);
+    fireEvent.pointerDown(plus, { button: 0 });
+    for (let i = 0; i < 10; i++) wait(i ? HOLD_EVERY_MS : HOLD_AFTER_MS);
+    fireEvent.pointerUp(plus); fireEvent.click(plus);
+    wait(3000);
+    expect(asr(store)).toBe(11);
+    // a tap after a hold counts again
+    fireEvent.pointerDown(plus, { button: 0 }); fireEvent.pointerUp(plus); fireEvent.click(plus);
+    expect(asr(store)).toBe(12);
+  });
+
+  it('it stops at the limit, when the finger slides away, and when the page closes', () => {
+    const store = open(undefined, 'place');
+    slow();
+    const minus = minute('العصر قبل دقيقة');
+    fireEvent.pointerDown(minus, { button: 0 });
+    for (let i = 0; i < 70; i++) wait(i ? HOLD_EVERY_MS : HOLD_AFTER_MS);
+    expect(asr(store)).toBe(-60);
+    const plus = minute('العصر بعد دقيقة');
+    fireEvent.pointerDown(plus, { button: 0 }); wait(HOLD_AFTER_MS); fireEvent.pointerCancel(plus); wait(3000);
+    expect(asr(store)).toBe(-59);
+    fireEvent.pointerDown(plus, { button: 0 });
+    cleanup(); wait(3000);
+    expect(asr(store)).toBe(-59);
   });
 });

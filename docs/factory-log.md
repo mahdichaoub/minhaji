@@ -363,3 +363,9 @@
 - Why: Mahdi's plan: short and clear (D-EASY-9)
 - Tests: 1138 unit; e2e settings, banner, sheet at 3 sizes
 - Rollback: revert the commit.
+
+## S35 step 10 · place and times · 22 Dec 2026
+- What: One card for place, times, hijri and minutes; holding - or + repeats
+- Why: Mahdi's plan: one block, fewer taps (D-EASY-10)
+- Tests: 1140 unit; e2e settings at 3 sizes
+- Rollback: revert the commit.

@@ -31,51 +31,54 @@ export function PlaceSection({ settings, set, times, now, onAutoPlace, finding, 
   const changed = KEYS.filter((k) => settings.off[k]).length;
   const blocked = allowed === false && (auto || !!placeNote);
   return (
-    <>
-      <section className="card st-card st-here" data-testid="st-here" aria-label="المكان الآن">
+    <Section id="st-place">
+      <div className="st-row" data-testid="st-here" role="group" aria-label="المكان الآن">
         <span className="st-icon" aria-hidden="true"><Icon name="pin" /></span>
         <span className="st-text">
-          <small>أوقات الصلاة الآن لـ</small>
-          <b>{placeName(settings.city)}</b>
+          <b className="st-city">{placeName(settings.city)}</b>
           <small>{finding ? 'جارٍ تحديد موقعك…' : auto ? 'حسب موقعك، وتتغيّر إن سافرت' : 'مدينة اخترتها بنفسك'}</small>
         </span>
-      </section>
+      </div>
+      <dl className="st-times" aria-label="أوقات اليوم" data-testid="st-times">
+        {KEYS.map((k) => <div key={k}><dt>{PRAYER_TIME_NAMES[k]}</dt><dd className="num">{formatTime(times[k])}</dd></div>)}
+      </dl>
 
-      <Section title="تغيير المكان" id="st-place">
-        <SwitchRow name="حسب موقعي تلقائياً" small={auto ? 'أوقفه لتختار مدينة بنفسك' : 'تتبعك الأوقات من مدينة إلى أخرى'} on={auto} busy={finding} disabled={finding}
-          onChange={() => { onAutoPlace(!auto); }} />
-        {!auto && placeNote && <p className="note st-warn" role="status" data-testid="st-place-why">{placeNote}</p>}
-        {allowed !== undefined && (
-          <div className="st-row" data-testid="st-place-allowed" data-ok={allowed}>
-            <span className="st-text"><b>إذن الموقع</b><small>{allowed ? 'مسموح. يبقى موقعك التقريبي على هاتفك.' : blocked ? 'غير مسموح. افتح صفحة التطبيق ثم الأذونات ثم الموقع.' : 'لم يُسمح به، ولا حاجة إليه ما دمت تختار المدينة.'}</small></span>
-            {allowed && <span className="st-ok" aria-hidden="true"><Icon name="check" size={22} /></span>}
-          </div>
-        )}
-        {blocked && <Button onClick={() => { openPhoneSetting('appPage').then(again).catch(() => {}); }}>افتح إعدادات التطبيق</Button>}
-        <label className="st-field">
-          <span>المدينة</span>
-          <select value={settings.city} disabled={auto || finding} onChange={(e) => set({ ...settings, city: e.target.value as CityId })}>
-            {!isKnownCity(settings.city) && <option value={settings.city}>{placeName(settings.city)}</option>}
-            {(Object.keys(CITIES) as KnownCity[]).map((k) => <option key={k} value={k}>{CITIES[k][0]}</option>)}
-          </select>
-        </label>
-      </Section>
+      <SwitchRow name="حسب موقعي تلقائياً" small={auto ? 'أوقفه لتختار مدينة بنفسك' : 'تتبعك الأوقات من مدينة إلى أخرى'} on={auto} busy={finding} disabled={finding}
+        onChange={() => { onAutoPlace(!auto); }} />
+      {!auto && placeNote && <p className="note st-warn" role="status" data-testid="st-place-why">{placeNote}</p>}
+      {allowed !== undefined && (
+        <div className="st-row" data-testid="st-place-allowed" data-ok={allowed}>
+          <span className="st-text"><b>إذن الموقع</b><small>{allowed ? 'مسموح. يبقى موقعك التقريبي على هاتفك.' : blocked ? 'غير مسموح. افتح صفحة التطبيق ثم الأذونات ثم الموقع.' : 'لم يُسمح به، ولا حاجة إليه ما دمت تختار المدينة.'}</small></span>
+          {allowed && <span className="st-ok" aria-hidden="true"><Icon name="check" size={22} /></span>}
+        </div>
+      )}
+      {blocked && <Button onClick={() => { openPhoneSetting('appPage').then(again).catch(() => {}); }}>افتح إعدادات التطبيق</Button>}
+      <label className="st-field">
+        <span>المدينة</span>
+        <select value={settings.city} disabled={auto || finding} onChange={(e) => set({ ...settings, city: e.target.value as CityId })}>
+          {!isKnownCity(settings.city) && <option value={settings.city}>{placeName(settings.city)}</option>}
+          {(Object.keys(CITIES) as KnownCity[]).map((k) => <option key={k} value={k}>{CITIES[k][0]}</option>)}
+        </select>
+      </label>
 
-      <Section title="التاريخ الهجري" note="محسوب، وقد يختلف بيوم عن رؤية الهلال في المغرب." id="st-hijri">
-        <StepRow name={hijriLabel(now, settings.hoff)} value={signed(settings.hoff, 'ي')} less="يوم قبل" more="يوم بعد"
+      <div className="st-part" data-testid="st-hijri">
+        <StepRow name={hijriLabel(now, settings.hoff)} small="محسوب، وقد يختلف بيوم عن رؤية الهلال في المغرب" value={signed(settings.hoff, 'ي')} less="يوم قبل" more="يوم بعد"
           min={settings.hoff <= -2} max={settings.hoff >= 2} onStep={(d) => set({ ...settings, hoff: settings.hoff + d })} />
-      </Section>
+      </div>
 
-      <Fold title="ضبط الأوقات بالدقائق" small={changed ? `عُدّلت ${changed} من ${KEYS.length}` : 'لتوافق أذان مسجدك'} id="st-minutes">
-        {KEYS.map((k) => {
-          const v = settings.off[k] ?? 0;
-          return (
-            <StepRow key={k} id={`st-off-${k}`} name={PRAYER_TIME_NAMES[k]} small={<span className="num">{formatTime(times[k])}</span>} value={signed(v, 'د')}
-              less={`${PRAYER_TIME_NAMES[k]} قبل دقيقة`} more={`${PRAYER_TIME_NAMES[k]} بعد دقيقة`} min={v <= -60} max={v >= 60} onStep={(d) => step(k, d)} />
-          );
-        })}
-        <p className="note">أوقات الصلاة محسوبة فلكياً (الفجر 19° والعشاء 17°) وهي تقريبية.</p>
-      </Fold>
-    </>
+      <div className="st-part">
+        <Fold inner title="اضبطها على مسجدي" small={changed ? `عُدّلت ${changed} من ${KEYS.length}` : 'قدّم الأوقات أو أخّرها بالدقائق'} id="st-minutes">
+          <p className="note">المس مرة لدقيقة، أو اضغط مطوّلاً لتسرع.</p>
+          {KEYS.map((k) => {
+            const v = settings.off[k] ?? 0;
+            return (
+              <StepRow key={k} id={`st-off-${k}`} name={PRAYER_TIME_NAMES[k]} small={<span className="num">{formatTime(times[k])}</span>} value={signed(v, 'د')}
+                less={`${PRAYER_TIME_NAMES[k]} قبل دقيقة`} more={`${PRAYER_TIME_NAMES[k]} بعد دقيقة`} min={v <= -60} max={v >= 60} onStep={(d) => step(k, d)} />
+            );
+          })}
+          <p className="note">أوقات الصلاة محسوبة فلكياً (الفجر 19° والعشاء 17°) وهي تقريبية.</p>
+        </Fold>
+      </div>
+    </Section>
   );
 }
