@@ -424,3 +424,6 @@ Mahdi's plan of 22 Dec, step 7 (pick 4A). A switch, a kind of sound and a tone b
 
 ## D-EASY-8 · Kinds of reminder, and a calm start for new people (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 8 (pick 3A). The six kinds stand open with short lines (no fold, so a change is 3 taps from Home). The quiet night stops all of them, so it has a row of its own, now called «لا تذكيرات ليلاً». Someone new starts with «ذكر الساعة» off. "New" means no saved record at all; anyone with a record keeps every reminder they had. The choice is saved with the first record the person makes, never at opening: a launch that failed to bring the records back must not write an almost empty copy over the phone's safe one (D-KEEP-1). No saved key or shape changed.
+
+## D-EASY-9 · «هاتفك»: a short checklist and two tries (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 9. What the phone must allow is one line each: a tick when it is allowed, «أصلح» when it is not, which opens that very page of the phone. The first line counts what is left. «التشغيل التلقائي» has «افتح» and is not counted, because Android cannot tell the app whether it is on. Two tries stay: the adhan in a minute, and 3 reminders now. «اسمع الأذان الآن» is no longer needed here, since each voice has its play button (D-EASY-6); it stays on the old tab of «برنامجي».

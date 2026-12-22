@@ -47,11 +47,35 @@ describe('what the phone allows', () => {
     phone.state = 'off';
     show('phone');
     expect(await screen.findByRole('button', { name: 'هاتفك، يحتاج انتباهك' })).toBeTruthy();
-    const fix = await screen.findByRole('button', { name: 'فعّل التنبيهات' });
+    const fix = await screen.findByRole('button', { name: 'أصلح: الإشعارات' });
     expect(phone.ask).not.toHaveBeenCalled();
     expect(phone.open).not.toHaveBeenCalled();
     fireEvent.click(fix);
     await vi.waitFor(() => expect(phone.open).toHaveBeenCalledWith('notificationPage'));
+  });
+
+  it('the checklist: all ticked says ready; each thing missing is counted and its button opens its own page', async () => {
+    show('phone');
+    await vi.waitFor(() => expect(screen.getByTestId('st-phone-sum').textContent).toBe('هاتفك جاهز للأذان والتذكيرات.'));
+    expect(within(screen.getByTestId('st-phone')).queryAllByRole('button')).toEqual([]);
+    expect(within(screen.getByTestId('st-phone')).getAllByRole('img', { name: 'مفعّل' })).toHaveLength(4);
+    cleanup();
+    const good = phone.adhan;
+    phone.adhan = { ...good, exact: false, fullScreen: false, battery: false, ...{ overlay: false, autostart: true } };
+    show('phone');
+    expect((await screen.findByTestId('st-phone-sum')).textContent).toContain('بقيت 4 أمور');
+    for (const [name, page] of [['أصلح: في الدقيقة نفسها', 'exact'], ['أصلح: الأذان على شاشة القفل', 'fullScreen'], ['أصلح: البطارية بلا قيود', 'battery'],
+      ['أصلح: التنبيه بملء الشاشة', 'overlay'], ['افتح: التشغيل التلقائي', 'autostart']] as const) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      expect(phone.open).toHaveBeenLastCalledWith(page);
+    }
+    phone.adhan = good;
+  });
+
+  it('two tries: the adhan in a minute, and 3 reminders now', async () => {
+    show('phone');
+    const box = await screen.findByTestId('st-try');
+    expect(within(box).getAllByRole('button').map((b) => b.textContent)).toEqual(['جرّب الأذان بعد دقيقة', 'جرّب 3 تذكيرات الآن']);
   });
 
   it('the adhan voice is chosen on the phone', async () => {

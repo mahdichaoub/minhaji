@@ -192,7 +192,7 @@ for (const allowed of [true, false]) {
     await page.evaluate(() => { (window as unknown as { phoneCalls: string[] }).phoneCalls.length = 0; });
     await page.getByTestId('st-go-phone').click();
     await expect(page.getByTestId('pg-phone-battery')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'فعّل التنبيهات' })).toHaveCount(allowed ? 0 : 1);
+    await expect(page.getByRole('button', { name: 'أصلح: الإشعارات' })).toHaveCount(allowed ? 0 : 1);
     await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}`, info.project.name);
     await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('.st-fold').forEach((d) => { d.open = true; }));
     expect(await audit(page)).toEqual(CLEAN);

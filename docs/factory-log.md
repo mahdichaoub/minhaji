@@ -357,3 +357,9 @@
 - Why: Mahdi's pick 3A (D-EASY-8)
 - Tests: 1136 unit; e2e settings and programme at 3 sizes
 - Rollback: revert the commit.
+
+## S35 step 9 · your phone · 22 Dec 2026
+- What: A checklist with fix buttons and a count of what is left; two tries
+- Why: Mahdi's plan: short and clear (D-EASY-9)
+- Tests: 1138 unit; e2e settings, banner, sheet at 3 sizes
+- Rollback: revert the commit.

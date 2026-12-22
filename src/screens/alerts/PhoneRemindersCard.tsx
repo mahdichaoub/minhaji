@@ -56,7 +56,7 @@ export function usePhoneSwitches(): [ReminderState | null, AdhanPhoneState | nul
 }
 
 /** Turns notifications on: the phone's own window when it still shows, otherwise the app's notification page. */
-async function fixNotifications(): Promise<void> {
+export async function fixNotifications(): Promise<void> {
   if (await canAskNotifications()) await fixReminders('off');
   else await openPhoneSetting('notificationPage');
 }
