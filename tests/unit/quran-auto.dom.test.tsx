@@ -93,6 +93,26 @@ describe('D-AUTO-1: automatic reading in the mushaf', () => {
     expect(lit()).toEqual(['1:2']);
   });
 
+  it('D-EASY-11: while it reads, one button goes round the speeds, keeps the choice and changes the pace; paused, the letter size is back', async () => {
+    const store = await show();
+    expect(screen.queryByTestId('quran-speed')).toBeNull();
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'قراءة تلقائية' }));
+    const speed = () => screen.getByRole('button', { name: /^سرعة القراءة/ });
+    expect(speed().textContent).toBe('متوسط');
+    expect(screen.queryByRole('button', { name: 'تكبير الخط' })).toBeNull();
+    fireEvent.click(speed());
+    expect(speed().textContent).toBe('سريع');
+    expect(loadQuranOptions(store).speed).toBe('fast');
+    act(() => { vi.advanceTimersByTime(ayahMs(P1[0]!.text, 'fast')); });
+    expect(lit()).toEqual(['1:2']);
+    fireEvent.click(speed());
+    expect(speed().textContent).toBe('بطيء');
+    fireEvent.click(screen.getByRole('button', { name: 'إيقاف مؤقت' }));
+    expect(screen.queryByTestId('quran-speed')).toBeNull();
+    expect(screen.getByRole('button', { name: 'تكبير الخط' })).toBeTruthy();
+  });
+
   it('three speeds on the Quran main page: the choice is kept and changes the pace', async () => {
     const store = await show();
     fireEvent.click(screen.getByRole('button', { name: /افتح الفهرس/ }));

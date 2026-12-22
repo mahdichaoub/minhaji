@@ -369,3 +369,9 @@
 - Why: Mahdi's plan: one block, fewer taps (D-EASY-10)
 - Tests: 1140 unit; e2e settings at 3 sizes
 - Rollback: revert the commit.
+
+## S35 step 11 · reading speed · 22 Dec 2026
+- What: A speed button in the mushaf's header while the automatic reading runs; letter size on pause
+- Why: Change the speed without leaving the page (D-EASY-11)
+- Tests: 1141 unit; e2e quran at 3 sizes
+- Rollback: revert the commit.

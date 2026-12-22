@@ -15,6 +15,9 @@ export const WORDS_PER_MIN: Record<AutoSpeed, number> = { slow: 100, medium: 150
 export const MIN_AYAH_MS = 1200;
 export const SPEED_NAMES: Record<AutoSpeed, string> = { slow: 'بطيء', medium: 'متوسط', fast: 'سريع' };
 
+/** D-EASY-11: one button goes round the speeds: slow, medium, fast, slow. */
+export const nextSpeed = (s: AutoSpeed): AutoSpeed => AUTO_SPEEDS[(AUTO_SPEEDS.indexOf(s) + 1) % AUTO_SPEEDS.length]!;
+
 export const isAutoSpeed = (x: unknown): x is AutoSpeed => (AUTO_SPEEDS as readonly unknown[]).includes(x);
 
 export const wordCount = (text: string): number => text.split(/\s+/).filter(Boolean).length;

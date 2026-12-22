@@ -9,7 +9,7 @@ import {
   clampPage, DWELL_MS, firstOfPage, isRead, juzOfPage, KHATMA_DAYS, khatmaCount, khatmaPercent, khatmaTarget, markRead,
   markUnread, PAGES, pageOf, resumePlace, searchSurahs, SIZE_MAX, SIZE_MIN, surahOfPage, type Khatma, type Place, type QuranDay,
 } from '../../core/quran';
-import { AUTO_SPEEDS, autoNext, ayahMs, pageAyat, SPEED_NAMES, startIndex } from '../../core/quran-auto';
+import { AUTO_SPEEDS, autoNext, ayahMs, nextSpeed, pageAyat, SPEED_NAMES, startIndex } from '../../core/quran-auto';
 import { dayKey } from '../../core/time';
 import { loadQuran, TAFSIR_IDS, TAFSIR_INFO, type QuranData } from '../../content';
 import type { Store } from '../../storage/store';
@@ -276,8 +276,14 @@ export function Quran({
         data-testid="quran-auto"
         onClick={() => (auto.on ? togglePause() : startAuto())}
       />
-      <IconButton icon="minus" label="تصغير الخط" disabled={opts.size <= SIZE_MIN} onClick={() => setOption({ size: Math.max(SIZE_MIN, opts.size - 2) })} />
-      <IconButton icon="plus" label="تكبير الخط" disabled={opts.size >= SIZE_MAX} onClick={() => setOption({ size: Math.min(SIZE_MAX, opts.size + 2) })} />
+      {running ? (
+        // D-EASY-11: while it reads, the speed takes the place of the letter size; paused, the size is back
+        <button type="button" className="ibtn qr-speed" data-testid="quran-speed" aria-label={`سرعة القراءة: ${SPEED_NAMES[opts.speed]}. اضغط لتغييرها`}
+          onClick={() => setOption({ speed: nextSpeed(opts.speed) })}>{SPEED_NAMES[opts.speed]}</button>
+      ) : (<>
+        <IconButton icon="minus" label="تصغير الخط" disabled={opts.size <= SIZE_MIN} onClick={() => setOption({ size: Math.max(SIZE_MIN, opts.size - 2) })} />
+        <IconButton icon="plus" label="تكبير الخط" disabled={opts.size >= SIZE_MAX} onClick={() => setOption({ size: Math.min(SIZE_MAX, opts.size + 2) })} />
+      </>)}
     </>
   );
 
@@ -328,7 +334,7 @@ export function Quran({
               onMove={moveTafsir}
               onClose={() => setTafsirAt(null)}
             />
-            {/* Only the play button in the header while reading (Mahdi, 22:50: the bar was too much); its name says the state. The speed is on the index. */}
+            {/* Only the play button in the header while reading (Mahdi, 22:50: the bar was too much); its name says the state. The speed is beside it while it reads, and on the index. */}
             <nav className="qr-bar" aria-label="صفحات المصحف">
               <IconButton icon="prev" label="الصفحة السابقة" disabled={page <= 1} onClick={() => step(-1)} />
               <button type="button" className="qr-info" onClick={() => setView('index')} aria-label={`صفحة ${page}، الجزء ${juzOfPage(q, page)}، الختمة ${khatmaPercent(k)}%. افتح الفهرس`}>
