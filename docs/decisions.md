@@ -412,3 +412,6 @@ Mahdi's plan of 22 Dec, step 3. Android 13+ asks "allow notifications?" and refu
 
 ## D-EASY-4 · Polish on «برنامجي» (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 4. The line under the title now says what the open tab holds (it spoke of the khatma's goal, which lives in the mushaf). The three tabs are 48 px tall like every other button (they were v23's 44). The version was already in «حول التطبيق» (D-SET-1) and stays there.
+
+## D-EASY-5 · One settings page with chips (22 Dec 2026)
+Mahdi's plan of 22 Dec, step 5 (picks 1A, 2A). The list of 7 pages (D-SET-1) is now one page that scrolls: الأذان، التذكيرات، هاتفك، المكان والأوقات، المظهر، النسخة الاحتياطية، حول التطبيق. Chips on top jump to a section, stay in sight, and light up as the page scrolls; a dot on «هاتفك» says something on the phone may stop the adhan. Seven names do not fit in 360 px, so that one row moves sideways, and the lit chip is always brought into view. The mushaf's and the daily wird's options keep a page each, one tap from «المظهر», and back returns there. The small preview of a page under «المظهر» is gone: the page itself changes at once. The banner's «إصلاح» opens «هاتفك». No saved key or shape changed.

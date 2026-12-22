@@ -2,11 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { asPhone } from './as-phone';
 import { nightByChoice } from './look';
 
-// S34 (D-SET-1): «الإعدادات», every page at the 3 phone sizes, day and night: taps of 48 px (R04), text of 13 px (R05),
+// S34 (D-SET-1), S35 step 5 (D-EASY-5): «الإعدادات», one page with chips that jump, at the 3 phone sizes, day and night: taps of 48 px (R04), text of 13 px (R05),
 // contrast (R06), nothing cut (R10), the back button one step at a time (R14), and values kept after a reload.
 
 const TUE = new Date(2026, 11, 15, 14, 30);
-const PAGES = ['alerts', 'place', 'look', 'quran', 'wird', 'backup', 'help'] as const;
+const PARTS = ['adhan', 'reminders', 'phone', 'place', 'look', 'backup', 'about'] as const;
 
 async function open(page: Page, look: 'light' | 'night' = 'light', motion: 'reduce' | 'no-preference' = 'reduce') {
   await page.clock.setFixedTime(TUE);
@@ -17,13 +17,12 @@ async function open(page: Page, look: 'light' | 'night' = 'light', motion: 'redu
   await page.evaluate(() => document.fonts.ready);
 }
 async function toSettings(page: Page) {
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
-  await page.getByRole('button', { name: 'الإعدادات' }).click();
-  await expect(page.getByTestId('settings')).toHaveAttribute('data-section', 'home');
+  await page.getByTestId('home-gear').click();
+  await expect(page.getByTestId('settings')).toHaveAttribute('data-section', 'adhan');
 }
 const section = (page: Page) => page.getByTestId('settings');
 
-/** Everything on the page, scrolled or not: the settings pages scroll down only. */
+/** Everything on the page, scrolled or not. Only the row of chips may move sideways (tested on its own below). */
 async function audit(page: Page) {
   return page.evaluate(() => {
     const W = innerWidth;
@@ -47,7 +46,7 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
       if (r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}`);
-      if (r.left < -1 || r.right > W + 1) cut.push(name);
+      if (!el.closest('.st-jump') && (r.left < -1 || r.right > W + 1)) cut.push(name);
     }
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = walk.nextNode(); n; n = walk.nextNode()) {
@@ -58,7 +57,7 @@ async function audit(page: Page) {
       if (parseFloat(s.fontSize) < 12.9) tiny.push(`${text} ${s.fontSize}`);
       const range = document.createRange(); range.selectNodeContents(n);
       const r = range.getBoundingClientRect();
-      if (r.left < -1 || r.right > W + 1) cut.push(`text ${text}`);
+      if (!el.closest('.st-jump') && (r.left < -1 || r.right > W + 1)) cut.push(`text ${text}`);
       const bg = ground(el);
       if (!bg || el.closest(':disabled')) continue;
       const a = lum(rgb(s.color)), b = lum(bg);
@@ -72,39 +71,70 @@ async function audit(page: Page) {
 const CLEAN = { small: [], tiny: [], faint: [], cut: [] };
 const shot = (page: Page, name: string, project: string) => page.screenshot({ path: `screens/${project}--${name}.jpg`, type: 'jpeg', quality: 85, scale: 'css' });
 
+/** The section's title stands just under the sticky chips. */
+async function under(page: Page, id: string) {
+  await expect.poll(() => page.evaluate((x) => {
+    const bar = document.querySelector('.st-jump')!.getBoundingClientRect();
+    const t = document.querySelector(`[data-sec="${x}"] h2`)!.getBoundingClientRect();
+    return t.top >= bar.bottom - 1 && t.top < innerHeight - 60;
+  }, id), { message: id }).toBe(true);
+}
+
 for (const look of ['light', 'night'] as const) {
-  test(`every page is readable, tappable and whole (${look})`, async ({ page }, info) => {
+  test(`every section and page is readable, tappable and whole (${look})`, async ({ page }, info) => {
     await open(page, look);
-    expect(await audit(page), 'home').toEqual(CLEAN);
-    await shot(page, `settings-${look}-home`, info.project.name);
-    for (const id of PAGES) {
+    expect(await audit(page), 'top').toEqual(CLEAN);
+    for (const id of PARTS) {
+      await page.getByTestId(`st-go-${id}`).click();
+      await expect(section(page)).toHaveAttribute('data-section', id);
+      await under(page, id);
+      await shot(page, `settings-${look}-${id}`, info.project.name);
+    }
+    for (const id of ['quran', 'wird'] as const) {
       await page.getByTestId(`st-go-${id}`).click();
       await expect(section(page)).toHaveAttribute('data-section', id);
       if (id === 'quran') await expect(page.locator('.st-ayah')).toBeVisible();
-      await shot(page, `settings-${look}-${id}`, info.project.name);
-      // the folds open too
-      for (const s of await page.locator('.st-fold > summary').all()) await s.click();
       expect(await audit(page), id).toEqual(CLEAN);
-      if (id === 'alerts' || id === 'place') {
-        await page.locator('.st-fold').last().scrollIntoViewIfNeeded();
-        await shot(page, `settings-${look}-${id}-open`, info.project.name);
-      }
+      await shot(page, `settings-${look}-${id}`, info.project.name);
       await page.getByRole('button', { name: 'رجوع' }).click();
-      await expect(section(page)).toHaveAttribute('data-section', 'home');
+      await expect(section(page)).toHaveAttribute('data-section', 'look');
     }
+    // the folds open too
+    await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('.st-fold').forEach((d) => { d.open = true; }));
+    expect(await audit(page), 'folds open').toEqual(CLEAN);
   });
 }
 
-test('with motion on, the phone\'s back goes page by page: group, list, «برنامجي», Home', async ({ page }) => {
+test('the chips stay on top, the lit one follows the page and is always in sight', async ({ page }) => {
+  await open(page);
+  const nav = page.getByRole('navigation', { name: 'أقسام الإعدادات' });
+  for (const id of PARTS) {
+    await page.evaluate((x) => {
+      const box = document.querySelector('.st-jump')!.parentElement!;
+      let el: HTMLElement | null = box; while (el && el.scrollHeight <= el.clientHeight + 1) el = el.parentElement;
+      const t = document.querySelector(`[data-sec="${x}"]`)!.getBoundingClientRect().top - document.querySelector('.st-jump')!.getBoundingClientRect().bottom;
+      el!.scrollTop += t + 20;
+    }, id);
+    await expect(nav).toBeInViewport();
+    // the last sections are short: at the end of the page the last chip lights
+    if (id !== 'about' && id !== 'backup') await expect(page.getByTestId(`st-go-${id}`)).toHaveAttribute('aria-current', 'true');
+  }
+  await page.getByTestId('st-go-about').click();
+  await expect(page.getByTestId('st-go-about')).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByTestId('st-go-about')).toBeInViewport({ ratio: 0.99 });
+});
+
+test('with motion on, the phone\'s back goes one step at a time: page, section, Home', async ({ page }) => {
   await open(page, 'light', 'no-preference');
   await page.getByTestId('st-go-look').click();
+  await under(page, 'look');
+  await page.getByTestId('st-go-quran').click();
+  await expect(section(page)).toHaveAttribute('data-section', 'quran');
+  await page.goBack();
   await expect(section(page)).toHaveAttribute('data-section', 'look');
+  await under(page, 'look');
   await page.goBack();
-  await expect(section(page)).toHaveAttribute('data-section', 'home');
-  await page.goBack();
-  await expect(page.getByTestId('programme')).toBeVisible();
   await expect(page.getByTestId('settings')).toHaveCount(0);
-  await page.goBack();
   await expect(page.getByTestId('home')).toBeVisible();
 });
 
@@ -114,20 +144,19 @@ test('look, city and mushaf size stay after the app opens again, and the other p
   await page.getByRole('button', { name: 'ليلي دائماً' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-look', 'night');
   await expect(page.getByTestId('st-saved')).toHaveText('حُفظ ✓');
-  await page.getByRole('button', { name: 'رجوع' }).click();
   await page.getByTestId('st-go-place').click();
   await page.getByRole('combobox', { name: 'المدينة' }).selectOption('tanger');
-  await page.getByRole('button', { name: 'رجوع' }).click();
   await page.getByTestId('st-go-quran').click();
   await page.getByRole('button', { name: 'تكبير الخط' }).click();
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-look', 'night');
   await expect(page.locator('.home-city')).toHaveText('طنجة');
   await toSettings(page);
-  await expect(page.getByTestId('st-go-place')).toContainText('طنجة');
+  await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('tanger');
   await expect(page.getByTestId('st-go-quran')).toContainText('خط 28');
   // the first settings page, on «برنامجي», shows the same values
   await page.getByRole('button', { name: 'رجوع' }).click();
+  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
   await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('tanger');
 });
@@ -151,19 +180,19 @@ for (const allowed of [true, false]) {
     await asPhone(page, { location: allowed, allowed });
     await page.addInitScript(() => localStorage.setItem('manhaji.settings.v1', JSON.stringify({ schemaVersion: 1, savedAt: '2026-12-15T10:00:00.000Z', value: { city: 'marrakech', where: 'city' } })));
     await open(page);
-    if (!allowed) await expect(page.getByTestId('st-go-alerts')).toContainText('متوقفة في الهاتف');
+    // refused, or allowed with the battery still limited: the chip says the phone needs a look
+    await expect(page.getByRole('button', { name: 'هاتفك، يحتاج انتباهك' })).toHaveCount(1);
     await page.evaluate(() => { (window as unknown as { phoneCalls: string[] }).phoneCalls.length = 0; });
-    await page.getByTestId('st-go-alerts').click();
+    await page.getByTestId('st-go-phone').click();
     await expect(page.getByTestId('pg-phone-battery')).toBeVisible();
     await expect(page.getByRole('button', { name: 'فعّل التنبيهات' })).toHaveCount(allowed ? 0 : 1);
     await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}`, info.project.name);
-    for (const s of await page.locator('.st-fold > summary').all()) await s.click();
+    await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('.st-fold').forEach((d) => { d.open = true; }));
     expect(await audit(page)).toEqual(CLEAN);
     await page.getByTestId('st-try').scrollIntoViewIfNeeded();
     await shot(page, `settings-phone-${allowed ? 'allowed' : 'refused'}-try`, info.project.name);
     const calls = await page.evaluate(() => (window as unknown as { phoneCalls: string[] }).phoneCalls);
     expect(calls.filter((c) => /open|test|ring|setVoice|setTone|requestPermissions/i.test(c))).toEqual([]);
-    await page.getByRole('button', { name: 'رجوع' }).click();
     await page.getByTestId('st-go-place').click();
     await expect(page.getByTestId('st-place-allowed')).toHaveAttribute('data-ok', String(allowed));
     expect(await audit(page)).toEqual(CLEAN);

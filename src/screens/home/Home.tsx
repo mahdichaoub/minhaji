@@ -242,7 +242,7 @@ export function Home({
         <div className="home-sheet">
         {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
 
-        {banner && <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:alerts')} />}
+        {banner && <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:phone')} />}
 
         <nav className="home-icons" aria-label="اختصارات">
           {ICONS.map((i) => (

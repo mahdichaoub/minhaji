@@ -35,12 +35,14 @@ const show = (section?: SettingsSection, settings: Settings = DEFAULT_SETTINGS) 
 );
 
 describe('what the phone allows', () => {
-  it('notifications off: the list says so, the page explains and opens the phone\'s page on a tap only', async () => {
-    phone.state = 'off';
+  it('notifications off: the chip says so, the section explains and opens the phone\'s page on a tap only', async () => {
     show();
-    expect(await screen.findByText('متوقفة في الهاتف')).toBeTruthy();
+    await screen.findByTestId('pg-phone-battery');
+    expect(screen.getByRole('button', { name: 'هاتفك' })).toBeTruthy();
     cleanup();
-    show('alerts');
+    phone.state = 'off';
+    show('phone');
+    expect(await screen.findByRole('button', { name: 'هاتفك، يحتاج انتباهك' })).toBeTruthy();
     const fix = await screen.findByRole('button', { name: 'فعّل التنبيهات' });
     expect(phone.ask).not.toHaveBeenCalled();
     expect(phone.open).not.toHaveBeenCalled();
@@ -49,7 +51,7 @@ describe('what the phone allows', () => {
   });
 
   it('the adhan voice is chosen on the phone', async () => {
-    show('alerts');
+    show('adhan');
     fireEvent.click(await screen.findByRole('button', { name: 'عاقب عزيز' }));
     expect(phone.voice).toHaveBeenCalledWith('aaqib');
   });
