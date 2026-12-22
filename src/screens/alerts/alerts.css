@@ -76,3 +76,23 @@
 .al-list > * { animation: prem-rise var(--t-card) var(--ease-out) backwards; }
 .al-list > :nth-child(2) { animation-delay: 60ms; }
 .al-list > :nth-child(n + 3) { animation-delay: 120ms; }
+
+/* D-EASY-2: the adhan may not ring: a calm saffron card on Home, under the «الآن» card */
+.ad-banner {
+  margin: 0 var(--page-pad);
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 10px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+}
+.ad-banner-i { color: var(--gold-ink); display: grid; }
+.ad-banner-t h2 { font-size: 15px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+.ad-banner-t p { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.ad-banner-b { display: flex; gap: 6px; }
+.ad-banner-b button { min-height: var(--tap); min-width: var(--tap); padding: 0 10px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ad-banner-b .ad-fix { padding: 0 16px; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); font-weight: 700; }
+@media (max-width: 399px) { .ad-banner { grid-template-columns: auto minmax(0, 1fr); } .ad-banner-b { grid-column: 2; } }

@@ -315,3 +315,9 @@
 - Why: Mahdi's easy settings plan, pick 5A.
 - Tests: settings-gear.dom (3 new); two older tests now expect six items in the side menu.
 - Rollback: revert the commit.
+
+## S35 step 2 · The adhan banner (D-EASY-2) · 22 Dec 2026
+- What: `AdhanBanner` on Home, `adhanTrouble` / `troubleAt` / `showBanner` in core, `storage/ask.ts`.
+- Why: Mahdi's easy settings plan, step 2, pick 6A.
+- Tests: adhan-banner.dom (8 new), e2e adhan-banner.spec day and night at 3 sizes; the played phone moved to tests/e2e/as-phone.ts.
+- Rollback: revert the commit.
