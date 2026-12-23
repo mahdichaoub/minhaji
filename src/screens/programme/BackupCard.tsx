@@ -5,7 +5,7 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import { isPhoneApp } from '../../native/reminders';
 import { sendBackupFile } from '../../native/backup-file';
 import {
-  backupName, backupText, makeBackup, MAX_BYTES, readBackup, restoreRecords, undoAt, undoRestore, type Records,
+  BACKUP_TYPES, backupName, backupText, makeBackup, readPicked, restoreRecords, undoAt, undoRestore, type Records,
 } from '../../storage/backup';
 import type { Store } from '../../storage/store';
 import { Button } from '../../ui';
@@ -43,12 +43,10 @@ export function BackupCard({
     e.target.value = '';
     if (!f) return;
     setMsg('');
-    if (f.size > MAX_BYTES) { setPending(null); setMsg('الملف كبير جداً، ليس نسخة من التطبيق.'); return; }
-    f.text().then((text) => {
-      const r = readBackup(text);
-      if (!r.ok) { setPending(null); setMsg(r.error === 'too-big' ? 'الملف كبير جداً، ليس نسخة من التطبيق.' : 'هذا الملف ليس نسخة احتياطية من منهاجي.'); return; }
-      setPending({ kind: r.kind, at: r.at, days: r.days, records: r.records });
-    }).catch(() => setMsg('تعذّرت قراءة الملف.'));
+    void readPicked(f).then((r) => {
+      setPending(r.ok ? { kind: r.kind, at: r.at, days: r.days, records: r.records } : null);
+      if (!r.ok) setMsg(r.why);
+    });
   };
 
   const apply = () => {
@@ -89,7 +87,7 @@ export function BackupCard({
             <Button onClick={() => file.current?.click()}>استرجع من ملف</Button>
           </div>
           {isPhoneApp() && (
-            <p className="note" data-testid="pg-backup-auto">ويحفظ التطبيق نسخة بنفسه كل يوم في مجلد Documents/Manhaji على هاتفك، تبقى حتى لو حذفت التطبيق.</p>
+            <p className="note" data-testid="pg-backup-auto">ويحفظ التطبيق نسخة بنفسه كلما خرجت منه بعد تغيير، في مجلد Documents/Manhaji على هاتفك، تبقى حتى لو حذفت التطبيق.</p>
           )}
           <p className="note">يُقرأ هنا أيضاً ملف النسخة من منهاجي القديم.</p>
           {undo && (
@@ -99,7 +97,7 @@ export function BackupCard({
           )}
         </>
       )}
-      <input ref={file} type="file" accept=".json,application/json" hidden data-testid="pg-backup-file" onChange={pick} />
+      <input ref={file} type="file" accept={BACKUP_TYPES} hidden data-testid="pg-backup-file" onChange={pick} />
       {msg && <p className="note" role="status" data-testid="pg-backup-msg">{msg}</p>}
     </section>
   );

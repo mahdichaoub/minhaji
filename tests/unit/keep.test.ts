@@ -139,6 +139,61 @@ describe('D-KEEP-1 on the phone', () => {
   });
 });
 
+describe('D-BRING-1 the backup file follows the day', () => {
+  const hide = (on: boolean) => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => on });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  afterEach(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); });
+
+  it('is written again when you leave the app after a change, and only then', async () => {
+    vi.setSystemTime(DAY);
+    const store = createStore(memoryBackend(), () => DAY);
+    saveMarks(store, DAY, { fajr_fard: true });
+    const stop = installDailyBackup(store, plugin);
+    hide(true); hide(false);
+    expect(plugin.backup).toHaveBeenCalledTimes(1); // nothing changed since the launch
+    saveMarks(store, DAY, { fajr_fard: true, asr_fard: true });
+    hide(true); hide(false); hide(true);
+    stop();
+    expect(plugin.backup).toHaveBeenCalledTimes(2);
+    const last = plugin.backups[1]!;
+    expect(last.name).toBe('manhaji-auto-2026-12-19.json');
+    expect(last.text).toContain('asr_fard');
+  });
+
+  it('a file the phone refused is tried again the next time', async () => {
+    vi.setSystemTime(DAY);
+    const store = createStore(memoryBackend(), () => DAY);
+    saveMarks(store, DAY, { fajr_fard: true });
+    plugin.backup.mockResolvedValueOnce({ saved: false });
+    const stop = installDailyBackup(store, plugin);
+    await vi.advanceTimersByTimeAsync(0);
+    hide(true);
+    stop();
+    expect(plugin.backup).toHaveBeenCalledTimes(2);
+  });
+
+  it('someone who only reads the Quran has a file too; settings alone make none', () => {
+    vi.setSystemTime(DAY);
+    const only = createStore(memoryBackend());
+    only.set('settings.v1', { city: 'agadir' });
+    only.set('opt.quran', { theme: 'cream' });
+    installDailyBackup(only, plugin)();
+    expect(plugin.backup).not.toHaveBeenCalled();
+    only.set('quran.last', { pg: 5, s: 2, a: 30, n: '', t: 0 });
+    installDailyBackup(only, plugin)();
+    expect(plugin.backups[0]!.text).toContain('quran.last');
+  });
+
+  it('Android writes over the day\'s file only when this install made it', () => {
+    const j = read(`${JAVA}/KeepPlugin.java`);
+    expect(j).toContain('getSharedPreferences(MADE');
+    expect(j).not.toContain('DISPLAY_NAME + "=?"');
+    expect(j).not.toContain('where + "=?"');
+  });
+});
+
 describe('D-KEEP-1 Android side', () => {
   it('the Keep plugin is registered and writes the copy whole, in the app\'s own files', () => {
     expect(read(`${JAVA}/MainActivity.java`)).toContain('registerPlugin(KeepPlugin.class)');
