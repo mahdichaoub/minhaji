@@ -4,7 +4,7 @@ Base: `main` at 1636906 (PRs 108 and 94 not included). No app code was changed.
 
 ## 1. In short
 Underneath, the app holds up well: saving works, warnings show, damaged data does not crash it.
-The work is mostly simplicity: too many numbers on Home, settings in two places, and counts that disagree.
+The work is mostly simplicity: too many numbers on Home and settings in two places.
 
 ## 2. What was tested
 | Area | How | Result |
@@ -33,7 +33,7 @@ Effort: S = hours, M = 1-3 days.
 | 4 | Blocks release (my advice) | Religious texts still marked needs_review (adhkar, library, schedule, tajwid) | src/content | your reviewer |
 | 5 | High | Settings live in two places: الإعدادات and برنامجي > الصلاة والتنبيهات (city, times, adhan, sounds, alert kinds, look) | settings.png, programme-settings.png | M |
 | 6 | High | Home feels heavy: "109" left, long lists, "فات وقته" on every past time | home.png | M |
-| 7 | High | Counts disagree: Home says 13 for قبل النوم and 109 today; the tasks page says 16 and 122. Likely cause: the tasks page also counts time-plan blocks. Breaks rule R07. | home.png, today.png | S |
+| 7 | Your choice | Home says 13 for قبل النوم and 109 today; the tasks page says 16 and 122. Not a bug: the tasks page also counts time-plan blocks, copied from v23 on purpose (S30 SPEC). | home.png, today.png | S |
 | 8 | Medium | If one screen crashes, the whole app may go blank (no error screen) | no error boundary found in src | S |
 | 9 | Medium | The app does not build on Windows: surah.ts / Surah.tsx and art.ts / Art.tsx differ only by capitals | build fails on this PC | S |
 | 10 | Medium | Nawawi: a hadith card needs scrolling on a small phone (360x560) | nawawi.spec.ts:123 | S |
@@ -92,7 +92,7 @@ This time    3 of 13 done   ▓▓░░░
 ## 8. Backlog, in order
 | Phase | Items | Rough time |
 |---|---|---|
-| 1. Ready for closed test | #2, #7, #8, #9, #10, #1; your answers for #3 and #4; merge 108 and 94 after your phone test | about 1 week |
+| 1. Ready for closed test | #2, #8, #9, #10, #1; your answers for #3 and #4; merge 108 and 94 after your phone test | about 1 week |
 | 2. Simpler | #5 Settings, #6 Home | 1-2 weeks |
 | 3. Quran | history, notes, recitation (needs a licensed source) | weeks |
 | 4. Global | translation layer, English, French, calculation methods, Qibla | weeks |
