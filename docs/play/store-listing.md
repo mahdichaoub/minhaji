@@ -21,7 +21,7 @@ Main language: Arabic. Translations: French, English. Limits from Play Console: 
 • التقويم الهجري، وبرنامج وقتك اليومي، وصفحة تقدّمك.
 • مظهر نهاري وليلي يتبدّل وحده مع الوقت.
 
-يعمل دون إنترنت ودون حساب. كل ما تحفظه يبقى على هاتفك، ولا إعلانات فيه.
+يعمل دون إنترنت ودون حساب. كل ما تحفظه يبقى على هاتفك، ولا إعلانات فيه. تُرسل منطقتك التقريبية فقط، لصورة الطقس.
 
 ## French
 
@@ -42,7 +42,7 @@ Manhaji organise votre journée autour de la prière, au même endroit et en tou
 • Calendrier hégirien, programme de votre journée et page de progression.
 • Thème jour et nuit qui change tout seul avec l'heure.
 
-Fonctionne sans Internet et sans compte. Tout reste sur votre téléphone, sans publicité.
+Fonctionne sans Internet, sans compte et sans publicité. Ce que vous enregistrez reste sur votre téléphone ; seule votre zone approximative est envoyée, pour l'image de la météo.
 
 L'application est en arabe.
 
@@ -65,7 +65,7 @@ Manhaji arranges your day around prayer, in one calm place.
 • Hijri calendar, your daily time plan and a progress page.
 • Day and night looks that change by themselves with the time.
 
-Works offline with no account. Everything stays on your phone, with no ads.
+Works offline with no account and no ads. What you save stays on your phone; only your rough area is sent, for the weather picture.
 
 The app is in Arabic.
 
@@ -78,9 +78,9 @@ The app is in Arabic.
 | Category | Lifestyle (Play has no Religion category) |
 | Ads | No ads |
 | App access | All of the app works without signing in |
-| Data safety: data collected | None. Location is used on the phone only and never leaves it, so Play counts it as not collected |
-| Data safety: data shared | None |
-| Data safety: encrypted in transit | Not applicable: nothing is sent |
+| Data safety: data collected | Approximate location (the city or place rounded to about 10 km), for app functionality: the weather picture on Home (D-WEATHER-1). Not linked to the user, no account. The exact place stays on the phone |
+| Data safety: data shared | Approximate location, with the weather service MET Norway (api.met.no) |
+| Data safety: encrypted in transit | Yes (https) |
 | Data safety: users can ask to delete data | Removing the app deletes everything |
 | Foreground service declaration | Type: media playback. Use: plays the adhan recording at each prayer time, started by the user's own adhan setting, stopped by «إيقاف» or when the adhan ends. Play asks for a short video of the adhan playing |
 | Full-screen intent declaration | The adhan page is an alarm the user sets (an adhan at each prayer they choose). Play may not grant it by default; the app then asks the user once to allow it in the phone's settings, and without it shows a banner instead |

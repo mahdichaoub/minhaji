@@ -92,6 +92,8 @@
 .lsky-gold { fill: var(--gold-hi); }
 .lsky-shine { fill: color-mix(in srgb, var(--star) 45%, var(--gold-hi)); }
 .lsky-moon { fill: color-mix(in srgb, var(--gold-hi) 35%, var(--star)); }
+.lsky-cloud { fill: color-mix(in srgb, var(--star) 80%, var(--hero-hi)); }
+.lsky-drop { fill: none; stroke: var(--star-blue); stroke-width: 2.2; stroke-linecap: round; }
 .lsky-star { fill: var(--star); }
 .lsky-dot { opacity: 0.75; }
 .lsky-ray { fill: none; stroke: color-mix(in srgb, var(--star) 25%, var(--gold-hi)); stroke-width: 2.2; stroke-linecap: round; transform-origin: 20px 20px; animation: lsky-turn 60s linear infinite; }
@@ -135,48 +137,52 @@
 @keyframes home-mini-in { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .home-mini-bar { animation: none; } }
 
-/* «الآن»: v23's saffron card (reference .ps 464–471, 951–954, 35): the text on the right, two small pills, and the
-   big ring low on the left (white track, brown progress, a tick when the time is done) */
+/* «الآن» (D-WEATHER-1): v23's card with a picture of Marrakech by the time of day and the weather. The text is on the
+   right over a dark shade of one colour (4.5 : 1 or more over every picture), two small pills under it, and a small
+   ring low on the left (a tick when the time is done). */
 .now-card {
+  --surface: var(--pic-shade); /* the ground its text is read on */
   position: relative;
   overflow: hidden;
   min-height: 140px;
-  background: linear-gradient(135deg, var(--gold-hi) 0%, var(--gold) 55%, var(--gold-lo) 100%);
-  color: var(--on-gold);
+  background: linear-gradient(135deg, var(--head), var(--pic-shade));
+  color: var(--head-ink);
   border-radius: 24px;
-  box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--gold-lo) 80%, transparent);
+  box-shadow: 0 18px 34px -18px color-mix(in srgb, var(--pic-shade) 80%, transparent);
   padding: 16px;
   display: flex;
 }
-/* Every task of the time done: a quiet card in the page's own colours (v23 .ps.alt, line 465), so its text, pills and
-   tick take the page's ink and stay readable in both looks (Mahdi's picture, 16 Dec 2026: dark text on the dark card
-   at night). The saffron card's colours are swapped for the page's here, inside the card only. */
-.now-card.all-done {
-  --on-gold: var(--ink);
-  --gold-hi: var(--surface);
-  --ring-on-gold: var(--accent);
-  --head-ink: var(--mute);
-  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--head-mint) 22%, var(--soft)));
-  box-shadow: var(--shadow);
+.now-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 0 32%; }
+.now-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(270deg,
+    color-mix(in srgb, var(--pic-shade) 76%, transparent) 0%,
+    color-mix(in srgb, var(--pic-shade) 66%, transparent) 46%,
+    color-mix(in srgb, var(--pic-shade) 50%, transparent) 63%,
+    color-mix(in srgb, var(--pic-shade) 0%, transparent) 78%);
 }
-.now-text { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-.now-k { font-size: 13px; font-weight: 600; color: var(--on-gold); line-height: 1.4; opacity: 0.85; }
+.now-text { position: relative; z-index: 2; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.now-k { font-size: 13px; font-weight: 600; color: var(--head-ink); line-height: 1.4; }
 .now-t {
   margin: 2px 0 4px;
-  max-width: 78%;
+  max-width: 72%;
   font-family: var(--font-title);
   font-size: clamp(21px, 5.8vw, 25px);
   font-weight: 700;
   line-height: 1.38;
-  color: var(--on-gold);
+  color: var(--head-ink);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.now-s { font-size: 13px; color: var(--on-gold); line-height: 1.45; max-width: 72%; }
-.now-next { margin-top: 2px; font-size: 13px; color: var(--on-gold); line-height: 1.45; }
-.now-next b { font-weight: 700; }
+.now-s { font-size: 13px; color: var(--head-ink); line-height: 1.45; max-width: 68%; }
+.now-next { margin-top: 2px; font-size: 13px; color: var(--head-ink); line-height: 1.45; }
+.now-next b { font-weight: 700; color: var(--gold-hi); }
 .now-actions { display: flex; gap: 8px; margin-top: 10px; }
 /* v23 .pbtn: 38 px pills; an invisible edge makes each a 48 px touch (R04) */
 .pbtn {
@@ -185,20 +191,20 @@
   border: 0;
   border-radius: 19px;
   padding: 0 16px;
-  background: var(--on-gold);
-  color: var(--gold-hi);
+  background: var(--gold-hi);
+  color: var(--on-gold);
   font-family: var(--font-ui);
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--on-gold) 70%, transparent);
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--pic-shade) 70%, transparent);
 }
 .pbtn::after { content: ''; position: absolute; inset: -5px -2px; }
-.pbtn.gh { background: color-mix(in srgb, var(--on-gold) 12%, transparent); color: var(--on-gold); box-shadow: none; }
-.now-card :focus-visible { outline-color: var(--on-gold); }
-.now-ring { position: absolute; inset-inline-end: -6px; bottom: -10px; width: clamp(96px, 24vw, 120px); height: clamp(96px, 24vw, 120px); pointer-events: none; }
-.now-ring .bg { fill: none; stroke: color-mix(in srgb, var(--head-ink) 35%, transparent); stroke-width: 10; }
-.now-ring .fg { fill: none; stroke: color-mix(in srgb, var(--ring-on-gold) 45%, transparent); stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray 0.8s var(--ease); }
-.now-ring .chk { fill: none; stroke: color-mix(in srgb, var(--ring-on-gold) 50%, transparent); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.pbtn.gh { background: color-mix(in srgb, var(--pic-shade) 55%, transparent); color: var(--head-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--head-ink) 45%, transparent); }
+.now-card :focus-visible { outline-color: var(--gold-hi); }
+.now-ring { position: absolute; z-index: 2; inset-inline-end: 10px; bottom: 10px; width: 58px; height: 58px; padding: 0; border-radius: 50%; background: color-mix(in srgb, var(--pic-shade) 60%, transparent); pointer-events: none; }
+.now-ring .bg { fill: none; stroke: color-mix(in srgb, var(--head-ink) 35%, transparent); stroke-width: 12; }
+.now-ring .fg { fill: none; stroke: var(--gold-hi); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray 0.8s var(--ease); }
+.now-ring .chk { fill: none; stroke: var(--gold-hi); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
 
 /* v23 .sh0 (reference 523): the page body rides 30 px up over the header with round top corners */
 .home-sheet {
@@ -246,7 +252,6 @@
     inset 0 -6px 12px -6px color-mix(in srgb, var(--ink) 25%, transparent);
   transition: transform var(--t-micro) var(--ease);
 }
-.home-orb svg { width: 60%; height: 60%; overflow: visible; filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ink) 22%, transparent)); }
 .home-icons button:active .home-orb { transform: scale(0.94); }
 /* Mahdi's pick A "gold line" (16 Dec 2026, D-GOLD-1): deep green tiles, a thin gold frame and gold icons. */
 .home-orb {
@@ -259,7 +264,9 @@
     inset 0 0 0 3px var(--gl-tile-mid),
     inset 0 0 0 4px color-mix(in srgb, var(--gl-gold) 35%, transparent);
 }
-.home-orb svg { filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gl-gold) 45%, transparent)); }
+/* D-TILES-1: a 3D picture fills the square, inside the thin gold frame; the green ground shows only while it loads */
+.home-orb { overflow: hidden; }
+.home-orb img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; display: block; pointer-events: none; }
 
 /* The deck of the day: at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
 .home-deck { flex: 1 0 460px; min-height: 460px; display: flex; flex-direction: column; min-width: 0; }

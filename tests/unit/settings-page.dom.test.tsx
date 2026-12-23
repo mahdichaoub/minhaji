@@ -56,6 +56,11 @@ describe('«الإعدادات»: finding the way', () => {
     expect(screen.getByTestId('home')).toBeTruthy();
   });
 
+  it('D-WEATHER-1: «حول التطبيق» credits the weather service', () => {
+    open(undefined, 'about');
+    expect(screen.getByTestId('st-weather-credit').textContent).toContain('MET Norway (CC BY 4.0)');
+  });
+
   it('an answer in «حول التطبيق» jumps to the setting it speaks of', () => {
     open(undefined, 'about');
     fireEvent.click(screen.getByRole('button', { name: 'اضبط التاريخ الهجري', hidden: true }));
