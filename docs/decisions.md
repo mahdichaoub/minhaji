@@ -439,3 +439,6 @@ Mahdi's plan of 22 Dec, step 12. A browser test now does nine common changes fro
 
 ## D-BACKUP-CLOUD-1 · Android's own backup is off (23 Dec 2026)
 Replaces D-S13-7. `android:allowBackup="false"`: Android no longer copies the app's data to the user's Google account, so the privacy page («data stays on the phone») is true. Mahdi's "go" on Phase 1 of `docs/next-gen/audit.md`. A new phone no longer gets the data by itself: the app's backup file (by hand, and the daily one in Documents/Manhaji) is the way to move it. Rollback: revert the commit.
+
+## D-CRASH-1 · A message instead of a blank app (23 Dec 2026)
+An error while drawing a screen left the whole app blank. `src/ui/ErrorScreen.tsx` wraps the app and shows «حدث خطأ» with one button, «أعد فتح التطبيق». Saved data is not touched. Rollback: revert the commit.

@@ -569,3 +569,6 @@ h1, h2, h3, p { margin: 0; }
 /* D-PREM-5: the shared entrances for lists and progress bars (reduced motion turns both off above). */
 @keyframes prem-rise { from { transform: translateY(10px); opacity: 0; } }
 @keyframes prem-bar { from { transform: scaleX(0); } }
+
+/* D-CRASH-1: the message shown instead of a blank page when a screen breaks. */
+.app-error { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; }

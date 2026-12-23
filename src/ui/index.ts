@@ -8,6 +8,7 @@ export * from './contrast';
 export * from './motion';
 export * from './icons';
 export * from './Button';
+export * from './ErrorScreen';
 export * from './Deck';
 export * from './PullMenu';
 export * from './Sheet';
