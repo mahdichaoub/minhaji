@@ -67,6 +67,9 @@ export function QuranPage({
   // v23's hold ring (2085–2096): a dark round 58 px above the finger fills with gold over the 2 seconds; when the
   // place is saved it swells and fades in 0.7 s.
   const [ring, setRing] = useState<{ x: number; y: number; ok: boolean } | null>(null);
+  /** more ayat below what is on the screen: said at the foot of the page (D-PAGE-ORDER-1) */
+  const [more, setMore] = useState(false);
+  const seeMore = () => { const el = body.current; if (el) setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 8); };
   const okT = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (okT.current) clearTimeout(okT.current); if (hold.current) clearTimeout(hold.current.t); }, []);
   const hold = useRef<{ t: ReturnType<typeof setTimeout>; x: number; y: number; key: string } | null>(null);
@@ -95,6 +98,12 @@ export function QuranPage({
     fits(Number(lo.toFixed(2)));
   }, [page, size, red]);
 
+  // A page turned to starts at its first ayah: it waited beside the page on show and may still be scrolled to where
+  // it was left, which made the ayat look out of order (D-PAGE-ORDER-1). An asked ayah is brought into view below.
+  useLayoutEffect(() => {
+    if (current && !flash && body.current) body.current.scrollTop = 0;
+  }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Bring the asked ayah into view.
   useLayoutEffect(() => {
     byHand.current = true;
@@ -106,6 +115,7 @@ export function QuranPage({
       el.scrollIntoView({ block: 'center' });
     }
   }, [page, flash]);
+  useLayoutEffect(seeMore, [page, size, red, flash, current]);
 
   // The automatic reading keeps its ayah in view: on a page that scrolls, the page glides to it (no glide with
   // reduced motion). A scroll made here is not the reader's own, so it does not move the saved place.
@@ -193,6 +203,7 @@ export function QuranPage({
   // The first ayah in view is the exact place to come back to (must-keep gap).
   const onScroll = () => {
     lastScroll.current = clock();
+    seeMore();
     const el = body.current;
     if (!el || !byHand.current) return;
     const top = el.getBoundingClientRect().top;
@@ -213,6 +224,7 @@ export function QuranPage({
       data-testid={current ? 'quran-page' : undefined}
       data-page={page}
       data-marked={marked || undefined}
+      data-more={more || undefined}
       aria-label={`صفحة ${page}`}
       style={{ ['--qfs' as string]: `${size}px` }}
     >
@@ -272,7 +284,10 @@ export function QuranPage({
           ),
         )}
       </div>
-      <footer className="qp-foot">{mushafDigits(page)}</footer>
+      <footer className="qp-foot">
+        <span>{mushafDigits(page)}</span>
+        {more && <span className="qp-more" data-testid="quran-more">بقية الصفحة <i aria-hidden="true">↓</i></span>}
+      </footer>
       {ring && typeof document !== 'undefined' && createPortal(
         <div className={`lpr${ring.ok ? ' ok' : ''}`} role="status" aria-label="استمرّ بالضغط لحفظ موضعك هنا"
           style={{ left: ring.x, top: ring.y - 58 }} data-testid="hold-ring">

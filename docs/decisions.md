@@ -442,3 +442,6 @@ Replaces D-S13-7. `android:allowBackup="false"`: Android no longer copies the ap
 
 ## D-CRASH-1 · A message instead of a blank app (23 Dec 2026)
 An error while drawing a screen left the whole app blank. `src/ui/ErrorScreen.tsx` wraps the app and shows «حدث خطأ» with one button, «أعد فتح التطبيق». Saved data is not touched. Rollback: revert the commit.
+
+## D-PAGE-ORDER-1 · Turning pages keeps the ayat in order (23 Dec 2026)
+Mahdi, 23 Dec: «ترتيب الآيات». The text was right: 6,236 ayat and 604 page starts match two outside copies (`quran-json`, `quran-meta`), and on all 604 pages the words and ayah numbers are drawn in reading order. Turning the pages was wrong in three ways. (1) Quick turns: the pager counted a page its own slide only passed over and went back to it; now only the page where the slide rests counts. (2) A page turned back to stayed scrolled where it was left, so it began in the middle; it now starts at its first ayah, unless an ayah was asked for. (3) At the usual letter size most pages are longer than the screen, and nothing said so: a sideways swipe skipped the ayat below. The foot of the page now says «بقية الصفحة ↓» and the last line fades until the end is reached. Nothing saved changed.
