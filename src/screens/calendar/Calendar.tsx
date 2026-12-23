@@ -44,7 +44,7 @@ export function Calendar({
   onBack: () => void;
   city?: CityId;
   hijriOffset?: number;
-  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  /** Minutes added to each prayer time («الإعدادات», S10). */
   offsets?: PrayerOffsets;
   /** The day's schedule with «برنامجي» (S10). */
   schedule?: readonly Period[];
@@ -149,7 +149,7 @@ export function Calendar({
     <section className="card cal-card" data-testid="cal-day" aria-labelledby="cal-day-h">
       <h2 id="cal-day-h" className="title">{dayLabel(sel)}</h2>
       {specialList || <p className="mute">لا مناسبة خاصة في هذا اليوم</p>}
-      <p className="note">التاريخ الهجري محسوب وقد يختلف بيوم عن رؤية الهلال في المغرب؛ اضبطه من «الصلاة والتنبيهات».</p>
+      <p className="note">التاريخ الهجري محسوب وقد يختلف بيوم عن رؤية الهلال في المغرب؛ اضبطه من «الإعدادات».</p>
       <Button kind="primary" className="cal-back" onClick={() => setPlace(TODAY)}>العودة إلى اليوم</Button>
     </section>
   );

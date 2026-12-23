@@ -108,17 +108,52 @@ describe('Home (S04)', () => {
     expect(go).toHaveBeenCalledWith('calendar');
   });
 
-  it('R07: «المتبقي اليوم» and the «الآن» card agree after a mark', () => {
+  it('R07: the acts card and the «الآن» card agree, before and after a mark', () => {
     show();
-    const rem = () => Number(screen.getByTestId('card-remaining').querySelector('.day-num')!.textContent);
-    const left = rem();
+    const card = () => (screen.getByTestId('card-remaining').querySelector('.day-count')!.textContent!.match(/\d+/g) ?? []).map(Number);
+    const now = () => (screen.getByTestId('now-card').querySelector('.now-s')!.textContent!.match(/\d+/g) ?? []).map(Number);
+    const agree = () => { const [done, all] = card(), [left, total] = now(); expect([all! - done!, all]).toEqual([left, total]); };
+    agree();
+    const done = card()[0]!;
     fireEvent.click(within(screen.getByTestId('now-card')).getByRole('button', { name: 'تمّ بحمد الله' }));
-    expect(rem()).toBe(left - 1);
+    expect(card()[0]).toBe(done + 1);
+    agree();
   });
 
-  it('the deck has the 5 day cards, and the dhikr and hadith come from the data files', async () => {
+  it('D-HOME-3: a tick in the acts card is saved at once and can be taken back', () => {
+    const { store } = show();
+    const circle = () => within(screen.getByTestId('card-remaining')).getAllByRole('button', { name: /^تمّ: / })[0]!;
+    fireEvent.click(circle());
+    expect(Object.keys(loadMarks(store, NOON))).toHaveLength(1);
+    expect(circle().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(circle());
+    expect(loadMarks(store, NOON)).toEqual({});
+  });
+
+  it('D-HOME-3: «تابع القراءة» goes back to the ayah in one tap; with no last reading it does not show', () => {
+    show();
+    expect(screen.queryByTestId('home-resume')).toBeNull();
+    cleanup();
+    const store = createStore(memoryBackend());
+    saveLast(store, { pg: 12, s: 2, a: 77, n: 'البقرة', t: 1 });
+    const { go } = show(NOON, store);
+    const row = screen.getByTestId('home-resume');
+    expect(row.textContent).toContain('تابع القراءة · صفحة 12');
+    expect(row.textContent).toContain('سورة البقرة · الآية 77');
+    fireEvent.click(row);
+    expect(go).toHaveBeenLastCalledWith('quran:2:77');
+    cleanup();
+    saveLast(store, { pg: 12, s: 0, a: 0, n: '', t: 1 }); // an old record that knows the page only
+    const again = show(NOON, store);
+    fireEvent.click(screen.getByTestId('home-resume'));
+    expect(again.go).toHaveBeenLastCalledWith('quran:page:12');
+  });
+
+  it('Home has the 5 day cards (the acts, then 4 in the deck), and the dhikr and hadith come from the data files', async () => {
     show();
     for (const id of ['card-remaining', 'card-prayers', 'card-quran', 'card-hadith', 'card-dua']) expect(screen.getByTestId(id)).toBeTruthy();
+    expect(document.querySelectorAll('.deck-card')).toHaveLength(4);
+    expect(screen.getByTestId('card-remaining').closest('.deck-card')).toBeNull();
     expect(screen.getByTestId('card-dua').textContent).toContain(duaOfDay(NOON).t!);
     await waitFor(() => expect(screen.getByTestId('card-hadith').getAttribute('aria-busy')).toBe('false'));
     expect(screen.getByTestId('card-hadith').textContent).toContain('إنما الأعمال بالنيات');
@@ -239,38 +274,35 @@ describe('Home as v23 (S27)', () => {
     expect(screen.getByRole('button', { name: 'المصحف' })).toBe(tiles[0]);
   });
 
-  it('v23 hdeck: 5 cards, no alerts card of their own; the alerts sit on top of the first card', () => {
+  it('D-HOME-3: 4 cards in the deck, no alerts card of their own; the first alert sits on top of the acts card', () => {
     show(new Date(2026, 11, 15, 21, 15));
-    expect(document.querySelectorAll('.deck-card').length).toBe(5);
+    expect(document.querySelectorAll('.deck-card').length).toBe(4);
     expect(screen.queryByTestId('alert-card')).toBeNull();
     const first = screen.getByTestId('card-remaining');
     expect(within(first).getAllByTestId('alert').length).toBeGreaterThan(0);
   });
 
-  it('v23 renderRem: the head has «القائمة», «▶ ابدأ» and the count; each time lists its first 4 acts, then «و n أخرى ‹»', () => {
+  it('D-HOME-3: the acts card: «عرض الكل» opens this time, «▶ ابدأ» the guide, a row its act; at most 3 rows', () => {
     const { go } = show();
     const card = screen.getByTestId('card-remaining');
-    fireEvent.click(within(card).getByRole('button', { name: 'قائمة ما لم أنجزه اليوم', hidden: true }));
-    fireEvent.click(within(card).getByRole('button', { name: 'ابدأ الإرشاد خطوة بخطوة', hidden: true }));
-    expect(go.mock.calls.map((c) => c[0])).toEqual(['today:left', 'today:guide']);
-    const dhuhr = within(card).getByTestId('rem-dhuhr');
-    expect(dhuhr.querySelector('.rmp')!.textContent).toMatch(/ · الآن\d+$/);
-    const rows = dhuhr.querySelectorAll('.rmr');
-    expect(rows.length).toBeLessThanOrEqual(4);
-    expect(dhuhr.querySelector('.rmr.fd')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'عرض كل أعمال الظهر' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'ابدأ الإرشاد خطوة بخطوة' }));
+    expect(go.mock.calls.map((c) => c[0])).toEqual(['today:dhuhr', 'today:guide']);
+    const rows = card.querySelectorAll('.rmr');
+    expect(rows.length).toBe(3);
+    expect(card.querySelector('.rmr.fd')).toBeTruthy();
     go.mockClear();
-    fireEvent.click(rows[0]!);
+    fireEvent.click(rows[0]!.querySelector('.rmt')!);
     expect(go.mock.calls[0]![0]).toMatch(/^today:dhuhr:.+/);
-    const more = dhuhr.querySelector('.rmm');
-    if (more) expect(more.textContent).toMatch(/^و \d+ أخرى ‹$/);
   });
 
-  it('the count on the first card is the sum of the times’ counts (R07)', () => {
-    show();
-    const card = screen.getByTestId('card-remaining');
-    const total = Number(card.querySelector('.day-num')!.textContent);
-    const sum = Array.from(card.querySelectorAll('.rmp em')).reduce((a, e) => a + Number(e.textContent), 0);
-    expect(sum).toBe(total);
+  it('D-HOME-3: the earlier times wait in one folded line, and «القائمة» in it opens the whole list', () => {
+    const { go } = show();
+    const line = screen.getByTestId('home-earlier');
+    expect(line.textContent).toBe('أعمال سبقت اليوم، أكملها إن شئت');
+    fireEvent.click(within(line).getByRole('button'));
+    fireEvent.click(within(line).getByRole('button', { name: 'قائمة ما لم أنجزه اليوم' }));
+    expect(go).toHaveBeenLastCalledWith('today:left');
   });
 
   it('v23 lfadl: the dhikr’s virtue opens its whole text and source in a sheet', () => {

@@ -411,3 +411,9 @@
 - Why: Master Product Plan 2027, first cycle (D-SAFE-1, D-SAFE-2)
 - Tests: 11 new unit, 3 new e2e at 3 sizes, each seen failing first; whole suite
 - Rollback: revert the commits.
+
+## S37 · simpler Home, one Settings place · 23 Dec 2026
+- What: Home shows the acts of the time now (3 at a time, ticked in place), «تابع القراءة» in one tap, earlier times in one folded line; «الصلاة والتنبيهات» on «برنامجي» is a row to «الإعدادات»
+- Why: Mahdi's pick of 23 Dec (D-HOME-3, D-SET-2)
+- Tests: Home and settings tests rewritten for the new screens, one-settings.dom new, home e2e new cases; whole suite
+- Rollback: revert the commits; no saved data to undo.

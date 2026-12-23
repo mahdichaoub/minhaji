@@ -1,4 +1,4 @@
-// «التنبيهات على الهاتف» (S14), on «برنامجي» › «الصلاة والتنبيهات», only inside the Android app: says whether the
+// «التنبيهات على الهاتف» (S14), whose switches, tries and report «الإعدادات» › «هاتفك» shows (D-SET-2; the card as a whole is on no screen now), only inside the Android app: says whether the
 // phone will show the reminders at their exact minute, and opens the phone's setting when it will not.
 // D-REMIND-1: it also checks the two other phone switches the adhan needs (the adhan page over the lock screen, and
 // the app left out of battery saving), and «جرّب الأذان» rings one adhan and one reminder a minute later, so the

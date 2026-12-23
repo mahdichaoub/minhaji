@@ -5,7 +5,8 @@ import { nightByChoice } from './look';
 // Step 4: Home checked at each of the 3 phone sizes (one project per size), day and night,
 // with screen pictures for Mahdi in screens/ (uploaded and printed by GitHub Actions).
 
-const CARDS = ['card-remaining', 'card-prayers', 'card-quran', 'card-hadith', 'card-dua'];
+/** The deck's cards; the acts of the time now stand above it (D-HOME-3). */
+const CARDS = ['card-prayers', 'card-quran', 'card-hadith', 'card-dua'];
 
 async function open(page: Page, look: 'light' | 'night' = 'light') {
   await page.clock.setFixedTime(new Date(2026, 11, 15, 13, 30)); // Tuesday, the Dhuhr period, day look
@@ -69,7 +70,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -79,8 +80,6 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
-      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
-      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -129,23 +128,32 @@ for (const look of ['light', 'night'] as const) {
     await expect(page.getByText('السلام عليكم ورحمة الله')).toBeInViewport();
     expectClean(await audit(page), 'home top');
     await shot(page, `home-${look}-top`, info.project.name);
+    // D-HOME-3: the acts of the time now and the earlier line, closed and open; nothing scrolls inside the card
+    const acts = page.getByTestId('card-remaining');
+    await acts.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await expect(acts.locator('.rmr')).toHaveCount(3);
+    expect(await acts.evaluate((e) => e.scrollHeight - e.clientHeight), 'the acts card scrolls inside').toBeLessThanOrEqual(1);
+    expectClean(await audit(page), 'acts');
+    await shot(page, `home-${look}-card-remaining`, info.project.name);
+    const line = page.getByTestId('home-earlier');
+    await line.getByRole('button').click();
+    await line.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await expect(page.getByTestId('rem-fajr')).toBeInViewport({ ratio: 1 });
+    expectClean(await audit(page), 'earlier times');
+    await shot(page, `home-${look}-earlier`, info.project.name);
     for (const id of CARDS) {
       await toCard(page, id);
       expectClean(await audit(page), id);
-      // R10: each card's buttons show whole, without scrolling inside the card. The remaining-tasks card is the one
-      // exception: v23 lets it scroll inside itself (#hdeck>.dc.rmc, line 3352; Mahdi 22:59 "Just copy v23 as it is"),
-      // so there each button must be reachable by scrolling the card.
+      // R10: each card's buttons show whole, without scrolling inside the card
       const hiddenButtons = await page.locator(`.deck-card.is-current [data-testid="${id}"]`).evaluate((card) => {
         const c = card.getBoundingClientRect();
-        const scrolls = card.classList.contains('rmc') && getComputedStyle(card).overflowY === 'auto';
         return [...card.querySelectorAll('button')].filter((b) => {
           const r = b.getBoundingClientRect();
-          if (scrolls) return r.bottom - c.top + card.scrollTop > card.scrollHeight + 1;
           return r.top < c.top - 1 || r.bottom > c.bottom + 1;
         }).map((b) => b.textContent);
       });
       expect(hiddenButtons, `${id}: buttons hidden inside the card`).toEqual([]);
-      if (look === 'light' || ['card-remaining', 'card-dua'].includes(id)) await shot(page, `home-${look}-${id}`, info.project.name);
+      if (look === 'light' || id === 'card-dua') await shot(page, `home-${look}-${id}`, info.project.name);
     }
   });
 }
@@ -172,6 +180,38 @@ test('«تمّ» and a prayer circle are saved and still there after a reload (R
   await expect(page.getByTestId('home')).toBeVisible();
   await expect(page.getByTestId('card-prayers')).toContainText('2/5');
 });
+
+test('D-HOME-3: a tick in the acts card can be taken back, and what stays is there after a reload', async ({ page }) => {
+  await open(page);
+  const card = page.getByTestId('card-remaining');
+  const circle = card.getByRole('button', { name: /^تمّ: / }).first();
+  const name = await circle.getAttribute('aria-label');
+  const [done0, all] = (await card.locator('.day-count').innerText()).match(/\d+/g)!.map(Number);
+  await circle.click();
+  await expect(card.locator('.day-count')).toHaveText(`${done0! + 1} من ${all}`);
+  await expect(circle).toHaveAttribute('aria-pressed', 'true');
+  await circle.click();
+  await expect(card.locator('.day-count')).toHaveText(`${done0} من ${all}`);
+  await circle.click();
+  await page.reload();
+  await expect(card.locator('.day-count')).toHaveText(`${done0! + 1} من ${all}`);
+  await expect(card.getByRole('button', { name: name!, exact: true })).toHaveCount(0);
+});
+
+for (const look of ['light', 'night'] as const) {
+  test(`D-HOME-3: «تابع القراءة» goes back to the ayah in one tap (${look})`, async ({ page }, info) => {
+    await page.addInitScript(() => localStorage.setItem('manhaji.quran.last', JSON.stringify({ schemaVersion: 1, savedAt: '2026-12-15T10:00:00Z', value: { pg: 12, s: 2, a: 77, n: 'البقرة', t: 1 } })));
+    await open(page, look);
+    const row = page.getByTestId('home-resume');
+    await expect(row).toContainText('سورة البقرة · الآية 77');
+    expect((await row.boundingBox())!.height, 'one row, not a card').toBeLessThan(90);
+    await row.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    expectClean(await audit(page), 'resume row');
+    await shot(page, `home-${look}-resume`, info.project.name);
+    await row.click();
+    await expect(page.locator('[data-s="2"][data-a="77"]').first()).toBeInViewport();
+  });
+}
 
 test('MK1.1: Home has the bar and no menu; a page from the bar has the menu, and back returns Home', async ({ page }, info) => {
   await open(page);

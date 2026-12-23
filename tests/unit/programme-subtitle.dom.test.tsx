@@ -12,8 +12,6 @@ it('D-EASY-4: each tab has its own line, and the version is in «حول التط
   tap('برنامجي');
   const sub = () => document.querySelector('.mhero-sub')!.textContent;
   expect(sub()).toContain('أذكارك');
-  fireEvent.click(screen.getByRole('tab', { name: 'الصلاة والتنبيهات' }));
-  expect(sub()).toContain('الأذان');
   fireEvent.click(screen.getByRole('tab', { name: 'وقتي' }));
   expect(sub()).toContain('نومك');
   tap('الإعدادات');

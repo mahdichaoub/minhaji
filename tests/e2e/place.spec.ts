@@ -54,22 +54,22 @@ test('asked once: «استعمل موقعي» moves the times to Agadir and says
   await expect(page.getByTestId('place-ask')).toHaveCount(0);
 });
 
-test('«برنامجي»: the switch «حسب موقعي تلقائياً» finds the place and locks the city list', async ({ page }, info) => {
+test('«الإعدادات»: the switch «حسب موقعي تلقائياً» finds the place and locks the city list', async ({ page }, info) => {
   await open(page, 'city');
   await expect(page.getByTestId('place-ask')).toHaveCount(0);
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  const card = page.getByTestId('pg-city');
+  await page.getByTestId('home-gear').click();
+  await page.getByTestId('st-go-place').click();
+  const card = page.getByTestId('st-place');
   await expect(card).toBeVisible();
   await shot(page, 'place-switch-off', info.project.name);
   const sw = card.getByRole('switch', { name: 'حسب موقعي تلقائياً' });
   await sw.click();
   await expect(sw).toHaveAttribute('aria-checked', 'true');
-  await expect(card.getByTestId('pg-where')).toHaveText('أكادير');
+  await expect(card.getByTestId('st-here')).toContainText('أكادير');
   await expect(card.getByRole('combobox')).toBeDisabled();
-  // the whole card still fits on the smallest phone
-  const box = (await card.boundingBox())!;
-  expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
+  // the switch and its city list show together on the smallest phone
+  await expect(sw).toBeInViewport({ ratio: 1 });
+  await expect(card.getByRole('combobox')).toBeInViewport({ ratio: 1 });
   await shot(page, 'place-switch-on', info.project.name);
 });
 

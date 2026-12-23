@@ -1,5 +1,5 @@
-// The names of the settings, in one place (D-SET-1): «الإعدادات» and the «الصلاة والتنبيهات» tab of «برنامجي» show the
-// same switches with the same words. App wording only.
+// The names of the settings, in one place (D-SET-1), so every screen that shows a switch uses the same words. App
+// wording only.
 import { ALERT_TONES, type AlertSettings, type AlertTone } from './alerts';
 import type { PrayerKey } from './prayer-times';
 

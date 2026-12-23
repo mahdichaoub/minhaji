@@ -59,7 +59,7 @@ async function audit(page: Page) {
     // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The «وقتي» tab, the day plan and the settings tabs keep
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430).
-    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.pg-tabs button', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -69,8 +69,6 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
-      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
-      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -236,6 +234,8 @@ test('MK8 from Home: «ما لم أنجزه اليوم» opens the list; a row o
   await page.clock.setFixedTime(new Date(2026, 11, 15, 14, 30));
   await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
   await page.goto('/');
+  // D-HOME-3: the list waits in the folded line of the earlier times
+  await page.getByTestId('home-earlier').getByRole('button').click();
   await page.getByRole('button', { name: 'ما لم أنجزه اليوم' }).click();
   const view = page.getByTestId('left-today');
   await expect(view).toBeVisible();
@@ -243,6 +243,7 @@ test('MK8 from Home: «ما لم أنجزه اليوم» opens the list; a row o
   await expect(view).toContainText('فات وقته · أتمّه إن استطعت');
   await page.getByTestId('full-view').getByRole('button', { name: 'رجوع' }).click();
   await expect(page.getByTestId('home')).toBeVisible();
+  await page.getByTestId('home-earlier').getByRole('button').click();
   await page.getByRole('button', { name: 'ما لم أنجزه اليوم' }).click();
   await view.locator('.left-sec.is-past .left-row').first().click();
   await expect(page.getByTestId('left-today')).toHaveCount(0);

@@ -1,7 +1,7 @@
 /* «برنامجي» (S10). Only CSS variables. */
 .pg { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .pg .deck { flex: 1; min-height: 0; }
-.pg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 4px var(--page-pad) 8px; }
+.pg-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px var(--page-pad) 8px; }
 .pg-tabs button {
   min-height: var(--tap); border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
   color: var(--ink); font: inherit; font-size: 13px; line-height: 1.2; padding: 0 4px; white-space: normal; cursor: pointer;
@@ -11,6 +11,13 @@
 .pg-card { display: flex; flex-direction: column; gap: 10px; }
 .pg-card .title small { font-size: 13px; font-weight: 400; }
 .pg-empty { color: var(--mute); line-height: 1.7; }
+.pg-first { height: 100%; display: flex; flex-direction: column; gap: 10px; }
+.pg-first > .pg-card { flex: 1; min-height: 0; height: auto; }
+.pg-to-settings { flex: none; height: auto; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 14px; color: var(--ink); text-align: start; }
+.pg-to-settings span { display: flex; flex-direction: column; }
+.pg-to-settings b { font-size: 15px; font-weight: 600; }
+.pg-to-settings small { font-size: 13px; color: var(--mute); }
+.pg-to-settings svg { flex: none; color: var(--accent); }
 .pg-rows { display: flex; flex-direction: column; }
 .pg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .pg-row:last-child { border-bottom: 0; }
@@ -49,7 +56,6 @@
 .pg-n button { font-family: var(--font-number); font-size: 16px; }
 .pg-n .pg-num { width: 100%; }
 .pg-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.pg-looks { grid-template-columns: 1fr; }
 .pg-text {
   width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-small);
   background: var(--surface); color: var(--ink); font-family: var(--font-text); font-size: 18px; line-height: 1.7; resize: vertical;

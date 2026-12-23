@@ -146,7 +146,7 @@ export function Tasbih({
   /** open on the hour dhikr (from «ورد اليوم» or «ما لم أنجزه») */
   hour?: boolean;
   city?: CityId;
-  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  /** Minutes added to each prayer time («الإعدادات», S10). */
   offsets?: PrayerOffsets;
   /** For tests; otherwise the minute clock. */
   now?: Date;
