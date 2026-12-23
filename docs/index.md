@@ -15,3 +15,4 @@
 | What happened | `docs/factory-log.md` |
 | Running it on Windows | `docs/guide-windows.md` |
 | v23 model (read-only) | `reference/v23` and `reference/README.md` |
+| v23 full description (every page, colour, font, animation, pictures) | `docs/v23-spec/README.md` |
