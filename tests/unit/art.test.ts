@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ART_NAMES, artMarkup } from '../../src/ui/art';
+import { ART_NAMES, artMarkup } from '../../src/ui/art-drawings';
 import { ART_COLOURS } from '../../src/ui/tokens';
 
 // S20: the v23 pictures are kept as fixed drawings whose colours come from the design file (rule 8).

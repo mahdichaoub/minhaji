@@ -1,6 +1,6 @@
 // v23 pictures (S20) as React parts. The drawings are fixed markup from art.ts (no user text), so they are set as HTML.
 import { useId, useMemo } from 'react';
-import { artMarkup, type ArtName, type SkyName } from './art';
+import { artMarkup, type ArtName, type SkyName } from './art-drawings';
 
 const safeId = (id: string) => 'a' + id.replace(/[^a-zA-Z0-9]/g, '');
 

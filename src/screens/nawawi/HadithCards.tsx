@@ -60,7 +60,8 @@ export function HadithCards({
     const fill = (from: number, to: number, first: boolean, withTail: boolean) => {
       p.textContent = words.slice(from, to).join(' ');
       probe.replaceChildren(...(first ? [headC] : []), p, ...(withTail ? [tailC] : []), pg);
-      return probe.scrollHeight <= H;
+      // offsetHeight, not scrollHeight: H is the whole card, its 1 px border top and bottom included.
+      return probe.offsetHeight <= H;
     };
     try {
       const ranges = splitWords(words.length, (a, b, first) => fill(a, b, first, false));

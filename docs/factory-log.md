@@ -394,6 +394,12 @@
 - Tests: 1141 unit; e2e settings-taps 30 at 3 sizes; the whole suite in CI
 - Rollback: revert the commit.
 
+## Phase 1 of the next-generation audit (branch feature/manhaji-next-generation) · 23 Dec 2026
+- What: builds on Windows (surah-logic.ts, art-drawings.ts); Android's cloud copy off (D-BACKUP-CLOUD-1); a message instead of a blank app (D-CRASH-1); Nawawi cards fit at 360×560.
+- Why: `docs/next-gen/audit.md` problems 2, 8, 9, 10; Mahdi's "go".
+- Tests: file-names (new), android-shell (1 new), error-screen.dom (new), nawawi e2e 9/9.
+- Rollback: revert each commit.
+
 ## Fix · ayat in order when pages turn · 23 Dec 2026
 - What: Quick turns no longer fall back a page; a page starts at its first ayah; «بقية الصفحة ↓» when more ayat are below
 - Why: Mahdi: the ayat look in the wrong order (D-PAGE-ORDER-1)

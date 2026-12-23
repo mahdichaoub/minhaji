@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { ErrorScreen } from './ui/ErrorScreen';
 import { installPhoneBars } from './native/bars';
 import { restoreFromPhone } from './native/keep';
 
@@ -15,7 +16,9 @@ installPhoneBars();
 void restoreFromPhone().finally(() => {
   createRoot(root).render(
     <StrictMode>
-      <App splash={splash} />
+      <ErrorScreen>
+        <App splash={splash} />
+      </ErrorScreen>
     </StrictMode>,
   );
 });

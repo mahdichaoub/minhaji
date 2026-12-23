@@ -2,7 +2,7 @@
 // time it downloads the checker (model, reference and runtime files) from tilawa.dev once, then works offline from
 // the browser cache. Usage counts are off. The microphone audio stays on the phone: it goes to Tilawa and to a
 // MediaRecorder for «تلاوتي», nothing else.
-import type { CheckMistake, CheckPosition } from './surah';
+import type { CheckMistake, CheckPosition } from './surah-logic';
 
 type TilawaMod = typeof import('@tilawa/core/web');
 type Tilawa = Awaited<ReturnType<TilawaMod['createTilawa']>>;

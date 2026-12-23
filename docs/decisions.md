@@ -449,5 +449,11 @@ Mahdi's plan of 22 Dec, step 11. While the automatic reading runs, one button be
 ## D-EASY-12 · Three taps, counted (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 12. A browser test now does nine common changes from Home with real taps at the 3 phone sizes and counts them: 2 for an adhan, all adhans or hearing a voice; 3 for the reminders' sound, a kind of reminder, the night, a phone setting, the hijri day and the look. It fails if a later change adds a tap. Over three on purpose: a city by hand (its list is the third tap, the name the fourth; following the location is 3), and the minutes, which stand folded because few people need them.
 
+## D-BACKUP-CLOUD-1 · Android's own backup is off (23 Dec 2026)
+Replaces D-S13-7. `android:allowBackup="false"`: Android no longer copies the app's data to the user's Google account, so the privacy page («data stays on the phone») is true. Mahdi's "go" on Phase 1 of `docs/next-gen/audit.md`. A new phone no longer gets the data by itself: the app's backup file (by hand, and the daily one in Documents/Manhaji) is the way to move it. Rollback: revert the commit.
+
+## D-CRASH-1 · A message instead of a blank app (23 Dec 2026)
+An error while drawing a screen left the whole app blank. `src/ui/ErrorScreen.tsx` wraps the app and shows «حدث خطأ» with one button, «أعد فتح التطبيق». Saved data is not touched. Rollback: revert the commit.
+
 ## D-PAGE-ORDER-1 · Turning pages keeps the ayat in order (23 Dec 2026)
 Mahdi, 23 Dec: «ترتيب الآيات». The text was right: 6,236 ayat and 604 page starts match two outside copies (`quran-json`, `quran-meta`), and on all 604 pages the words and ayah numbers are drawn in reading order. Turning the pages was wrong in three ways. (1) Quick turns: the pager counted a page its own slide only passed over and went back to it; now only the page where the slide rests counts. (2) A page turned back to stayed scrolled where it was left, so it began in the middle; it now starts at its first ayah, unless an ayah was asked for. (3) At the usual letter size most pages are longer than the screen, and nothing said so: a sideways swipe skipped the ayat below. The foot of the page now says «بقية الصفحة ↓» and the last line fades until the end is reached. Nothing saved changed.

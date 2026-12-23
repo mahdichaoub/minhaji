@@ -418,7 +418,7 @@ export const TILES = {
 
 // v23 pictures (S20): the colours of the water drop, lantern, Quran stand, mosque, prayer rug, moon and the seven
 // prayer skies, taken unchanged from reference/v23/index.html (lines 2599–2609). The same in both looks, as in v23.
-// `src/ui/art.ts` holds the shapes, with {0}, {1}… where these colours go.
+// `src/ui/art-drawings.ts` holds the shapes, with {0}, {1}… where these colours go.
 export const ART_COLOURS = {
   mosque: ['#fffaf0', '#e2d3b0', '#48b09a', '#1f6f65', '#123f39', '#ffe7a8', '#cf8a22', 'rgba(0,0,0,.14)', '#cbb88e', 'rgba(255,255,255,.35)', '#174a44', '#2c625c'],
   rug: ['#b63b35', '#6e1d1b', '#ffe2a0', '#c98a24', '#1f6f65', '#123f39', 'rgba(0,0,0,.16)', '#e8c27a'],
