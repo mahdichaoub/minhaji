@@ -69,6 +69,32 @@ export function restoreCopy(backend: Backend, copy: KeepCopy | null): number {
   return n;
 }
 
+const DAY_RECORD = `${PREFIX}day.`;
+/** A day's marks from both records, the newer ones on top; an unreadable new record gives way to the kept one. */
+function joinDay(kept: string, now: string): string {
+  try {
+    const a = JSON.parse(kept) as { value?: object }, b = JSON.parse(now) as { value?: object };
+    return JSON.stringify({ ...b, value: { ...a.value, ...b.value } });
+  } catch {
+    return kept;
+  }
+}
+
+/**
+ * D-SAFE-1: the phone gave its copy only after the app had opened empty. Every kept record comes back over what those
+ * few moments wrote, and a day ticked in both keeps the ticks of both. Returns how many records came back; a refused
+ * write throws, so the caller knows the phone's copy must stay as it is.
+ */
+export function mergeCopy(backend: Backend, copy: KeepCopy | null): number {
+  if (!copy) return 0;
+  const items = Object.entries(copy.items);
+  for (const [k, kept] of items) {
+    const now = k.startsWith(DAY_RECORD) ? backend.getItem(k) : null;
+    backend.setItem(k, now == null ? kept : joinDay(kept, now));
+  }
+  return items.length;
+}
+
 /** The same storage, telling `onChange` after each save or removal of one of the app's records. */
 export function watchedBackend(inner: Backend, onChange: () => void): Backend {
   return {

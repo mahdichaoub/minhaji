@@ -17,7 +17,7 @@ import { loadKhatma, loadLast, loadQuranDay, loadQuranOptions } from '../../stor
 import { khatmaPercent, khatmaTarget } from '../../core/quran';
 import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey, formatTime } from '../../core/time';
-import type { Store } from '../../storage/store';
+import type { SaveResult, Store } from '../../storage/store';
 import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMinuteClock, useOpeningDone, type IconName } from '../../ui';
 import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
 import { AdhanBanner } from '../alerts/AdhanBanner';
@@ -110,7 +110,7 @@ export function Home({
   schedule?: readonly Period[];
   /** The adhan bells (S24, v23 «rem»): a tap on a prayer's bell changes them through onRem. */
   rem?: AdhanSetting;
-  onRem?: (rem: AdhanSetting) => void;
+  onRem?: (rem: AdhanSetting) => SaveResult | void;
   /** The times follow where the phone is (D-LOC-1): the pin lights up and the header says so. */
   byLocation?: boolean;
   /** Whether the adhan banner may show (D-EASY-2): not before the notification question is settled (D-EASY-3). */
@@ -175,7 +175,7 @@ export function Home({
   const [note, celebrate] = useCelebrate();
   const bell = (k: PrayerName) => {
     const next = toggleAdhan(rem, k);
-    onRem?.(next);
+    setSaveFailed(onRem?.(next)?.ok === false);
     try { navigator.vibrate?.(10); } catch { /* no vibration */ }
     celebrate(adhanToggleText(next, k));
   };
@@ -257,7 +257,7 @@ export function Home({
           </section>
         </div>
         <div className="home-sheet">
-        {saveFailed && <p className="home-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
+        {saveFailed && <p className="home-warn" role="alert">لم يُحفظ آخر تغيير. تأكّد من مساحة الهاتف.</p>}
 
         {banner && <AdhanBanner store={store} rem={rem} onFix={() => onNavigate('settings:phone')} />}
 

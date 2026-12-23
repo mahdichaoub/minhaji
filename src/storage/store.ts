@@ -83,7 +83,7 @@ export function createStore(backend: Backend, now: () => Date = () => new Date()
   };
 }
 
-/** A store kept in memory: for tests, and as the fallback when the phone refuses local saving. */
+/** A store kept in memory, for tests; `refusedBackend` builds on it. */
 export function memoryBackend(): Backend {
   const m = new Map<string, string>();
   return {
@@ -94,5 +94,20 @@ export function memoryBackend(): Backend {
       return m.size;
     },
     key: (i) => [...m.keys()][i] ?? null,
+  };
+}
+
+/**
+ * The fallback when the phone gives the app no storage at all (D-SAFE-1): a change stays while the app is open, and
+ * every save reports that it failed, so the screens say so instead of losing it in silence.
+ */
+export function refusedBackend(): Backend {
+  const inner = memoryBackend();
+  return {
+    getItem: (k) => inner.getItem(k),
+    setItem: (k, v) => { inner.setItem(k, v); throw new Error('The phone refused its storage'); },
+    removeItem: (k) => inner.removeItem(k),
+    get length() { return inner.length; },
+    key: (i) => inner.key(i),
   };
 }
