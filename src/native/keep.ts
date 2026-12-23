@@ -1,13 +1,13 @@
 // Keeping the progress safe on the phone (D-KEEP-1). Two things, both only inside the Android app:
 // 1. After each save, one copy of every record goes to the app's own files (not the web view's storage, which
 //    Android may clear). At launch, if the web view lost every record, they come back from that copy.
-// 2. Once a day, a backup file (the same as «احفظ نسخة في ملف») goes to the phone's Documents/Manhaji folder,
-//    which stays when the app is removed; the newest 7 are kept. «استرجع من ملف» reads it.
+// 2. One backup file a day (the same as «احفظ نسخة في ملف»), written again when you leave the app after a change
+//    (D-BRING-1), goes to the phone's Documents/Manhaji folder, which stays when the app is removed; the newest 7 are kept. «استرجع من ملف» reads it.
 // The Java side is android/app/src/main/java/com/mahdicorp/manhaji/KeepPlugin.java. In a browser nothing runs.
 import { registerPlugin } from '@capacitor/core';
 import { isPhoneApp } from './reminders';
 import { copyOf, hasData, mergeCopy, readCopy, restoreCopy, watchedBackend, autoBackupName, AUTO_BACKUPS_KEPT } from '../storage/keep';
-import { backupText, daysIn, makeBackup } from '../storage/backup';
+import { backupText, hasProgress, makeBackup } from '../storage/backup';
 import type { Backend, Store } from '../storage/store';
 import { dayKey } from '../core/time';
 
@@ -88,22 +88,28 @@ export function keptBackend(inner: Backend, plugin: KeepPlugin = Keep, doc: Docu
   return watchedBackend(inner, () => { clearTimeout(timer); timer = setTimeout(write, KEEP_WAIT_MS); });
 }
 
-/** Once a day (at launch and when the app comes back into view), the backup file in Documents/Manhaji. */
+/**
+ * The day's backup file in Documents/Manhaji: at launch, on a new day, and each time you leave the app after a change
+ * (D-BRING-1), so a removed app leaves a file as fresh as its last use.
+ */
 export function installDailyBackup(store: Store, plugin: KeepPlugin = Keep, doc: Document = document): () => void {
   if (!isPhoneApp()) return () => undefined;
-  let done = '';
+  let day = '', kept = '';
   const run = () => whenCopyRead(runNow);
   const runNow = () => {
-    if (doc.hidden) return;
     const now = new Date();
-    const day = dayKey(now);
-    if (day === done) return;
+    const today = dayKey(now);
+    if (!doc.hidden && today === day) return;
     const file = makeBackup(store, now);
-    if (daysIn(file.records) === 0) return; // nothing ticked yet: no empty file
-    done = day;
+    if (!hasProgress(file.records)) return; // nothing done yet: no empty file
+    const records = JSON.stringify(file.records);
+    if (today === day && records === kept) return;
+    day = today;
+    kept = records;
+    const again = () => { if (kept === records) day = ''; };
     plugin.backup({ name: autoBackupName(now), text: backupText(file), keep: AUTO_BACKUPS_KEPT })
-      .then((r) => { if (!r.saved) done = ''; })
-      .catch(() => { done = ''; });
+      .then((r) => { if (!r.saved) again(); })
+      .catch(again);
   };
   run();
   doc.addEventListener('visibilitychange', run);

@@ -54,6 +54,8 @@ export function currentRecords(store: Store): Records {
 }
 
 export const daysIn = (r: Records): number => Object.keys(r).filter((k) => k.startsWith('day.')).length;
+/** Anything worth a backup file by itself (D-BRING-1): ticks, the Quran place, the programme… not the settings alone. */
+export const hasProgress = (r: Records): boolean => Object.keys(r).some((k) => k !== 'settings.v1' && k !== 'order.hint' && !k.startsWith('opt.'));
 
 export function makeBackup(store: Store, now: Date): BackupFile {
   return { app: BACKUP_APP, format: BACKUP_FORMAT, schemaVersion: SCHEMA_VERSION, at: now.toISOString(), records: currentRecords(store) };
@@ -79,6 +81,20 @@ export function readBackup(text: string): ReadResult {
     return { ok: true, kind: 'v23', at: DATE.test(at) ? at : '', days: daysIn(records), records };
   }
   return { ok: false, error: 'not-backup' };
+}
+
+/** The file types the phone's picker offers: Drive and other apps do not always call a backup file JSON (D-BRING-1). */
+export const BACKUP_TYPES = '.json,application/json,application/octet-stream,text/plain';
+
+/** Reads a file the person picked; `why` says in plain words why it cannot be used. */
+export async function readPicked(f: File): Promise<Extract<ReadResult, { ok: true }> | { ok: false; why: string }> {
+  const big = { ok: false as const, why: 'الملف كبير جداً، ليس نسخة من التطبيق.' };
+  if (f.size > MAX_BYTES) return big;
+  let text: string;
+  try { text = await f.text(); } catch { return { ok: false, why: 'تعذّرت قراءة الملف.' }; }
+  const r = readBackup(text);
+  if (r.ok) return r;
+  return r.error === 'too-big' ? big : { ok: false, why: 'هذا الملف ليس نسخة احتياطية من منهاجي.' };
 }
 
 const num = (x: unknown): number | null => {

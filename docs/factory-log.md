@@ -417,3 +417,9 @@
 - Why: Mahdi's pick of 23 Dec (D-HOME-3, D-SET-2)
 - Tests: Home and settings tests rewritten for the new screens, one-settings.dom new, home e2e new cases; whole suite
 - Rollback: revert the commits; no saved data to undo.
+
+## S38 · bring the data back · 23 Dec 2026
+- What: first question on an empty phone brings the data back from a backup file; the day's file is written again when the app is left after a change; an older file of the day is never written over by a new install
+- Why: Mahdi lost his ticks and Quran place on an install (D-BRING-1)
+- Tests: 11 new unit, each seen failing first; 2 new e2e at 3 sizes; whole suite. Not tried on a real phone or emulator
+- Rollback: revert the commit; no saved data to undo.

@@ -1,0 +1,6 @@
+/* The first question on a phone with nothing saved (D-BRING-1). Nour tokens only. */
+.bring-back { display: grid; gap: 12px; padding-bottom: 8px; }
+.bring-back p { margin: 0; font-size: 17px; line-height: 1.7; color: var(--ink); }
+.bring-back .note { font-size: 15px; }
+.bring-back .bring-msg { color: var(--danger); font-weight: 600; }
+.bring-back .btn { width: 100%; }

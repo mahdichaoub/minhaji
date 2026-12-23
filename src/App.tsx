@@ -31,6 +31,7 @@ import { AdhanScreen, useAdhanNow } from './screens/adhan/AdhanScreen';
 import { AlertToast } from './screens/alerts/AlertToast';
 import { NotifyAsk, useNotifyAsk } from './screens/alerts/NotifyAsk';
 import { usePhoneReminders } from './screens/alerts/usePhoneReminders';
+import { BringBack } from './screens/bring-back/BringBack';
 import { PlaceAsk, PlaceToast, usePlace } from './screens/place/usePlace';
 import { isPhoneApp } from './native/reminders';
 
@@ -132,6 +133,8 @@ function useLookSwitch(now: Date, fajr: Date, maghrib: Date, city: Settings['cit
 export function App({ backend, splash = false }: { backend?: Backend; splash?: boolean } = {}) {
   // Someone new starts calm (D-EASY-8); everyone else opens with what they had.
   const { store, settings: first } = useMemo(() => openStore(createStore(backend ?? phoneBackend()), isPhoneApp()), [backend]);
+  // D-BRING-1: a phone with nothing saved is asked first whether to bring the data back from a backup file.
+  const [bring, setBring] = useState(() => isPhoneApp() && store.keys().length === 0);
   // On the phone app, someone who has not chosen is asked once whether the times follow their location (D-LOC-1).
   const [settings, setSettings] = useState<Settings>(first);
   const latest = useRef(settings);
@@ -168,7 +171,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   const place = { city, hijriOffset: hoff, offsets: off };
   usePhoneReminders(store, city, off, hoff, schedule, page, settings.rem, settings.alerts);
   const [adhanNow, closeAdhan] = useAdhanNow();
-  const notify = useNotifyAsk(store, page === 'home' && settings.where !== 'ask' && !adhanNow);
+  const notify = useNotifyAsk(store, page === 'home' && !bring && settings.where !== 'ask' && !adhanNow);
   // S34: back from «الإعدادات» goes to the page it was opened from, at whatever section it is. Its two own pages (the
   // mushaf's, the wird's) and «برنامجي» opened from it come back to the section they were opened from (D-EASY-5); an own
   // page opened straight (the mushaf's index) goes back there at once.
@@ -190,7 +193,7 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
   useEffect(() => onAlertOpen(setPage), []);
   // v23's tap bounce and the tapped box that screens open from (S21)
   useEffect(installTapEffects, []);
-  // D-KEEP-1: once a day, a backup file in the phone's Documents/Manhaji folder.
+  // D-KEEP-1, D-BRING-1: the day's backup file, kept fresh, in the phone's Documents/Manhaji folder.
   useEffect(() => installDailyBackup(store), [store]);
 
   const renderPage = (page: string) => {
@@ -235,8 +238,9 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
           <Stage page={page} render={renderPage} />
         )}
         {hash !== '#gallery' && <AlertToast store={store} {...place} schedule={schedule} onOpen={go} />}
+        {hash !== '#gallery' && <BringBack open={bring} store={store} onClose={() => setBring(false)} />}
         {hash !== '#gallery' && (
-          <PlaceAsk open={settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
+          <PlaceAsk open={!bring && settings.where === 'ask'} busy={where.busy} onUse={() => void where.locate()}
             onPick={() => { where.byHand(); go('settings:place'); }} onClose={where.byHand} />
         )}
         {hash !== '#gallery' && <NotifyAsk open={notify.open} onAllow={notify.allow} onLater={notify.later} />}

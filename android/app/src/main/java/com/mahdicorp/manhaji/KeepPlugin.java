@@ -3,6 +3,8 @@ package com.mahdicorp.manhaji;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.ContentValues;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
@@ -29,7 +31,7 @@ import java.util.concurrent.Executors;
  * - save: one copy of every saved record, written to the app's own files (files/manhaji-data.json). Android never
  *   clears this folder on its own, unlike the web view's storage; only "Clear data" or removing the app does.
  * - load: that copy, read at launch, so the page can put the records back if the web view lost them.
- * - backup: the day's backup file, written to the phone's Documents/Manhaji folder through MediaStore (Android 10
+ * - backup: the day's backup file (again when the app is left after a change), written to the phone's Documents/Manhaji folder through MediaStore (Android 10
  *   and later, no permission needed). Files there stay when the app is removed. The newest `keep` files made by
  *   the app are kept; older ones it made are removed. On Android 8 and 9 nothing is written (saved: false).
  * Every write runs on one background thread, in order, so a later copy never lands before an earlier one.
@@ -39,6 +41,8 @@ public class KeepPlugin extends Plugin {
 
     private static final String COPY = "manhaji-data.json";
     private static final String AUTO_PREFIX = "manhaji-auto-";
+    /** The name and address of the last backup file this install made. */
+    private static final String MADE = "manhaji.keep";
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
 
     @PluginMethod
@@ -107,22 +111,22 @@ public class KeepPlugin extends Plugin {
             Uri files = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
             String folder = Environment.DIRECTORY_DOCUMENTS + "/Manhaji/";
             String where = MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME;
-            Uri target = null;
-            // the app sees only the files it made itself here, so an old file of a removed app is never written over
-            try (Cursor c = cr.query(files, new String[] { MediaStore.MediaColumns._ID }, where + "=?", new String[] { folder, name }, null)) {
-                if (c != null && c.moveToFirst()) target = ContentUris.withAppendedId(files, c.getLong(0));
-            }
-            if (target == null) {
+            // Only the file this install made for the day is written again. After "Clear data" or a reinstall the app
+            // starts empty, so an older file of the same day stays whole and a new one is made beside it (D-BRING-1).
+            SharedPreferences made = getContext().getSharedPreferences(MADE, Context.MODE_PRIVATE);
+            String uri = name.equals(made.getString("name", null)) ? made.getString("uri", null) : null;
+            if (uri == null || !write(cr, Uri.parse(uri), text)) {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                 v.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
                 v.put(MediaStore.MediaColumns.RELATIVE_PATH, folder);
-                target = cr.insert(files, v);
+                Uri target = cr.insert(files, v);
                 if (target == null) return false;
-            }
-            try (OutputStream out = cr.openOutputStream(target, "wt")) {
-                if (out == null) return false;
-                out.write(text.getBytes(StandardCharsets.UTF_8));
+                if (!write(cr, target, text)) {
+                    cr.delete(target, null, null);
+                    return false;
+                }
+                made.edit().putString("name", name).putString("uri", target.toString()).apply();
             }
             // keep the newest files the app made (names carry the date, so the name order is the date order)
             try (Cursor c = cr.query(files, new String[] { MediaStore.MediaColumns._ID }, where + " LIKE ?",
@@ -134,6 +138,17 @@ public class KeepPlugin extends Plugin {
             }
             return true;
         } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** False when the file is gone or the phone refuses it. */
+    private static boolean write(ContentResolver cr, Uri target, String text) {
+        try (OutputStream out = cr.openOutputStream(target, "wt")) {
+            if (out == null) return false;
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+            return true;
+        } catch (IOException | RuntimeException e) {
             return false;
         }
     }
