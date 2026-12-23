@@ -14,7 +14,7 @@ import { refLabel } from './logic';
 import { Paper } from './Paper';
 import { Player } from './Player';
 import { QuizQuestion } from './Quiz';
-import { ayahPlan, ayahSteps, ayahWords, readCheck, SURAHS, surahPages, type CheckResult, type Found, type SurahPage } from './surah';
+import { ayahPlan, ayahSteps, ayahWords, readCheck, SURAHS, surahPages, type CheckResult, type Found, type SurahPage } from './surah-logic';
 import type { Course } from './types';
 
 const course = courseJson as unknown as Course;

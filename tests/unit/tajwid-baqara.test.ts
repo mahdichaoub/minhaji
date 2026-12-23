@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import rulesJson from '../../src/tajwid/data/rules.json';
 import courseJson from '../../src/tajwid/data/course.json';
 import quran from '../../src/content/quran.json';
-import { ayahPlan, ayahSteps, SURAHS, surahPages, wordQuestion, type Found } from '../../src/tajwid/surah';
+import { ayahPlan, ayahSteps, SURAHS, surahPages, wordQuestion, type Found } from '../../src/tajwid/surah-logic';
 import type { Course } from '../../src/tajwid/types';
 
 // D-TAJWID-4: Al-Baqara in «التجويد بالسور», by mushaf pages. The rules on its words come from cpfair/quran-tajweed

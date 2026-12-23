@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import courseJson from '../../src/tajwid/data/course.json';
 import quran from '../../src/content/quran.json';
-import { ayahPlan, ayahSteps, ayahWords, hintText, mergeRanges, readCheck, SURAHS, type CheckPosition } from '../../src/tajwid/surah';
+import { ayahPlan, ayahSteps, ayahWords, hintText, mergeRanges, readCheck, SURAHS, type CheckPosition } from '../../src/tajwid/surah-logic';
 import type { Course } from '../../src/tajwid/types';
 
 // D-TAJWID-3: «التجويد بالسور». The ayah plan comes only from the course's own listen examples; the check result is

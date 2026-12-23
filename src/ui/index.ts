@@ -12,7 +12,7 @@ export * from './Deck';
 export * from './PullMenu';
 export * from './Sheet';
 export * from './Counter';
-export * from './art';
+export * from './art-drawings';
 export * from './Art';
 export * from './Shell';
 export * from './back';

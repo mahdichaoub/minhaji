@@ -14,7 +14,7 @@ import { Paper } from './Paper';
 import { Player } from './Player';
 import { readTajwid } from './progress';
 import { QuizQuestion } from './Quiz';
-import { ruleOwners } from './surah';
+import { ruleOwners } from './surah-logic';
 import { Recite } from './Surah';
 import type { Block, Course, Quiz } from './types';
 
