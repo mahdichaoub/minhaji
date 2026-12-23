@@ -436,3 +436,6 @@ Mahdi's plan of 22 Dec, step 11. While the automatic reading runs, one button be
 
 ## D-EASY-12 · Three taps, counted (22 Dec 2026)
 Mahdi's plan of 22 Dec, step 12. A browser test now does nine common changes from Home with real taps at the 3 phone sizes and counts them: 2 for an adhan, all adhans or hearing a voice; 3 for the reminders' sound, a kind of reminder, the night, a phone setting, the hijri day and the look. It fails if a later change adds a tap. Over three on purpose: a city by hand (its list is the third tap, the name the fourth; following the location is 3), and the minutes, which stand folded because few people need them.
+
+## D-BACKUP-CLOUD-1 · Android's own backup is off (23 Dec 2026)
+Replaces D-S13-7. `android:allowBackup="false"`: Android no longer copies the app's data to the user's Google account, so the privacy page («data stays on the phone») is true. Mahdi's "go" on Phase 1 of `docs/next-gen/audit.md`. A new phone no longer gets the data by itself: the app's backup file (by hand, and the daily one in Documents/Manhaji) is the way to move it. Rollback: revert the commit.

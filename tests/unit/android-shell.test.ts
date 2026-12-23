@@ -202,3 +202,10 @@ describe('D-ADHAN-1 sound sources', () => {
     for (const f of files) expect(doc).toContain(`res/raw/${f}`);
   });
 });
+
+describe('D-BACKUP-CLOUD-1: the app data is not copied to the phone account', () => {
+  it('turns Android backup off, so the privacy page is true: data stays on the phone', () => {
+    const xml = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8');
+    expect(xml).toContain('android:allowBackup="false"');
+  });
+});
