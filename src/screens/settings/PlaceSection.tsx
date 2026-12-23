@@ -48,7 +48,7 @@ export function PlaceSection({ settings, set, times, now, onAutoPlace, finding, 
       {!auto && placeNote && <p className="note st-warn" role="status" data-testid="st-place-why">{placeNote}</p>}
       {allowed !== undefined && (
         <div className="st-row" data-testid="st-place-allowed" data-ok={allowed}>
-          <span className="st-text"><b>إذن الموقع</b><small>{allowed ? 'مسموح. يبقى موقعك التقريبي على هاتفك.' : blocked ? 'غير مسموح. افتح صفحة التطبيق ثم الأذونات ثم الموقع.' : 'لم يُسمح به، ولا حاجة إليه ما دمت تختار المدينة.'}</small></span>
+          <span className="st-text"><b>إذن الموقع</b><small>{allowed ? 'مسموح. يبقى موقعك على هاتفك، ولصورة الطقس تُرسل المنطقة فقط (نحو 10 كم).' : blocked ? 'غير مسموح. افتح صفحة التطبيق ثم الأذونات ثم الموقع.' : 'لم يُسمح به، ولا حاجة إليه ما دمت تختار المدينة.'}</small></span>
           {allowed && <span className="st-ok" aria-hidden="true"><Icon name="check" size={22} /></span>}
         </div>
       )}

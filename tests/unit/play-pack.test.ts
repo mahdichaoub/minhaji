@@ -26,7 +26,7 @@ describe('D-PLAY-1: privacy page', () => {
     const perms = new Set(manifests.flatMap((m) => [...read(m).matchAll(/uses-permission android:name="android\.permission\.(\w+)"/g)].map((x) => x[1] ?? "")));
     // each permission and the words that explain it on the page (in English; the Arabic and French say the same)
     const explained: Record<string, RegExp> = {
-      INTERNET: /sends nothing to any server/,
+      INTERNET: /sends nothing to any server except your rough area to a weather service[\s\S]*Weather:.*api\.met\.no/,
       ACCESS_COARSE_LOCATION: /Location:/,
       ACCESS_FINE_LOCATION: /Location:/,
       POST_NOTIFICATIONS: /Notifications:/,
@@ -50,7 +50,7 @@ describe('D-PLAY-1: privacy page', () => {
 
   it('is in Arabic, English and French, with the same date', () => {
     for (const l of ['ar', 'en', 'fr']) expect(privacy).toContain(`<section lang="${l}">`);
-    expect(privacy).toContain('16 December 2026');
+    expect(privacy).toContain('21 December 2026');
   });
 
   it('shows a real contact email in every language, with no placeholder left', () => {
@@ -60,7 +60,16 @@ describe('D-PLAY-1: privacy page', () => {
     expect(privacy).not.toMatch(/\[(contact email|e-mail de contact|البريد الإلكتروني للتواصل)\]/);
   });
 
-  it('matches the code: the app makes no network call and keeps the place to about 100 m', () => {
+  it('D-WEATHER-1: the weather is the only thing asked from outside, in one file, with the place rounded to about 10 km', () => {
+    const asks = files('src').filter((f) => /\.(ts|tsx)$/.test(f) && /CapacitorHttp/.test(read(f)));
+    expect(asks.map((f) => f.replaceAll('\\', '/'))).toEqual(['src/native/weather.ts']);
+    expect(read('src/native/weather.ts').match(/https:\/\/[^'" ]*weatherapi[^'" ]*/g)).toEqual(['https://api.met.no/weatherapi/locationforecast/2.0/compact']);
+    expect(read('src/core/weather.ts')).toContain('toFixed(1)');
+    expect(privacy.match(/api\.met\.no/g)).toHaveLength(3); // told in the three languages
+    expect(listing).toMatch(/Approximate location/);
+  });
+
+  it('matches the code: no other network call, and the place is kept to about 100 m on the phone', () => {
     const code = files('src').filter((f) => /\.(ts|tsx)$/.test(f)).map(read).join('\n');
     expect(code).not.toMatch(/\bfetch\(|XMLHttpRequest|navigator\.sendBeacon|new WebSocket/);
     expect(read('src/core/prayer-times.ts')).toContain('toFixed(3)');

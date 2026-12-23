@@ -218,7 +218,8 @@ public final class AlertNotice {
         boolean onPage = pageShows(c);
         PendingIntent page = PendingIntent.getActivity(c, 7900 + (id % 800), full, flags);
         Notification n = new NotificationCompat.Builder(c, ch)
-            .setSmallIcon(R.drawable.ic_stat_star)
+            .setSmallIcon(R.drawable.ic_stat_manhaji)
+            .setLargeIcon(AdhanService.largeIcon(c))
             .setColor(c.getColor(R.color.adhan_page_gold))
             .setContentTitle(title)
             .setContentText(body)

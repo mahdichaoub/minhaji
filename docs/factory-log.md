@@ -304,6 +304,18 @@
 - Tests: tests/unit/alert-go.test.ts (7), phone-setup.dom (2 new), tajwid.dom (3 moved to the Mushaf), tajwid-module, e2e tajwid.spec at 3 sizes; full unit suite green.
 - Rollback: revert the commit (alerts keep «حسناً» only except the adhkar start; the chime comes back; tajwid back in the Library).
 
+## D-ICON-2, D-WEATHER-1 · New icons, and Home's picture by time and weather · 21 Dec 2026
+- What: launcher layers, `ic_stat_manhaji`, `ic_note_large`, themed icon, store icon 512; `core/weather.ts` (forecast, picture), `native/weather.ts` (MET Norway, app only), `storage/weather.ts`, `screens/home/useWeather.ts`, `ui/skies/` (10 webp, about 0.3 MB); the «الآن» card in `Home.tsx` and `home.css`; token `picShade`; privacy page, store answers, credit line in «برنامجي».
+- Why: Mahdi 21 Dec 22:07 and his pick "Build it, with real weather" 22:38.
+- Tests: tests/unit/weather.test.ts, tests/unit/home-weather.dom.test.tsx, tests/e2e/home-weather.spec.ts (10 pictures at 3 sizes, contrast measured on the picture); android-shell, play-pack and reminders-native updated for the new icon and the weather request.
+- Rollback: revert the commit; the saved `weather.v1` is ignored by the old code.
+
+## D-TILES-1 · 3D pictures on Home's four shortcuts · 22 Dec 2026
+- What: `ui/tiles/` (4 webp of 232 px, about 46 KB in all, and `index.ts`), the shortcut squares in `Home.tsx` and `home.css`.
+- Why: Mahdi 21 Dec 23:02, and "Good do it" on the second design, 22 Dec 05:58.
+- Tests: home.dom (own picture per square, label kept), e2e home-tiles.spec (loaded, square, light and night, 3 sizes).
+- Rollback: revert the commit; no saved data is involved.
+
 ## S34 · «الإعدادات» in one place (D-SET-1) · 22 Dec 2026
 - What: `src/screens/settings/` (home page, 7 groups), page ids `settings` and `settings:<group>`; gears on «برنامجي» and the mushaf's index; the calendar's «ضبط الأوقات» and the first-run «اختيار المدينة» open «الموقع وأوقات الصلاة»; Adhan plugin `state.location`.
 - Why: Mahdi 22 Dec, "Complete settings UX/UI redesign".
