@@ -195,7 +195,7 @@ export function Today({
   const setOption = (o: Partial<TodayOptions>) => {
     const next = { ...opts, ...o };
     setOpts(next);
-    saveTodayOptions(store, next);
+    setSaveFailed(!saveTodayOptions(store, next).ok);
   };
 
   /** Turn the deck to card `to`: the current card turns away, the next turns in (MK5.3). */
@@ -419,7 +419,7 @@ export function Today({
       )}
     >
       <div className={`today ${guided ? 'is-guided' : ''}`} data-testid="today" data-view={view}>
-        {saveFailed && <p className="today-warn" role="alert">تعذّر الحفظ على الهاتف. ستبقى علاماتك ما دام التطبيق مفتوحاً.</p>}
+        {saveFailed && <p className="today-warn" role="alert">لم يُحفظ آخر تغيير. تأكّد من مساحة الهاتف.</p>}
         {guided ? (
           <div className="guide-bar" data-testid="guide-bar">
             <IconButton icon="close" label="إنهاء الإرشاد" onClick={() => endGuide()} />

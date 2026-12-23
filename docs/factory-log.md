@@ -405,3 +405,9 @@
 - Why: Mahdi: the ayat look in the wrong order (D-PAGE-ORDER-1)
 - Tests: 3 new e2e at 3 sizes, motion on; unit and quran e2e
 - Rollback: revert the commit.
+
+## S36 · stabilize · 23 Dec 2026
+- What: a full phone storage no longer hides saved progress or loses ticks in silence; the phone's safe copy is never replaced before it was read; Home's date whole at 360 px; one button at 48 px; inventory in `docs/next-gen/inventory.md`
+- Why: Master Product Plan 2027, first cycle (D-SAFE-1, D-SAFE-2)
+- Tests: 11 new unit, 3 new e2e at 3 sizes, each seen failing first; whole suite
+- Rollback: revert the commits.

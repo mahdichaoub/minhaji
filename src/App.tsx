@@ -21,7 +21,7 @@ import { loadPlan } from './storage/plan';
 import { hmToMinutes } from './core/time';
 import { loadProgramme, openStore, saveSettings, type Settings } from './storage/programme';
 import type { PeriodId } from './core/day';
-import { createStore, memoryBackend, type Backend } from './storage/store';
+import { createStore, refusedBackend, type Backend } from './storage/store';
 import { onAlertOpen } from './native/adhan';
 import { installDailyBackup, keptBackend } from './native/keep';
 import { APP_PAGES, applyLook, BackProvider, installTapEffects, lookFor, PageShell, Stage, useBackLayer, type Look, type LookSetting } from './ui';
@@ -44,17 +44,18 @@ function useHash(): string {
   return hash;
 }
 
-/** The phone's own storage, or memory when the phone refuses it (private mode). */
+/**
+ * The phone's own storage. A full storage still opens (D-SAFE-1): what was saved shows, and a save that fails says so
+ * on its screen. Only when the phone gives no storage at all does the app go on without one.
+ */
 function phoneBackend(): Backend {
   try {
-    const k = '__manhaji_test__';
-    localStorage.setItem(k, '1');
-    localStorage.removeItem(k);
-    // D-KEEP-1: in the Android app every change is also copied to the app's own files.
-    return isPhoneApp() ? keptBackend(localStorage) : localStorage;
+    void localStorage.length; // null, or an error, when the phone refuses it
   } catch {
-    return memoryBackend();
+    return refusedBackend();
   }
+  // D-KEEP-1: in the Android app every change is also copied to the app's own files.
+  return isPhoneApp() ? keptBackend(localStorage) : localStorage;
 }
 
 /**

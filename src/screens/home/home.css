@@ -71,7 +71,9 @@
 .home-bell { flex: none; }
 .home-salam { font-size: 13px; color: var(--head-mute); line-height: 1.4; }
 .home-city { font-family: var(--font-title); font-size: 21px; font-weight: 600; line-height: 1.25; color: var(--head-ink); }
-.home-date { font-size: 13px; color: var(--head-mute); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-date { font-size: 13px; color: var(--head-mute); line-height: 1.5; }
+/* D-SAFE-2: on a narrow phone the date takes a second line instead of losing the month (R10) */
+.home-date span { white-space: nowrap; }
 .home-warn { margin: 0 var(--page-pad); font-size: 14px; color: var(--danger); }
 /* Mahdi's pick «Glowing sun and moon» (D-SKY-1): a bigger sun or moon beside the bell, a soft glow behind it that
    takes no room, the sun's rays turning slowly and the two stars twinkling (none of it with reduced motion) */
