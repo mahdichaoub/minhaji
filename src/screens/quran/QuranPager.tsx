@@ -20,6 +20,9 @@ export function slotAt(box: HTMLElement): number {
   return Math.abs(f - n) <= 0.4 ? n + 1 : 0;
 }
 
+/** No scroll for this long: the slide is over. */
+const REST_MS = 150;
+
 export function QuranPager({
   page,
   pages,
@@ -36,6 +39,8 @@ export function QuranPager({
   const track = useRef<HTMLDivElement>(null);
   /** the page the track is showing now */
   const at = useRef(0);
+  /** the page a slide of ours is on its way to; 0 when the track rests (D-PAGE-ORDER-1) */
+  const going = useRef(0);
   const live = useRef(onPage);
   live.current = onPage;
 
@@ -49,6 +54,7 @@ export function QuranPager({
     if (!box || !el || at.current === page) return;
     const near = at.current > 0 && Math.abs(at.current - page) === 1 && !motionOff();
     at.current = page;
+    going.current = near ? page : 0;
     el.scrollTop = 0;
     const left = slotLeft(box, page);
     if (typeof box.scrollTo === 'function') box.scrollTo({ left, behavior: near ? 'smooth' : 'auto' });
@@ -64,11 +70,21 @@ export function QuranPager({
         const n = Number((e.target as HTMLElement).dataset['slot']);
         // Only a page the track has really scrolled to: during the screen's 3D turn the observer can see a
         // turned slot «in view» that is not (D-PAGER-1).
-        if (n && n !== at.current && n === slotAt(box)) { at.current = n; live.current(n); }
+        // A page our own slide only passes over does not count: quick turns fell back a page (D-PAGE-ORDER-1).
+        if (n && !going.current && n !== at.current && n === slotAt(box)) { at.current = n; live.current(n); }
       }
     }, { root: box, threshold: 0.6 });
     box.querySelectorAll('.qp-slot').forEach((x) => io.observe(x));
-    return () => io.disconnect();
+    // The track has come to rest: the page it rests on is the page on show, whoever moved it.
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const settle = () => {
+      going.current = 0;
+      const n = slotAt(box);
+      if (n && n !== at.current) { at.current = n; live.current(n); }
+    };
+    const onScroll = () => { if (!going.current) return; clearTimeout(rest); rest = setTimeout(settle, REST_MS); };
+    box.addEventListener('scroll', onScroll, { passive: true });
+    return () => { io.disconnect(); clearTimeout(rest); box.removeEventListener('scroll', onScroll); };
   }, [pages]);
 
   const slots: ReactNode[] = [];

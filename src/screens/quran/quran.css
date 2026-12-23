@@ -36,7 +36,11 @@
 @keyframes qp-in-prev { from { transform: translateX(28px); opacity: 0.35; } }
 .qp-head, .qp-foot { flex: none; display: flex; justify-content: space-between; font-size: 13px; color: var(--paper-mute); line-height: 1.6; }
 .qp-head { border-bottom: 1px solid var(--paper-frame2); padding-bottom: 2px; }
-.qp-foot { justify-content: center; font-family: var(--font-text); font-size: 15px; }
+.qp-foot { justify-content: center; position: relative; font-family: var(--font-text); font-size: 15px; }
+/* D-PAGE-ORDER-1: the page goes on below: said at its foot, and its last line fades */
+.qp-more { position: absolute; inset-inline-end: 0; font-size: 13px; font-weight: 700; color: var(--paper-ink); }
+.qp-more i { font-style: normal; }
+.qp[data-more] .qp-body { -webkit-mask-image: linear-gradient(var(--paper-ink) calc(100% - 28px), transparent); mask-image: linear-gradient(var(--paper-ink) calc(100% - 28px), transparent); }
 .qp-body {
   flex: 1;
   min-height: 0;

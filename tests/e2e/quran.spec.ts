@@ -337,3 +337,47 @@ test('D-PAGER-1: «افتح سورة الملك» on the tasks opens Al-Mulk (pa
   await expect(page.getByRole('button', { name: /^صفحة 562، الجزء 29/ })).toBeVisible();
   await expect(ayah(page, 67, 1)).toBeInViewport();
 });
+
+// Mahdi, 23 Dec 2026: «ترتيب الآيات». The text was in order; turning the pages was not (D-PAGE-ORDER-1). Motion on, as on his phone.
+async function openPage(page: Page, n: number) {
+  await page.clock.install({ time: TUE });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'المصحف', exact: true }).click();
+  await page.getByLabel('رقم الصفحة').fill(String(n));
+  await page.getByRole('button', { name: 'اذهب', exact: true }).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', String(n));
+  await page.waitForTimeout(800); // the opening animation is over
+}
+const bodyTop = (page: Page) => page.locator('[data-testid="quran-page"] .qp-body').evaluate((e) => e.scrollTop);
+
+test('D-PAGE-ORDER-1: quick page turns never fall back a page', async ({ page }) => {
+  await openPage(page, 100);
+  await page.getByRole('button', { name: 'الصفحة التالية' }).evaluate(async (b: HTMLElement) => {
+    for (let i = 0; i < 5; i++) { b.click(); await new Promise((r) => setTimeout(r, 100)); }
+  });
+  await page.waitForTimeout(1500);
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '105');
+  expect(await page.locator('.qp-track').evaluate((t) => Math.round(Math.abs(t.scrollLeft) / t.clientWidth) + 1)).toBe(105);
+});
+
+test('D-PAGE-ORDER-1: a page comes back at its first ayah, not where it was scrolled to', async ({ page }) => {
+  await openPage(page, 50);
+  await page.locator('[data-testid="quran-page"] .qp-body').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  expect(await bodyTop(page)).toBeGreaterThan(50);
+  await page.getByRole('button', { name: 'الصفحة التالية' }).click();
+  await page.waitForTimeout(900);
+  await page.getByRole('button', { name: 'الصفحة السابقة' }).click();
+  await expect(page.getByTestId('quran-page')).toHaveAttribute('data-page', '50');
+  expect(await bodyTop(page)).toBe(0);
+  await expect(ayah(page, 3, 1)).toBeInViewport();
+});
+
+test('D-PAGE-ORDER-1: a page longer than the screen says there are more ayat below, until its end', async ({ page }, info) => {
+  await openPage(page, 50);
+  const more = page.getByTestId('quran-page').getByTestId('quran-more');
+  await expect(more).toBeVisible();
+  await page.screenshot({ path: info.outputPath('more.png') });
+  await page.locator('[data-testid="quran-page"] .qp-body').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  await expect(more).toBeHidden();
+});

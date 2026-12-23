@@ -381,3 +381,9 @@
 - Why: Keep the goal of 3 taps true from now on (D-EASY-12)
 - Tests: 1141 unit; e2e settings-taps 30 at 3 sizes; the whole suite in CI
 - Rollback: revert the commit.
+
+## Fix · ayat in order when pages turn · 23 Dec 2026
+- What: Quick turns no longer fall back a page; a page starts at its first ayah; «بقية الصفحة ↓» when more ayat are below
+- Why: Mahdi: the ayat look in the wrong order (D-PAGE-ORDER-1)
+- Tests: 3 new e2e at 3 sizes, motion on; unit and quran e2e
+- Rollback: revert the commit.
