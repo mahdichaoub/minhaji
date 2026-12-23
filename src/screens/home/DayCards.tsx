@@ -1,5 +1,5 @@
-// The 5 cards of Home's deck «بطاقات اليوم» (v23 remBox, ppBox, lrQ, lrN, duaBox: reference 558, 1750–1765,
-// 2545–2556, 2861–2868). Texts come only from the data files (R19); nothing is retyped here.
+// Home's day cards. In the column (D-HOME-3): «تابع القراءة», the acts of the time now, and one folded line for the
+// earlier times. In the deck «بطاقات اليوم»: v23's ppBox, lrQ, lrN, duaBox (reference 558, 2545–2556, 2861–2868). Texts come only from the data files (R19); nothing is retyped here.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { countByPeriod, countTasks } from '../../core/counts';
 import { PERIODS, periodIndex, type PeriodId } from '../../core/day';
@@ -7,7 +7,7 @@ import type { PrayerTimes } from '../../core/prayer-times';
 import { dayKey, formatTime } from '../../core/time';
 import { PRAYER_NAMES, type PrayerName } from '../../core/time-words';
 import { adhanOn, DEFAULT_ADHAN, type AdhanSetting } from '../../core/adhan';
-import { doneCount, FARD_IDS, MOSQUE_IDS, toCountItems, unitDone, type DayMarks, type Unit } from '../../core/today';
+import { doneCount, FARD_IDS, MOSQUE_IDS, nowTask, toCountItems, unitDone, type DayMarks, type Unit } from '../../core/today';
 import { needsYou, type Alert } from '../../core/alerts';
 import { libraryCategories, loadNawawi, periods, type Hadith } from '../../content';
 import { hadithOfDay } from '../../core/nawawi';
@@ -15,11 +15,10 @@ import { Art, Icon, Sheet, Sky } from '../../ui';
 
 /** Whole days since 1970 for the worship day, as v23 counts them (`new Date(K+'T12:00:00')/864e5`). */
 const TAB = Object.fromEntries(periods.map((p) => [p.id, p.tab])) as Record<PeriodId, string>;
-const NAME = Object.fromEntries(periods.map((p) => [p.id, p.name])) as Record<PeriodId, string>;
 
 const dayNumber = (day: Date): number => Math.floor(new Date(`${dayKey(day)}T12:00:00`).getTime() / 864e5);
 
-/** One act on «المتبقي اليوم»: a whole act, or a list with the entries still open (v23 renderRem rows). */
+/** One act on Home's acts card: a whole act, or a list with the entries still open (v23 renderRem rows). */
 export interface RemRow {
   /** The act's id, or the list's id. */
   id: string;
@@ -59,100 +58,136 @@ export function remRows(units: readonly Unit[], marks: DayMarks, p: PeriodId): R
   return rows;
 }
 
-/** v23 shows 4 acts of each time, then «و n أخرى ‹». */
-export const REM_ROWS = 4;
+/** D-HOME-3: the acts card shows 3 acts at a time; «عرض الكل» opens the rest. */
+export const REM_ROWS = 3;
+
+/** «تابع القراءة» (D-HOME-3): one tap back to the last ayah read. Shows only once there is a last reading. */
+export function ResumeRow({ last, onGo }: { last: { pg: number; s: number; a: number; n: string }; onGo: (page: string) => void }) {
+  const place = last.n ? `سورة ${last.n}${last.a > 1 ? ` · الآية ${last.a}` : ''}` : 'المصحف';
+  return (
+    <button type="button" className="card home-resume" data-testid="home-resume"
+      onClick={() => onGo(last.s && last.a ? `quran:${last.s}:${last.a}` : `quran:page:${last.pg}`)}>
+      <span className="hr-text"><small>تابع القراءة · صفحة <span className="num">{last.pg}</span></small><b>{place}</b></span>
+      <span className="hr-go">أكمل ←</span>
+    </button>
+  );
+}
 
 /**
- * v23 `remBox` (reference 1751–1764 and CSS 3352–3369, 3400, 3523): the alerts on top, then «المتبقي اليوم» with
- * «القائمة», «▶ ابدأ» and the count; then each time that has come (now, then the earlier ones) with open acts, with its first 4 acts (D-HOME-DUE-1).
+ * «أعمال <الوقت>» (D-HOME-3, Mahdi's pick of 23 Dec 2026, in place of v23's `remBox`): the acts of the time now only,
+ * «done من all» with a bar, and the first 3 still open. A simple act is ticked here; a list or a counted act opens.
+ * The first alert that needs you stays on top (D-S27-1); the bell holds them all.
  */
 export function RemainingCard({
-  units, marks, period, alerts = [], onGo, onList, onGuide,
+  units, marks, period, alerts = [], onGo, onGuide, onTick,
 }: {
   units: Unit[]; marks: DayMarks; period: PeriodId;
-  /** The alerts that need you (v23 shows 4 at most, inside this card). */
   alerts?: readonly Alert[];
   /** Opens a page: «today:<time>» or «today:<time>:<act>». */
   onGo: (page: string) => void;
-  /** «القائمة»: what is left today. */
-  onList: () => void;
   /** «▶ ابدأ»: guided mode. */
   onGuide: () => void;
+  /** Ticks a simple act, or takes the tick back. */
+  onTick: (u: Unit) => void;
 }) {
+  // The last act ticked here keeps its place, marked, until the next tick: a wrong tap can be taken back.
+  const [ticked, setTicked] = useState<string | null>(null);
   const items = toCountItems(units, marks);
   const ci = periodIndex(period);
-  // D-HOME-DUE-1: only the times that have come (now and before) are listed and counted; later times wait for their time.
-  const due = items.filter((i) => periodIndex(i.period) <= ci);
   const day = countTasks(items, period);
-  const all = countTasks(due, period);
-  const by = countByPeriod(due, period);
-  const order = [period, ...PERIODS.slice(0, ci)].filter((p) => by[p].left > 0);
-  const missed = PERIODS.slice(0, ci).filter((p) => by[p].left > 0);
-  const shown = needsYou(alerts).slice(0, 4);
+  const { counts } = nowTask(units, period, marks);
+  // D-HOME-DUE-1: only the times that have come count as left.
+  const due = countTasks(items.filter((i) => periodIndex(i.period) <= ci), period);
+  const rows = remRows(units, ticked ? { ...marks, [ticked]: 0 } : marks, period).slice(0, REM_ROWS);
+  const alert = needsYou(alerts)[0];
+  const name = TAB[period];
   return (
-    <section className="card day-card rmc" data-testid="card-remaining" aria-labelledby="rem-h">
-      {(shown.length > 0 || missed.length > 0) && (
+    <section className="card rmc" data-testid="card-remaining" aria-labelledby="rem-h">
+      {alert && (
         <div className="rma" data-testid="rem-alerts">
-          {shown.map((a, i) => (
-            <div key={i} className={`al al-${a.level}`} role={a.level === 'd' ? 'alert' : 'status'} data-testid="alert">
-              <p>
-                {a.text}
-                {a.go && <> <button type="button" className="al-go" onClick={() => onGo(`today:${a.go}`)}>افتحها</button></>}
-              </p>
-            </div>
-          ))}
-          {missed.length > 0 && !shown.some((a) => a.go) && (
-            <div className="al al-w" role="status" data-testid="alert">
-              <p>
-                فاتتك أعمال من: {missed.map((p) => `${TAB[p]} (${by[p].left})`).join('، ')}. أتمّها إن استطعت.{' '}
-                <button type="button" className="al-go" onClick={() => onGo(`today:${missed[0]}`)}>افتحها</button>
-              </p>
-            </div>
-          )}
+          <div className={`al al-${alert.level}`} role={alert.level === 'd' ? 'alert' : 'status'} data-testid="alert">
+            <p>
+              {alert.text}
+              {alert.go && <> <button type="button" className="al-go" onClick={() => onGo(`today:${alert.go}`)}>افتحها</button></>}
+            </p>
+          </div>
         </div>
       )}
       <div className="rmh">
-        <h2 id="rem-h">المتبقي اليوم</h2>
-        {day.left > 0 && (
-          <>
-            <button type="button" className="mlo" aria-label="قائمة ما لم أنجزه اليوم" onClick={onList}>
-              <Icon name="list" size={16} />القائمة
-            </button>
-            <button type="button" className="gstart" aria-label="ابدأ الإرشاد خطوة بخطوة" onClick={onGuide}>▶ ابدأ</button>
-            <em className="day-num num" aria-label={`باقي ${all.left} من ${all.total}`}>{all.left}</em>
-          </>
-        )}
+        <h2 id="rem-h">أعمال {name}</h2>
+        <span className="day-count num">{counts.done} من {counts.total}</span>
       </div>
-      {day.left === 0 ? (
-        <p className="rmd day-done">أتممت كل مهام اليوم، تقبّل الله منك 🤍</p>
-      ) : all.left === 0 ? (
-        <p className="rmd day-done" data-testid="rem-due-done">لا شيء فاتك حتى الآن، وما بعده يظهر في وقته 🤍</p>
-      ) : (
+      <div className="rm-bar" role="progressbar" aria-label={`ما أنجزته من أعمال ${name}`} aria-valuemin={0} aria-valuemax={counts.total} aria-valuenow={counts.done}>
+        <i style={{ inlineSize: `${counts.percent}%` }} />
+      </div>
+      {rows.length > 0 && (
         <div className="rml">
-          {order.map((p) => {
-            const rows = remRows(units, marks, p);
+          {rows.map((r) => {
+            const u = units.find((x) => x.id === r.openId)!;
+            const simple = !u.parentId && u.target <= 1;
+            const open = () => onGo(`today:${period}:${r.openId}`);
             return (
-              <div key={p} className="rm-time" data-testid={`rem-${p}`}>
-                <button type="button" className={`rmp${p === period ? ' cur' : ''}`} onClick={() => onGo(`today:${p}`)}>
-                  <span>{NAME[p]}{p === period ? ' · الآن' : periodIndex(p) < ci ? ' · فات وقته' : ''}</span>
-                  <em className="num">{by[p].left}</em>
-                </button>
-                {rows.slice(0, REM_ROWS).map((r) => (
-                  <button key={r.id} type="button" className={`rmr${r.fard ? ' fd' : ''}`} onClick={() => onGo(`today:${p}:${r.openId}`)}>
-                    <i aria-hidden="true" />
-                    <span>{r.title}</span>
-                    {r.label && <small className="num">{r.label}</small>}
+              <div key={r.id} className={`rmr${r.fard ? ' fd' : ''}`}>
+                {simple && (
+                  <button type="button" className="rmk" aria-pressed={unitDone(u, marks)} aria-label={`تمّ: ${r.title}`} onClick={() => { setTicked(u.id); onTick(u); }}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                   </button>
-                ))}
-                {rows.length > REM_ROWS && (
-                  <button type="button" className="rmm" onClick={() => onGo(`today:${p}`)}>و {rows.length - REM_ROWS} أخرى ‹</button>
                 )}
+                <button type="button" className="rmt" onClick={open}>
+                  {!simple && <i aria-hidden="true"><Icon name="list" size={16} /></i>}
+                  <span>{r.title}</span>
+                  {r.label && <small className="num">{r.label}</small>}
+                </button>
               </div>
             );
           })}
         </div>
       )}
+      {day.left === 0 ? (
+        <p className="rmd day-done">أتممت كل مهام اليوم، تقبّل الله منك 🤍</p>
+      ) : due.left === 0 ? (
+        <p className="rmd day-done" data-testid="rem-due-done">لا شيء فاتك حتى الآن، وما بعده يظهر في وقته 🤍</p>
+      ) : counts.left === 0 && (
+        <p className="rmd day-done" data-testid="rem-now-done">أتممت أعمال {name}، تقبّل الله منك 🤍</p>
+      )}
+      <div className="rmf">
+        <button type="button" className="rm-all" aria-label={`عرض كل أعمال ${name}`} onClick={() => onGo(`today:${period}`)}>عرض الكل</button>
+        {day.left > 0 && <button type="button" className="gstart" aria-label="ابدأ الإرشاد خطوة بخطوة" onClick={onGuide}>▶ ابدأ</button>}
+      </div>
     </section>
+  );
+}
+
+/** The earlier times of the day with acts still open (D-HOME-3): one quiet line, closed until asked for. */
+export function EarlierActs({ units, marks, period, onGo, onList }: {
+  units: readonly Unit[]; marks: DayMarks; period: PeriodId;
+  onGo: (page: string) => void;
+  /** «القائمة»: everything left today. */
+  onList: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const by = countByPeriod(toCountItems(units, marks), period);
+  const times = PERIODS.slice(0, periodIndex(period)).filter((p) => by[p].left > 0);
+  if (!times.length) return null;
+  return (
+    <div className="home-earlier" data-testid="home-earlier">
+      <button type="button" className="he-line" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>أعمال سبقت اليوم، أكملها إن شئت</span>
+        <Icon name="next" size={18} />
+      </button>
+      {open && (
+        <div className="he-times">
+          {times.map((p) => (
+            <button key={p} type="button" className="he-time" data-testid={`rem-${p}`} onClick={() => onGo(`today:${p}`)}>
+              <b>{TAB[p]}</b><small>باقي <span className="num">{by[p].left}</span></small>
+            </button>
+          ))}
+          <button type="button" className="he-time" aria-label="قائمة ما لم أنجزه اليوم" onClick={onList}>
+            <b>القائمة كاملة</b><Icon name="list" size={18} />
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 

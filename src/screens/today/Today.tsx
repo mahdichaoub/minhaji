@@ -109,7 +109,7 @@ export function Today({
   start?: TodayStart;
   city?: CityId;
   hijriOffset?: number;
-  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  /** Minutes added to each prayer time («الإعدادات», S10). */
   offsets?: PrayerOffsets;
   /** The day's schedule with «برنامجي» (S10). */
   schedule?: readonly Period[];

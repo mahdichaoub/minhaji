@@ -1,27 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { useState } from 'react';
 import { Programme } from '../../src/screens/programme/Programme';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
-import { DEFAULT_SETTINGS, loadProgramme, type Settings } from '../../src/storage/programme';
+import { DEFAULT_SETTINGS, loadProgramme } from '../../src/storage/programme';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 const TUE = new Date(2026, 11, 15, 14, 30);
 
-function show({ store = createStore(memoryBackend()), tab }: { store?: Store; tab?: 'prog' | 'salat' } = {}) {
+function show({ store = createStore(memoryBackend()) }: { store?: Store } = {}) {
   const go = vi.fn();
-  const saved: Settings[] = [];
-  function Host() {
-    const [s, setS] = useState<Settings>(DEFAULT_SETTINGS);
-    return (
-      <Programme store={store} settings={s} onSettings={(x) => { saved.push(x); setS(x); }} now={TUE}
-        {...(tab ? { tab } : {})} onNavigate={go} onBack={vi.fn()} />
-    );
-  }
-  render(<BackProvider browserHistory={false}><Host /></BackProvider>);
-  return { go, store, saved };
+  render(<BackProvider browserHistory={false}><Programme store={store} settings={DEFAULT_SETTINGS} now={TUE} onNavigate={go} onBack={vi.fn()} /></BackProvider>);
+  return { go, store };
 }
 
 describe('«برنامجي» (S10)', () => {
@@ -79,31 +70,18 @@ describe('«برنامجي» (S10)', () => {
     expect(screen.getByTestId('pg-my').textContent).toContain('بعد الفجر');
   });
 
-  it('«الصلاة والتنبيهات» sets the city, the hijri correction, each prayer’s minutes and the colours', () => {
-    const { saved } = show({ tab: 'salat' });
-    expect(screen.getByRole('tab', { name: 'الصلاة والتنبيهات' }).getAttribute('aria-selected')).toBe('true');
-    fireEvent.change(screen.getByRole('combobox', { name: 'المدينة' }), { target: { value: 'fes' } });
-    expect(saved.at(-1)!.city).toBe('fes');
-    fireEvent.click(screen.getByRole('button', { name: 'يوم بعد' }));
-    expect(saved.at(-1)!.hoff).toBe(0);
-    fireEvent.click(screen.getByRole('button', { name: 'الفجر بعد دقيقة', hidden: true }));
-    expect(saved.at(-1)!.off).toEqual({ fajr: 1 });
-    expect(screen.getByTestId('pg-off-fajr').textContent).toBe('+1 د');
-    fireEvent.click(screen.getByRole('button', { name: 'الفجر قبل دقيقة', hidden: true }));
-    expect(saved.at(-1)!.off).toEqual({});
-    fireEvent.click(screen.getByRole('button', { name: 'ليلي دائماً', hidden: true }));
-    expect(saved.at(-1)!.look).toBe('night');
-  });
-
-  it('S24: v23 «التنبيهات»: adhan alerts and the sound switch on and off, and are saved', () => {
-    const { saved } = show({ tab: 'salat' });
-    const card = screen.getByTestId('pg-alerts');
-    const adhan = within(card).getByRole('switch', { name: 'تنبيه عند الأذان', hidden: true });
-    expect(adhan.getAttribute('aria-checked')).toBe('true');
-    fireEvent.click(adhan);
-    expect(saved.at(-1)!.rem.adhan).toBe(false);
-    fireEvent.click(within(card).getByRole('switch', { name: 'صوت التنبيه', hidden: true }));
-    expect(saved.at(-1)!.rem).toMatchObject({ adhan: false, sound: false });
+  // The controls of the old tab are checked where they live now: settings-page.dom, settings-phone.dom, one-settings.dom.
+  it('D-SET-2: «الصلاة والتنبيهات» is a row that opens «الإعدادات»; no setting is left here', () => {
+    const { go } = show();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['أذكاري وبرنامجي', 'وقتي']);
+    const row = screen.getByTestId('pg-to-settings');
+    expect(row.textContent).toBe('الصلاة والتنبيهاتصارت في الإعدادات');
+    fireEvent.click(row);
+    expect(go).toHaveBeenCalledWith('settings');
+    for (const id of ['pg-city', 'pg-times-1', 'pg-alerts', 'pg-alert-kinds', 'pg-phone', 'pg-look', 'pg-backup']) expect(screen.queryByTestId(id)).toBeNull();
+    // out of the way while a dhikr is being written
+    fireEvent.click(screen.getByRole('button', { name: 'أضف ذكراً' }));
+    expect(screen.queryByTestId('pg-to-settings')).toBeNull();
   });
 
   it('each prayer time links to the library', () => {

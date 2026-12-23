@@ -33,6 +33,7 @@ Full plan for Mahdi: Claude Doc "Manhaji: fresh build plan to the first MVP". 17
 | S34 | «الإعدادات»: one home page for every setting and a page for each group, same saved values (D-SET-1) | 11. Settings | | Built, waiting for review |
 | S35 | Easy settings: every common change in 3 taps or fewer from Home, 12 small stacked pull requests (D-EASY-1…) | 11. Settings | | Built, waiting for Mahdi |
 | S36 | Stabilize: saved progress is safe at launch, the whole date on Home, inventory (D-SAFE-1, D-SAFE-2) | 12. Master plan 2027 | | Built, waiting for Mahdi |
+| S37 | Simpler Home (acts of the time now, resume reading, earlier times folded) and one Settings place (D-HOME-3, D-SET-2) | 12. Master plan 2027 | | Built, waiting for Mahdi |
 
 Not in the MVP: AI coach and its reader, accounts and sync, Google Play, Qibla, Quran audio.
 Stops outside the repo (Play Console, paid services, new accounts, secrets) wait for Mahdi's yes.

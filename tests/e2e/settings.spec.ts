@@ -154,10 +154,10 @@ test('look, city and mushaf size stay after the app opens again, and the other p
   await toSettings(page);
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('tanger');
   await expect(page.getByTestId('st-go-quran')).toContainText('خط 28');
-  // the first settings page, on «برنامجي», shows the same values
+  // «برنامجي» leads here too (D-SET-2)
   await page.getByRole('button', { name: 'رجوع' }).click();
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
+  await page.getByTestId('pg-to-settings').click();
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('tanger');
 });
 

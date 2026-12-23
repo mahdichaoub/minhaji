@@ -1,5 +1,5 @@
 // Which test app is open: the version and the moment it was built (Morocco time), shown at the foot of «برنامجي» ›
-// «الصلاة والتنبيهات» › «المظهر», so a test on the phone can be matched to the build (D-VER-1). Filled in by vite.config.ts.
+// «الإعدادات» › «حول التطبيق», so a test on the phone can be matched to the build (D-VER-1). Filled in by vite.config.ts.
 declare const __APP_VERSION__: string | undefined;
 declare const __APP_BUILT__: string | undefined;
 

@@ -19,7 +19,7 @@ import { loadNawawiDay, loadNawawiLast, loadRead } from '../../storage/nawawi';
 import { dayKey, formatTime } from '../../core/time';
 import type { SaveResult, Store } from '../../storage/store';
 import { Deck, HomeShell, Icon, TILES, motionOff, useCelebrate, useGrown, useMinuteClock, useOpeningDone, type IconName } from '../../ui';
-import { DuaCard, HadithCard, PrayersCard, QuranCard, RemainingCard } from './DayCards';
+import { DuaCard, EarlierActs, HadithCard, PrayersCard, QuranCard, RemainingCard, ResumeRow } from './DayCards';
 import { AdhanBanner } from '../alerts/AdhanBanner';
 import { AlertBell } from '../alerts/Alerts';
 import { readAlerts } from '../alerts/read';
@@ -104,7 +104,7 @@ export function Home({
   onNavigate: (page: string) => void;
   city?: CityId;
   hijriOffset?: number;
-  /** Minutes added to each prayer time («الصلاة والتنبيهات», S10). */
+  /** Minutes added to each prayer time («الإعدادات», S10). */
   offsets?: PrayerOffsets;
   /** The day's schedule with «برنامجي» (S10). */
   schedule?: readonly Period[];
@@ -123,6 +123,7 @@ export function Home({
   const { day, period, times } = dayAndPeriod(now, city, offsets);
   const dayId = day.toDateString();
   const units = useMemo(() => unitsOn(day, hijriOffset, schedule), [dayId, hijriOffset, schedule]);
+  const acts = useMemo(() => units.filter((u) => !u.plan), [units]);
   // The Quran card (S07): last reading, khatma percent, today's pages of the target. Read when Home shows.
   const quran = useMemo(() => {
     const k = loadKhatma(store), d = loadQuranDay(store, day), key = dayKey(day);
@@ -271,14 +272,20 @@ export function Home({
           ))}
         </nav>
 
+        {/* D-HOME-3: reading in one tap, the acts of the time now, then the earlier ones in one quiet line */}
+        <div className="home-flow">
+          {quran.last && <ResumeRow last={quran.last} onGo={onNavigate} />}
+          <RemainingCard key={period} units={acts} marks={marks} period={period} alerts={alerts} onGo={onNavigate}
+            onGuide={() => onNavigate('today:guide')} onTick={(u) => change(toggle(marks, u.id))} />
+          <EarlierActs units={acts} marks={marks} period={period} onGo={onNavigate} onList={() => onNavigate('today:left')} />
+        </div>
+
         <div className="home-deck">
           <Deck
             label="بطاقات اليوم"
             index={shown}
             onIndexChange={setShown}
             cards={[
-              <RemainingCard key="rem" units={units.filter((u) => !u.plan)} marks={marks} period={period} alerts={alerts} onGo={onNavigate}
-                onList={() => onNavigate('today:left')} onGuide={() => onNavigate('today:guide')} />,
               <PrayersCard key="pp" marks={marks} now={now} period={period} times={times} rem={rem} onToggle={(id) => change(toggle(marks, id))} {...(onRem ? { onBell: bell } : {})} onCalendar={() => onNavigate('calendar')} />,
               <QuranCard key="q" {...quran} onOpen={() => onNavigate('quran')} />,
               <HadithCard key="h" day={day} {...nawawi} onOpen={(n) => onNavigate(`nawawi:${n}`)} />,

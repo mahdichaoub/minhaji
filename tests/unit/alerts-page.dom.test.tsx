@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-// D-ALERTS-1: «أنواع التنبيهات» switches and the reminders' sound on «الصلاة والتنبيهات» are saved.
+// D-ALERTS-1: «أنواع التنبيهات» switches and the reminders' sound on «الإعدادات» are saved.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
-import { Programme } from '../../src/screens/programme/Programme';
+import { SettingsScreen } from '../../src/screens/settings/SettingsScreen';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend } from '../../src/storage/store';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/storage/programme';
@@ -14,7 +14,7 @@ function show() {
   function Host() {
     const [s, setS] = useState<Settings>(DEFAULT_SETTINGS);
     return (
-      <Programme store={createStore(memoryBackend())} settings={s} onSettings={(x) => { saved.push(x); setS(x); }} tab="salat"
+      <SettingsScreen store={createStore(memoryBackend())} settings={s} onSettings={(x) => { saved.push(x); setS(x); return { ok: true }; }} onAutoPlace={vi.fn()}
         now={new Date(2026, 11, 15, 14, 30)} onNavigate={vi.fn()} onBack={vi.fn()} />
     );
   }
@@ -22,10 +22,10 @@ function show() {
   return saved;
 }
 
-describe('D-ALERTS-1: «التنبيهات» on «الصلاة والتنبيهات»', () => {
+describe('D-ALERTS-1: «التذكيرات» on «الإعدادات»', () => {
   it('each alert has its switch, on at first; a tap turns it off and saves it', () => {
     const saved = show();
-    const card = screen.getByTestId('pg-alert-kinds');
+    const card = screen.getByTestId('st-sec-reminders');
     for (const name of ['لم تسجّل الصلاة', 'الأذكار والورد', 'أعمالك في وقتها', 'ذكر الساعة', 'ليلة الجمعة والصيام', 'لا تذكيرات ليلاً']) {
       expect(within(card).getByRole('switch', { name, hidden: true }).getAttribute('aria-checked')).toBe('true');
     }
@@ -35,15 +35,15 @@ describe('D-ALERTS-1: «التنبيهات» on «الصلاة والتنبيه�
     expect(saved.at(-1)!.alerts).toMatchObject({ hour: false, quiet: false });
   });
 
-  it('the reminders\' sound: the app chime at first, the phone\'s sound by a tap; with the sound off, no choice (vibrate only)', () => {
+  it('the reminders\' sound: the app chime at first, the phone\'s sound by a tap; «اهتزاز فقط» turns the sound off and is then the one choice lit', () => {
     const saved = show();
-    const card = screen.getByTestId('pg-alerts');
+    const card = screen.getByTestId('st-sound');
     expect(within(card).getByRole('button', { name: 'نغمة منهاجي', hidden: true }).getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(within(card).getByRole('button', { name: 'صوت الهاتف', hidden: true }));
     expect(saved.at(-1)!.alerts.tone).toBe('phone');
-    fireEvent.click(within(card).getByRole('switch', { name: 'صوت التنبيه', hidden: true }));
-    expect(within(card).queryByTestId('pg-alert-tone')).toBeNull();
-    expect(card.textContent).toContain('بالاهتزاز فقط');
+    fireEvent.click(within(card).getByRole('button', { name: 'اهتزاز فقط', hidden: true }));
+    expect(saved.at(-1)!).toMatchObject({ rem: { sound: false }, alerts: { tone: 'phone' } }); // the tone waits for the sound
+    expect(within(card).getAllByRole('button', { pressed: true }).map((b) => b.getAttribute('aria-label'))).toEqual(['اهتزاز فقط']);
   });
 });
 

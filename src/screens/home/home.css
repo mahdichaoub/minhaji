@@ -270,25 +270,25 @@
 .home-orb { overflow: hidden; }
 .home-orb img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; display: block; pointer-events: none; }
 
-/* The deck of the day: at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
+/* The deck of the day (prayers, Quran, hadith, dhikr): at least 460 px tall, so each card fits whole on a 360×560 phone once scrolled to, and it fills what is left on a tall phone. */
 .home-deck { flex: 1 0 460px; min-height: 460px; display: flex; flex-direction: column; min-width: 0; }
 
 .day-card { gap: 10px; }
 .day-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.day-num { font-size: 28px; color: var(--accent); line-height: 1.1; }
 .day-done { font-size: 16px; color: var(--accent); }
 .day-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
 .day-card > .btn { margin-top: auto; }
 .day-btns { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .day-btns > .btn { flex: 1 1 auto; }
 
-/* v23 remBox (reference 3352–3369, 3400–3401, 3523–3524): alerts on top, the head with «القائمة», «▶ ابدأ» and the
-   count, then each time and its first 4 acts; the card scrolls down inside itself */
-.rmc { padding: 14px 16px; gap: 6px; justify-content: flex-start; }
-/* v23 (#hdeck>.dc.rmc, lines 3352–3353): the remaining-tasks card scrolls inside itself, with no scroll bar.
-   Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is" (44 px rows, 36 px «و … أخرى»). */
-.home .rmc { overflow-y: auto; scrollbar-width: none; }
-.home .rmc::-webkit-scrollbar { display: none; }
+/* D-HOME-3: the column between the shortcuts and the deck: «تابع القراءة», the acts of the time now, the earlier line */
+.home-flow { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 0 var(--page-pad); min-width: 0; }
+.home-resume { height: auto; display: flex; flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 14px; text-align: start; color: var(--ink); }
+.hr-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hr-text small { font-size: 13px; color: var(--mute); }
+.hr-text b { font-size: 16px; font-weight: 700; line-height: 1.5; }
+.hr-go { flex: none; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--line); color: var(--accent); font-size: 14px; font-weight: 700; }
+.rmc { height: auto; overflow: visible; padding: 12px 14px 8px; gap: 6px; }
 .rma { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
 .rma .al { margin: 0; font-size: 14px; line-height: 1.55; padding: 8px 12px; border-radius: 14px; border-inline-start: 4px solid var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface)); }
 .rma .al-d { border-inline-start-color: var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); }
@@ -297,38 +297,38 @@
 .al-go::after { content: ''; position: absolute; inset: -12px -8px; }
 .rmh { display: flex; align-items: center; gap: 0; }
 .rmh h2 { margin: 0; font-family: var(--font-title); font-size: 19px; font-weight: 600; color: var(--ink); }
-.mlo {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 0 11px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 700;
-  margin-inline-start: auto;
-  margin-inline-end: 6px;
-}
-.gstart { position: relative; flex: none; min-height: 34px; border: 0; border-radius: 17px; padding: 0 14px; margin-inline-end: 8px; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); font-weight: 700; font-size: 14px; }
-.mlo::after, .gstart::after { content: ''; position: absolute; inset: -8px -3px; }
-.rmh em { font-style: normal; font-family: var(--font-number); min-width: 30px; height: 26px; padding: 0 9px; border-radius: 13px; display: grid; place-items: center; background: var(--gold); color: var(--on-gold); font-size: 14px; font-weight: 700; }
-.rmd { font-size: 17px; line-height: 1.7; margin: 8px 0; color: var(--ink); }
+.gstart { position: relative; flex: none; min-height: 34px; border: 0; border-radius: 17px; padding: 0 18px; background: linear-gradient(160deg, var(--gold-hi), var(--gold)); color: var(--on-gold); font-weight: 700; font-size: 14px; }
+.gstart::after { content: ''; position: absolute; inset: -8px -3px; }
+.day-count { margin-inline-start: auto; font-size: 15px; font-weight: 600; color: var(--mute); }
+.rm-bar { flex: none; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.rm-bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.rmd { font-size: 16px; line-height: 1.7; margin: 6px 0; }
 .rml { display: flex; flex-direction: column; }
-.rm-time { display: flex; flex-direction: column; }
-.rmp { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 40px; margin-top: 8px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font-weight: 700; font-size: 14.5px; }
-.rmp.cur { background: color-mix(in srgb, var(--gold) 22%, var(--surface)); }
-.rmp em { font-style: normal; font-family: var(--font-number); font-size: 13px; color: var(--mute); }
-.rmr { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); text-align: start; font-size: 15px; }
-.rmr i { flex: none; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--gold); }
-.rmr.fd i { background: var(--gold); }
-.rmr.fd span { color: var(--gold-ink); font-weight: 700; }
-.rmr span { flex: 1; line-height: 1.4; }
-.rmr small { flex: none; color: var(--mute); font-size: 13px; }
-.rmm { width: 100%; min-height: 36px; border: 0; background: transparent; color: var(--accent); font-weight: 700; font-size: 14px; text-align: start; padding: 0 6px; }
+.rmr { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.rmk { flex: none; width: 48px; min-height: 48px; margin-inline-start: -10px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.rmk svg, .rmt i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--gold); }
+.rmk path { fill: none; stroke: transparent; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rmr.fd .rmk svg { background: color-mix(in srgb, var(--gold) 30%, transparent); }
+.rmk[aria-pressed='true'] svg, .rmr.fd .rmk[aria-pressed='true'] svg { background: var(--accent); border-color: var(--accent); }
+.rmk[aria-pressed='true'] path { stroke: var(--on-accent); }
+.rmk[aria-pressed='true'] + .rmt { color: var(--mute); }
+.rmt { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 6px 0; border: 0; background: none; color: var(--ink); font-size: 16px; text-align: start; }
+.rmk + .rmt { padding-inline-start: 1px; }
+.rmt i { flex: none; margin-inline-start: 1px; display: grid; place-items: center; border-color: transparent; color: var(--gold-ink); }
+.rmt span { flex: 1; min-width: 0; line-height: 1.45; }
+.rmt small { flex: none; color: var(--mute); font-size: 13px; }
+.rmr.fd .rmt { font-weight: 700; }
+.rmf { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rm-all { min-height: 48px; min-width: 48px; padding: 0 2px; border: 0; background: none; color: var(--accent); font-size: 15px; font-weight: 700; }
+
+/* the earlier times: a quiet line, a thin dashed edge, no warning colour */
+.home-earlier { border: 1px dashed var(--line); border-radius: 18px; }
+.he-line, .he-time { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 14px; border: 0; background: none; color: var(--mute); font-size: 14px; text-align: start; }
+.he-line svg { flex: none; transition: transform var(--t-micro) var(--ease); }
+.he-line[aria-expanded='true'] svg { transform: rotate(-90deg); }
+.he-time { border-top: 1px solid var(--line); color: var(--ink); font-size: 15px; }
+.he-time b { font-weight: 600; }
+.he-time small { font-size: 13px; color: var(--mute); }
 
 /* «أوقات الصلاة» (S24, v23 ppHTML and its CSS, reference 2972–2981 and 3273–3292): a row for each prayer with its
    sky, name, time, the ✓ and the adhan bell. The ✓ and the bell keep v23's 38 px circles inside a 48 px touch box (R04). */
@@ -459,7 +459,7 @@
 /* R04 (S27): v23's small pills stay the same size to the eye, but each button is a 48 px touch box. The pill is
    the padding box (a clear top and bottom border, background clipped to it) and a line is an inset shadow, so the
    colour behind the words stays on the button itself; negative margins keep v23's spacing. */
-.pbtn, .mlo, .gstart, .ppall, .edb, .lr-b, .rsm:is(button) {
+.pbtn, .gstart, .ppall, .edb, .lr-b, .rsm:is(button) {
   min-height: 48px;
   min-width: 48px;
   border-inline: 0;
@@ -467,10 +467,9 @@
   background-clip: padding-box;
   margin-block: calc(0px - var(--pill-gap));
 }
-.pbtn::after, .mlo::after, .gstart::after, .ppall::after, .edb::after, .lr-b::after { content: none; }
+.pbtn::after, .gstart::after, .ppall::after, .edb::after, .lr-b::after { content: none; }
 .pbtn { --pill-gap: 5px; }
 .pbtn.gh { box-shadow: none; }
-.mlo { --pill-gap: 8px; box-shadow: inset 0 0 0 1px var(--line); }
 .gstart { --pill-gap: 7px; }
 .ppall { --pill-gap: 7px; box-shadow: inset 0 0 0 1px var(--line); }
 .edb { --pill-gap: 4px; box-shadow: inset 0 0 0 1px var(--line); }
@@ -484,7 +483,7 @@
 /* The first entrance, once each time the app opens: the greeting, the «الآن» card, the 4 shortcuts and the cards rise
    and fade in one after another. Only movement and fading; «backwards» so nothing keeps a transform afterwards. While
    the opening page still plays over Home, the entrance waits and starts as the opening fades into it. */
-.home.is-enter .home-greet, .home.is-enter .now-card, .home.is-enter .home-icons > button, .home.is-enter .home-deck {
+.home.is-enter .home-greet, .home.is-enter .now-card, .home.is-enter .home-icons > button, .home.is-enter .home-flow, .home.is-enter .home-deck {
   animation: home-in var(--t-enter) var(--ease-out) backwards;
   animation-delay: calc(var(--k, 0) * 70ms);
 }
@@ -493,8 +492,9 @@
 .home.is-enter .home-icons > button:nth-child(2) { --k: 3; }
 .home.is-enter .home-icons > button:nth-child(3) { --k: 4; }
 .home.is-enter .home-icons > button:nth-child(4) { --k: 5; }
-.home.is-enter .home-deck { --k: 6; }
-:root[data-opening='play'] .home.is-enter :is(.home-greet, .now-card, .home-icons > button, .home-deck) { animation-play-state: paused; }
+.home.is-enter .home-flow { --k: 6; }
+.home.is-enter .home-deck { --k: 7; }
+:root[data-opening='play'] .home.is-enter :is(.home-greet, .now-card, .home-icons > button, .home-flow, .home-deck) { animation-play-state: paused; }
 @keyframes home-in { from { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.98); } }
 
 /* Depth as Home scrolls: the gold lattice and the sun or moon move slower than the page (the phone's own scroll

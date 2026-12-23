@@ -1,38 +1,26 @@
-// «برنامجي» (step S10): three tabs (the third, «وقتي», is S30: TimeTab.tsx). «أذكاري وبرنامجي»: your own dhikr (added in two cards: 1. the dhikr, 2. how many and
+// «برنامجي» (step S10): two tabs (the second, «وقتي», is S30: TimeTab.tsx). «أذكاري وبرنامجي»: your own dhikr (added in two cards: 1. the dhikr, 2. how many and
 // when), then each prayer time's acts to switch on or off and count, with the library adhkar you added.
-// «الصلاة والتنبيهات»: the city, the hijri correction, the minutes for each prayer, the phone reminders (S14, in the
-// Android app only), the colours and the backup file (S15).
+// D-SET-2: «الصلاة والتنبيهات» is a row that opens «الإعدادات», the one place for the city, times, alerts, look and backup.
 // Kept from v23 (reference/v23/index.html 800–803, 1918–1975, 2205–2226, 2882–2903). The ready texts and the «متى؟»
-// words come from src/content/programme.json. Saved as `prog.v1` and `settings.v1`.
-import { versionLine } from '../../build-info';
-import { useMemo, useState, type ReactNode } from 'react';
+// words come from src/content/programme.json. Saved as `prog.v1`.
+import { useState, type ReactNode } from 'react';
 import { periods, programmeWords, type ScheduleItem } from '../../content';
-import { hijriLabel } from '../../core/hijri';
-import { CITIES, isKnownCity, placeName, prayerTimes, type CityId, type KnownCity, type PrayerKey } from '../../core/prayer-times';
 import {
   canHide, countOf, deleteMy, myError, PRAYER_KEYS, removeAdded, saveMy, setCount, setShown, toggleMy, whenWords, LIBRARY,
   type MyDhikr, type MyWhen, type Programme as Prog,
 } from '../../core/programme';
-import { formatTime } from '../../core/time';
 import { PRAYER_NAMES } from '../../core/time-words';
 import { loadProgramme, saveProgramme, type Settings } from '../../storage/programme';
 import type { Store } from '../../storage/store';
-import { Button, Deck, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
-import { nextPrayer } from '../../core/adhan';
-import { ALERT_KIND_NAMES, LOOK_NAMES, PRAYER_TIME_NAMES, REMINDER_TONES } from '../../core/settings-words';
-import { PhoneRemindersCard } from '../alerts/PhoneRemindersCard';
-import { reminderChannel } from '../alerts/usePhoneReminders';
-import { BackupCard } from './BackupCard';
+import { Button, Deck, Icon, IconButton, PageShell, useBackLayer, useDeckSwap } from '../../ui';
 import { TimeTab } from './TimeTab';
-import { isPhoneApp } from '../../native/reminders';
 import './programme.css';
 
-export type ProgrammeTab = 'prog' | 'salat' | 'time';
-const TABS: [ProgrammeTab, string][] = [['prog', 'أذكاري وبرنامجي'], ['salat', 'الصلاة والتنبيهات'], ['time', 'وقتي']];
+export type ProgrammeTab = 'prog' | 'time';
+const TABS: [ProgrammeTab, string][] = [['prog', 'أذكاري وبرنامجي'], ['time', 'وقتي']];
 /** D-EASY-4: the line under the title says what the open tab holds. */
 const SUBS: Record<ProgrammeTab, string> = {
   prog: 'أذكارك وأعمالك: ما هي، وكم مرة، ومتى.',
-  salat: 'مدينتك وأوقاتك، والأذان والتذكيرات.',
   time: 'نومك وعملك وتقسيم يومك.',
 };
 /** Rows per card, so a long prayer time is split over cards that fit the screen. */
@@ -72,31 +60,19 @@ function CountBox({ value, label, disabled, onSave }: { value: number; label: st
 export function Programme({
   store,
   settings,
-  onSettings,
   tab: startTab = 'prog',
   onNavigate,
   onBack,
-  onAutoPlace,
-  finding = false,
-  placeNote = null,
   now = new Date(),
 }: {
   store: Store;
+  /** Read only: «وقتي» needs the city and the minutes. */
   settings: Settings;
-  /** Saves the settings (the app re-reads them for every page). */
-  onSettings: (s: Settings) => void;
   tab?: ProgrammeTab;
   onNavigate: (page: string) => void;
   onBack: () => void;
-  /** The «حسب موقعي تلقائياً» switch (D-LOC-1): on finds the place now and follows it; off keeps the city by hand. */
-  onAutoPlace?: (on: boolean) => void;
-  /** True while the place is being found. */
-  finding?: boolean;
-  /** Why the last try to find the place gave nothing, if it did. */
-  placeNote?: string | null;
   now?: Date;
 }) {
-  const auto = settings.where === 'auto';
   const [tab, setTab] = useState<ProgrammeTab>(startTab);
   const [prog, setProg] = useState<Prog>(() => loadProgramme(store));
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -259,114 +235,17 @@ export function Programme({
     );
   }
 
-  /* ---- «الصلاة والتنبيهات» ---- */
-  const times = useMemo(() => prayerTimes(now, settings.city, settings.off), [now, settings.city, settings.off]);
-  const offRow = (k: PrayerKey) => {
-    const v = settings.off[k] ?? 0;
-    const set = (d: number) => {
-      const n = Math.max(-60, Math.min(60, v + d));
-      const off = { ...settings.off };
-      if (n) off[k] = n; else delete off[k];
-      onSettings({ ...settings, off });
-    };
-    return (
-      <div key={k} className="pg-row">
-        <span className="pg-name"><b>{PRAYER_TIME_NAMES[k]}</b><small className="num">{formatTime(times[k])}</small></span>
-        <span className="pg-step">
-          <IconButton icon="minus" label={`${PRAYER_TIME_NAMES[k]} قبل دقيقة`} onClick={() => set(-1)} />
-          <b className="num" data-testid={`pg-off-${k}`}>{v > 0 ? '+' : ''}{v} د</b>
-          <IconButton icon="plus" label={`${PRAYER_TIME_NAMES[k]} بعد دقيقة`} onClick={() => set(1)} />
-        </span>
-      </div>
-    );
-  };
-  const salatCards = [
-    <section key="city" className="card pg-card" data-testid="pg-city" aria-labelledby="pg-city-h">
-      <h2 id="pg-city-h" className="title">المدينة والتاريخ الهجري</h2>
-      <div className="pg-row">
-        <span className="pg-name"><b>حسب موقعي تلقائياً</b><small data-testid="pg-where">{auto ? (finding ? 'جارٍ تحديد موقعك…' : placeName(settings.city)) : 'شغّله لتتبعك الأوقات من مدينة إلى أخرى'}</small></span>
-        <Switch on={auto} label="حسب موقعي تلقائياً" disabled={finding || !onAutoPlace} onChange={() => onAutoPlace?.(!auto)} />
-      </div>
-      {!auto && placeNote && <p className="note" role="status" data-testid="pg-where-why">{placeNote}</p>}
-      <label className="pg-field">
-        <span>المدينة</span>
-        <select value={settings.city} disabled={auto} onChange={(e) => onSettings({ ...settings, city: e.target.value as CityId })}>
-          {!isKnownCity(settings.city) && <option value={settings.city}>{placeName(settings.city)}</option>}
-          {(Object.keys(CITIES) as KnownCity[]).map((k) => <option key={k} value={k}>{CITIES[k][0]}</option>)}
-        </select>
-      </label>
-      <div className="pg-row">
-        <span className="pg-name"><b>التاريخ الهجري</b><small data-testid="pg-hijri">{hijriLabel(now, settings.hoff)}</small></span>
-        <span className="pg-step">
-          <IconButton icon="minus" label="يوم قبل" disabled={settings.hoff <= -2} onClick={() => onSettings({ ...settings, hoff: settings.hoff - 1 })} />
-          <b className="num">{settings.hoff > 0 ? '+' : ''}{settings.hoff} ي</b>
-          <IconButton icon="plus" label="يوم بعد" disabled={settings.hoff >= 2} onClick={() => onSettings({ ...settings, hoff: settings.hoff + 1 })} />
-        </span>
-      </div>
-      <p className="note">التاريخ الهجري محسوب وقد يختلف بيوم عن رؤية الهلال في المغرب، فاضبطه هنا.</p>
-      <p className="note" data-testid="pg-weather-credit">الطقس في صورة الرئيسية من المعهد النرويجي للأرصاد الجوية <bdi>MET Norway (CC BY 4.0)</bdi>، مبسّط إلى صحو وغيوم ومطر. تُرسل إليه المنطقة فقط (تقريب نحو 10 كم).</p>
-    </section>,
-    <section key="t1" className="card pg-card" data-testid="pg-times-1" aria-labelledby="pg-t1-h">
-      <h2 id="pg-t1-h" className="title">أوقات الصلاة</h2>
-      <p className="note">اضبط كل صلاة بالدقائق لتوافق أذان مسجدك.</p>
-      <div className="pg-rows">{(['fajr', 'sunrise', 'dhuhr'] as const).map(offRow)}</div>
-    </section>,
-    <section key="t2" className="card pg-card" data-testid="pg-times-2" aria-labelledby="pg-t2-h">
-      <h2 id="pg-t2-h" className="title">أوقات الصلاة</h2>
-      <div className="pg-rows">{(['asr', 'maghrib', 'isha'] as const).map(offRow)}</div>
-      <p className="note">أوقات الصلاة محسوبة فلكياً (الفجر 19° والعشاء 17°) وهي تقريبية. تتجدّد المهام كل يوم مع أذان الفجر.</p>
-    </section>,
-    // v23 «التنبيهات» and the sound switch of «ذكر بين الصلوات» (reference 1939–1946, S24); the hour dhikr comes in item 5.
-    <section key="alerts" className="card pg-card" data-testid="pg-alerts" aria-labelledby="pg-alerts-h">
-      <h2 id="pg-alerts-h" className="title">التنبيهات</h2>
-      <p className="note">داخل التطبيق: صوت واهتزاز ورسالة عند كل أذان، وفي وقت أذكارك الخاصة، وقبل خروج وقت الصلاة بنصف ساعة إن لم تسجّلها.</p>
-      <div className="pg-rows">
-        <div className="pg-row">
-          <span className="pg-name"><b>تنبيه عند الأذان</b></span>
-          <Switch on={settings.rem.adhan} label="تنبيه عند الأذان" onChange={() => onSettings({ ...settings, rem: { ...settings.rem, adhan: !settings.rem.adhan } })} />
-        </div>
-        <div className="pg-row">
-          <span className="pg-name"><b>صوت التنبيه</b><small>{settings.rem.sound ? 'للتذكيرات، والأذان بصوته' : 'التذكيرات بالاهتزاز فقط'}</small></span>
-          <Switch on={settings.rem.sound} label="صوت التنبيه" onChange={() => onSettings({ ...settings, rem: { ...settings.rem, sound: !settings.rem.sound } })} />
-        </div>
-      </div>
-      {settings.rem.sound && (
-        // D-ALERTS-1: the reminders' sound (the adhan keeps its own voice)
-        <div className="pg-chips" role="group" aria-label="نغمة التذكيرات" data-testid="pg-alert-tone">
-          {REMINDER_TONES.map(([v, n]) => (
-            <button key={v} type="button" aria-pressed={settings.alerts.tone === v} onClick={() => onSettings({ ...settings, alerts: { ...settings.alerts, tone: v } })}>{n}</button>
-          ))}
-        </div>
-      )}
-      <p className="note">ومن الصفحة الرئيسية: اضغط 🔔 بجانب كل صلاة لتشغيل تنبيه أذانها أو إيقافه.</p>
-    </section>,
-    <section key="kinds" className="card pg-card" data-testid="pg-alert-kinds" aria-labelledby="pg-kinds-h">
-      <h2 id="pg-kinds-h" className="title">أنواع التنبيهات</h2>
-      <p className="note">اختر ما يصلك، في التطبيق وعلى الهاتف والتطبيق مغلق.</p>
-      <div className="pg-rows">
-        {ALERT_KIND_NAMES.map(([k, name, small]) => (
-          <div key={k} className="pg-row">
-            <span className="pg-name"><b>{name}</b><small>{small}</small></span>
-            <Switch on={settings.alerts[k]} label={name} onChange={() => onSettings({ ...settings, alerts: { ...settings.alerts, [k]: !settings.alerts[k] } })} />
-          </div>
-        ))}
-      </div>
-    </section>,
-    ...(isPhoneApp() ? [<PhoneRemindersCard key="phone" prayer={nextPrayer(times, Date.now() + 2 * 60000)} channel={reminderChannel(settings.rem, settings.alerts)} />] : []),
-    <section key="look" className="card pg-card" data-testid="pg-look" aria-labelledby="pg-look-h">
-      <h2 id="pg-look-h" className="title">المظهر</h2>
-      <p className="note">نهاري فاتح، وبعد المغرب سماء ليلية.</p>
-      <div className="pg-chips pg-looks" role="group" aria-label="الألوان">
-        {LOOK_NAMES.map(([v, n]) => (
-          <button key={v} type="button" aria-pressed={settings.look === v} onClick={() => onSettings({ ...settings, look: v })}>{n}</button>
-        ))}
-      </div>
-      <p className="note pg-version" data-testid="pg-version">{versionLine()}</p>
-    </section>,
-    <BackupCard key="backup" store={store} />,
-  ];
-
-  const cards = tab === 'prog' ? [myCard, ...formCards, ...periodCards] : salatCards;
+  // The link stands over the first card only, so on a small phone the prayer times' cards keep their whole height.
+  const first = draft ? myCard : (
+    <div key="my" className="pg-first">
+      <button type="button" className="card pg-to-settings" data-testid="pg-to-settings" onClick={() => onNavigate('settings')}>
+        <span><b>الصلاة والتنبيهات</b><small>صارت في الإعدادات</small></span>
+        <Icon name="next" size={20} />
+      </button>
+      {myCard}
+    </div>
+  );
+  const cards = [first, ...formCards, ...periodCards];
   return (
     <PageShell title="برنامجي" page="programme" subtitle={SUBS[tab]} onNavigate={onNavigate}
       actions={<IconButton icon="settings" label="الإعدادات" onClick={() => onNavigate('settings')} />}>

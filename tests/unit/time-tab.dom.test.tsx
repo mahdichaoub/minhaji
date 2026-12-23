@@ -2,23 +2,18 @@
 // «وقتي» (S30), the third tab of «برنامجي», as v23 setTime + editorHTML (reference/v23/index.html 1952–1964, 3078–3160).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { useState } from 'react';
 import { Programme } from '../../src/screens/programme/Programme';
 import { PLNEW_MS, TimeTab } from '../../src/screens/programme/TimeTab';
 import { BackProvider } from '../../src/ui';
 import { createStore, memoryBackend, type Store } from '../../src/storage/store';
-import { DEFAULT_SETTINGS, type Settings } from '../../src/storage/programme';
+import { DEFAULT_SETTINGS } from '../../src/storage/programme';
 import { loadPlan, PLAN_KEY } from '../../src/storage/plan';
 
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
 const WED = new Date(2026, 11, 16, 9);
 
 function showTab(store: Store = createStore(memoryBackend())) {
-  function Host() {
-    const [s, setS] = useState<Settings>(DEFAULT_SETTINGS);
-    return <Programme store={store} settings={s} onSettings={setS} now={WED} tab="time" onNavigate={vi.fn()} onBack={vi.fn()} />;
-  }
-  render(<BackProvider browserHistory={false}><Host /></BackProvider>);
+  render(<BackProvider browserHistory={false}><Programme store={store} settings={DEFAULT_SETTINGS} now={WED} tab="time" onNavigate={vi.fn()} onBack={vi.fn()} /></BackProvider>);
   return store;
 }
 function show(store: Store = createStore(memoryBackend())) {
@@ -28,10 +23,10 @@ function show(store: Store = createStore(memoryBackend())) {
 const rows = () => [...document.querySelectorAll<HTMLElement>('.plz > .plr')];
 
 describe('«وقتي» tab', () => {
-  it('is the third tab of «برنامجي», a flat page with v23\'s three sections', () => {
+  it('is the second tab of «برنامجي», a flat page with v23\'s three sections', () => {
     showTab();
     const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
-    expect(tabs).toEqual(['أذكاري وبرنامجي', 'الصلاة والتنبيهات', 'وقتي']);
+    expect(tabs).toEqual(['أذكاري وبرنامجي', 'وقتي']);
     expect(screen.getByRole('tab', { name: 'وقتي' }).getAttribute('aria-selected')).toBe('true');
     const page = screen.getByTestId('pg-time');
     expect([...page.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['يومي', 'تقسيم وقتي', 'يومك بالدقيقة']);

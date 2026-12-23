@@ -1,4 +1,4 @@
-// The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat» opens «الصلاة والتنبيهات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu; «تقدّمي» (S11) reads the saved days. A page id with no page yet open a page frame with the menu (MK1.2) that says so.
+// The app: Home (S04) opens first; «المكتبة» and «برنامجي» (S10, «programme:salat», an old address, opens «الإعدادات») set the day's acts and the prayer settings for every page; «ورد اليوم» (S05) and «عدّاد التسبيح» (S06, «tasbih:hour» opens on the hour dhikr) and «المصحف» (S07, «quran:<surah>:<ayah>» opens at an ayah) and «الأربعون النووية» (S08, «nawawi:<n>» opens a hadith) and «التقويم وأوقات الصلاة» (S09) open from Home and the menu; «تقدّمي» (S11) reads the saved days. A page id with no page yet open a page frame with the menu (MK1.2) that says so.
 // The design file «Nour» stays at #gallery for screen pictures and checks.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { prayerTimes } from './core/prayer-times';
@@ -81,6 +81,8 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
   }
   // S34, D-EASY-5: «settings:<section>» opens «الإعدادات» at a section, or one of its two pages (quran, wird)
   if (id === 'settings') return isSettingsSection(a) ? { id, section: a } : { id };
+  // D-SET-2: the old «الصلاة والتنبيهات» tab is «الإعدادات» now
+  if (id === 'programme' && a === 'salat') return { id: 'settings' };
   if (id !== 'today' || !a) return { id };
   if (a === 'left') return { id, start: { left: true } };
   if (a === 'guide') return { id, start: { guide: true } };
@@ -211,9 +213,8 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     ) : tajwid.on && pageId === tajwid.page ? (
       <tajwid.Page key={page} store={store} onNavigate={go} onBack={() => setPage('quran:index')} />
     ) : pageId === 'programme' ? (
-      <Programme key={page} store={store} settings={settings} onSettings={changeSettings}
-        onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last}
-        tab={page === 'programme:salat' ? 'salat' : page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={() => (programmeFrom.current ? go(programmeFrom.current) : home())} />
+      <Programme key={page} store={store} settings={settings}
+        tab={page === 'programme:time' ? 'time' : 'prog'} onNavigate={go} onBack={() => (programmeFrom.current ? go(programmeFrom.current) : home())} />
     ) : pageId === 'settings' ? (
       <SettingsScreen key={page} store={store} settings={settings} onSettings={changeSettings} section={section} inside={settingsFrom.current.inside}
         onAutoPlace={(on) => (on ? void where.locate() : where.byHand())} finding={where.busy} placeNote={where.last} onNavigate={go} onAt={onSettingsAt}

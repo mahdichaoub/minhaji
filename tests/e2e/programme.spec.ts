@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { nextCard } from './deck';
+import { nextCard, prevCard } from './deck';
 import { nightByChoice } from './look';
 
 // Step 10: «برنامجي» — your own dhikr in two cards, each prayer time's acts with switches and counts, and
-// «الصلاة والتنبيهات» (city, hijri correction, minutes, colours, and the backup file of step 15).
+// the row that leads to «الإعدادات» (D-SET-2), with the hijri correction and the backup file of step 15 tried from there.
 // Checked at each of the 3 phone sizes, day and night, with screen pictures for Mahdi.
 
 const TUE = new Date(2026, 11, 15, 14, 30); // Tuesday (Marrakech), 5 Rajab 1448
@@ -64,7 +64,7 @@ async function audit(page: Page) {
     // v23's own sizes (reference/v23/index.html 318, 572, 617, 760, 627–629, 771, 778–781, 3415–3441), so they are checked
     // against those, not 48 px and 13 px. The split button's white on green is v23's own (3430), and so is
     // each part's minutes in that part's own colour (v23 index.html line 780: .cr .v{color:var(--c)}).
-    const V23_TAP: [string, number][] = [['.rmp', 40], ['.rmr', 44], ['.rmm', 36], ['.pg-fs input[type="time"]', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
+    const V23_TAP: [string, number][] = [['.pg-fs input[type="time"]', 44], ['.tl-ck', 40], ['.pledit', 30], ['.tb', 28], ['.plc .mini', 34],
       ['.plc input', 34], ['.plsp', 34], ['.plx', 32], ['.edb', 40], ['.days button', 40], ['.cr input[type="text"]', 40], ['.cr input[type="range"]', 32]];
     const V23_TEXT = '.fchip, .pledit, .plh small, .pli small, .pli em, .plc label, .plempty';
     const v23Tap = (el: Element) => V23_TAP.find(([q]) => el.matches(q))?.[1] ?? 48;
@@ -74,8 +74,6 @@ async function audit(page: Page) {
       const r = el.getBoundingClientRect();
       if (!onScreen(r)) continue;
       const name = (el.getAttribute('aria-label') ?? el.textContent ?? '').trim().slice(0, 30);
-      // Mahdi, 15 Dec 2026 22:59: "Just copy v23 as it is". The remaining-tasks card keeps v23's own row sizes
-      // (.rmp 40 px, .rmr 44 px, .rmm 36 px, lines 3361–3369), so its rows are checked against those, not 48 px.
       const need = v23Tap(el);
       if (need < 48 ? r.height < need - 0.5 : r.width < 47.5 || r.height < 47.5) small.push(`${name} ${Math.round(r.width)}×${Math.round(r.height)}${need < 48 ? ` (v23 ${need})` : ''}`);
       if ((r.left < -1 || r.right > W + 1 || r.top < -1 || r.bottom > H + 1) && !scrolledAway(el, r)) cut.push(`button ${name}`);
@@ -149,20 +147,19 @@ for (const look of ['light', 'night'] as const) {
     expectClean(await audit(page), 'dawn acts');
     await shot(page, `programme-${look}-fajr`, info.project.name);
 
-    await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-    // city, times 1, times 2, alerts (S24), alert kinds (D-ALERTS-1), look, backup
-    for (let i = 0; i < 7; i++) {
-      if (i) await next(page).click();
-      expectClean(await audit(page), `settings card ${i + 1}`);
-      await shot(page, `programme-${look}-salat-${i + 1}`, info.project.name);
-    }
+    // D-SET-2: the settings are one row that leads to «الإعدادات» (its sections are checked in settings.spec)
+    await prevCard(page).click();
+    await page.getByTestId('pg-to-settings').click();
+    await expect(page.getByTestId('settings')).toBeVisible();
+    expectClean(await audit(page), 'settings');
   });
 }
 
-test('the hijri correction set in «الصلاة والتنبيهات» moves the calendar by a day', async ({ page }) => {
+test('the hijri correction set in «الإعدادات» moves the calendar by a day', async ({ page }) => {
   await open(page);
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  await shown(page).getByRole('button', { name: 'يوم بعد' }).click();
+  await page.getByTestId('pg-to-settings').click();
+  await page.getByTestId('st-hijri').getByRole('button', { name: 'يوم بعد' }).click();
+  await page.getByRole('button', { name: 'رجوع' }).click();
   // as v23, the calendar opens from Home (the side rail holds the five main pages only)
   await page.getByRole('button', { name: 'القائمة' }).click();
   await page.getByTestId('pull-menu').getByRole('button', { name: 'الرئيسية' }).click();
@@ -172,8 +169,8 @@ test('the hijri correction set in «الصلاة والتنبيهات» moves th
 
 test('S15: a backup file downloads in the browser, and a v23 backup file is read back after its date and days', async ({ page }, info) => {
   await open(page);
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  for (let i = 0; i < 6; i++) await next(page).click(); // the backup card is seventh since D-ALERTS-1 added «أنواع التنبيهات»
+  await page.getByTestId('pg-to-settings').click();
+  await page.getByTestId('st-go-backup').click();
   const card = page.getByTestId('pg-backup');
   await expect(card).toBeVisible();
 
@@ -201,32 +198,26 @@ test('S15: a backup file downloads in the browser, and a v23 backup file is read
   await ask.getByRole('button', { name: 'استرجع' }).click();
   await expect(page.getByTestId('home')).toBeVisible();
   await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
+  await page.getByTestId('pg-to-settings').click();
   await expect(page.getByRole('combobox', { name: 'المدينة' })).toHaveValue('rabat');
-  for (let i = 0; i < 6; i++) await next(page).click();
   await expect(page.getByRole('button', { name: 'تراجع عن آخر استرجاع' })).toBeVisible();
 });
 
-test('S24: «التنبيهات» turns adhan alerts and the sound off, and they stay off after a reload (v23 1939–1946)', async ({ page }) => {
+test('S24: the adhan and the reminders\' sound turned off stay off after a reload (v23 1939–1946)', async ({ page }) => {
   await open(page);
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  for (let i = 0; i < 3; i++) await next(page).click();
-  const card = page.getByTestId('pg-alerts');
-  await expect(card).toBeVisible();
-  await card.getByRole('switch', { name: 'تنبيه عند الأذان' }).click();
-  await card.getByRole('switch', { name: 'صوت التنبيه' }).click();
+  await page.getByTestId('pg-to-settings').click();
+  await page.getByRole('switch', { name: 'تنبيه عند الأذان' }).click();
+  await page.getByRole('button', { name: 'اهتزاز فقط' }).click();
   await page.reload();
-  await page.getByRole('navigation', { name: 'الأقسام' }).getByRole('button', { name: 'برنامجي' }).click();
-  await page.getByRole('tab', { name: 'الصلاة والتنبيهات' }).click();
-  for (let i = 0; i < 3; i++) await next(page).click();
-  await expect(page.getByTestId('pg-alerts').getByRole('switch', { name: 'تنبيه عند الأذان' })).toHaveAttribute('aria-checked', 'false');
-  await expect(page.getByTestId('pg-alerts').getByRole('switch', { name: 'صوت التنبيه' })).toHaveAttribute('aria-checked', 'false');
+  await page.getByTestId('home-gear').click();
+  await expect(page.getByRole('switch', { name: 'تنبيه عند الأذان' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('button', { name: 'اهتزاز فقط' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 for (const look of ['light', 'night'] as const) {
   test(`S30: «وقتي» is v23's flat page: my day, the 6 parts, and the plan minute by minute (${look})`, async ({ page }, info) => {
     await open(page, look);
-    await expect(page.getByRole('tab')).toHaveCount(3);
+    await expect(page.getByRole('tab')).toHaveCount(2);
     await page.getByRole('tab', { name: 'وقتي' }).click();
     const flat = page.getByTestId('pg-time');
     await expect(flat).toBeVisible();

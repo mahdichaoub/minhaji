@@ -49,8 +49,9 @@ describe('alerts on Home (S12)', () => {
     saveMarks(store, DAY, { ff: true });
     wrap(<Home store={store} now={plus(T.dhuhr, 5)} onNavigate={vi.fn()} />);
     const cards = Array.from(document.querySelectorAll('.deck-card'));
-    expect(cards.length).toBe(5);
-    expect(cards[0]!.querySelector('[data-testid="card-remaining"]')).toBeTruthy();
+    expect(cards.length).toBe(4); // D-HOME-3: the acts card stands alone above the deck
+    expect(screen.getByTestId('card-remaining').contains(screen.getByTestId('rem-alerts'))).toBe(true);
+    expect(within(screen.getByTestId('card-remaining')).getAllByTestId('alert')).toHaveLength(1); // the first one; the bell has them all
     const card = screen.getByTestId('rem-alerts');
     expect(card.textContent).toContain('لم تُسجَّل أمس');
     expect(card.textContent).toContain('صلاة الظهر');
@@ -77,7 +78,6 @@ describe('alerts on Home (S12)', () => {
     expect(alerts.textContent).toContain('صلاة الفجر');
     fireEvent.click(within(alerts).getAllByRole('button', { name: 'افتحها', hidden: true })[0]!);
     expect(go).toHaveBeenCalledWith('today:fajr');
-    fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     const current = () => document.querySelector('.deck-card.is-current')!;
     expect(current().querySelector('[data-testid="card-prayers"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'صلاة الفجر، اضغط إذا صلّيتها' }));

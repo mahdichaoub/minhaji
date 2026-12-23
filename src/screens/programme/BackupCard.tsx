@@ -1,4 +1,4 @@
-// «نسختك الاحتياطية» (step S15), the last card of «برنامجي» › «الصلاة والتنبيهات», where v23 kept it
+// «نسختك الاحتياطية» (step S15), in «الإعدادات» › «النسخة الاحتياطية» (D-SET-2; v23 kept it in its settings too)
 // (reference/v23/index.html 1931–1933): save every record in one file, restore from a file (this app's or v23's)
 // after showing its date and days, and undo the last restore once.
 import { useRef, useState, type ChangeEvent } from 'react';
