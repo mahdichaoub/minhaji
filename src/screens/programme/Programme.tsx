@@ -304,6 +304,7 @@ export function Programme({
         </span>
       </div>
       <p className="note">التاريخ الهجري محسوب وقد يختلف بيوم عن رؤية الهلال في المغرب، فاضبطه هنا.</p>
+      <p className="note" data-testid="pg-weather-credit">الطقس في صورة الرئيسية من المعهد النرويجي للأرصاد الجوية <bdi>MET Norway (CC BY 4.0)</bdi>، مبسّط إلى صحو وغيوم ومطر. تُرسل إليه المنطقة فقط (تقريب نحو 10 كم).</p>
     </section>,
     <section key="t1" className="card pg-card" data-testid="pg-times-1" aria-labelledby="pg-t1-h">
       <h2 id="pg-t1-h" className="title">أوقات الصلاة</h2>

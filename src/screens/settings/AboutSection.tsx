@@ -29,6 +29,7 @@ export function AboutSection({ onOpen }: { onOpen: (page: string) => void }) {
         <p className="note" data-testid="st-version">{versionLine()}</p>
         <p className="note">إعداداتك وتقدّمك محفوظة على هذا الهاتف.</p>
         <p className="note">التفسير عن QuranEnc.com: {TAFSIR_IDS.map((id) => `${TAFSIR_INFO[id].name} (${TAFSIR_INFO[id].publisher})`).join('، ')}.</p>
+        <p className="note" data-testid="st-weather-credit">الطقس في صورة الرئيسية من المعهد النرويجي للأرصاد الجوية <bdi>MET Norway (CC BY 4.0)</bdi>، مبسّط إلى صحو وغيوم ومطر. تُرسل إليه المنطقة فقط (تقريب نحو 10 كم).</p>
       </Section>
     </>
   );

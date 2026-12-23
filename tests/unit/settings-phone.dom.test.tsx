@@ -158,6 +158,13 @@ describe('what the phone allows', () => {
     expect(phone.open).toHaveBeenCalledWith('appPage');
   });
 
+  it('D-WEATHER-1: with the location allowed, the line says that the area alone is sent, for the weather picture', async () => {
+    phone.adhan = { ...phone.adhan, location: true };
+    show('place');
+    const line = (await screen.findByTestId('st-place-allowed')).textContent!;
+    expect(line).toContain('تُرسل المنطقة فقط');
+  });
+
   it('an app build that cannot tell the location permission shows no status', async () => {
     phone.adhan = { ...phone.adhan, location: undefined };
     show('place');

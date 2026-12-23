@@ -25,6 +25,8 @@ describe('S13 Capacitor settings', () => {
   });
 });
 
+const pngSize = (f: string) => { const b = readFileSync(f) as unknown as Uint8Array; const v = new DataView(b.buffer, b.byteOffset, b.byteLength); return [v.getUint32(16), v.getUint32(20)]; };
+
 describe('S13 Android project', () => {
   it('runs on Android 8.0 and up (minSdk 26)', () => {
     expect(read('android/variables.gradle')).toMatch(/minSdkVersion\s*=\s*26\b/);
@@ -56,13 +58,21 @@ describe('S14 phone reminders on Android (R02)', () => {
     for (const p of ['SCHEDULE_EXACT_ALARM', 'RECEIVE_BOOT_COMPLETED', 'POST_NOTIFICATIONS']) expect(m).toContain(`android.permission.${p}`);
     expect(m).toMatch(/BOOT_COMPLETED/); // set again after the phone restarts
   });
-  it('reminders show the one-colour star in the top bar, amber in the list', () => {
-    const icon = read(`${RES}/drawable/ic_stat_star.xml`);
+  it('D-ICON-2: notifications show the one-colour crescent and Quran in the top bar, gold in the list, with the app icon beside the text', () => {
+    const icon = read(`${RES}/drawable/ic_stat_manhaji.xml`);
     expect(icon).toMatch(/fillColor="#FFFFFFFF"/);
     expect(icon).not.toMatch(/#(?!FFFFFFFF)[0-9A-F]{6,8}"/i);
     const cfg = read('capacitor.config.ts');
-    expect(cfg).toMatch(/smallIcon:\s*'ic_stat_star'/);
+    expect(cfg).toMatch(/smallIcon:\s*'ic_stat_manhaji'/);
     expect(cfg.toUpperCase()).toContain(`ICONCOLOR: '${PALETTES.light.gold.toUpperCase()}'`);
+    for (const f of ['AdhanService', 'AlertNotice']) {
+      const j = read(`android/app/src/main/java/com/mahdicorp/manhaji/adhan/${f}.java`);
+      expect(j, f).toMatch(/setSmallIcon\(R\.drawable\.ic_stat_manhaji\)/);
+      expect(j, f).toMatch(/setLargeIcon\(AdhanService\.largeIcon\(c\)\)/);
+    }
+    expect(pngSize(`${RES}/drawable-nodpi/ic_note_large.png`)).toEqual([192, 192]);
+    // the old star is gone everywhere: a name left behind would show Android's blank square
+    expect(existsSync(`${RES}/drawable/ic_stat_star.xml`)).toBe(false);
   });
 });
 
@@ -81,11 +91,10 @@ describe('S15 backup file on Android', () => {
 });
 
 describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
-  const green = PALETTES.light.head.toUpperCase(), amber = PALETTES.light.gold.toUpperCase();
+  const amber = PALETTES.light.gold.toUpperCase();
   // S28 (15 Dec 2026): Mahdi's own icon replaces the S13 star; the star stays as the one-colour themed icon.
   const DENS = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi', 'xxxhdpi'] as const;
   const PX = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
-  const pngSize = (f: string) => { const b = readFileSync(f) as unknown as Uint8Array; const v = new DataView(b.buffer, b.byteOffset, b.byteLength); return [v.getUint32(16), v.getUint32(20)]; };
   it("the icon is Mahdi's picture in two layers (ground and art), at every phone density, 108 dp square", () => {
     for (const d of DENS) {
       for (const layer of ['ic_launcher_foreground', 'ic_launcher_background']) {
@@ -93,16 +102,18 @@ describe('S13 our own icon and opening screen (no Capacitor logo)', () => {
       }
     }
   });
-  it('the adaptive icons use those two layers, with the star as the one-colour version for themed icons', () => {
+  it('the adaptive icons use those two layers, with the crescent and Quran as the one-colour version for themed icons (D-ICON-2)', () => {
     for (const f of ['ic_launcher.xml', 'ic_launcher_round.xml']) {
       const x = read(`${RES}/mipmap-anydpi-v26/${f}`);
       expect(x).toMatch(/background android:drawable="@mipmap\/ic_launcher_background"/);
       expect(x).toMatch(/foreground android:drawable="@mipmap\/ic_launcher_foreground"/);
       expect(x).toMatch(/monochrome android:drawable="@drawable\/ic_launcher_monochrome"/);
     }
-    const star = read(`${RES}/drawable/ic_launcher_monochrome.xml`).toUpperCase();
-    expect(star).toContain(amber);
-    expect(star).toContain(green);
+    const mono = read(`${RES}/drawable/ic_launcher_monochrome.xml`).toUpperCase();
+    // the same drawing as the notification icon, in one colour only
+    expect(new Set([...mono.matchAll(/FILLCOLOR="(#[0-9A-F]+)"/g)].map((m) => m[1]))).toEqual(new Set([amber]));
+    const paths = (x: string) => [...x.matchAll(/PATHDATA="([^"]+)"/g)].map((m) => m[1]);
+    expect(paths(mono)).toEqual(paths(read(`${RES}/drawable/ic_stat_manhaji.xml`).toUpperCase()));
   });
   it("the phone's own dark mode cannot darken the app: light Android theme, forced dark off (D-LOOK-2)", () => {
     const styles = read(`${RES}/values/styles.xml`);
