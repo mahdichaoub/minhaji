@@ -27,6 +27,10 @@ public final class AlertNotice {
     /** D-ADHKAR-START-1: the app page an alert's button opens («today:…»), and the button's words. */
     static final String EXTRA_OPEN = "manhaji.alert.open";
     static final String EXTRA_OPEN_LABEL = "manhaji.alert.openLabel";
+    /** D-HOUR-HOLD-1: one mark per press, so a page asked for once is never opened again when Android brings the app back. */
+    static final String EXTRA_OPEN_MARK = "manhaji.alert.openMark";
+    /** D-WAKE-2: the channel with no sound, for an alert whose full page rings it on a dark or locked phone. */
+    static final String PAGE = "rem_page";
     static final String CHIME = "rem_chime";
     static final String PHONE = "rem_phone";
     static final String VIBRATE = "rem_vibrate";
@@ -104,6 +108,11 @@ public final class AlertNotice {
         quiet.enableVibration(true);
         quiet.setVibrationPattern(new long[] {0, 300, 150, 300});
         quiet.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        NotificationChannel page = new NotificationChannel(PAGE, "تذكيرات منهاجي (بملء الشاشة)", NotificationManager.IMPORTANCE_HIGH);
+        page.setSound(null, null);
+        page.enableVibration(false);
+        page.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(page);
         nm.createNotificationChannel(phone);
         nm.createNotificationChannel(quiet);
     }
@@ -136,18 +145,22 @@ public final class AlertNotice {
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(c);
     }
 
+    /** The phone is locked or its screen is off. */
+    static boolean dark(Context c) {
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
+        return (pm != null && !pm.isInteractive()) || (km != null && km.isKeyguardLocked());
+    }
+
     /**
      * D-ALERTS-5: will the alert's full page show? Over other apps when allowed; otherwise Android opens it only on a
      * locked or dark phone, and only when full-screen pages are allowed. When it shows, the page rings, not the banner.
      */
     private static boolean pageShows(Context c) {
         if (overlay(c) || inFront) return true;
-        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
-        KeyguardManager km = (KeyguardManager) c.getSystemService(Context.KEYGUARD_SERVICE);
-        boolean locked = (pm != null && !pm.isInteractive()) || (km != null && km.isKeyguardLocked());
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         boolean full = Build.VERSION.SDK_INT < 34 || (nm != null && nm.canUseFullScreenIntent());
-        return locked && full;
+        return dark(c) && full;
     }
 
     /**
@@ -155,7 +168,7 @@ public final class AlertNotice {
      * page from the background only while one of its overlay windows is visible, so a tiny see-through one is shown
      * for a moment first, then removed.
      */
-    private static void openOver(Context c, Intent page) {
+    static void openOver(Context c, Intent page) {
         android.view.WindowManager wm = (android.view.WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
         android.view.View dot = null;
         if (wm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && overlay(c)) {
@@ -204,7 +217,7 @@ public final class AlertNotice {
         String goPage = str(i, EXTRA_OPEN);
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         // D-ADHKAR-START-1: a tap on the banner opens that adhkar list too
-        if (!goPage.isEmpty()) open.putExtra(EXTRA_OPEN, goPage);
+        if (!goPage.isEmpty()) open.putExtra(EXTRA_OPEN, goPage).putExtra(EXTRA_OPEN_MARK, id + ":" + System.currentTimeMillis());
         PendingIntent app = PendingIntent.getActivity(c, 7100 + (id % 800), open, flags);
         Intent full = new Intent(c, AdhanActivity.class)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
@@ -216,8 +229,13 @@ public final class AlertNotice {
             .putExtra(EXTRA_OPEN_LABEL, str(i, EXTRA_OPEN_LABEL))
             .putExtra(AdhanScheduler.KEY_ID, id);
         boolean onPage = pageShows(c);
+        boolean dark = dark(c);
+        // D-WAKE-2: on a dark or locked phone the page comes from the notification, and Android never opens the page of one
+        // marked silent. So there it goes on the channel with no sound instead (unless the person switched the alert's own
+        // channel off in the phone's settings: that still counts).
+        String on = onPage && dark && shownOn(c, ch) ? PAGE : ch;
         PendingIntent page = PendingIntent.getActivity(c, 7900 + (id % 800), full, flags);
-        Notification n = new NotificationCompat.Builder(c, ch)
+        Notification n = new NotificationCompat.Builder(c, on)
             .setSmallIcon(R.drawable.ic_stat_manhaji)
             .setLargeIcon(AdhanService.largeIcon(c))
             .setColor(c.getColor(R.color.adhan_page_gold))
@@ -231,9 +249,11 @@ public final class AlertNotice {
             .setContentIntent(app)
             .setFullScreenIntent(page, true)
             // D-ALERTS-5: the full page rings the alert itself (as an alarm, until «حسناً»), so the banner stays quiet
-            .setSilent(onPage)
+            .setSilent(onPage && !dark)
             .build();
         try {
+            // D-WAKE-2: an old alert with this number would only be changed, and then no page opens
+            NotificationManagerCompat.from(c).cancel(id);
             NotificationManagerCompat.from(c).notify(id, n);
             AdhanScheduler.noteAlert(c, shownOn(c, ch) ? "shown" : "off");
         } catch (SecurityException e) {

@@ -5,6 +5,7 @@ import { adhkarLists, reminderWords as RW } from '../../src/content';
 import { DEFAULT_ALERTS, messagesOn, openLabelOf } from '../../src/core/alerts';
 import { DEFAULT_HIJRI_OFFSET } from '../../src/core/hijri';
 import { prayerTimes } from '../../src/core/prayer-times';
+import { hourDhikrOf } from '../../src/core/tasbih';
 import { planReminders } from '../../src/core/reminders';
 import { unitsOn, type DayMarks, type Unit } from '../../src/core/today';
 import { alertAlarms } from '../../src/native/adhan';
@@ -48,7 +49,7 @@ describe('D-ALERT-GO-1: every alert opens its own task', () => {
     expect(list.find((m) => m.kind === 'own' && m.at === times.asr.getTime())!.open).toBe('today:asr:u_d2_asr');
   });
 
-  it('the hour dhikr opens the counter on the hour dhikr', () => {
+  it('the hour dhikr opens the counter on the very dhikr its alert names (D-HOUR-HOLD-1)', () => {
     const list = planReminders({
       now: new Date(times.fajr.getTime() + 60000), city: 'marrakech', offsets: {}, hijriOffset: DEFAULT_HIJRI_OFFSET, days: 0,
       unitsOn: () => units, marksOn: () => ({}), own, alerts: DEFAULT_ALERTS,
@@ -56,7 +57,11 @@ describe('D-ALERT-GO-1: every alert opens its own task', () => {
     });
     const hour = list.filter((r) => r.kind === 'hour');
     expect(hour.length).toBeGreaterThan(0);
-    expect(hour.every((r) => r.open === 'tasbih:hour')).toBe(true);
+    for (const r of hour) {
+      const page = parsePage(r.open!);
+      expect(page.id).toBe('tasbih');
+      expect(hourDhikrOf(page.hour as number, adhkarLists.hour_dhikr)!.t).toBe(r.body);
+    }
     // the plan for the phone keeps each alert's page
     expect(list.find((r) => r.kind === 'own' && r.body.startsWith('أستغفر'))!.open).toBe('today:dhuhr:u_d1');
   });

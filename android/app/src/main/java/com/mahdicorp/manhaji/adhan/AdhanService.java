@@ -70,6 +70,9 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         at = intent.getLongExtra(EXTRA_AT, System.currentTimeMillis());
         title = str(intent, EXTRA_TITLE);
         body = str(intent, EXTRA_BODY);
+        // D-WAKE-2: read before anything lights the screen
+        boolean dark = AlertNotice.dark(this);
+        clearOld(this);
         Notification n = build(this, prayer, at, title, body, true);
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) startForeground(NOTIF, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -83,6 +86,9 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         running = true;
         // D-WAKE-1: a dark screen lights up for the adhan, also when the phone does not allow full-screen pages
         AlertNotice.wakeScreen(this, 15000L);
+        // D-WAKE-2: and the page is opened directly too, when the app may show over others: some phones hold the
+        // notification's full-screen page back
+        if (dark && AlertNotice.overlay(this)) AlertNotice.openOver(this, page(this, prayer, at, title, body));
         AdhanPlugin.emit("adhanStarted", prayer, at);
         handler.postDelayed(timeUp, MAX_MS);
         if (!play()) finish(true);
@@ -223,6 +229,24 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
         return BitmapFactory.decodeResource(c.getResources(), R.drawable.ic_note_large);
     }
 
+    /** D-WAKE-1: over a locked or dark phone, the adhan's own native page (lights the screen at once). */
+    private static Intent page(Context c, String prayer, long at, String title, String body) {
+        return new Intent(c, AdhanActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
+            .putExtra(EXTRA_PRAYER, prayer)
+            .putExtra(EXTRA_AT, at)
+            .putExtra(EXTRA_TITLE, title)
+            .putExtra(EXTRA_BODY, body);
+    }
+
+    /**
+     * D-WAKE-2: Android opens the full-screen page only for a new notification, not for one put over another. On a silent
+     * phone the last adhan's banner stays, so it is removed before the next adhan shows.
+     */
+    private static void clearOld(Context c) {
+        NotificationManagerCompat.from(c).cancel(NOTIF);
+    }
+
     static Notification build(Context c, String prayer, long at, String title, String body, boolean ongoing) {
         return build(c, prayer, at, title, body, ongoing, false);
     }
@@ -235,16 +259,11 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .putExtra(EXTRA_PRAYER, prayer)
             .putExtra(EXTRA_AT, at);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-        PendingIntent page = PendingIntent.getActivity(c, 7002, open, flags);
-        // D-WAKE-1: over a locked or dark phone, the adhan's own native page (lights the screen at once)
-        Intent full = new Intent(c, AdhanActivity.class)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION)
-            .putExtra(EXTRA_PRAYER, prayer)
-            .putExtra(EXTRA_AT, at)
-            .putExtra(EXTRA_TITLE, title)
-            .putExtra(EXTRA_BODY, body);
-        PendingIntent fullPage = PendingIntent.getActivity(c, 7005, full, flags);
+        PendingIntent app = PendingIntent.getActivity(c, 7002, open, flags);
+        PendingIntent fullPage = PendingIntent.getActivity(c, 7005, page(c, prayer, at, title, body), flags);
         PendingIntent stop = PendingIntent.getService(c, 7003, new Intent(c, AdhanService.class).setAction(STOP), flags);
+        // D-WAKE-2: never setSilent here: it files the notification in a «silent» group, and Android 13 and later then
+        // never opens its full-screen page. CHANNEL has no sound, so the adhan is still heard alone.
         return new NotificationCompat.Builder(c, sound ? CHANNEL_SOUND : CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_manhaji)
             .setLargeIcon(AdhanService.largeIcon(c))
@@ -255,9 +274,8 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(ongoing)
-            .setSilent(!sound)
             .setWhen(at)
-            .setContentIntent(page)
+            .setContentIntent(app)
             .setFullScreenIntent(fullPage, true)
             .setDeleteIntent(stop)
             .addAction(0, "إيقاف", stop)
@@ -270,6 +288,7 @@ public class AdhanService extends Service implements MediaPlayer.OnCompletionLis
      */
     static void notifyOnly(Context c, Intent i) {
         try {
+            clearOld(c);
             NotificationManagerCompat.from(c).notify(NOTIF, build(c, str(i, EXTRA_PRAYER),
                 i.getLongExtra(EXTRA_AT, System.currentTimeMillis()), str(i, EXTRA_TITLE), str(i, EXTRA_BODY), false, true));
             AlertNotice.wakeScreen(c, 15000L);

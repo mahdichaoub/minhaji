@@ -61,9 +61,10 @@ function phoneBackend(): Backend {
 
 /**
  * Pages can carry where to open: «today:left» (what is left today), «today:guide» (guided mode, S27), «today:<time>:<act>» (one act),
+ * «tasbih:hour» (the hour dhikr) and «tasbih:hour:<n>» (the dhikr of that hour, from its alert, D-HOUR-HOLD-1),
  * «quran:<surah>:<ayah>» (a Quran link on a card) or «nawawi:<n>» (one hadith of the Forty).
  */
-export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; index?: true; section?: SettingsSection } {
+export function parsePage(page: string): { id: string; start?: TodayStart; at?: { s: number; a: number }; pg?: number; hadith?: number; hour?: true | number; index?: true; section?: SettingsSection } {
   const [id = 'home', a, b] = page.split(':');
   // D-TAJWID-MUSHAF-1: «quran:index» opens the Mushaf on its index (back from «دروس التجويد»)
   if (id === 'quran' && a === 'index') return { id, index: true };
@@ -76,6 +77,7 @@ export function parsePage(page: string): { id: string; start?: TodayStart; at?: 
     const s = Number(a), n = Number(b ?? 1);
     return Number.isInteger(s) && s >= 1 && s <= 114 && Number.isInteger(n) && n >= 1 ? { id, at: { s, a: n } } : { id };
   }
+  if (id === 'tasbih') return a !== 'hour' ? { id } : { id, hour: b && /^\d{1,2}$/.test(b) ? Number(b) : true };
   if (id === 'nawawi') {
     const n = Number(a);
     return a && Number.isInteger(n) && n >= 1 && n <= 42 ? { id, hadith: n } : { id };
@@ -190,21 +192,23 @@ export function App({ backend, splash = false }: { backend?: Backend; splash?: b
     setPage(id);
   };
   // D-ADHKAR-START-1: «اقرأ الأذكار» on a phone alert opens that adhkar list
-  useEffect(() => onAlertOpen(setPage), []);
+  // D-HOUR-HOLD-1: and again when that page is already open but shows something else by now
+  const [alertOpens, setAlertOpens] = useState(0);
+  useEffect(() => onAlertOpen((p) => { setPage(p); setAlertOpens((n) => n + 1); }), []);
   // v23's tap bounce and the tapped box that screens open from (S21)
   useEffect(installTapEffects, []);
   // D-KEEP-1, D-BRING-1: the day's backup file, kept fresh, in the phone's Documents/Manhaji folder.
   useEffect(() => installDailyBackup(store), [store]);
 
   const renderPage = (page: string) => {
-    const { id: pageId, start, at, pg, hadith, index, section } = parsePage(page);
+    const { id: pageId, start, at, pg, hadith, hour, index, section } = parsePage(page);
     const home = () => setPage('home');
     return pageId === 'home' ? (
       <Home store={store} onNavigate={go} {...place} schedule={schedule} rem={settings.rem} onRem={(rem) => changeSettings({ ...settings, rem })} byLocation={settings.where === 'auto'} banner={notify.settled} />
     ) : pageId === 'today' ? (
       <Today key={page} store={store} start={start} {...place} schedule={schedule} plan={plan} onNavigate={go} onBack={home} />
     ) : pageId === 'tasbih' ? (
-      <Tasbih key={page} store={store} hour={page === 'tasbih:hour'} city={city} offsets={off} onNavigate={go} onBack={home} />
+      <Tasbih key={`${page}#${alertOpens}`} store={store} hour={hour ?? false} city={city} offsets={off} onNavigate={go} onBack={home} />
     ) : pageId === 'quran' ? (
       <Quran key={page} store={store} {...(at ? { start: at } : {})} {...(pg ? { startPage: pg } : {})} {...(index ? { onIndex: true } : {})} onNavigate={go} onBack={home} />
     ) : pageId === 'nawawi' ? (

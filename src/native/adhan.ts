@@ -130,11 +130,11 @@ export function onAdhan(e: 'adhanStarted' | 'adhanEnded', fn: (d: { prayer: Pray
 
 /**
  * D-ADHKAR-START-1: the page an alert's «اقرأ الأذكار» opens, when it opened the app (`launched`) or reached the open
- * app (`fn`). Only «today:…» pages and «tasbih:hour» (D-ALERT-GO-1). Returns the way to stop listening.
+ * app (`fn`). Only «today:…» pages and «tasbih:hour», alone or with its hour «tasbih:hour:<n>» (D-ALERT-GO-1, D-HOUR-HOLD-1). Returns the way to stop listening.
  */
 export function onAlertOpen(fn: (page: string) => void): () => void {
   if (!isPhoneApp()) return () => {};
-  const go = (p: unknown) => { if (typeof p === 'string' && (p.startsWith('today:') || p === 'tasbih:hour')) fn(p); };
+  const go = (p: unknown) => { if (typeof p === 'string' && (p.startsWith('today:') || /^tasbih:hour(:\d{1,2})?$/.test(p))) fn(p); };
   Adhan.launchedOpen().then((r) => go(r.open)).catch(() => { /* an older app without the link */ });
   const h = Adhan.addListener('alertOpen', (d) => go(d.open));
   return () => { void h.then((x) => x.remove()); };
