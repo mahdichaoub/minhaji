@@ -423,3 +423,9 @@
 - Why: Mahdi lost his ticks and Quran place on an install (D-BRING-1)
 - Tests: 11 new unit, each seen failing first; 2 new e2e at 3 sizes; whole suite. Not tried on a real phone or emulator
 - Rollback: revert the commit; no saved data to undo.
+
+## Fix · the page on a dark phone, and the hour dhikr · 28 Dec 2026
+- What: The adhan and alert page opens on a dark or locked phone; the hour dhikr's alert opens its own dhikr, and a new hour no longer changes the dhikr being counted
+- Why: Mahdi: the adhan sounds but the screen stays off; the hour dhikr pushes to another dhikr (D-WAKE-2, D-HOUR-HOLD-1)
+- Tests: 13 new unit, each new behaviour seen failing first; whole suite. The Java side is checked by its source and the build, not yet on a real phone
+- Rollback: revert the commit; no saved data to undo.

@@ -120,21 +120,37 @@ public class AdhanPlugin extends Plugin {
         JSObject r = new JSObject();
         Activity a = getActivity();
         Intent i = a == null ? null : a.getIntent();
-        if (i != null && i.hasExtra(AlertNotice.EXTRA_OPEN)) {
-            r.put("open", i.getStringExtra(AlertNotice.EXTRA_OPEN));
-            i.removeExtra(AlertNotice.EXTRA_OPEN);
-        }
+        String open = takeOpen(i);
+        if (open != null) r.put("open", open);
         call.resolve(r);
     }
+
+    /**
+     * D-HOUR-HOLD-1: the page an alert asks for, once. When Android closed the app and brings it back, it hands over the
+     * old request again, which sent the person to an earlier dhikr; its mark says it was already opened.
+     */
+    private String takeOpen(Intent i) {
+        if (i == null || !i.hasExtra(AlertNotice.EXTRA_OPEN)) return null;
+        String open = i.getStringExtra(AlertNotice.EXTRA_OPEN);
+        String mark = i.getStringExtra(AlertNotice.EXTRA_OPEN_MARK);
+        i.removeExtra(AlertNotice.EXTRA_OPEN);
+        if (mark == null) return open;
+        android.content.SharedPreferences sp = AdhanScheduler.prefs(getContext());
+        if (mark.equals(sp.getString(KEY_OPENED, ""))) return null;
+        sp.edit().putString(KEY_OPENED, mark).apply();
+        return open;
+    }
+
+    private static final String KEY_OPENED = "openedMark";
 
     @Override
     protected void handleOnNewIntent(Intent i) {
         super.handleOnNewIntent(i);
-        if (i != null && i.hasExtra(AlertNotice.EXTRA_OPEN)) {
+        String open = takeOpen(i);
+        if (open != null) {
             // D-ADHKAR-START-1: the app was already open: tell it which adhkar list to show
             JSObject o = new JSObject();
-            o.put("open", i.getStringExtra(AlertNotice.EXTRA_OPEN));
-            i.removeExtra(AlertNotice.EXTRA_OPEN);
+            o.put("open", open);
             notifyListeners("alertOpen", o, true);
         }
         if (i == null || !i.hasExtra(AdhanService.EXTRA_PRAYER)) return;

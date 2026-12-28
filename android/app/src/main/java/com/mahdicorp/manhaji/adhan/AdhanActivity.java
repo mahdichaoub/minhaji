@@ -36,6 +36,8 @@ public class AdhanActivity extends Activity {
     static final String EXTRA_KIND = "manhaji.adhan.kind";
     static final String KIND_ALERT = "alert";
     private static final long ALERT_SHOW_MS = 60_000L;
+    /** D-WAKE-2: the adhan closes its own page; this is only the longest it may stay lit (as the service's 6 minutes). */
+    private static final long ADHAN_SHOW_MS = 6 * 60_000L;
     /** D-ALERTS-5: an alert rings this long at most (until «حسناً» or «افتح منهاجي»). */
     private static final long ALERT_RING_MS = 30_000L;
     private static final long[] ALERT_BUZZ = {0, 500, 400, 500, 1200};
@@ -134,6 +136,10 @@ public class AdhanActivity extends Activity {
         } else {
             quiet();
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            // D-WAKE-2: on a silent phone no sound ends, so nothing would close the page and the screen would stay lit
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            boolean silent = am != null && am.getRingerMode() == AudioManager.RINGER_MODE_SILENT;
+            handler.postDelayed(close, silent ? ALERT_SHOW_MS : ADHAN_SHOW_MS);
         }
         shown = new WeakReference<>(this);
         LinearLayout page = new LinearLayout(this);
@@ -152,6 +158,7 @@ public class AdhanActivity extends Activity {
             page.addView(button(goLabel.isEmpty() ? "افتح منهاجي" : goLabel, true, v -> {
                 startActivity(new Intent(this, MainActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(AlertNotice.EXTRA_OPEN_MARK, "page:" + System.currentTimeMillis())
                     .putExtra(AlertNotice.EXTRA_OPEN, go));
                 quiet();
                 finish();

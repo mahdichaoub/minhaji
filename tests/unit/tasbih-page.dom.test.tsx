@@ -192,3 +192,70 @@ describe('one press, one pulse (Mahdi, 16 Dec 2026: the button sparkled twice)',
     expect(orb().classList.contains('is-pulse')).toBe(false);
   });
 });
+
+// D-HOUR-HOLD-1 (Mahdi, 28 Dec 2026: at its time, the hour dhikr «pushes you to another dhikr»)
+describe('the hour dhikr stays the one you came for', () => {
+  const HZ = adhkarLists.hour_dhikr;
+  const at = (h: number, m: number) => new Date(2026, 11, 15, h, m);
+  const say = () => screen.getByTestId('tb-say').textContent;
+  const chip = () => within(screen.getByTestId('tb-chips')).getAllByRole('button')[0]!;
+  function page(now: Date, hour: boolean | number, store = createStore(memoryBackend())) {
+    const el = (n: Date) => (
+      <BackProvider browserHistory={false}>
+        <Tasbih store={store} now={n} hour={hour} onNavigate={() => {}} onBack={() => {}} />
+      </BackProvider>
+    );
+    const r = render(el(now));
+    return { store, later: (n: Date) => r.rerender(el(n)) };
+  }
+
+  it('an alert opened after its hour still shows its own dhikr, and counts for its own hour', () => {
+    const { store } = page(at(14, 30), 7); // hour 8 runs now
+    expect(say()).toBe(hourDhikrOf(7, HZ)!.t);
+    tapN(3);
+    expect(loadTasbihDay(store, TUE).hzs).toEqual({ 7: 3 });
+  });
+
+  it('an alert opened inside a prayer\'s time shows its own dhikr, not a tasbih phrase', () => {
+    page(IN_PRAYER, 5);
+    expect(say()).toBe(hourDhikrOf(5, HZ)!.t);
+  });
+
+  it('an alert left from another day (its hour has not come today) opens on the hour now', () => {
+    page(at(14, 30), 15);
+    expect(say()).toBe(hourDhikrOf(8, HZ)!.t);
+  });
+
+  it('a new hour does not change the dhikr while it is being counted; the chip goes to the new one', () => {
+    const { store, later } = page(at(14, 30), true);
+    tapN(40);
+    later(at(16, 0)); // two hours on, outside the prayer times
+    expect(say()).toBe(hourDhikrOf(8, HZ)!.t);
+    tapN(1);
+    expect(loadTasbihDay(store, TUE).hzs).toEqual({ 8: 41 });
+    fireEvent.click(chip());
+    expect(say()).not.toBe(hourDhikrOf(8, HZ)!.t);
+    expect(chip().getAttribute('aria-pressed')).toBe('true');
+    expect(count()).toBe('000');
+  });
+
+  it('the start of a prayer does not change the dhikr while it is being counted', () => {
+    const { later } = page(at(12, 10), true);
+    const before = say();
+    tapN(5);
+    later(IN_PRAYER);
+    expect(say()).toBe(before);
+    expect(count()).toBe('005');
+  });
+
+  it('with nothing counted, or the hundred done, the page follows the hour as before', () => {
+    const { later } = page(at(14, 30), true);
+    later(at(16, 0));
+    const next = say();
+    expect(next).not.toBe(hourDhikrOf(8, HZ)!.t);
+    tapN(100);
+    expect(say()).toBe(next);
+    later(at(17, 0));
+    expect(say()).not.toBe(next);
+  });
+});

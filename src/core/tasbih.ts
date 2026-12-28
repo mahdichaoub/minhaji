@@ -46,6 +46,15 @@ export function hourSlot(now: Date, times: PrayerTimes, bedtime = BEDTIME): numb
   return Math.floor((now.getTime() - fajr.getTime()) / (SLOT_MIN * 60000));
 }
 
+/**
+ * D-HOUR-HOLD-1: the hour slot an alert asks for, when that hour has come in this worship day (it may be over by now, or
+ * a prayer may be on); otherwise the slot of `now`.
+ */
+export function askedSlot(asked: number | null, now: Date, times: PrayerTimes): number | null {
+  const come = asked != null && now.getTime() >= times.fajr.getTime() + asked * SLOT_MIN * 60000;
+  return come ? asked : hourSlot(now, times);
+}
+
 /** The dhikr of a slot: the hour list taken in turn. */
 export const hourDhikrOf = <T>(slot: number, list: readonly T[]): T | undefined =>
   list.length ? list[((slot % list.length) + list.length) % list.length] : undefined;

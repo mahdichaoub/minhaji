@@ -9,7 +9,7 @@ import type { CityId, PrayerOffsets } from '../../core/prayer-times';
 
 const NO_OFFSETS: PrayerOffsets = {};
 import {
-  addHour, addPhrase, dayTotal, GOALS, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, nextOf, RANGES, setDone, setKey, setOf,
+  addHour, addPhrase, askedSlot, dayTotal, GOALS, HOUR_TARGET, hourCount, hourDhikrOf, hourSlot, nextOf, RANGES, setDone, setKey, setOf,
   weekOf, type TasbihDay,
 } from '../../core/tasbih';
 import { dayKey } from '../../core/time';
@@ -143,8 +143,8 @@ export function Tasbih({
   store: Store;
   onNavigate: (page: string) => void;
   onBack: () => void;
-  /** open on the hour dhikr (from «ورد اليوم» or «ما لم أنجزه») */
-  hour?: boolean;
+  /** open on the hour dhikr (from «ورد اليوم» or «ما لم أنجزه»); a number: the dhikr of that hour (from its alert) */
+  hour?: boolean | number;
   city?: CityId;
   /** Minutes added to each prayer time («الإعدادات», S10). */
   offsets?: PrayerOffsets;
@@ -162,8 +162,22 @@ export function Tasbih({
   const recRef = useRef(rec);
   recRef.current = rec;
   useEffect(() => { const d = loadTasbihDay(store, day); recRef.current = d; setRec(d); }, [todayKey, store]);
-  const [hourMode, setHourMode] = useState(startHour);
-  const mode: 'hour' | number = hourMode && slot != null ? 'hour' : opts.phrase;
+  const [hourMode, setHourMode] = useState(startHour !== false);
+  // D-HOUR-HOLD-1: the hour whose dhikr is on the page. A new hour (or a prayer's time) takes its place only when it is not
+  // being counted and did not come from its alert; the chip goes to the hour now at any time.
+  const asked = typeof startHour === 'number' ? startHour : null;
+  const [held, setHeld] = useState(() => {
+    const at = askedSlot(asked, now, times);
+    return { slot: at, now: slot, day: todayKey, alert: asked != null && at === asked };
+  });
+  let hour = held.slot;
+  if (held.now !== slot || held.day !== todayKey) {
+    const said = hourCount(rec, hour);
+    const stay = hourMode && held.day === todayKey && hour != null && (held.alert || (said > 0 && said < HOUR_TARGET));
+    if (!stay) hour = slot;
+    setHeld({ slot: hour, now: slot, day: todayKey, alert: stay && held.alert });
+  }
+  const mode: 'hour' | number = hourMode && hour != null ? 'hour' : opts.phrase;
   const [time, restartTime] = useStopwatch(fixedNow != null);
   const pressRef = useRef<HTMLButtonElement>(null);
   const numRef = useRef<HTMLElement>(null);
@@ -185,10 +199,10 @@ export function Tasbih({
   const week = weekOf(day, (k) => (k === todayKey ? total : others.get(k) ?? 0), opts.goal);
 
   const range = mode === 'hour' ? HOUR_TARGET : opts.range;
-  const count = mode === 'hour' ? hourCount(rec, slot) : rec.tsb[String(mode)] ?? 0;
-  const key = setKey(mode, slot);
+  const count = mode === 'hour' ? hourCount(rec, hour) : rec.tsb[String(mode)] ?? 0;
+  const key = setKey(mode, hour);
   const { inSet, set } = setOf(count, rec.off[key] ?? 0, range);
-  const name = mode === 'hour' ? (hourDhikrOf(slot!, HOURS)?.t ?? '') : PHRASES[mode] ?? '';
+  const name = mode === 'hour' ? (hourDhikrOf(hour!, HOURS)?.t ?? '') : PHRASES[mode] ?? '';
 
   const save = (d: TasbihDay) => {
     recRef.current = d;
@@ -207,13 +221,13 @@ export function Tasbih({
     const b4 = dayTotal(before);
     let d: TasbihDay;
     let hourReached = false;
-    if (mode === 'hour' && slot != null) {
-      const r = addHour(before, slot);
+    if (mode === 'hour' && hour != null) {
+      const r = addHour(before, hour);
       d = r.day;
       hourReached = r.reached;
     } else d = addPhrase(before, mode as number);
     save(d);
-    const c = mode === 'hour' ? hourCount(d, slot) : d.tsb[String(mode)] ?? 0;
+    const c = mode === 'hour' ? hourCount(d, hour) : d.tsb[String(mode)] ?? 0;
     const finished = setDone(c, d.off[key] ?? 0, range);
     if (opts.vibrate) buzz(finished ? [60, 80, 60] : 8);
     replay(pressRef.current, 'is-pulse');
@@ -232,8 +246,10 @@ export function Tasbih({
   };
 
   const pick = (m: 'hour' | number) => {
-    if (m === 'hour') setHourMode(true);
-    else { setHourMode(false); setOption({ phrase: m }); }
+    if (m === 'hour') {
+      setHourMode(true);
+      setHeld({ slot, now: slot, day: todayKey, alert: false });
+    } else { setHourMode(false); setOption({ phrase: m }); }
   };
 
   return (
@@ -247,7 +263,7 @@ export function Tasbih({
         {/* v23's phrase chips (renderTsb, reference line 2507): the hour dhikr first while its hour runs, then the phrases. */}
         <div className="tb-chips" role="group" aria-label="اختر الذكر" data-testid="tb-chips">
           {slot != null && (
-            <button type="button" className="tb-chip-hour" aria-pressed={mode === 'hour'} onClick={() => pick('hour')}>
+            <button type="button" className="tb-chip-hour" aria-pressed={mode === 'hour' && hour === slot} onClick={() => pick('hour')}>
               <i aria-hidden="true">◷</i>ذكر الساعة <em>{hourCount(rec, slot)}/{HOUR_TARGET}</em>
             </button>
           )}
